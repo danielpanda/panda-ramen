@@ -26,8 +26,11 @@ import (
 	"github.com/ridhomujizat/lana-harness/config"
 	"github.com/ridhomujizat/lana-harness/core"
 	"github.com/ridhomujizat/lana-harness/internal/models"
+	"github.com/ridhomujizat/lana-harness/internal/panda/glm"
 	"github.com/ridhomujizat/lana-harness/internal/panda/guard"
+	_ "github.com/ridhomujizat/lana-harness/providers/cursorcli" // panda: registers provider kind cursor_cli
 	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/ridhomujizat/lana-harness/providers/openai"
 	"github.com/ridhomujizat/lana-harness/router"
 	"github.com/ridhomujizat/lana-harness/tools/permission"
 )
@@ -58,6 +61,7 @@ func versionString() string {
 func main() {
 	setupTerminalLogging()
 	permission.PandaFunnel = guard.New()
+	openai.MaxTokensFloor = glm.MaxTokensFloor
 	os.Exit(run(os.Args[1:]))
 }
 

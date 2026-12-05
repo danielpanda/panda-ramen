@@ -23,9 +23,10 @@ const examplePath = "../../../configs/panda.example.toml"
 // leaves room for the answer (live test, glm-5.3-flash).
 const minMaxTokens = 8192
 
-// The default panda profile is valid, runs GLM 5.3 Flash with GLM 5.3 as the
-// fallback, routes calls through the funnel (ask), and enables no other
-// executor.
+// The default panda profile is valid: Claude Opus 5.5 at high effort is the
+// brain, GLM 5.3 Flash (then GLM 5.3) the executor, Grok through the Cursor
+// CLI the read-only reviewer; calls go through the funnel (ask), and no other
+// executor is enabled.
 func TestExampleProfile(t *testing.T) {
 	data, err := os.ReadFile(examplePath)
 	if err != nil {
@@ -44,13 +45,25 @@ func TestExampleProfile(t *testing.T) {
 	if got := cfg.Combos["panda"].Models; !slices.Equal(got, []string{"glm/glm-5.3-flash", "glm/glm-5.3"}) {
 		t.Errorf("panda combo = %v", got)
 	}
-	agent := cfg.Agents["default"]
-	if agent.Model != "panda" || agent.Permission != string(core.PolicyAsk) {
-		t.Errorf("default agent = model %q permission %q", agent.Model, agent.Permission)
+	brain := cfg.Agents["default"]
+	if brain.Model != "claude-code/claude-opus-5-5" || brain.ReasoningEffort != "high" || brain.Permission != string(core.PolicyAsk) ||
+		!slices.Equal(brain.Subagents, []string{"glm", "grok"}) {
+		t.Errorf("default agent = model %q effort %q permission %q subagents %v",
+			brain.Model, brain.ReasoningEffort, brain.Permission, brain.Subagents)
+	}
+	executor := cfg.Agents["glm"]
+	if executor.Model != "panda" || executor.Permission != string(core.PolicyAsk) {
+		t.Errorf("glm agent = model %q permission %q", executor.Model, executor.Permission)
 	}
 	// glm-5.3-flash reasons before it answers; a small budget leaves the text empty.
-	if agent.MaxTokens < minMaxTokens {
-		t.Errorf("default agent max_tokens = %d, want >= %d", agent.MaxTokens, minMaxTokens)
+	if executor.MaxTokens < minMaxTokens {
+		t.Errorf("glm agent max_tokens = %d, want >= %d", executor.MaxTokens, minMaxTokens)
+	}
+	if p := cfg.Providers["cursor"]; p.Kind != "cursor_cli" {
+		t.Errorf("cursor provider kind = %q", p.Kind)
+	}
+	if reviewer := cfg.Agents["grok"]; reviewer.Model != "cursor/grok-4.7-medium-fast" || len(reviewer.Tools) != 0 || reviewer.Toolset != core.ToolsetCustom {
+		t.Errorf("grok agent = model %q toolset %q tools %v", reviewer.Model, reviewer.Toolset, reviewer.Tools)
 	}
 	for name, p := range cfg.Providers {
 		if p.Disabled {
@@ -67,6 +80,65 @@ type secrets map[string]string
 func (s secrets) Lookup(name string) (core.Secret, bool) {
 	v, ok := s[name]
 	return core.NewSecret(v), ok
+}
+
+func TestMaxTokensFloor(t *testing.T) {
+	for model, want := range map[string]int{
+		"glm-5.3-flash": Floor, "glm-5.3": Floor, "GLM-4.6": Floor, "z-ai/glm-4.6": Floor,
+		"gpt-5-mini": 0, "deepseek/deepseek-v4-flash": 0, "": 0, "myglm-1": 0,
+	} {
+		if got := MaxTokensFloor("glm", model); got != want {
+			t.Errorf("MaxTokensFloor(%q) = %d, want %d", model, got, want)
+		}
+	}
+}
+
+// With panda's hook set, the adapter raises a small GLM budget (a session
+// title asks for 48) to Floor and leaves other models alone.
+func TestFloorRaisesSmallGLMBudget(t *testing.T) {
+	old := openai.MaxTokensFloor
+	openai.MaxTokensFloor = MaxTokensFloor
+	t.Cleanup(func() { openai.MaxTokensFloor = old })
+	for model, want := range map[string]int{"glm-5.3-flash": Floor, "gpt-5-mini": 48} {
+		got := sentMaxTokens(t, model, 48)
+		if got == nil || *got != want {
+			t.Errorf("%s: max_tokens sent = %v, want %d", model, got, want)
+		}
+	}
+}
+
+// sentMaxTokens streams one request with maxTokens through an openai_compat
+// adapter and returns the max_tokens the server received.
+func sentMaxTokens(t *testing.T, model string, maxTokens int) *int {
+	t.Helper()
+	var got *int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			MaxTokens *int `json:"max_tokens"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		got = body.MaxTokens
+		w.Header().Set("Content-Type", "text/event-stream")
+		fmt.Fprint(w, `data: {"id":"1","choices":[{"index":0,"delta":{"content":"t"},"finish_reason":"stop"}]}`+"\n\n")
+		fmt.Fprint(w, "data: [DONE]\n\n")
+	}))
+	defer srv.Close()
+	adapter, err := openai.NewAdapter("glm", openai.Config{Kind: "openai_compat", BaseURL: srv.URL, APIKeyEnv: "GLM_API_KEY"},
+		secrets{"GLM_API_KEY": "k"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	stream, err := adapter.Stream(context.Background(), core.ChatRequest{Model: model, MaxTokens: maxTokens,
+		Messages: []core.Message{{Role: core.RoleUser, Content: []core.ContentBlock{{Kind: core.BlockText, Text: "hi"}}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, err := range stream {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	return got
 }
 
 // The GLM provider speaks the OpenAI chat-completions wire to GLM_BASE_URL with

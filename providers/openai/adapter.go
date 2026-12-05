@@ -115,8 +115,18 @@ func NewAdapter(name string, cfg Config, secrets core.Secrets) (*Adapter, error)
 	}, nil
 }
 
+// MaxTokensFloor, when set, returns the smallest max_tokens a request to
+// provider name for model may carry; a smaller request (or 0) is raised to it.
+// Nil (the default) leaves every request as is. panda-harness sets it.
+var MaxTokensFloor func(name, model string) int
+
 // Stream sends the request and returns an event iterator.
 func (a *Adapter) Stream(ctx context.Context, req core.ChatRequest) (core.ChatStream, error) {
+	if MaxTokensFloor != nil {
+		if floor := MaxTokensFloor(a.Name, req.Model); req.MaxTokens < floor {
+			req.MaxTokens = floor
+		}
+	}
 	body, err := buildKindRequestBody(req, a.kind, a.thinkingFormat)
 	if err != nil {
 		return nil, err

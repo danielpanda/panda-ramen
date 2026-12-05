@@ -1,9 +1,15 @@
 # panda-harness default profile. Copy to $LANA_HOME/config.toml (default ~/.lana/config.toml),
 # then put GLM_API_KEY in $LANA_HOME/secrets.env or in your shell.
 #
-# Executor: GLM Coding Plan through the router's openai_compat provider. Every tool call
-# runs through lana's native tools, so the panda permission funnel (internal/panda/guard)
-# sees all of them.
+# Roles:
+#   default  Brain: Claude Code (your own `claude` login) running Opus 5.5 at high effort. Its
+#            own tool calls go through lana's approvals; lana's tools reach it over the loopback
+#            MCP host. It delegates with the `task` tool to the agents in `subagents`.
+#   glm      Tool-calling executor: GLM Coding Plan through the router's openai_compat provider.
+#            Every tool call runs through lana's native tools, so the panda permission funnel
+#            (internal/panda/guard) sees all of them.
+#   grok     Read-only reasoning and review: Grok 4.7 through the Cursor CLI (`agent -p --mode
+#            ask`). No tools; it answers from the prompt only.
 # DeepSeek and Command Code are not defined here; the built-in Antigravity account is disabled.
 
 [providers.glm]
@@ -11,6 +17,13 @@ kind = "openai_compat"
 # GLM_BASE_URL: config.toml has no env expansion, so the endpoint is written here.
 base_url = "https://api.z.ai/api/coding/paas/v4"
 api_key_env = "GLM_API_KEY"
+
+# Cursor CLI, one read-only run per call (internal/panda/cursorcli). The binary is
+# $PANDA_CURSOR_BIN, else `agent`, else `cursor-agent`. Log in once with `agent login`
+# (or set CURSOR_API_KEY and allow it with PANDA_ENV_ALLOW=CURSOR_API_KEY).
+[providers.cursor]
+kind = "cursor_cli"
+timeout = "5m"
 
 [providers.antigravity]
 kind = "antigravity"
@@ -23,17 +36,36 @@ description = "GLM 5.3 Flash, then GLM 5.3"
 models = ["glm/glm-5.3-flash", "glm/glm-5.3"]
 
 [agents.default]
-model = "panda"
-tools = ["read_file", "write_file", "edit_file", "glob", "grep", "bash"]
+description = "Brain: plans, reviews, and delegates"
+model = "claude-code/claude-opus-5-5"
+reasoning_effort = "high"
+# When Claude Code is unavailable (not logged in, plan window used up), the turn moves to GLM.
+fallback = ["glm/glm-5.3"]
+subagents = ["glm", "grok"]
 # ask: every non-read call goes through the funnel. Layer 1 blocks, layer 2 allows
 # read-only and test commands, and layer 3 sends the rest to the Grok judge
 # (Cursor CLI, PANDA_JUDGE_MODEL). The owner is asked only when the judge fails.
 permission = "ask"
+
+[agents.glm]
+description = "Executor: edits code and runs commands"
+model = "panda"
+tools = ["read_file", "write_file", "edit_file", "glob", "grep", "bash"]
+permission = "ask"
 # Output budget of every model step. Keep it at 8192 or more: glm-5.3-flash always
 # reasons first (it ignores thinking = disabled), and with a small budget the reply
-# text is empty. openai_compat omits max_tokens when this is 0, so GLM would use its
-# own server default.
+# text is empty. The panda binary also raises any GLM request below 16384 to 16384
+# (openai.MaxTokensFloor), which covers background calls such as session titles.
 max_tokens = 16384
+
+[agents.grok]
+description = "Read-only reasoning and code review; no tools"
+model = "cursor/grok-4.7-medium-fast"
+fallback = ["glm/glm-5.3"]
+toolset = "custom"
+tools = []
+permission = "ask"
+memory_capture = false
 
 # Daemon environment (not config.toml keys):
 #   PANDA_CURSOR_BIN   Cursor CLI binary (default "agent", else "cursor-agent" on PATH)
@@ -43,6 +75,7 @@ max_tokens = 16384
 #                      PASSWORD, ... segment is dropped otherwise. Example, for gh/git:
 #                        export PANDA_ENV_ALLOW=GH_TOKEN,GITHUB_TOKEN
 #                      Set it in the shell or service unit. Panda never reads .env files.
+#   PANDA_GIT_BASH     (native Windows, Phase 3) path to Git Bash's bash.exe
 
 [router]
 background_model = "glm/glm-5.3-flash"

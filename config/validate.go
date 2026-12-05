@@ -103,7 +103,7 @@ var webRemoteTerminals = []string{core.WebRemoteTerminalView, core.WebRemoteTerm
 var webRemoteConfirms = []string{core.WebRemoteConfirmPassword, core.WebRemoteConfirmPasswordOrTelegram}
 
 // providerKinds are the accepted providers.<name>.kind values (API-RTR-001).
-var providerKinds = []string{"anthropic", core.AntigravityKind, core.ClaudeCodeKind, "commandcode", "deepseek", "openai", "openai_compat", "openrouter"}
+var providerKinds = []string{"anthropic", core.AntigravityKind, core.ClaudeCodeKind, "commandcode", "cursor_cli", "deepseek", "openai", "openai_compat", "openrouter"} // panda: cursor_cli
 
 // embeddingKinds are the provider kinds that can serve knowledge embeddings
 // (REQ-RTR-007).
