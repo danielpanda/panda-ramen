@@ -4,6 +4,8 @@
 package knowledge
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/osfile"
+
 	_ "embed"
 	"errors"
 	"io/fs"
@@ -12,7 +14,6 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 )
 
@@ -136,13 +137,13 @@ func (v *Vault) lock() (func(), error) {
 		v.mu.Unlock()
 		return nil, err
 	}
-	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
+	if err := osfile.Lock(f); err != nil {
 		_ = f.Close()
 		v.mu.Unlock()
 		return nil, err
 	}
 	return func() {
-		_ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+		_ = osfile.Unlock(f)
 		_ = f.Close()
 		v.mu.Unlock()
 	}, nil

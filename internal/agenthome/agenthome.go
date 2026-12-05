@@ -4,6 +4,8 @@
 package agenthome
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/osfile"
+
 	"errors"
 	"fmt"
 	"os"
@@ -11,7 +13,6 @@ import (
 	"regexp"
 	"sort"
 	"strings"
-	"syscall"
 	"unicode/utf8"
 )
 
@@ -234,10 +235,10 @@ func Update(path string, fn func([]string) ([]string, error)) ([]string, error) 
 		return nil, err
 	}
 	defer func() { _ = lock.Close() }()
-	if err := syscall.Flock(int(lock.Fd()), syscall.LOCK_EX); err != nil {
+	if err := osfile.Lock(lock); err != nil {
 		return nil, err
 	}
-	defer func() { _ = syscall.Flock(int(lock.Fd()), syscall.LOCK_UN) }()
+	defer func() { _ = osfile.Unlock(lock) }()
 	entries, err := ReadEntries(path)
 	if err != nil {
 		return nil, err

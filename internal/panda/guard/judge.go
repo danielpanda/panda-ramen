@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/ridhomujizat/lana-harness/internal/panda/envguard"
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
 )
 
 // Judge settings, read from the daemon's environment.
@@ -43,10 +44,9 @@ const judgeTimeout = 90 * time.Second
 
 // runJudge runs the judge binary and returns its stdout. Tests replace it.
 var runJudge = func(ctx context.Context, dir string, env []string, bin string, args ...string) ([]byte, error) {
-	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd := proc.Command(ctx, bin, args...) // own process group, Windows .cmd shim resolved
 	cmd.Dir, cmd.Env = dir, env
-	cmd.WaitDelay = 5 * time.Second // cursor-agent's own children may hold stdout open
-	return cmd.Output()
+	return proc.Output(cmd)
 }
 
 // CursorJudge returns the layer-3 judge: one read-only Cursor CLI run

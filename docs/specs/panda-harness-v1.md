@@ -1,8 +1,8 @@
 # panda-harness v1: surgical fork of lana-harness
 
 Status: Phase 1 implemented and hardened. The custom ticket/worktree/brief executor loop (`lana panda`) was
-removed: panda uses lana's native workflow as-is. Phase 2 (router setup) implemented. Phase 3 (native Windows)
-planned.
+removed: panda uses lana's native workflow as-is. Phase 2 (router setup) and Phase 3 (native Windows 11 port)
+implemented.
 
 ## Goal
 
@@ -23,8 +23,9 @@ child-env guard, and a profile.
 - **Grok 4.7 through the Cursor CLI** (`agent`, formerly `cursor-agent`): the layer-3 permission judge, and the
   read-only router target `cursor/grok-4.7-medium-fast` (`[agents.grok]`, no tools) for reasoning and review.
 - **Off by default:** DeepSeek, Command Code, Antigravity.
-- **Targets:** Linux, macOS (Intel and Apple silicon), and (Phase 3) native Windows 11 with Git Bash. The Swift
-  menu bar app (`apps/macos`) is not changed.
+- **Targets:** Linux, macOS (Intel and Apple silicon), and native Windows 11 (`windows/amd64`, `windows/arm64`)
+  with Git Bash as the only shell. The binary is `panda` (`panda.exe`), built from `./cmd/lana`. The Workbench
+  stays off on Windows (`pty_other.go` stub), and the Swift menu bar app (`apps/macos`) is not changed.
 
 ## Upstream wiring points (the whole upstream diff)
 
@@ -38,6 +39,28 @@ child-env guard, and a profile.
 | `providers/openai/adapter.go` | `var MaxTokensFloor func(name, model string) int`; at the top of `Adapter.Stream`, a request below the floor is raised to it | Background calls with fixed small budgets (titles 48, memory capture 1024) reach GLM with room for its reasoning. Nil (upstream and tests) changes nothing. |
 | `config/validate.go` | `"cursor_cli"` added to `providerKinds` | `config.Check` accepts `[providers.<name>] kind = "cursor_cli"`. |
 | `runtime/claudecode/process.go` | `base = envguard.Child(base)` at the top of `buildEnv` | Every Claude Code child (turns, prompts, auth, status, usage) gets the privacy switches and no host secrets. |
+
+Phase 3 (native Windows) hooks. Each replaces an inline Unix syscall with the `internal/panda/proc` or
+`internal/panda/osfile` helper that does exactly that syscall on Unix, so Unix behavior is unchanged:
+
+| Upstream file | Change |
+|---|---|
+| `runtime/claudecode/{process,prompt,auth,usage}.go` | `Setpgid` → `proc.Group(cmd)`; `syscall.Kill(-pid, sig)` → `proc.SignalGroup(pid, sig)`; `proc.Track(cmd)` after `Start`; `exec.Command(bin, …)` wrapped in `proc.Shim` |
+| `runtime/claudecode/status.go` | `exec.CommandContext(pctx, bin, …)` wrapped in `proc.Shim` |
+| `runtime/antigravity/{login,process,prompt,status}.go` | `proc.Group`, `proc.SignalGroup` (compile only; Antigravity stays disabled) |
+| `tools/bash.go` | `proc.Shell(exec.Command("sh", …))`, `proc.Group`, `proc.Track`, `proc.SignalGroup` |
+| `internal/jobs/jobs.go` | `proc.Shell`, `Setsid` → `proc.Session`, `proc.Track`, `proc.SignalGroup` / `proc.Signal` |
+| `internal/toolbox/jobs.go`, `lana_workflow.go` | `proc.Shell(exec.CommandContext(…, "bash", "-c", …))` |
+| `store/store.go`, `internal/workbench/claudechat/locate.go` | `kill(pid, 0)` liveness → `proc.Alive` |
+| `internal/agenthome/agenthome.go`, `internal/knowledge/vault.go` | `syscall.Flock` → `osfile.Lock` / `osfile.Unlock` |
+| `cmd/lana/daemon.go` | daemon.lock `Flock` → `osfile.TryLock` / `osfile.Unlock`; the fcntl bodies of `check` and `setCloseOnExec` → `osfile.CheckFD` / `osfile.SetCloseOnExec` |
+| `cmd/lana/restart.go` | `syscall.Exec` → `proc.Exec`; when `!proc.ExecKeepsFDs` (Windows) the lock is released and `LANA_RESTART_LOCK_FD` dropped first, so the replacement process takes daemon.lock itself |
+| `cmd/lana/update_watch.go` | `Setsid` → `proc.Session`; `syscall.Kill` → `proc.Signal`; `kill(pid, 0)` → `proc.Alive`; `Getrlimit` → `osfile.NoFileLimit` |
+| `config/secrets.go` | the secrets.env `0600` warning is skipped on Windows (no POSIX modes) |
+| `internal/browser/browser.go` | Windows opens URLs with `rundll32.exe url.dll,FileProtocolHandler <url>`; a launcher string may carry fixed arguments |
+| `Makefile` | appended `panda` / `panda-release` targets (`panda`, `panda.exe` for windows/amd64 and windows/arm64); upstream targets unchanged |
+| tests: `tools/bash_test.go`, `internal/jobs/jobs_test.go`, `runtime/claudecode/auth_test.go`, `lana_router_runtime_test.go` | `syscall.Kill(pid, …)` → `proc.Signal(pid, …)` (the same call on Unix) so they compile on Windows |
+| tests: `cmd/lana/update_watch_test.go` | `//go:build unix` (it checks descriptor leaks with `unix.Dup2`) |
 
 New file in an upstream package: `tools/permission/panda_funnel_test.go`, the wiring test.
 
@@ -63,14 +86,21 @@ internal/panda/
               `agent -p --mode ask --trust --output-format text --model <m>` run
               per call, in an empty temp dir with a deny-all .cursor/cli.json and an envguard.Child env; Prompt
               renders system + transcript (oldest text cut first) within proc.MaxArgBytes
-  proc/       Command(ctx, bin, args...): child in its own process group, the group killed on cancel.
-              proc_unix.go (Setpgid + kill(-pgid)) and proc_windows.go (Phase 3: Job Object) hold the OS parts
+  proc/       process helpers for panda and the upstream hooks: Command/Output, Group, Session, Track,
+              SignalGroup, Signal, Alive, Exec, Shell, Shim, MaxArgBytes, ExecKeepsFDs.
+              proc_unix.go: the original syscalls (Setpgid, Setsid, kill(-pgid), kill(pid, 0), syscall.Exec).
+              proc_windows.go: Job Object with JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE (Track), TerminateJobObject or
+              taskkill /T /F (SignalGroup), OpenProcess + GetExitCodeProcess (Alive), detached re-spawn (Exec),
+              mandatory Git Bash (Shell), .cmd shims run as the program they wrap (Shim).
+              winpaths.go: the OS-free Git Bash lookup and shim parser, tested on every OS
+  osfile/     Lock, TryLock, Unlock (flock / LockFileEx on one byte far past the data), CheckFD, SetCloseOnExec,
+              NoFileLimit
 configs/panda.example.toml   default profile (Opus 5.5 High brain, GLM executor, Grok reviewer, ask policy,
                              max_tokens floor, Antigravity disabled)
 ```
 
-Import direction: `cursorcli` -> `guard`, `envguard`, `proc`. `guard` -> `envguard`. `proc` and `glm` import no
-panda package.
+Import direction: `cursorcli` -> `guard`, `envguard`, `proc`. `guard` -> `envguard`, `proc`. `proc`, `osfile`,
+and `glm` import no panda package (`proc` and `osfile` use only the standard library and `golang.org/x/sys`).
 
 `internal/panda` code may import only `core` and `internal/*` (`internal/archtest`); tests may also import
 `config`, `providers/*`, and the root `lana` package. It must not import `tools/permission`: `tools/permission` imports `guard`, so that would be an import cycle.
@@ -138,6 +168,19 @@ Known limits:
 - Symlinks inside the workspace are not resolved.
 - Judge prompt injection: the call text is untrusted. Layer 1 still blocks the catastrophic set whatever the
   judge says.
+- Windows: upstream's own hardline and auto policy (`tools/permission/hardline.go`, `auto.go`) test paths with
+  `filepath.IsAbs`, which treats `/etc` as relative on Windows, so their `rm` of `/` and system folders rules
+  (HL-B-001) and the auto policy's outside-workspace check miss POSIX paths (11 upstream test cases fail natively
+  on Windows). Git Bash reads those paths as absolute. Panda layer 1 runs first and blocks them (absolute paths,
+  `/c/...` drive paths, `rm -rf`), so the funnel still stops them; upstream's second check does not.
+- Windows: a Job Object only holds processes started after `Track`, so a grandchild the leader spawned in the
+  first instant can escape the job; `taskkill /T` still ends it while its parent runs. Windows has no graceful
+  signal: `SIGTERM` to a group kills it.
+- Windows: Claude Code gets lana's added system prompt as a command-line argument (`--append-system-prompt` for
+  turns, `--system-prompt` for prompt runs), and a Windows command line holds at most 32767 characters; a larger
+  one fails to start the run.
+- Windows: `panda update` (self-update) and the update watchdog are not supported: they download upstream lana
+  releases and replace a running executable. The Workbench terminal is off.
 
 ## Acceptance criteria
 
@@ -190,11 +233,43 @@ Future note, **Option A** (full external runtime `runtime/cursorcli`, modeled on
 own write and shell tools bypass the funnel, so it is gated on a live test first: with `--mode ask`, does the
 Cursor CLI call lana's tools over `runtime/mcphost`? Build it only if that test passes.
 
-### Phase 3: native Windows 11 and hardening (planned)
+### Phase 3: native Windows 11 (done)
 
-- `windows/amd64` and `windows/arm64` builds with `CGO_ENABLED=0`; shell tools run through Git Bash only (never
-  `cmd.exe` or PowerShell). OS-specific code splits into `_unix.go` / `_windows.go` files.
+- `CGO_ENABLED=0` builds for windows/amd64 and windows/arm64; `GOOS=windows go vet ./...` is clean. The OS parts
+  live in `internal/panda/proc` and `internal/panda/osfile` (`_unix.go` / `_windows.go`); the upstream files call
+  them through the hooks in the Phase 3 wiring table.
+- Process trees: `proc.Track` puts each explicitly started child (Claude Code turns, prompts, auth, usage; the
+  bash tool; background jobs; the Cursor CLI) in a Job Object with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`.
+  `SignalGroup` uses `TerminateJobObject`, else `%SystemRoot%\System32\taskkill.exe /T /F /PID`. Children left
+  when the leader exits keep running, as in a Unix process group; the job closes when its tree is empty, and if
+  panda dies the OS kills every tracked tree.
+- Shell: `bash`, background jobs, toolbox jobs, and workflow bash nodes run through Git Bash only:
+  `$PANDA_GIT_BASH`, else a `bash` on `PATH` that is not the WSL launcher, else `%ProgramFiles%\Git\bin\bash.exe`
+  (and the other usual install folders). Without it the command fails with a clear error; there is no fallback to
+  `cmd.exe` or PowerShell.
+- Shims: `proc.Shim` runs npm's `claude.cmd` as `node.exe cli.js` and the Cursor CLI's `agent.cmd` (which calls
+  PowerShell on `cursor-agent.ps1`) as the newest `versions\<v>\node.exe index.js`, so arguments never pass
+  through `cmd.exe` (no `%`/`&` expansion, no prompt cut at the first newline). A shim it cannot read is refused.
+  The native `claude.exe` needs no shim.
+- Daemon restart on Windows: no exec, so the daemon releases daemon.lock, starts a replacement with the same
+  arguments and environment, and exits.
+- Binary: `make panda` / `make panda-release`, or `go build -o panda.exe ./cmd/lana`.
+
+Acceptance:
+
+- AC-P3-1: `GOOS=windows GOARCH={amd64,arm64} go vet ./...` and the 6-target `CGO_ENABLED=0` build pass.
+- AC-P3-2: native Windows `go test ./internal/panda/... ./providers/cursorcli/` passes, including
+  `TestTryLock` (LockFileEx), `TestShellRunsGitBash`, `TestShellFailsFastWithoutGitBash`, and
+  `TestTrackAndSignalGroupKillTree` (Job Object kills a `sleep` grandchild).
+- AC-P3-3: `TestLayer1Blocks` blocks POSIX absolute paths (`rm /etc/hosts`, `touch /c/Windows/...`,
+  `cat /c/Users/me/.ssh/id_rsa`) on every OS.
+- AC-P3-4: `TestParseShim` / `TestCursorShim` (every OS) and `TestLiveCursorShim` (`PANDA_LIVE=1`, Windows with
+  the Cursor CLI installed) resolve the shims.
+- AC-P3-5: the full Linux suite `go test ./...` still passes.
+
+### Later hardening
+
 - Layer 1 resolves symlinks. Recursive `grep`/`rg` gets an implicit secret exclude (today: recursive `grep` goes
   to the judge, and the `rg` flags that skip `.gitignore` are blocked).
 - Judge decisions are written to the session log as approval events, so the dashboard shows them.
-- Build the binary as `panda` / `panda.exe`, keeping `cmd/lana` and the Go module path for merges.
+- Upstream hardline on Windows (see Known limits).

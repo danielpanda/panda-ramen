@@ -1,6 +1,8 @@
 package main
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/osfile"
+
 	"bytes"
 	"context"
 	"errors"
@@ -949,7 +951,7 @@ func acquireDaemonLock(home string) (*daemonLock, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := syscall.Flock(int(file.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+	if err := osfile.TryLock(file); err != nil {
 		data, _ := os.ReadFile(path)
 		_ = file.Close()
 		pid := strings.TrimSpace(string(data))
@@ -960,7 +962,7 @@ func acquireDaemonLock(home string) (*daemonLock, error) {
 	}
 	lock := &daemonLock{file: file, path: path}
 	if err := lock.writePID(); err != nil {
-		_ = syscall.Flock(int(file.Fd()), syscall.LOCK_UN)
+		_ = osfile.Unlock(file)
 		_ = file.Close()
 		return nil, err
 	}
@@ -996,10 +998,7 @@ func (l *daemonLock) check() error {
 	if l == nil || l.file == nil {
 		return errors.New("daemon lock is not held")
 	}
-	if _, _, errno := syscall.Syscall(syscall.SYS_FCNTL, l.file.Fd(), syscall.F_GETFD, 0); errno != 0 {
-		return errno
-	}
-	return nil
+	return osfile.CheckFD(l.file.Fd()) // panda: OS split (fcntl F_GETFD on Unix)
 }
 
 // setCloseOnExec toggles FD_CLOEXEC on the lock descriptor.
@@ -1008,19 +1007,7 @@ func (l *daemonLock) setCloseOnExec(on bool) error {
 }
 
 func setCloseOnExec(fd int, on bool) error {
-	flags, _, errno := syscall.Syscall(syscall.SYS_FCNTL, uintptr(fd), syscall.F_GETFD, 0)
-	if errno != 0 {
-		return errno
-	}
-	if on {
-		flags |= syscall.FD_CLOEXEC
-	} else {
-		flags &^= syscall.FD_CLOEXEC
-	}
-	if _, _, errno := syscall.Syscall(syscall.SYS_FCNTL, uintptr(fd), syscall.F_SETFD, flags); errno != 0 {
-		return errno
-	}
-	return nil
+	return osfile.SetCloseOnExec(fd, on) // panda: OS split (fcntl FD_CLOEXEC on Unix)
 }
 
 func (l *daemonLock) fd() int { return int(l.file.Fd()) }
@@ -1036,7 +1023,7 @@ func (l *daemonLock) release() {
 		return
 	}
 	_ = os.Remove(l.path)
-	_ = syscall.Flock(int(l.file.Fd()), syscall.LOCK_UN)
+	_ = osfile.Unlock(l.file)
 	_ = l.file.Close()
 }
 

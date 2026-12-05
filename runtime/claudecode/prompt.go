@@ -1,6 +1,8 @@
 package claudecode
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"bufio"
 	"bytes"
 	"context"
@@ -117,11 +119,11 @@ func (r *Runtime) RunPrompt(ctx context.Context, run core.RuntimePrompt) error {
 		r.countTurn(account, -1, 0)
 	}()
 
-	cmd := exec.Command(bin, args...)
+	cmd := proc.Shim(exec.Command(bin, args...))
 	cmd.Dir = run.Dir
 	cmd.Env = env
 	cmd.Stdin = strings.NewReader(run.Prompt)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.Group(cmd)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return early(classRuntime, err.Error())
@@ -133,6 +135,7 @@ func (r *Runtime) RunPrompt(ctx context.Context, run core.RuntimePrompt) error {
 	if err := cmd.Start(); err != nil {
 		return early(classNotInstalled, "start Claude Code: "+err.Error())
 	}
+	proc.Track(cmd) // panda: Windows Job Object; no-op on Unix
 	stderr := newTailBuffer(8)
 	stderrDone := make(chan struct{})
 	go func() {
@@ -268,7 +271,7 @@ func looksUnknownModel(text string) bool {
 // killGroup ends a prompt run's process group: SIGTERM, then SIGKILL after
 // grace unless the process exited first.
 func killGroup(pid int, exited <-chan struct{}, grace time.Duration) {
-	if err := syscall.Kill(-pid, syscall.SIGTERM); err != nil && errors.Is(err, syscall.ESRCH) {
+	if err := proc.SignalGroup(pid, syscall.SIGTERM); err != nil && errors.Is(err, syscall.ESRCH) {
 		return
 	}
 	timer := time.NewTimer(grace)
@@ -276,7 +279,7 @@ func killGroup(pid int, exited <-chan struct{}, grace time.Duration) {
 	select {
 	case <-exited:
 	case <-timer.C:
-		_ = syscall.Kill(-pid, syscall.SIGKILL)
+		_ = proc.SignalGroup(pid, syscall.SIGKILL)
 	}
 }
 

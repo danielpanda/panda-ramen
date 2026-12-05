@@ -1,6 +1,8 @@
 package claudecode
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"context"
 	"errors"
 	"os"
@@ -192,7 +194,7 @@ func TestSignInCancelAndBusy(t *testing.T) {
 	case <-time.After(10 * time.Second):
 		t.Fatal("the cancelled sign-in did not return")
 	}
-	if err := syscall.Kill(auth[0].Pid, 0); !errors.Is(err, syscall.ESRCH) {
+	if err := proc.Signal(auth[0].Pid, 0); !errors.Is(err, syscall.ESRCH) {
 		t.Fatalf("the sign-in process is still alive: %v", err)
 	}
 	// The account is free again.
@@ -216,7 +218,7 @@ func TestSignInTimeout(t *testing.T) {
 	if len(auth) != 1 {
 		t.Fatalf("auth runs = %d", len(auth))
 	}
-	if err := syscall.Kill(auth[0].Pid, 0); !errors.Is(err, syscall.ESRCH) {
+	if err := proc.Signal(auth[0].Pid, 0); !errors.Is(err, syscall.ESRCH) {
 		t.Fatalf("the sign-in process is still alive: %v", err)
 	}
 }

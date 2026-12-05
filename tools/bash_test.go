@@ -1,6 +1,8 @@
 package tools
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"context"
 	"encoding/json"
 	"os"
@@ -135,8 +137,8 @@ func TestBashBackgroundedProcessDoesNotBlock(t *testing.T) {
 		t.Fatalf("foreground bash blocked for %v", elapsed)
 	}
 	pid := readPidFile(t, filepath.Join(ws, "pid"))
-	t.Cleanup(func() { _ = syscall.Kill(pid, syscall.SIGKILL) })
-	if err := syscall.Kill(pid, 0); err != nil {
+	t.Cleanup(func() { _ = proc.Signal(pid, syscall.SIGKILL) })
+	if err := proc.Signal(pid, 0); err != nil {
 		t.Fatalf("backgrounded sleep %d was killed: %v", pid, err)
 	}
 }
@@ -152,11 +154,11 @@ func TestBashTimeoutKillsProcessGroup(t *testing.T) {
 	}
 	pid := readPidFile(t, filepath.Join(ws, "pid"))
 	deadline := time.Now().Add(time.Second)
-	for time.Now().Before(deadline) && syscall.Kill(pid, 0) == nil {
+	for time.Now().Before(deadline) && proc.Signal(pid, 0) == nil {
 		time.Sleep(10 * time.Millisecond)
 	}
-	if syscall.Kill(pid, 0) == nil {
-		_ = syscall.Kill(pid, syscall.SIGKILL)
+	if proc.Signal(pid, 0) == nil {
+		_ = proc.Signal(pid, syscall.SIGKILL)
 		t.Fatalf("timed-out child %d survived the group kill", pid)
 	}
 }

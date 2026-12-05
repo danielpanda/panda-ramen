@@ -161,3 +161,26 @@ install-app:
 # macos-app-test runs the Swift unit tests of the menu bar app.
 macos-app-test:
 	cd $(MACOS_PKG) && $(SWIFT) test
+
+# --- panda-harness ---------------------------------------------------------
+# The binary is named panda (panda.exe on Windows); the package stays ./cmd/lana
+# so upstream merges stay clean. The upstream targets above are unchanged.
+PANDA_PLATFORMS := "linux amd64" "linux arm64" "darwin amd64" "darwin arm64" "windows amd64" "windows arm64"
+PANDA_EXE := $(if $(filter windows,$(shell $(GO) env GOOS)),.exe,)
+
+.PHONY: panda panda-release
+
+# panda writes ./panda (./panda.exe on Windows) for this machine.
+panda:
+	CGO_ENABLED=0 $(GO) build -trimpath -ldflags="$(LDFLAGS)" -o panda$(PANDA_EXE) ./cmd/lana
+	@./panda$(PANDA_EXE) --version
+
+# panda-release cross-builds dist/panda-<os>-<arch> (.exe for Windows) with CGO off.
+panda-release:
+	@mkdir -p $(DIST)
+	@for target in $(PANDA_PLATFORMS); do \
+		set -- $$target; os=$$1; arch=$$2; ext=; [ "$$os" = windows ] && ext=.exe; \
+		out="$(DIST)/panda-$$os-$$arch$$ext"; \
+		echo "build $$out"; \
+		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch $(GO) build -trimpath -ldflags="-s -w $(LDFLAGS)" -o "$$out" ./cmd/lana || exit 1; \
+	done

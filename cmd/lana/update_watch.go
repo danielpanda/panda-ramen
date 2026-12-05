@@ -1,7 +1,10 @@
 package main
 
 import (
-	"errors"
+	"github.com/ridhomujizat/lana-harness/internal/panda/osfile"
+
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"flag"
 	"fmt"
 	"io"
@@ -63,7 +66,7 @@ func startUpdateWatch(home, backupDir string, pid int, daemonArgs []string) erro
 	cmd.Env = withoutEnv(os.Environ(), restartLockFDEnv, updateWatchChildEnv)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	proc.Session(cmd)
 	if err := cmd.Start(); err != nil {
 		return err
 	}
@@ -100,9 +103,8 @@ func markFDsCloseOnExec() {
 	}
 	// No /dev/fd listing: try every descriptor below the limit.
 	limit := uint64(4096)
-	var rlim syscall.Rlimit
-	if err := syscall.Getrlimit(syscall.RLIMIT_NOFILE, &rlim); err == nil && rlim.Cur < limit {
-		limit = rlim.Cur
+	if cur, ok := osfile.NoFileLimit(); ok && cur < limit { // panda: OS split (RLIMIT_NOFILE)
+		limit = cur
 	}
 	for fd := 3; uint64(fd) < limit; fd++ {
 		_ = setCloseOnExec(fd, true)
@@ -149,7 +151,7 @@ func detachUpdateWatch(args []string) error {
 	cmd.Env = append(withoutEnv(os.Environ(), updateWatchChildEnv, restartLockFDEnv), updateWatchChildEnv+"=1")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	proc.Session(cmd)
 	if err := cmd.Start(); err != nil {
 		return err
 	}
@@ -203,7 +205,7 @@ func newUpdateWatcher(home string, pid int, daemonArgs []string, stderr io.Write
 		daemonArgs: daemonArgs,
 		stderr:     stderr,
 		alive:      processAlive,
-		signal:     syscall.Kill,
+		signal:     proc.Signal,
 		now:        time.Now,
 		sleep:      time.Sleep,
 		lockFree:   func() bool { return daemonLockFree(home) },
@@ -384,7 +386,7 @@ func startDetachedDaemon(exe string, args []string) error {
 	cmd.Env = withoutEnv(os.Environ(), restartLockFDEnv, updateWatchChildEnv)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	proc.Session(cmd)
 	if err := cmd.Start(); err != nil {
 		return err
 	}
@@ -397,7 +399,7 @@ func processAlive(pid int) bool {
 	if pid <= 0 {
 		return false
 	}
-	if err := syscall.Kill(pid, 0); err != nil && !errors.Is(err, syscall.EPERM) {
+	if !proc.Alive(pid) { // panda: OS split (kill(pid, 0) on Unix)
 		return false
 	}
 	return !processZombie(pid)

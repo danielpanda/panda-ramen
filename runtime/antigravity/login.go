@@ -1,6 +1,8 @@
 package antigravity
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"bufio"
 	"context"
 	"fmt"
@@ -11,7 +13,6 @@ import (
 	"regexp"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/ridhomujizat/lana-harness/core"
@@ -138,7 +139,7 @@ func (r *Runtime) SignInWithEmail(ctx context.Context, account core.RuntimeAccou
 	cmd := exec.Command(bin, "acp", "--login")
 	cmd.Env = env
 	cmd.Dir = home
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.Group(cmd)
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return "", userError("Could not start Antigravity sign-in: %v", err)

@@ -2,6 +2,8 @@
 package store
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"context"
 	"database/sql"
 	"embed"
@@ -15,7 +17,6 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
-	"syscall"
 	"time"
 	"unicode/utf8"
 
@@ -1232,10 +1233,7 @@ func (s *Store) Open(ctx context.Context, sessionID string) (core.SessionInfo, e
 	return s.info(ctx, sessionID)
 }
 
-var pidAlive = func(pid int) bool {
-	err := syscall.Kill(pid, 0)
-	return err == nil || errors.Is(err, syscall.EPERM)
-}
+var pidAlive = proc.Alive // panda: OS split (kill(pid, 0) on Unix)
 
 func currentHost() string {
 	h, err := os.Hostname()

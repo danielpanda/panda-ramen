@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -99,7 +100,7 @@ func loadSecretSource(home string, env func(string) (string, bool)) (secretSourc
 		}
 		return src, nil, []Error{{File: path, Msg: err.Error()}}
 	}
-	if info.Mode().Perm() != 0o600 {
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 { // panda: Windows has no POSIX modes
 		msg := fmt.Sprintf("secrets.env has permission %04o (should be 0600); run: chmod 600 %s", info.Mode().Perm(), path)
 		warnings = append(warnings, Warning{File: path, Msg: msg})
 	}

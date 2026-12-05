@@ -61,7 +61,7 @@ func New(name, timeout string) (*Provider, error) {
 var run = func(ctx context.Context, dir string, env []string, bin string, args ...string) ([]byte, error) {
 	cmd := proc.Command(ctx, bin, args...)
 	cmd.Dir, cmd.Env = dir, env
-	return cmd.Output()
+	return proc.Output(cmd)
 }
 
 // Stream runs the CLI once and returns its reply as one text delta.

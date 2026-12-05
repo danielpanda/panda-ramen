@@ -23,21 +23,24 @@ The main session writes the code directly. There is no delegated implementer.
 
 ## Build and test
 
-The target runtime is Linux (including WSL2) and macOS. Most packages do not compile on native Windows (they use
-`syscall.Flock`, `Setpgid`, and so on), so on a Windows host run Go in WSL2 or in a container:
+Targets: Linux, macOS, and native Windows 11 (Git Bash is the only shell there). OS-specific code goes in
+`internal/panda/proc` or `internal/panda/osfile` (`_unix.go` / `_windows.go`); upstream files call those helpers,
+never `syscall.Kill`, `Setpgid`, `Setsid`, `Flock`, or `syscall.Exec` directly. The full upstream suite assumes
+Unix (`sh`, `/etc`), so run it on Linux:
 
 ```sh
 # Linux / macOS / WSL2 (Nix optional: nix develop -c <cmd>)
-CGO_ENABLED=0 go test ./internal/panda/... ./tools/permission/
+CGO_ENABLED=0 go test ./internal/panda/... ./providers/cursorcli/ ./tools/permission/
 CGO_ENABLED=0 go test ./...
 CGO_ENABLED=0 go build ./cmd/...
 
-# Windows host, through Docker
-docker run --rm -v "$PWD:/src" -v panda-gomod:/go/pkg/mod -w /src -e CGO_ENABLED=0 golang:1.26 go test ./internal/panda/...
+# Windows host: native panda tests, then the full suite in Docker
+CGO_ENABLED=0 go test ./internal/panda/... ./providers/cursorcli/
+docker run --rm -v "$PWD:/src" -v panda-gomod:/go/pkg/mod -w /src -e CGO_ENABLED=0 golang:1.26 go test ./...
 ```
 
-Before a commit, run the panda tests, the full `go test ./...`, and a cross-build of
-`GOOS={linux,darwin} GOARCH={amd64,arm64} go build ./cmd/...`.
+Before a commit, run the panda tests, the full `go test ./...` on Linux, `GOOS=windows go vet ./...`, and a
+cross-build of `GOOS={linux,darwin,windows} GOARCH={amd64,arm64} go build ./cmd/...`.
 
 ## Safety
 

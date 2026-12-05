@@ -1,6 +1,8 @@
 package main
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"errors"
 	"fmt"
 	"io"
@@ -9,7 +11,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 )
 
@@ -155,7 +156,12 @@ func restartInPlace(lock *daemonLock, stderr io.Writer, executable string) int {
 		}
 		executable = path
 	}
-	if err := syscall.Exec(executable, os.Args, restartEnv(os.Environ(), lock.fd())); err != nil {
+	env := restartEnv(os.Environ(), lock.fd())
+	if !proc.ExecKeepsFDs { // panda: Windows has no exec; the new process takes daemon.lock itself
+		lock.release()
+		env = withoutEnv(os.Environ(), restartLockFDEnv)
+	}
+	if err := proc.Exec(executable, os.Args, env); err != nil {
 		_, _ = fmt.Fprintf(stderr, "error: restart: %v\n", err)
 		return 1
 	}

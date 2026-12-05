@@ -1,6 +1,8 @@
 package claudecode
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"bufio"
 	"bytes"
 	"context"
@@ -12,7 +14,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 	"unicode"
 
@@ -110,7 +111,7 @@ func (r *Runtime) UsageProbe(ctx context.Context, account core.RuntimeAccount) (
 // runUsage starts the probe and waits for it, at most UsageProbeTimeout. On
 // timeout or cancel the process group is stopped.
 func (r *Runtime) runUsage(ctx context.Context, bin string, env []string, dir string) ([]byte, string, error) {
-	cmd := exec.Command(bin, usageArgs...)
+	cmd := proc.Shim(exec.Command(bin, usageArgs...))
 	cmd.Env = env
 	cmd.Dir = dir
 	// Stdin stays nil: the child reads /dev/null.
@@ -119,10 +120,11 @@ func (r *Runtime) runUsage(ctx context.Context, bin string, env []string, dir st
 	cmd.Stdout = stdout
 	cmd.Stderr = stderr
 	cmd.WaitDelay = authWaitDelay
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.Group(cmd)
 	if err := cmd.Start(); err != nil {
 		return nil, "", userError("Could not start Claude Code /usage: %v", err)
 	}
+	proc.Track(cmd) // panda: Windows Job Object; no-op on Unix
 	done := make(chan struct{})
 	go func() {
 		_ = cmd.Wait()

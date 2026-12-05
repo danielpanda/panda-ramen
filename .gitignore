@@ -17,6 +17,8 @@ dist/
 .smoke-home/
 .ghcache/
 /lana
+/panda
+/panda.exe
 web/ui/node_modules/
 
 # Local implementer switch for .claude/bin/dsh-implement

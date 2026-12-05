@@ -1,6 +1,8 @@
 package lana
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"bytes"
 	"context"
 	"encoding/json"
@@ -215,7 +217,7 @@ func (d workflowDeps) Bash(ctx context.Context, req workflow.BashRequest) (workf
 	}
 	runCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	cmd := exec.CommandContext(runCtx, "bash", "-c", req.Command)
+	cmd := proc.Shell(exec.CommandContext(runCtx, "bash", "-c", req.Command))
 	cmd.Dir = workspace
 	cmd.Env = pathenv.Env(rt.toolboxPathDirs())
 	out, err := cmd.CombinedOutput()

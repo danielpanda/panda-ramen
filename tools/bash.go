@@ -1,6 +1,8 @@
 package tools
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"context"
 	"encoding/json"
 	"errors"
@@ -103,10 +105,10 @@ func (t *bashTool) Call(ctx context.Context, tc core.ToolCtx, raw json.RawMessag
 	if in.RunInBackground {
 		return t.runBackground(ctx, tc, ws, in.Command)
 	}
-	cmd := exec.Command("sh", "-c", in.Command)
+	cmd := proc.Shell(exec.Command("sh", "-c", in.Command))
 	cmd.Dir = ws
 	cmd.Env = t.env()
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.Group(cmd)
 	// A command that leaves a process holding the output pipe must not block
 	// the foreground call: after WaitDelay the pipe is closed and Wait returns
 	// (REQ-JOB-001).
@@ -117,6 +119,7 @@ func (t *bashTool) Call(ctx context.Context, tc core.ToolCtx, raw json.RawMessag
 	if err := cmd.Start(); err != nil {
 		return errorOutput(err.Error())
 	}
+	proc.Track(cmd) // panda: Windows Job Object; no-op on Unix
 	done := make(chan error, 1)
 	go func() { done <- cmd.Wait() }()
 	timer := time.NewTimer(time.Duration(in.TimeoutSecs) * time.Second)
@@ -187,7 +190,7 @@ func killGroup(cmd *exec.Cmd) {
 	if cmd.Process == nil {
 		return
 	}
-	_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+	_ = proc.SignalGroup(cmd.Process.Pid, syscall.SIGKILL)
 	_ = cmd.Process.Kill()
 }
 

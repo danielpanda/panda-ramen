@@ -1,14 +1,14 @@
 package claudechat
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"encoding/json"
-	"errors"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 )
 
@@ -250,6 +250,5 @@ func processAlive(pid int) bool {
 	if pid <= 0 {
 		return false
 	}
-	err := syscall.Kill(pid, 0)
-	return err == nil || errors.Is(err, syscall.EPERM)
+	return proc.Alive(pid) // panda: OS split (kill(pid, 0) on Unix)
 }

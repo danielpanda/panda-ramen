@@ -1,6 +1,8 @@
 package antigravity
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"bytes"
 	"context"
 	"encoding/json"
@@ -395,7 +397,7 @@ func (r *Runtime) runProbe(ctx context.Context, bin string, args, env []string, 
 	buf := &probeBuffer{}
 	cmd.Stdout = buf
 	cmd.Stderr = buf
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.Group(cmd)
 	if err := cmd.Start(); err != nil {
 		return "", nil, userError("Could not start Antigravity: %v", err)
 	}
@@ -423,7 +425,7 @@ func (r *Runtime) stopProbe(cmd *exec.Cmd, done <-chan error) {
 		return
 	}
 	pid := cmd.Process.Pid
-	if err := syscall.Kill(-pid, syscall.SIGTERM); err != nil {
+	if err := proc.SignalGroup(pid, syscall.SIGTERM); err != nil {
 		_ = cmd.Process.Signal(syscall.SIGTERM)
 	}
 	select {
@@ -431,7 +433,7 @@ func (r *Runtime) stopProbe(cmd *exec.Cmd, done <-chan error) {
 		return
 	case <-time.After(r.opts.KillGrace):
 	}
-	if err := syscall.Kill(-pid, syscall.SIGKILL); err != nil {
+	if err := proc.SignalGroup(pid, syscall.SIGKILL); err != nil {
 		_ = cmd.Process.Kill()
 	}
 	select {

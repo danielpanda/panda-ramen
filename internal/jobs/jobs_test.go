@@ -1,6 +1,8 @@
 package jobs
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"context"
 	"errors"
 	"os"
@@ -8,7 +10,6 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
-	"syscall"
 	"testing"
 	"time"
 )
@@ -36,7 +37,7 @@ func waitForTail(t *testing.T, reg *Registry, sessionID, id, want string, timeou
 }
 
 func processAlive(pid int) bool {
-	return syscall.Kill(pid, 0) == nil
+	return proc.Signal(pid, 0) == nil
 }
 
 func TestStartRunsAndTails(t *testing.T) {

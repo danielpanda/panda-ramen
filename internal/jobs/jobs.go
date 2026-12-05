@@ -5,6 +5,8 @@
 package jobs
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -163,17 +165,18 @@ func (r *Registry) Start(sessionID, workspace, command string) (*Job, error) {
 		return nil, err
 	}
 
-	cmd := exec.Command("sh", "-c", command)
+	cmd := proc.Shell(exec.Command("sh", "-c", command))
 	cmd.Dir = workspace
 	cmd.Env = pathenv.FromFunc(r.ExtraPath)
 	cmd.Stdin = nil
 	cmd.Stdout = logFile
 	cmd.Stderr = logFile
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	proc.Session(cmd)
 	if err := cmd.Start(); err != nil {
 		_ = logFile.Close()
 		return nil, err
 	}
+	proc.Track(cmd) // panda: Windows Job Object; no-op on Unix
 
 	job := &Job{
 		ID:        id,
@@ -351,7 +354,7 @@ func (r *Registry) kill(sessionID, id string, silent bool) (Job, error) {
 	r.mu.Unlock()
 
 	if pid > 0 {
-		_ = syscall.Kill(-pid, syscall.SIGTERM)
+		_ = proc.SignalGroup(pid, syscall.SIGTERM)
 	}
 	if done == nil {
 		return r.snapshot(sessionID, id), nil
@@ -397,7 +400,7 @@ func escalateIfGroupAlive(pid int, timeout time.Duration) {
 
 // groupAlive reports whether the process group of pid still has members.
 func groupAlive(pid int) bool {
-	return syscall.Kill(-pid, 0) == nil
+	return proc.SignalGroup(pid, 0) == nil
 }
 
 // isRunning reports whether the job is still running.
@@ -445,7 +448,7 @@ func (r *Registry) Shutdown() {
 	}
 	for _, t := range targets {
 		if t.pid > 0 {
-			_ = syscall.Kill(-t.pid, syscall.SIGTERM)
+			_ = proc.SignalGroup(t.pid, syscall.SIGTERM)
 		}
 	}
 	reaped := make([]bool, len(targets))
@@ -639,8 +642,8 @@ func killGroup(pid int) {
 	if pid <= 0 {
 		return
 	}
-	_ = syscall.Kill(-pid, syscall.SIGKILL)
-	_ = syscall.Kill(pid, syscall.SIGKILL)
+	_ = proc.SignalGroup(pid, syscall.SIGKILL)
+	_ = proc.Signal(pid, syscall.SIGKILL)
 }
 
 func exitCode(err error) int {

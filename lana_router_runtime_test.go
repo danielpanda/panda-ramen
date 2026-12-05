@@ -1,6 +1,8 @@
 package lana
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"bufio"
 	"bytes"
 	"context"
@@ -414,7 +416,7 @@ func TestProxyRuntimeCLIDisconnect(t *testing.T) {
 	_ = resp.Body.Close()
 	deadline := time.Now().Add(10 * time.Second)
 	for {
-		if err := syscall.Kill(pid, 0); errors.Is(err, syscall.ESRCH) {
+		if err := proc.Signal(pid, 0); errors.Is(err, syscall.ESRCH) {
 			break
 		}
 		if time.Now().After(deadline) {

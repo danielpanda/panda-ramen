@@ -1,6 +1,8 @@
 package claudecode
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"bytes"
 	"context"
 	"encoding/json"
@@ -83,7 +85,7 @@ func (r *Runtime) probeVersion(ctx context.Context, bin string) (string, error) 
 	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
 	defer cancel()
 	env, _, _ := buildEnv(r.opts.Environ(), core.RuntimeConfig{}, nil)
-	cmd := exec.CommandContext(pctx, bin, "--version")
+	cmd := proc.Shim(exec.CommandContext(pctx, bin, "--version"))
 	cmd.Env = env
 	out, err := cmd.Output()
 	if err != nil {
@@ -259,7 +261,7 @@ func (r *Runtime) probeStatus(ctx context.Context, bin string) core.RuntimeStatu
 func (r *Runtime) probeAuth(ctx context.Context, bin string, env []string) (authStatus, error) {
 	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(pctx, bin, "auth", "status", "--json")
+	cmd := proc.Shim(exec.CommandContext(pctx, bin, "auth", "status", "--json"))
 	cmd.Env = env
 	out, runErr := cmd.Output()
 	auth, err := parseAuthStatus(out)

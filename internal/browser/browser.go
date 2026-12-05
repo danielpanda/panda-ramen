@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -34,6 +35,8 @@ func defaultOpen(url string) error {
 			return errors.New("browser: no display; cannot open the browser")
 		}
 		return launcher("xdg-open", url)
+	case "windows": // panda: rundll32 url.dll,FileProtocolHandler <url>
+		return launcher("rundll32.exe url.dll,FileProtocolHandler", url)
 	default:
 		return ErrUnsupported
 	}
@@ -46,7 +49,8 @@ func start(command, url string) error {
 	if testing.Testing() {
 		return nil
 	}
-	cmd := exec.Command(command, url)
+	words := strings.Fields(command) // panda: a launcher may carry fixed arguments (Windows rundll32)
+	cmd := exec.Command(words[0], append(words[1:], url)...)
 	if err := cmd.Start(); err != nil {
 		return err
 	}

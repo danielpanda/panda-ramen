@@ -1,6 +1,8 @@
 package claudecode
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"context"
 	"errors"
 	"fmt"
@@ -159,7 +161,7 @@ func (r *Runtime) runAuth(ctx context.Context, account core.RuntimeAccount, acti
 			return userError("cannot create the account folder: %v", err)
 		}
 	}
-	cmd := exec.Command(bin, "auth", action)
+	cmd := proc.Shim(exec.Command(bin, "auth", action))
 	cmd.Env = env
 	if home, err := os.UserHomeDir(); err == nil {
 		cmd.Dir = home
@@ -167,10 +169,11 @@ func (r *Runtime) runAuth(ctx context.Context, account core.RuntimeAccount, acti
 	stderr := &tailWriter{max: signInTailBytes}
 	cmd.Stderr = stderr
 	cmd.WaitDelay = authWaitDelay
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.Group(cmd)
 	if err := cmd.Start(); err != nil {
 		return userError("Could not start Claude Code %s: %v", what, err)
 	}
+	proc.Track(cmd) // panda: Windows Job Object; no-op on Unix
 	done := make(chan struct{})
 	var waitErr error
 	go func() {
@@ -201,7 +204,7 @@ func (r *Runtime) runAuth(ctx context.Context, account core.RuntimeAccount, acti
 // KillGrace, and waits for the command.
 func (r *Runtime) stopAuth(cmd *exec.Cmd, done <-chan struct{}) {
 	pid := cmd.Process.Pid
-	if err := syscall.Kill(-pid, syscall.SIGTERM); err != nil {
+	if err := proc.SignalGroup(pid, syscall.SIGTERM); err != nil {
 		_ = cmd.Process.Signal(syscall.SIGTERM)
 	}
 	select {
@@ -209,7 +212,7 @@ func (r *Runtime) stopAuth(cmd *exec.Cmd, done <-chan struct{}) {
 		return
 	case <-time.After(r.opts.KillGrace):
 	}
-	if err := syscall.Kill(-pid, syscall.SIGKILL); err != nil {
+	if err := proc.SignalGroup(pid, syscall.SIGKILL); err != nil {
 		_ = cmd.Process.Kill()
 	}
 	select {

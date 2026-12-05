@@ -1,6 +1,8 @@
 package toolbox
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"archive/tar"
 	"archive/zip"
 	"compress/gzip"
@@ -206,7 +208,7 @@ func (jm *jobManager) uninstall(ctx context.Context, m Manifest, log io.Writer) 
 // package directories in the environment and bin/ first on PATH (REQ-TB-003).
 func (jm *jobManager) runShell(ctx context.Context, m Manifest, command string, log io.Writer) error {
 	_, _ = fmt.Fprintf(log, "$ %s\n", command)
-	cmd := exec.CommandContext(ctx, "bash", "-c", command)
+	cmd := proc.Shell(exec.CommandContext(ctx, "bash", "-c", command))
 	cmd.Dir = jm.store.Dir(m.ID)
 	cmd.Env = shellEnv(jm.store, m)
 	cmd.Stdout = log

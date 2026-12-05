@@ -1,6 +1,8 @@
 package claudecode
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"bufio"
 	"bytes"
 	"context"
@@ -225,10 +227,10 @@ type activeTurn struct {
 // startProcess starts the binary and its stdout and stderr readers. onExit runs
 // after the process exited and its output was read.
 func startProcess(bin string, args, env []string, dir, sessionID, key, apiKey string, onExit func(*process)) (*process, error) {
-	cmd := exec.Command(bin, args...)
+	cmd := proc.Shim(exec.Command(bin, args...))
 	cmd.Dir = dir
 	cmd.Env = env
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.Group(cmd)
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return nil, err
@@ -244,6 +246,7 @@ func startProcess(bin string, args, env []string, dir, sessionID, key, apiKey st
 	if err := cmd.Start(); err != nil {
 		return nil, fmt.Errorf("start Claude Code: %w", err)
 	}
+	proc.Track(cmd) // panda: Windows Job Object; no-op on Unix
 	p := &process{
 		sessionID: sessionID, key: key, cmd: cmd, stdin: stdin, apiKey: apiKey,
 		stderr: newTailBuffer(8), done: make(chan struct{}),
@@ -396,7 +399,7 @@ func (p *process) signal(sig syscall.Signal) {
 	if p.cmd.Process == nil || p.exited() {
 		return
 	}
-	if err := syscall.Kill(-p.cmd.Process.Pid, sig); err != nil {
+	if err := proc.SignalGroup(p.cmd.Process.Pid, sig); err != nil {
 		_ = p.cmd.Process.Signal(sig)
 	}
 }

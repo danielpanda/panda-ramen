@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -58,6 +59,12 @@ func TestLayer1Blocks(t *testing.T) {
 		{"git push lease", "bash", bash("git push --force-with-lease")},
 		{"git push +refspec", "bash", bash("git push origin +main")},
 		{"git -C push -f", "bash", bash("git -C sub push -f")},
+		// POSIX absolute paths, as Git Bash reads them on Windows too (upstream
+		// hardline uses filepath.IsAbs, which misses them on Windows).
+		{"rm absolute file", "bash", bash("rm /etc/hosts")},
+		{"write system file", "bash", bash("cp x /etc/passwd")},
+		{"git bash drive path", "bash", bash("touch /c/Windows/System32/x")},
+		{"git bash drive secret", "bash", bash("cat /c/Users/me/.ssh/id_rsa")},
 		{"git reset --hard", "bash", bash("git reset --hard HEAD~1")},
 		{"git clean -fdx", "bash", bash("git clean -fdx")},
 		{"mkfs", "bash", bash("mkfs.ext4 /dev/sdb1")},
@@ -290,6 +297,9 @@ func TestCursorBin(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			dir := t.TempDir()
 			for _, name := range c.onPath {
+				if runtime.GOOS == "windows" {
+					name += ".exe" // LookPath needs a PATHEXT extension
+				}
 				if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\n"), 0o755); err != nil {
 					t.Fatal(err)
 				}

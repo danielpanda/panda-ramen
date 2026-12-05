@@ -1,6 +1,8 @@
 package antigravity
 
 import (
+	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+
 	"context"
 	"fmt"
 	"io"
@@ -173,7 +175,7 @@ func startProcess(bin string, args, env []string, dir, sessionID, key string, on
 	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
 	cmd.Env = env
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.Group(cmd)
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return nil, err
@@ -232,7 +234,7 @@ func (p *process) signal(sig syscall.Signal) {
 	if p.cmd.Process == nil || p.exited() {
 		return
 	}
-	if err := syscall.Kill(-p.cmd.Process.Pid, sig); err != nil {
+	if err := proc.SignalGroup(p.cmd.Process.Pid, sig); err != nil {
 		_ = p.cmd.Process.Signal(sig)
 	}
 }
