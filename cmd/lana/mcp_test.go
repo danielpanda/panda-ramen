@@ -112,7 +112,7 @@ func TestMCPToolsUnknownServer(t *testing.T) {
 func TestMCPUsage(t *testing.T) {
 	initHome(t)
 	stderr, code := captureStderr(t, func() int { return cmdMCP([]string{"tools"}) })
-	if code != 2 || !strings.Contains(stderr, "use lana mcp tools <server>") {
+	if code != 2 || !strings.Contains(stderr, "use panda mcp tools <server>") {
 		t.Fatalf("exit = %d, stderr = %q", code, stderr)
 	}
 }

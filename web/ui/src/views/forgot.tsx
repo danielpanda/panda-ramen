@@ -94,7 +94,7 @@ export function ForgotPage({ onLoggedIn }: ForgotPageProps) {
     try {
       await resetRestart();
       setMode("restart");
-      announce("Restart requested. Start lana again to set a new password.");
+      announce("Restart requested. Start panda again to set a new password.");
     } catch (failure) {
       const message = errorMessage(failure);
       setError(message);
@@ -145,9 +145,9 @@ export function ForgotPage({ onLoggedIn }: ForgotPageProps) {
   if (mode === "restart") {
     return (
       <SetupShell step="unlock" variant="door">
-        <h1>Restart lana</h1>
+        <h1>Restart panda</h1>
         <p className="sub">
-          Close lana and start it again. A browser window opens where you can set
+          Close panda and start it again. A browser window opens where you can set
           a new password.
         </p>
         <p className="auth-foot">
@@ -246,8 +246,8 @@ export function ForgotPage({ onLoggedIn }: ForgotPageProps) {
         ) : null}
         <li>
           <div className="grow">
-            <h2>Restart lana to get a sign-in link</h2>
-            <p>Close lana and start it again to get a sign-in link.</p>
+            <h2>Restart panda to get a sign-in link</h2>
+            <p>Close panda and start it again to get a sign-in link.</p>
           </div>
           <Button variant="secondary" disabled={busy} onClick={useRestart}>
             Use restart

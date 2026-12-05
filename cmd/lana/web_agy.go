@@ -21,7 +21,7 @@ var (
 )
 
 // errAntigravityUnavailable answers an Antigravity call without a runtime.
-var errAntigravityUnavailable = errors.New("the lana runtime is not available")
+var errAntigravityUnavailable = errors.New("the panda runtime is not available")
 
 func agySignInJSON(state lana.AntigravitySignIn) web.AntigravitySignInStatus {
 	out := web.AntigravitySignInStatus{State: state.State, Error: state.Error}

@@ -97,7 +97,7 @@ func TestWebServerAssets(t *testing.T) {
 	}
 	defer func() { _ = resp.Body.Close() }()
 	body := readBody(t, resp)
-	if !strings.Contains(body, "<title>lana</title>") {
+	if !strings.Contains(body, "<title>panda</title>") {
 		t.Fatalf("index does not contain the title:\n%s", body)
 	}
 	refs := indexAssetRefs([]byte(body))

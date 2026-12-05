@@ -28,7 +28,7 @@ func cmdChat(args []string) int {
 		return 2
 	}
 	if !isTTY(os.Stdin) || !isTTY(os.Stdout) {
-		fmt.Fprintln(os.Stderr, "error: lana chat needs a terminal; use 'lana run' for non-interactive use")
+		fmt.Fprintln(os.Stderr, "error: panda chat needs a terminal; use 'panda run' for non-interactive use")
 		return 2
 	}
 	home, err := homeDir()

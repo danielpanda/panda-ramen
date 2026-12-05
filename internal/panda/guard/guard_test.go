@@ -31,6 +31,7 @@ func file(p string) json.RawMessage {
 
 func TestLayer1Blocks(t *testing.T) {
 	t.Setenv("LANA_HOME", "")
+	t.Setenv("PANDA_HOME", "")
 	f := &Funnel{}
 	cases := []struct {
 		name  string
@@ -92,6 +93,8 @@ func TestLayer1Blocks(t *testing.T) {
 		{"grep tool outside", "grep", file("/home/u")},
 		{"lana config outside spill", "read_file", file("/home/u/.lana/config.toml")},
 		{"spill traversal", "read_file", file("/home/u/.lana/spill/../secrets.txt")},
+		{"panda config outside spill", "read_file", file("/home/u/.panda/config.toml")},
+		{"panda spill traversal", "read_file", file("/home/u/.panda/spill/../secrets.env")},
 		{"rg -u", "bash", bash("rg -u API_KEY")},
 		{"rg -uu", "bash", bash("rg -uuu API_KEY")},
 		{"rg cluster with u", "bash", bash("rg -nu API_KEY")},
@@ -115,6 +118,7 @@ func TestLayer1Blocks(t *testing.T) {
 
 func TestLayer1Passes(t *testing.T) {
 	t.Setenv("LANA_HOME", "")
+	t.Setenv("PANDA_HOME", "")
 	f := &Funnel{}
 	cases := []struct {
 		tool  string
@@ -140,6 +144,8 @@ func TestLayer1Passes(t *testing.T) {
 		{"write_file", file("docs/env.md")},
 		{"read_file", file("/home/u/.lana/spill/s1/bash-c1.txt")},
 		{"bash", bash("grep -n error /home/u/.lana/spill/s1/bash-c1.txt")},
+		{"read_file", file("/home/u/.panda/spill/s1/bash-c1.txt")},
+		{"bash", bash("grep -n error /home/u/.panda/spill/s1/bash-c1.txt")},
 		{"bash", bash("rg -t rust KEY")},     // -t takes a value: "rust" holds no -u
 		{"bash", bash("rg -eu KEY")},         // -e takes "u" as the pattern
 		{"bash", bash("rg KEY -- --hidden")}, // after --, a path
@@ -357,6 +363,7 @@ func TestCursorBin(t *testing.T) {
 
 func TestConfine(t *testing.T) {
 	t.Setenv("LANA_HOME", "")
+	t.Setenv("PANDA_HOME", "")
 	for p, blocked := range map[string]bool{
 		"internal/a.go": false, "/work/repo/go.mod": false, "/home/u/.lana/spill/x.txt": false,
 		".env": true, "../other/a.go": true, "/etc/passwd": true, "keys/server.pem": true,

@@ -1719,7 +1719,7 @@ func (m *Model) banner() []string {
 		inner = 24
 	}
 	rows := []string{
-		styleBold.Render("lana") + styleMuted.Render(" "+m.version) + "  ·  " + m.agent,
+		styleBold.Render("panda") + styleMuted.Render(" "+m.version) + "  ·  " + m.agent,
 		"embedded · " + m.policy + " · " + m.model,
 		styleMuted.Render(shortCwd(m.cwd)),
 	}

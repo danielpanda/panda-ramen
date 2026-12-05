@@ -45,9 +45,9 @@ describe("macOS app shell (spec 52)", () => {
     renderSidebar(false);
     /* Logo, wordmark, host line, and the collapse toggle in one header row. */
     const top = document.querySelector(".side-top");
-    const logo = screen.getByRole("link", { name: "Lana home" });
+    const logo = screen.getByRole("link", { name: "Panda home" });
     expect(logo.closest(".side-top")).toBe(top);
-    expect(logo.querySelector(".lana-word")?.textContent).toBe("LΛNΛ");
+    expect(logo.querySelector(".lana-word")?.textContent).toBe("PΛNDΛ");
     expect(logo.querySelector(".ws-sub")?.textContent).toBe("127.0.0.1");
     const toggle = screen.getByRole("button", { name: "Collapse sidebar" });
     expect(toggle.closest(".side-top")).toBe(top);
@@ -66,7 +66,7 @@ describe("macOS app shell (spec 52)", () => {
     expect(row?.hasAttribute("data-drag-region")).toBe(true);
     expect(toggle.closest(".side-top")).toBeNull();
     /* The brand stays, below the row. */
-    expect(screen.getByRole("link", { name: "Lana home" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Panda home" })).toBeTruthy();
   });
 
   it("keeps an empty lights row on the collapsed rail", () => {

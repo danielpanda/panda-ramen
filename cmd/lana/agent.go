@@ -21,7 +21,7 @@ import (
 
 func cmdAgent(args []string) int {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "error: use lana agent new|list|edit|show")
+		fmt.Fprintln(os.Stderr, "error: use panda agent new|list|edit|show")
 		return 2
 	}
 	switch args[0] {
@@ -66,7 +66,7 @@ func agentNew(args []string, interactive bool) int {
 		return 2
 	}
 	if len(positional) != 1 {
-		fmt.Fprintln(os.Stderr, "error: use lana agent new <name> [--template assistant|worker|coder] [--model provider:model] [--yes]")
+		fmt.Fprintln(os.Stderr, "error: use panda agent new <name> [--template assistant|worker|coder] [--model provider:model] [--yes]")
 		return 2
 	}
 	name := positional[0]
@@ -75,7 +75,7 @@ func agentNew(args []string, interactive bool) int {
 		return 2
 	}
 	if !*yes && !interactive {
-		fmt.Fprintln(os.Stderr, "error: lana agent new needs a terminal; use --yes for default values")
+		fmt.Fprintln(os.Stderr, "error: panda agent new needs a terminal; use --yes for default values")
 		return 2
 	}
 	home, err := homeDir()
@@ -131,7 +131,7 @@ func agentNew(args []string, interactive bool) int {
 			fmt.Fprintf(os.Stderr, "error: invalid permission %q (choices: ask, trust, never)\n", permission)
 			return 2
 		}
-		makeDefault = yesNo(ask("Use "+name+" as the default agent for lana chat? [y/N]", "n"))
+		makeDefault = yesNo(ask("Use "+name+" as the default agent for panda chat? [y/N]", "n"))
 		startChat = yesNo(ask("Start chat with "+name+" now? [Y/n]", "y"))
 	}
 
@@ -147,7 +147,7 @@ func agentNew(args []string, interactive bool) int {
 		_ = os.RemoveAll(paths.Dir)
 		return fail(err, 1)
 	}
-	fmt.Printf("created agent %s\n  home:   %s\n  model:  %s\n  tools:  %s\nnext: lana chat --agent %s\n",
+	fmt.Printf("created agent %s\n  home:   %s\n  model:  %s\n  tools:  %s\nnext: panda chat --agent %s\n",
 		name, paths.Dir, llmcall.Display(providerName, modelName), strings.Join(tpl.Tools, ", "), name)
 	if startChat {
 		return cmdChat([]string{"--agent", name})
@@ -402,7 +402,7 @@ func lookupAgent(cfg core.Config, name string) (core.AgentConfig, bool) {
 
 func agentEdit(args []string) int {
 	if len(args) < 1 || len(args) > 2 {
-		fmt.Fprintln(os.Stderr, "error: use lana agent edit <name> [persona|user|memory]")
+		fmt.Fprintln(os.Stderr, "error: use panda agent edit <name> [persona|user|memory]")
 		return 2
 	}
 	home, cfg, code := loadConfigForAgent()
@@ -462,7 +462,7 @@ func agentShow(args []string) int {
 		return 2
 	}
 	if len(positional) != 1 {
-		fmt.Fprintln(os.Stderr, "error: use lana agent show <name> [--prompt]")
+		fmt.Fprintln(os.Stderr, "error: use panda agent show <name> [--prompt]")
 		return 2
 	}
 	home, cfg, code := loadConfigForAgent()

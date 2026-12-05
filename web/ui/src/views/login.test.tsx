@@ -77,7 +77,7 @@ describe("login page", () => {
     ).toBeTruthy();
     expect(
       screen.getByText(
-        "lana opened a sign-in link in a new browser tab when it started. Switch to that tab, or restart lana to open a new one."
+        "panda opened a sign-in link in a new browser tab when it started. Switch to that tab, or restart panda to open a new one."
       )
     ).toBeTruthy();
     expect(screen.queryByLabelText("Password")).toBeNull();

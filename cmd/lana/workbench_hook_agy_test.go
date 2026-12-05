@@ -54,7 +54,7 @@ func TestAgySessionStartInPane(t *testing.T) {
 		t.Fatalf("text = %q", text)
 	}
 	// The exact wire shape agy reads.
-	if !strings.HasPrefix(out.String(), `{"injectSteps":[{"systemMessage":{"systemMessage":"You are running inside a Lana Workbench pane`) {
+	if !strings.HasPrefix(out.String(), `{"injectSteps":[{"systemMessage":{"systemMessage":"You are running inside a panda Workbench pane`) {
 		t.Fatalf("stdout = %s", out.String())
 	}
 }

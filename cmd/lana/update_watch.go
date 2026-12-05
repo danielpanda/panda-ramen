@@ -122,7 +122,7 @@ func cmdUpdateWatch(args []string) int {
 		return 2
 	}
 	if *home == "" || *pid <= 0 {
-		fmt.Fprintln(os.Stderr, "error: use lana update-watch --home <dir> --pid <pid> -- <daemon args...>")
+		fmt.Fprintln(os.Stderr, "error: use panda update-watch --home <dir> --pid <pid> -- <daemon args...>")
 		return 2
 	}
 	if os.Getenv(updateWatchChildEnv) == "" {

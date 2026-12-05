@@ -80,5 +80,5 @@ func (t *telegramResetSender) sendOwners(ctx context.Context, text string) (int,
 
 // telegramResetMessage is the plain-text reset message of REQ-WLG-004.
 func telegramResetMessage(code string) string {
-	return "🔐 Your lana reset code: " + code + ". It expires in 10 minutes. If you did not ask for it, ignore this message."
+	return "🔐 Your panda reset code: " + code + ". It expires in 10 minutes. If you did not ask for it, ignore this message."
 }

@@ -63,7 +63,7 @@ func outside(w, workspace, home string) bool {
 		return false
 	}
 	p = path.Clean(p)
-	return !devPaths[p] && !within(workspace, p) && !within(spillDir(home), p)
+	return !devPaths[p] && !within(workspace, p) && !inSpill(home, p)
 }
 
 // Confine is the path jail: it returns why a file path may not be used from
@@ -87,17 +87,20 @@ func toolPathOutside(p, workspace, home string) bool {
 		p = workspace + "/" + p
 	}
 	p = path.Clean(filepath.ToSlash(p))
-	return !within(workspace, p) && !within(spillDir(home), p)
+	return !within(workspace, p) && !inSpill(home, p)
 }
 
-// spillDir is where lana saves large tool outputs (agent/toolrunner.go); the
-// model is told to read them back from there.
-func spillDir(home string) string {
-	h := os.Getenv("LANA_HOME")
-	if h == "" {
-		h = home + "/.lana"
+// inSpill reports whether p is under a spill folder, where lana saves large
+// tool outputs (agent/toolrunner.go) and tells the model to read them back:
+// $PANDA_HOME/spill, $LANA_HOME/spill, ~/.panda/spill or the legacy
+// ~/.lana/spill.
+func inSpill(home, p string) bool {
+	for _, h := range []string{os.Getenv("PANDA_HOME"), os.Getenv("LANA_HOME"), home + "/.panda", home + "/.lana"} {
+		if h != "" && within(slashRoot(h)+"/spill", p) {
+			return true
+		}
 	}
-	return slashRoot(h) + "/spill"
+	return false
 }
 
 func within(workspace, p string) bool {

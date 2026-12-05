@@ -55,7 +55,7 @@ var (
 // reports the worktree of the file an edit tool wrote. Both always print a
 // JSON object agy accepts and exit 0.
 func cmdWorkbenchHook(args []string) int {
-	const usage = "error: use lana workbench hook session-start|pre-edit, or session-start|post-edit --agent agy"
+	const usage = "error: use panda workbench hook session-start|pre-edit, or session-start|post-edit --agent agy"
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, usage)
 		return 2
@@ -121,12 +121,12 @@ func workbenchSessionStart(in io.Reader, out io.Writer) int {
 // workbenchHookText is the context the SessionStart hook adds inside a pane
 // (REQ-WA-011).
 func workbenchHookText(id, root string) string {
-	return "You are running inside a Lana Workbench pane (session " + id + "). The Workbench\n" +
+	return "You are running inside a panda Workbench pane (session " + id + "). The Workbench\n" +
 		"shows the files and git changes of the worktree you work in. Your edits in\n" +
 		"other worktrees of this repo are reported automatically. To show a worktree\n" +
-		"you only read (no edits), run `lana workbench use <worktree path>`; to go back\n" +
-		"to " + root + ", run `lana workbench use .`. To create a new worktree, run\n" +
-		"`lana workbench use --new <branch>`; it creates it in the repo's worktree\n" +
+		"you only read (no edits), run `panda workbench use <worktree path>`; to go back\n" +
+		"to " + root + ", run `panda workbench use .`. To create a new worktree, run\n" +
+		"`panda workbench use --new <branch>`; it creates it in the repo's worktree\n" +
 		"folder and reports it. Subagents do not need to report.\n"
 }
 

@@ -1,12 +1,12 @@
-# panda-harness default profile. Copy to $LANA_HOME/config.toml (default ~/.lana/config.toml),
-# then put GLM_API_KEY in $LANA_HOME/secrets.env or in your shell.
+# panda-harness default profile. Copy to $PANDA_HOME/config.toml (default ~/.panda/config.toml),
+# then put GLM_API_KEY in $PANDA_HOME/secrets.env or in your shell.
 #
 # Roles:
 #   default  Brain: Claude Code (your own `claude` login) running Opus 5.5 at high effort. Its
-#            own tool calls go through lana's approvals; lana's tools reach it over the loopback
+#            own tool calls go through panda's approvals; panda's tools reach it over the loopback
 #            MCP host. It delegates with the `task` tool to the agents in `subagents`.
 #   glm      Tool-calling executor: GLM Coding Plan through the router's openai_compat provider.
-#            Every tool call runs through lana's native tools, so the panda permission funnel
+#            Every tool call runs through panda's native tools, so the panda permission funnel
 #            (internal/panda/guard) sees all of them.
 #   grok     Read-only reasoning and review: Grok 4.7 through the Cursor CLI (`agent -p --mode
 #            ask`). No tools; it answers from the prompt only.
@@ -20,7 +20,7 @@ api_key_env = "GLM_API_KEY"
 
 # Cursor CLI, one read-only run per call (internal/panda/cursorcli). The binary is
 # $PANDA_CURSOR_BIN, else `agent`, else `cursor-agent`. Log in once with `agent login`
-# (or set CURSOR_API_KEY and allow it with PANDA_ENV_ALLOW=CURSOR_API_KEY).
+# (or set CURSOR_API_KEY: envguard already forwards CURSOR_* variables to child CLIs).
 [providers.cursor]
 kind = "cursor_cli"
 timeout = "5m"

@@ -13,7 +13,7 @@ import (
 	"github.com/ridhomujizat/lana-harness/internal/llmcall"
 )
 
-const claudeUsage = "error: use lana claude mcp-sync --account <name>"
+const claudeUsage = "error: use panda claude mcp-sync --account <name>"
 
 // cmdClaude runs `lana claude ...`.
 func cmdClaude(args []string) int {
@@ -53,13 +53,13 @@ func cmdClaudeMCPSync(args []string, home string, stdout, stderr io.Writer) int 
 	}
 	dir, reason := claudeAccountDir(lanaHome, *account)
 	if reason != "" {
-		_, _ = fmt.Fprintln(stderr, "lana claude mcp-sync: "+reason)
+		_, _ = fmt.Fprintln(stderr, "panda claude mcp-sync: "+reason)
 		return 0
 	}
 	wrote, err := claudemcp.Mirror(home, dir)
 	switch {
 	case err != nil:
-		_, _ = fmt.Fprintln(stderr, "lana claude mcp-sync: "+err.Error()+"; account left as it was")
+		_, _ = fmt.Fprintln(stderr, "panda claude mcp-sync: "+err.Error()+"; account left as it was")
 	case wrote:
 		_, _ = fmt.Fprintf(stdout, "MCP servers of the built-in account mirrored into %s\n", *account)
 	default:

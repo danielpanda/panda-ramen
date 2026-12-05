@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Lana",
-  "short_name": "Lana",
-  "description": "Your Lana agents, chats and Workbench from your phone.",
+  "name": "Panda",
+  "short_name": "Panda",
+  "description": "Your Panda agents, chats and Workbench from your phone.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

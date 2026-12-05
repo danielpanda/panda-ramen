@@ -37,7 +37,7 @@ func TestResolveAgent(t *testing.T) {
 		t.Fatalf("default: %q %v", got, err)
 	}
 	empty := core.Config{}
-	if _, err := resolveAgent(empty, ""); err == nil || !strings.Contains(err.Error(), "lana init") {
+	if _, err := resolveAgent(empty, ""); err == nil || !strings.Contains(err.Error(), "panda init") {
 		t.Fatalf("empty: %v", err)
 	}
 	many := core.Config{Agents: map[string]core.AgentConfig{"a": {}, "b": {}}}

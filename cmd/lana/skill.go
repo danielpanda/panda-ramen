@@ -13,7 +13,7 @@ import (
 
 func cmdSkill(args []string) int {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "error: use lana skill list|new <name>|show <name> [--agent <name>]")
+		fmt.Fprintln(os.Stderr, "error: use panda skill list|new <name>|show <name> [--agent <name>]")
 		return 2
 	}
 	switch args[0] {
@@ -69,7 +69,7 @@ func printInvalidSkills(invalid []agenthome.InvalidSkill, scope string) int {
 // skillNew creates a global skill with placeholder frontmatter and body.
 func skillNew(args []string) int {
 	if len(args) != 1 {
-		fmt.Fprintln(os.Stderr, "error: use lana skill new <name>")
+		fmt.Fprintln(os.Stderr, "error: use panda skill new <name>")
 		return 2
 	}
 	name := args[0]
@@ -107,7 +107,7 @@ func skillShow(args []string) int {
 		return 2
 	}
 	if len(positional) != 1 {
-		fmt.Fprintln(os.Stderr, "error: use lana skill show <name> [--agent <name>]")
+		fmt.Fprintln(os.Stderr, "error: use panda skill show <name> [--agent <name>]")
 		return 2
 	}
 	name := positional[0]

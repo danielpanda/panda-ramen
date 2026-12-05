@@ -16,7 +16,7 @@ import (
 
 func cmdMCP(args []string) int {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "error: use lana mcp list|tools <server>")
+		fmt.Fprintln(os.Stderr, "error: use panda mcp list|tools <server>")
 		return 2
 	}
 	switch args[0] {
@@ -70,7 +70,7 @@ func mcpList() int {
 // mcpTools connects one server, lists its tools, and closes it again.
 func mcpTools(args []string) int {
 	if len(args) != 1 {
-		fmt.Fprintln(os.Stderr, "error: use lana mcp tools <server>")
+		fmt.Fprintln(os.Stderr, "error: use panda mcp tools <server>")
 		return 2
 	}
 	name := args[0]

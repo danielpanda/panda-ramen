@@ -48,7 +48,7 @@ func TestAgentNewYes(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit = %d", code)
 	}
-	if !strings.Contains(out, "next: lana chat --agent helper") {
+	if !strings.Contains(out, "next: panda chat --agent helper") {
 		t.Fatalf("stdout = %q", out)
 	}
 	persona, err := os.ReadFile(filepath.Join(home, "agents", "helper", "AGENT.md"))

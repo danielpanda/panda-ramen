@@ -164,7 +164,7 @@ func TestWebResetLoginDaemonError(t *testing.T) {
 // subcommand.
 func TestWebSubcommandUsage(t *testing.T) {
 	stderr, code := captureStderr(t, func() int { return cmdWeb(nil) })
-	if code != 2 || !strings.Contains(stderr, "use lana web reset-login") {
+	if code != 2 || !strings.Contains(stderr, "use panda web reset-login") {
 		t.Fatalf("no subcommand: exit = %d, stderr = %q", code, stderr)
 	}
 	if code := cmdWeb([]string{"bogus"}); code != 2 {

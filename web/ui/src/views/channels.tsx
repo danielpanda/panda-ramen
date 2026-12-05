@@ -1614,7 +1614,7 @@ export function TelegramPage() {
                 {restartFallback ? (
                   <div className="alert warn">
                     <Ic name="triangle-alert" size={15} />
-                    <span className="grow">Restart lana to finish</span>
+                    <span className="grow">Restart panda to finish</span>
                     <Button
                       size="sm"
                       variant="secondary"

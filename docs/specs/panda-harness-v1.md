@@ -1,8 +1,8 @@
 # panda-harness v1: surgical fork of lana-harness
 
 Status: Phase 1 implemented and hardened. The custom ticket/worktree/brief executor loop (`lana panda`) was
-removed: panda uses lana's native workflow as-is. Phase 2 (router setup) and Phase 3 (native Windows 11 port)
-implemented.
+removed: panda uses lana's native workflow as-is. Phase 2 (router setup), Phase 3 (native Windows 11 port) and
+Phase 4 (panda brand: logo, `~/.panda` home, CLI/TUI/web rebrand, self-update off) implemented.
 
 ## Goal
 
@@ -62,7 +62,27 @@ Phase 3 (native Windows) hooks. Each replaces an inline Unix syscall with the `i
 | tests: `tools/bash_test.go`, `internal/jobs/jobs_test.go`, `runtime/claudecode/auth_test.go`, `lana_router_runtime_test.go` | `syscall.Kill(pid, …)` → `proc.Signal(pid, …)` (the same call on Unix) so they compile on Windows |
 | tests: `cmd/lana/update_watch_test.go` | `//go:build unix` (it checks descriptor leaks with `unix.Dup2`) |
 
+Phase 4 (brand) hooks:
+
+| Upstream file | Change |
+|---|---|
+| `cmd/lana/main.go` | `home.Apply()` first in `main()` (prints the legacy-home notice); `selfUpdateOff = brand.SelfUpdateOff`; `help()` prints `brand.Logo` and `panda …` usage (workbench marked `Unix only` on Windows); `versionString` → `brand.VersionLine` (`panda <v> (base lana <upstream>[, commit, date])`); `config path` prints `PANDA_HOME` |
+| `cmd/lana/update.go` | `var selfUpdateOff`; when set, `supported()` is false, `canApply()` returns it, and the status `ManualCommand` is `brand.UpdateCommand` |
+| `cmd/lana/update_boot.go` | `cmdUpdate` prints `selfUpdateOff` and exits 1 when set |
+| `cmd/lana/daemon.go` | `isDefaultLanaHome` also accepts `~/.panda`; `lanaBinaryPath` falls back to `panda` |
+| `cmd/lana/*.go` (agent, chat, claude, daemon, main, mcp, setup, skill, update, update_boot, update_watch, web_agy, web_claude_signin, web_cli, web_reset, workbench*) | user-facing `lana <cmd>` usage, error and status strings say `panda`; matching test expectations updated |
+| `channels/cli/tui/logo.go`, `model.go` | `Logo()` is `brand.Mark` (color unless `NO_COLOR`), `logoWidth`/`logoWord` from `brand`; the chat banner says `panda` |
+| `web/ui` (`index.html`, `public/manifest.json`, `Sidebar.tsx`, `login.tsx`, `forgot.tsx`, `welcome.tsx`, `channels.tsx` + tests) and rebuilt `web/dist` | title, PWA name, sidebar wordmark `PΛNDΛ`, sign-in and restart texts say panda; `web/{server,remote}_test.go` and `cmd/lana/web_test.go` expect `<title>panda</title>` |
+
+Kept as `lana` on purpose: the Go module path, `cmd/lana`, the root `lana` package, the MCP server name
+`runtime/mcphost.ServerName` (tools appear as `mcp__lana__*`: upstream tests assert it, `claude mcp-sync` has
+written it into existing Claude Code accounts, and owners' permission rules name it), internal env names
+(`LANA_LOG`, `LANA_SHARE_HISTORY`, `LANA_WORKBENCH_*`, `LANA_RESTART_LOCK_FD`, ...), data file names (`lana.db`,
+`logs/lana.log`), and strings returned by deeper upstream packages (`internal/*`, `runtime/*`, `agent/*`, the rest
+of `web/ui`).
+
 New file in an upstream package: `tools/permission/panda_funnel_test.go`, the wiring test.
+`cmd/lana/panda_brand_test.go` checks the help text, `--version` and the self-update block.
 
 New package in the upstream tree: `providers/cursorcli` (about 30 lines), which adapts
 `internal/panda/cursorcli.Provider` to `router.Adapter` and registers kind `cursor_cli`. It exists because the
@@ -95,6 +115,12 @@ internal/panda/
               winpaths.go: the OS-free Git Bash lookup and shim parser, tested on every OS
   osfile/     Lock, TryLock, Unlock (flock / LockFileEx on one byte far past the data), CheckFD, SetCloseOnExec,
               NoFileLimit
+  brand/      Name, Word (P Λ N D Λ), Tagline, Version, VersionLine, SelfUpdateOff/UpdateCommand; Mark/Logo:
+              an 18×12 pixel panda head drawn as 6 lines of ANSI 256 half-blocks (each line ends in a reset), or
+              a plain silhouette for NO_COLOR / non-terminal output (UseColor)
+  home/       Resolve/Apply: $PANDA_HOME, else $LANA_HOME, else ~/.panda; a legacy ~/.lana is used (with a
+              one-line notice) while ~/.panda does not exist. Apply exports the result as LANA_HOME and
+              PANDA_HOME, so every upstream package and child process uses it
 configs/panda.example.toml   default profile (Opus 5.5 High brain, GLM executor, Grok reviewer, ask policy,
                              max_tokens floor, Antigravity disabled)
 ```
@@ -116,8 +142,9 @@ The funnel runs inside `Engine.Handle`, in this order:
      `*.pem`, `*.key`, or anything under `.ssh`, `.aws`, or `.gnupg`. Globs like `.e?v` are matched against those
      names.
    - Any path that leaves the workspace: absolute paths, `~`, `$HOME`, or `..` segments. `/dev/null`,
-     `/dev/stdout`, `/dev/stderr` and `/dev/stdin` are allowed. So is `$LANA_HOME/spill` (default
-     `~/.lana/spill`): lana saves large tool outputs there and tells the model to read them back.
+     `/dev/stdout`, `/dev/stderr` and `/dev/stdin` are allowed. So are `$PANDA_HOME/spill`,
+     `$LANA_HOME/spill`, `~/.panda/spill` and the legacy `~/.lana/spill`: lana saves large tool outputs there
+     and tells the model to read them back.
    - Obfuscated or chained forms are analyzed too: `&&`, `;`, `|`, quotes and backslashes, environment
      assignments, wrappers (`sudo`, `env`, `xargs`, `find -exec`, …), nested `bash -c` / `eval` (up to 3 deep),
      and a regex fallback for `$(...)` and backticks.
@@ -192,8 +219,9 @@ Known limits:
   harmless. Memory capture (`agent/memcapture`) is a background GLM pass that starts when the turn ends. `run`
   exits as soon as the answer prints, which cancels that pass. Only that turn's memory capture is lost. The
   answer and the session are already saved, and the daemon and TUI do not exit early.
-- Windows: `panda update` (self-update) and the update watchdog are not supported: they download upstream lana
-  releases and replace a running executable. The Workbench terminal is off.
+- Self-update is off on every OS: lana's updater installs upstream lana releases over the running binary.
+  `panda update` and the dashboard's update card print `brand.SelfUpdateOff` (merge `upstream/development`,
+  rebuild) instead. On Windows the Workbench terminal is off too.
 
 ## Acceptance criteria
 
@@ -282,6 +310,16 @@ Acceptance:
 - AC-P3-4: `TestParseShim` / `TestCursorShim` (every OS) and `TestLiveCursorShim` (`PANDA_LIVE=1`, Windows with
   the Cursor CLI installed) resolve the shims.
 - AC-P3-5: the full Linux suite `go test ./...` still passes.
+
+### Phase 4: brand (done)
+
+- AC-P4-1: `internal/panda/brand` tests: the color logo is 6 lines of half-blocks in the 240/255/250/233
+  palette, each ending in `\x1b[0m`, with `P Λ N D Λ` on line 3 and the tagline on line 4; the `NO_COLOR` logo has
+  no escape codes.
+- AC-P4-2: `cmd/lana` `TestPandaHelp`, `TestPandaVersion`, `TestPandaSelfUpdateOff`: help and `--version` say
+  `panda` and name no `lana <command>`; `panda update` exits 1 and the updater is unsupported.
+- AC-P4-3: `internal/panda/home` tests: `PANDA_HOME` > `LANA_HOME` > `~/.panda`, legacy `~/.lana` with a notice.
+- AC-P4-4: guard layer 1 allows `~/.panda/spill` and `~/.lana/spill` and still blocks `~/.panda/config.toml`.
 
 ### Later hardening
 

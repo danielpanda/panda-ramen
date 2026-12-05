@@ -11,7 +11,7 @@ import (
 // TestTelegramResetMessage checks the exact reset text of REQ-WLG-004.
 func TestTelegramResetMessage(t *testing.T) {
 	got := telegramResetMessage("123456")
-	want := "🔐 Your lana reset code: 123456. It expires in 10 minutes. If you did not ask for it, ignore this message."
+	want := "🔐 Your panda reset code: 123456. It expires in 10 minutes. If you did not ask for it, ignore this message."
 	if got != want {
 		t.Fatalf("message = %q, want %q", got, want)
 	}

@@ -79,7 +79,7 @@ func TestDaemonWebStart(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := readHTTPBody(t, resp)
-	if resp.StatusCode != http.StatusOK || !strings.Contains(body, "<title>lana</title>") {
+	if resp.StatusCode != http.StatusOK || !strings.Contains(body, "<title>panda</title>") {
 		t.Fatalf("GET / status = %d, body = %q", resp.StatusCode, body)
 	}
 	if got := resp.Header.Get("Content-Security-Policy"); !strings.Contains(got, "default-src 'self'") {

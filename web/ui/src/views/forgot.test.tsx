@@ -33,7 +33,7 @@ describe("forgot page", () => {
     expect(await screen.findByText("Reset your password")).toBeTruthy();
     expect(screen.queryByText("Send a code to Telegram")).toBeNull();
     expect(
-      screen.getByText("Restart lana to get a sign-in link")
+      screen.getByText("Restart panda to get a sign-in link")
     ).toBeTruthy();
   });
 

@@ -147,8 +147,8 @@ export function LoginPage({ onLoggedIn }: LoginPageProps) {
       <h1>{noPassword ? "Set up your password" : "Log in"}</h1>
       <p className="sub">
         {noPassword
-          ? "lana opened a sign-in link in a new browser tab when it started. Switch to that tab, or restart lana to open a new one."
-          : "Enter the password you made when you set up lana."}
+          ? "panda opened a sign-in link in a new browser tab when it started. Switch to that tab, or restart panda to open a new one."
+          : "Enter the password you made when you set up panda."}
       </p>
 
       {remote ? (
@@ -219,7 +219,7 @@ export function LoginLoading() {
           <span className="auth-mark">
             <LanaMark size={30} />
           </span>
-          <h1>lana</h1>
+          <h1>panda</h1>
           <p className="sub">Checking your browser session.</p>
           <div className="auth-loading" role="status" aria-live="polite">
             <span className="auth-spinner" aria-hidden="true"></span>

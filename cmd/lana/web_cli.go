@@ -28,7 +28,7 @@ const (
 	// webResetTimeout bounds the local control request of REQ-WLG-006.
 	webResetTimeout = 5 * time.Second
 	// webResetNoDaemonMessage is the exact hint printed without a daemon.
-	webResetNoDaemonMessage = "lana is not running. Start it and a browser window will open to set a new password."
+	webResetNoDaemonMessage = "panda is not running. Start it and a browser window will open to set a new password."
 )
 
 // webResetRequest posts to the daemon local control endpoint and returns the
@@ -134,7 +134,7 @@ func postLocalSignInLink(addr, secret string, timeout time.Duration) (string, er
 // cmdWeb dispatches the `lana web` subcommands (REQ-WLG-006).
 func cmdWeb(args []string) int {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "error: use lana web reset-login")
+		fmt.Fprintln(os.Stderr, "error: use panda web reset-login")
 		return 2
 	}
 	switch args[0] {
@@ -150,7 +150,7 @@ func cmdWeb(args []string) int {
 // reset_requested and prints the restart hint.
 func cmdWebResetLogin(args []string) int {
 	if len(args) > 0 {
-		fmt.Fprintln(os.Stderr, "error: use lana web reset-login")
+		fmt.Fprintln(os.Stderr, "error: use panda web reset-login")
 		return 2
 	}
 	home, err := homeDir()

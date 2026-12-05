@@ -221,8 +221,12 @@ func reviveClaims(paths selfupdate.Paths, alive func(int) bool) int {
 
 // cmdUpdate runs `lana update rollback` (API-UPD-010).
 func cmdUpdate(args []string) int {
+	if selfUpdateOff != "" {
+		fmt.Fprintln(os.Stderr, selfUpdateOff)
+		return 1
+	}
 	if len(args) != 1 || args[0] != "rollback" {
-		fmt.Fprintln(os.Stderr, "error: use lana update rollback")
+		fmt.Fprintln(os.Stderr, "error: use panda update rollback")
 		return 2
 	}
 	home, err := homeDir()
@@ -279,7 +283,7 @@ func cmdUpdateProbe(args []string) int {
 		return 2
 	}
 	if *home == "" || fs.NArg() != 0 {
-		fmt.Fprintln(os.Stderr, "error: use lana update-probe --home <dir>")
+		fmt.Fprintln(os.Stderr, "error: use panda update-probe --home <dir>")
 		return 2
 	}
 	return runUpdateProbe(context.Background(), *home, os.Stderr)

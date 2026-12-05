@@ -120,7 +120,7 @@ func (e *workbenchUseError) userText() string {
 func cmdWorkbenchUse(args []string) int {
 	id, ok := workbenchUseInPane()
 	if !ok {
-		fmt.Fprintln(os.Stderr, "not in a Lana Workbench pane")
+		fmt.Fprintln(os.Stderr, "not in a panda Workbench pane")
 		return 2
 	}
 	opts, code := parseWorkbenchUseArgs(args)
@@ -133,7 +133,7 @@ func cmdWorkbenchUse(args []string) int {
 	}
 	stored, ok := workbenchUseSecret(home)
 	if !ok {
-		fmt.Fprintln(os.Stderr, "the Lana daemon is not running")
+		fmt.Fprintln(os.Stderr, "the panda daemon is not running")
 		return 1
 	}
 	cwd, err := os.Getwd()
@@ -216,7 +216,7 @@ func workbenchUseUsage(reason string) int {
 	if reason != "" {
 		fmt.Fprintf(os.Stderr, "error: %s\n", reason)
 	}
-	fmt.Fprintln(os.Stderr, "error: use lana workbench use <path>|.|--clear|--new <branch> [--base <branch>] [--no-fetch]")
+	fmt.Fprintln(os.Stderr, "error: use panda workbench use <path>|.|--clear|--new <branch> [--base <branch>] [--no-fetch]")
 	return 2
 }
 
@@ -267,7 +267,7 @@ func workbenchUseNew(stored daemonSecretFile, id, cwd, home string, opts workben
 	}
 	for _, wt := range list.Worktrees {
 		if wt.Branch == opts.newBranch {
-			fmt.Fprintf(os.Stderr, "branch %s already has a worktree at %s; run `lana workbench use %s`\n",
+			fmt.Fprintf(os.Stderr, "branch %s already has a worktree at %s; run `panda workbench use %s`\n",
 				opts.newBranch, wt.Path, wt.Path)
 			return 1
 		}
@@ -485,7 +485,7 @@ func workbenchUseFail(err error) int {
 	case errors.As(err, &de):
 		fmt.Fprintln(os.Stderr, de.userText())
 	case errors.Is(err, syscall.ECONNREFUSED):
-		fmt.Fprintln(os.Stderr, "the Lana daemon is not running")
+		fmt.Fprintln(os.Stderr, "the panda daemon is not running")
 	default:
 		fmt.Fprintln(os.Stderr, err)
 	}

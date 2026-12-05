@@ -92,7 +92,7 @@ func TestWorkbenchUseOutsidePane(t *testing.T) {
 	if code != 2 {
 		t.Fatalf("exit = %d, want 2", code)
 	}
-	if !strings.Contains(stderr, "not in a Lana Workbench pane") {
+	if !strings.Contains(stderr, "not in a panda Workbench pane") {
 		t.Fatalf("stderr = %q, want the pane message", stderr)
 	}
 }
@@ -100,7 +100,7 @@ func TestWorkbenchUseOutsidePane(t *testing.T) {
 func TestWorkbenchUseDispatchedByWorkbench(t *testing.T) {
 	stubWorkbenchUsePane(t, "", false)
 	stderr, code := captureStderr(t, func() int { return cmdWorkbench([]string{"use"}) })
-	if code != 2 || !strings.Contains(stderr, "not in a Lana Workbench pane") {
+	if code != 2 || !strings.Contains(stderr, "not in a panda Workbench pane") {
 		t.Fatalf("exit = %d, stderr = %q", code, stderr)
 	}
 }
@@ -326,7 +326,7 @@ func TestWorkbenchUseDaemonDown(t *testing.T) {
 	stubWorkbenchUsePane(t, "ws-1", true)
 
 	stderr, code := captureStderr(t, func() int { return cmdWorkbenchUse([]string{"/repo/x"}) })
-	if code != 1 || !strings.Contains(stderr, "the Lana daemon is not running") {
+	if code != 1 || !strings.Contains(stderr, "the panda daemon is not running") {
 		t.Fatalf("exit = %d, stderr = %q", code, stderr)
 	}
 }
@@ -337,7 +337,7 @@ func TestWorkbenchUseNoDaemonSecret(t *testing.T) {
 	stubWorkbenchUsePane(t, "ws-1", true)
 
 	stderr, code := captureStderr(t, func() int { return cmdWorkbenchUse([]string{"/repo/x"}) })
-	if code != 1 || !strings.Contains(stderr, "the Lana daemon is not running") {
+	if code != 1 || !strings.Contains(stderr, "the panda daemon is not running") {
 		t.Fatalf("exit = %d, stderr = %q", code, stderr)
 	}
 }

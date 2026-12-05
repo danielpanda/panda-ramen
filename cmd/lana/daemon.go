@@ -47,7 +47,7 @@ var openBrowser = browser.Open
 
 func cmdDaemon(args []string) int {
 	if len(args) > 0 {
-		fmt.Fprintln(os.Stderr, "error: use lana daemon")
+		fmt.Fprintln(os.Stderr, "error: use panda daemon")
 		return 2
 	}
 	level := slog.LevelInfo
@@ -63,7 +63,7 @@ func cmdDaemon(args []string) int {
 	// while the text handler still writes every record to stderr (REQ-DSH-009).
 	logBuffer := logring.New(logBufferSize)
 	slog.SetDefault(slog.New(logring.Handler(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}), logBuffer)))
-	slog.Info("lana daemon starting", "version", version, "commit", commit, "build_date", buildDate)
+	slog.Info("panda daemon starting", "version", version, "commit", commit, "build_date", buildDate)
 	// The first SIGTERM/SIGINT starts a stop drain; the next forces it
 	// (REQ-TFB-002).
 	signals := make(chan os.Signal, 2)
@@ -664,7 +664,7 @@ func webTelegramStatus(status telegram.Status) web.TelegramStatus {
 func lanaBinaryPath() string {
 	exe, err := os.Executable()
 	if err != nil || exe == "" {
-		return "lana"
+		return "panda"
 	}
 	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
 		exe = resolved
@@ -680,7 +680,9 @@ func isDefaultLanaHome(home string) bool {
 	if err != nil || userHome == "" {
 		return false
 	}
-	return filepath.Clean(home) == filepath.Join(userHome, ".lana")
+	home = filepath.Clean(home)
+	return home == filepath.Join(userHome, ".lana") || home == filepath.Join(userHome, ".panda") // panda: ~/.panda is the default home
+
 }
 
 // claudeHookFolders returns the Claude Code config folders the SessionStart

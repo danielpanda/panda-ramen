@@ -90,5 +90,5 @@ func resolveAgent(cfg core.Config, requested string) (string, error) {
 }
 
 func errNoAgent() error {
-	return fmt.Errorf("no agent in the config yet; run 'lana init --yes' first")
+	return fmt.Errorf("no agent in the config yet; run 'panda init --yes' first")
 }

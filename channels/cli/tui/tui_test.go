@@ -243,7 +243,7 @@ func TestProgramFlow(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("program did not finish")
 	}
-	if !strings.Contains(out.String(), "lana") {
+	if !strings.Contains(out.String(), "panda") {
 		t.Fatalf("banner not shown:\n%s", out.String())
 	}
 }

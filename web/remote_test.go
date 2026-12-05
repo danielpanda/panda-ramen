@@ -140,7 +140,7 @@ func TestRemoteLocalUnchanged(t *testing.T) {
 	if rr.Code != http.StatusOK {
 		t.Fatalf("GET / status = %d, body = %q", rr.Code, rr.Body.String())
 	}
-	if !strings.Contains(rr.Body.String(), "<title>lana</title>") {
+	if !strings.Contains(rr.Body.String(), "<title>panda</title>") {
 		t.Fatalf("GET / body is not the index: %q", rr.Body.String())
 	}
 
@@ -257,7 +257,7 @@ func TestRemoteAllowedIndexAndState(t *testing.T) {
 	if rr.Code != http.StatusOK {
 		t.Fatalf("GET / status = %d, body = %q", rr.Code, rr.Body.String())
 	}
-	if !strings.Contains(rr.Body.String(), "<title>lana</title>") {
+	if !strings.Contains(rr.Body.String(), "<title>panda</title>") {
 		t.Fatalf("GET / body is not the index: %q", rr.Body.String())
 	}
 

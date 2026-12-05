@@ -6,8 +6,13 @@ Windows memakai PowerShell 7 (`pwsh`). Contoh macOS/Linux memakai `bash`/`zsh`.
 Referensi teknis lengkap: [`docs/specs/panda-harness-v1.md`](specs/panda-harness-v1.md). Contoh profil:
 [`configs/panda.example.toml`](../configs/panda.example.toml).
 
-> Catatan nama: binary-nya bernama `panda` (`panda.exe` di Windows), tapi teks bantuan dan pesan error masih
-> menulis `lana`. Folder data juga tetap `.lana`. Itu disengaja supaya merge dari upstream tetap bersih.
+> Catatan nama: binary, teks bantuan CLI, banner, dashboard web, dan folder data (`~/.panda`) memakai nama
+> `panda`. Yang tetap `lana` (supaya merge dari upstream tetap bersih): path modul Go, folder `cmd/lana`, nama
+> server MCP (`mcp__lana__*`), nama env internal (`LANA_LOG`, ...), dan nama file data (`lana.db`, `lana.log`).
+>
+> Migrasi dari `~/.lana`: selama `~/.panda` belum ada dan `~/.lana` ada, panda memakai `~/.lana` dan mencetak satu
+> baris pemberitahuan. Pindahkan foldernya (daemon dalam keadaan mati) untuk beralih:
+> `Move-Item "$HOME\.lana" "$HOME\.panda"` (Windows) atau `mv ~/.lana ~/.panda` (macOS/Linux).
 
 ---
 
@@ -63,7 +68,7 @@ Owner (Anda) ditanya, seperti upstream
 - Nama file rahasia: `.env*` (kecuali `*.example`, `*.sample`, `*.template`), `.secrets*`, `*.pem`, `*.key`, dan
   apa pun di bawah `.ssh`, `.aws`, `.gnupg`.
 - Path di luar workspace: path absolut, `~`, `$HOME`, segmen `..`, termasuk path drive Git Bash seperti
-  `/c/Users/...`. Pengecualian: `/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/stdin`, dan `$LANA_HOME/spill`.
+  `/c/Users/...`. Pengecualian: `/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/stdin`, dan `$PANDA_HOME/spill` (juga `~/.lana/spill` lama).
 - Bentuk yang disamarkan juga dianalisis: `&&`, `;`, `|`, quote, `sudo`/`env`/`xargs`/`find -exec`,
   `bash -c` / `eval` bersarang (sampai 3 level), `$(...)`, dan backtick.
 
@@ -120,19 +125,20 @@ Cross-build semua target: `make panda-release` (hasil di `dist/panda-<os>-<arch>
 
 ### 2.3 Lokasi File
 
-`LANA_HOME` default-nya `~/.lana`. Di Windows, `~` adalah `%USERPROFILE%`. Bisa di-override dengan env
-`LANA_HOME`.
+Folder data default-nya `~/.panda`. Di Windows, `~` adalah `%USERPROFILE%`. Bisa di-override dengan env
+`PANDA_HOME` (lalu `LANA_HOME` sebagai fallback). Kalau `~/.panda` belum ada tapi `~/.lana` ada, panda memakai
+`~/.lana` dan mencetak pemberitahuan.
 
 | File / folder | Windows 11 | macOS / Linux |
 |---|---|---|
-| Config utama | `%USERPROFILE%\.lana\config.toml` | `~/.lana/config.toml` |
-| Secrets | `%USERPROFILE%\.lana\secrets.env` | `~/.lana/secrets.env` (mode `0600`) |
-| Database sesi | `%USERPROFILE%\.lana\lana.db` | `~/.lana/lana.db` |
-| Log | `%USERPROFILE%\.lana\logs\lana.log` | `~/.lana/logs/lana.log` |
-| Data agent (persona, memory) | `%USERPROFILE%\.lana\agents\<nama>\` | `~/.lana/agents/<nama>/` |
-| Profil user bersama | `%USERPROFILE%\.lana\USER.md` | `~/.lana/USER.md` |
-| Skill global | `%USERPROFILE%\.lana\skills\<nama>\SKILL.md` | `~/.lana/skills/<nama>/SKILL.md` |
-| Output tool besar | `%USERPROFILE%\.lana\spill\` | `~/.lana/spill/` |
+| Config utama | `%USERPROFILE%\.panda\config.toml` | `~/.panda/config.toml` |
+| Secrets | `%USERPROFILE%\.panda\secrets.env` | `~/.panda/secrets.env` (mode `0600`) |
+| Database sesi | `%USERPROFILE%\.panda\lana.db` | `~/.panda/lana.db` |
+| Log | `%USERPROFILE%\.panda\logs\lana.log` | `~/.panda/logs/lana.log` |
+| Data agent (persona, memory) | `%USERPROFILE%\.panda\agents\<nama>\` | `~/.panda/agents/<nama>/` |
+| Profil user bersama | `%USERPROFILE%\.panda\USER.md` | `~/.panda/USER.md` |
+| Skill global | `%USERPROFILE%\.panda\skills\<nama>\SKILL.md` | `~/.panda/skills/<nama>/SKILL.md` |
+| Output tool besar | `%USERPROFILE%\.panda\spill\` | `~/.panda/spill/` |
 
 Cek path aktual: `panda config path`.
 
@@ -143,15 +149,15 @@ Jangan pakai `panda init` untuk profil ini: `init` menulis profil lana generik. 
 **Windows:**
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\.lana" | Out-Null
-Copy-Item .\configs\panda.example.toml "$HOME\.lana\config.toml"
+New-Item -ItemType Directory -Force "$HOME\.panda" | Out-Null
+Copy-Item .\configs\panda.example.toml "$HOME\.panda\config.toml"
 ```
 
 **macOS / Linux:**
 
 ```sh
-mkdir -p ~/.lana
-cp configs/panda.example.toml ~/.lana/config.toml
+mkdir -p ~/.panda
+cp configs/panda.example.toml ~/.panda/config.toml
 ```
 
 ### 2.5 Secrets
@@ -163,14 +169,14 @@ Buat file-nya lalu isi sendiri di editor (jangan tempel key di riwayat shell):
 
 ```powershell
 # Windows
-notepad "$HOME\.lana\secrets.env"
+notepad "$HOME\.panda\secrets.env"
 #   GLM_API_KEY=<key z.ai Anda>
 ```
 
 ```sh
 # macOS / Linux
-touch ~/.lana/secrets.env && chmod 600 ~/.lana/secrets.env
-"${EDITOR:-nano}" ~/.lana/secrets.env
+touch ~/.panda/secrets.env && chmod 600 ~/.panda/secrets.env
+"${EDITOR:-nano}" ~/.panda/secrets.env
 ```
 
 Lalu validasi:
@@ -195,7 +201,7 @@ Ini variabel environment proses (shell atau service), **bukan** key di `config.t
 | `PANDA_JUDGE_MODEL` | model judge layer 3 | `grok-4.7-medium-fast` |
 | `PANDA_JUDGE=off` | matikan judge; call yang tidak diputuskan layer 2 langsung ke owner | on |
 | `PANDA_ENV_ALLOW` | daftar (dipisah koma) variabel berbau rahasia yang boleh diwarisi child CLI (Claude Code, Cursor CLI) | kosong |
-| `LANA_HOME` | lokasi folder data | `~/.lana` |
+| `PANDA_HOME` | lokasi folder data (fallback: `LANA_HOME`) | `~/.panda` |
 | `LANA_LOG` | level log daemon: `debug`, `warn`, `error` | `info` |
 
 Tentang `PANDA_ENV_ALLOW`: setiap child CLI menerima env yang sudah dibersihkan. Variabel yang namanya punya
@@ -291,7 +297,7 @@ Jangan pipe prompt lewat stdin bersamaan dengan `--ask`.
 
 ```powershell
 panda config check     # validasi config + cek key (tanpa menampilkan nilai)
-panda config path      # tampilkan LANA_HOME dan file penting
+panda config path      # tampilkan PANDA_HOME dan file penting
 $env:EDITOR = "code --wait"
 panda config edit      # buka config.toml dengan $VISUAL / $EDITOR
 ```
@@ -323,7 +329,7 @@ panda skill show <name> [--agent <name>]
 
 ```powershell
 panda skill new go-review
-# created C:\Users\<you>\.lana\skills\go-review\SKILL.md
+# created C:\Users\<you>\.panda\skills\go-review\SKILL.md
 # add "go-review" to skills = [...] of an agent to use it
 panda skill show go-review --agent default
 ```
@@ -426,7 +432,7 @@ Catatan:
 ```powershell
 panda skill list
 panda skill new release-notes
-code "$HOME\.lana\skills\release-notes\SKILL.md"
+code "$HOME\.panda\skills\release-notes\SKILL.md"
 panda config edit        # tambahkan "release-notes" ke skills = [...] agent yang relevan
 panda config check
 ```
@@ -435,7 +441,7 @@ panda config check
 
 - Memory capture berjalan otomatis setelah setiap turn (pass GLM di background). Agent `grok` tidak
   menulis memory (`memory_capture = false`).
-- Memory per agent: `~/.lana/agents/<nama>/MEMORY.md`. Profil user bersama: `~/.lana/USER.md`.
+- Memory per agent: `~/.panda/agents/<nama>/MEMORY.md`. Profil user bersama: `~/.panda/USER.md`.
 - Edit manual: `panda agent edit default memory` / `panda agent edit default user`.
 - `panda config check` memberi warning kalau file memory melewati batas ukuran (prompt akan dipotong).
 
@@ -480,9 +486,10 @@ dan env yang sama, lalu keluar.
 
 ### 5.1 Jangan Pakai `panda update` dan `panda workbench`
 
-- **`panda update`** mengunduh rilis **upstream lana** dan mengganti executable yang sedang berjalan. Hasilnya
-  `panda.exe` tertimpa binary lana tanpa permission funnel, tanpa envguard, dan tanpa port Windows. Update watchdog
-  juga tidak didukung di Windows. Update panda hanya lewat source (§5.4).
+- **`panda update`** dimatikan. Self-update upstream mengunduh rilis **upstream lana** dan mengganti executable
+  yang sedang berjalan, jadi `panda.exe` akan tertimpa binary lana tanpa permission funnel, tanpa envguard, dan
+  tanpa port Windows. Binary panda menolaknya (CLI dan dashboard) dan menampilkan cara update: merge
+  `upstream/development` lalu build ulang. Update panda hanya lewat source (§5.4).
 - **`panda workbench`** butuh PTY. Di Windows bagian itu hanya stub (`pty_other.go`), jadi terminal Workbench
   mati.
 

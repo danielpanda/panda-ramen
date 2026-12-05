@@ -16,7 +16,7 @@ import (
 var _ web.ClaudeAccountAuthBackend = (*webBackend)(nil)
 
 // errClaudeSignInUnavailable answers a sign-in call without a runtime.
-var errClaudeSignInUnavailable = errors.New("the lana runtime is not available")
+var errClaudeSignInUnavailable = errors.New("the panda runtime is not available")
 
 func claudeRuntimeAccount(ref web.ClaudeAccountRef) core.RuntimeAccount {
 	return core.RuntimeAccount{Name: ref.Name, ConfigDir: ref.ConfigDir, Binary: ref.Binary}

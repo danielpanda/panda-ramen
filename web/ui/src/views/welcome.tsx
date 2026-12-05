@@ -92,7 +92,7 @@ export function WelcomePage({ code, onLoggedIn }: WelcomePageProps) {
     return (
       <SetupShell step="unlock" variant="door">
         <h1>This link has expired</h1>
-        <p className="sub">Restart lana to get a new one.</p>
+        <p className="sub">Restart panda to get a new one.</p>
       </SetupShell>
     );
   }

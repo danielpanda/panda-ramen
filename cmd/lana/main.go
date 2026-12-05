@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -22,12 +23,13 @@ import (
 
 	"github.com/charmbracelet/x/term"
 	lana "github.com/ridhomujizat/lana-harness"
-	"github.com/ridhomujizat/lana-harness/channels/cli/tui"
 	"github.com/ridhomujizat/lana-harness/config"
 	"github.com/ridhomujizat/lana-harness/core"
 	"github.com/ridhomujizat/lana-harness/internal/models"
 	"github.com/ridhomujizat/lana-harness/internal/panda/glm"
+	"github.com/ridhomujizat/lana-harness/internal/panda/brand"
 	"github.com/ridhomujizat/lana-harness/internal/panda/guard"
+	pandahome "github.com/ridhomujizat/lana-harness/internal/panda/home"
 	_ "github.com/ridhomujizat/lana-harness/providers/cursorcli" // panda: registers provider kind cursor_cli
 	"github.com/ridhomujizat/lana-harness/providers/mock"
 	"github.com/ridhomujizat/lana-harness/providers/openai"
@@ -50,17 +52,21 @@ var buildDate = ""
 func versionString() string {
 	switch {
 	case commit != "" && buildDate != "":
-		return fmt.Sprintf("lana %s (%s, %s)", version, commit, buildDate)
+		return brand.VersionLine(version, commit, buildDate)
 	case commit != "":
-		return fmt.Sprintf("lana %s (%s)", version, commit)
+		return brand.VersionLine(version, commit)
 	default:
-		return fmt.Sprintf("lana %s", version)
+		return brand.VersionLine(version)
 	}
 }
 
 func main() {
+	if notice := pandahome.Apply(); notice != "" {
+		fmt.Fprintln(os.Stderr, notice)
+	}
 	setupTerminalLogging()
 	permission.PandaFunnel = guard.New()
+	selfUpdateOff = brand.SelfUpdateOff
 	openai.MaxTokensFloor = glm.MaxTokensFloor
 	os.Exit(run(os.Args[1:]))
 }
@@ -116,11 +122,13 @@ func run(args []string) int {
 }
 
 func help() {
-	// The logo is for people at a terminal; piped help stays plain text.
-	if term.IsTerminal(os.Stdout.Fd()) {
-		fmt.Print("\n" + tui.LogoText() + "\n")
+	// panda: the color logo at a terminal, the plain silhouette for NO_COLOR or piped help.
+	fmt.Print("\n" + brand.Logo(brand.UseColor(os.Stdout)) + "\n")
+	workbench := "  panda workbench serve | stop\n"
+	if runtime.GOOS == "windows" {
+		workbench = "  panda workbench serve | stop   (Unix only)\n"
 	}
-	fmt.Print("lana - personal coding agent\n\n  lana init [--force] [--yes] [--provider openai|openrouter|deepseek|anthropic|claude-code] [--fallback <provider>/<model>]\n  lana run [--agent <name>] [--output text|json|stream-json] [--ask] [prompt...]\n  lana config check|path|edit\n  lana chat [--agent <name>] [--yolo] [--continue] [--resume <id>] [--verbose]\n  lana agent new <name> [--template assistant|worker|coder] [--model provider:model] [--yes]\n  lana agent list | edit <name> [persona|user|memory] | show <name> [--prompt]\n  lana mcp list | tools <server>\n  lana skill list | new <name> | show <name> [--agent <name>]\n  lana daemon\n  lana web reset-login\n  lana workbench serve | stop\n  lana claude mcp-sync --account <name>\n  lana update rollback\n  lana --version\n")
+	fmt.Print("panda - personal coding agent\n\n  panda init [--force] [--yes] [--provider openai|openrouter|deepseek|anthropic|claude-code] [--fallback <provider>/<model>]\n  panda run [--agent <name>] [--output text|json|stream-json] [--ask] [prompt...]\n  panda config check|path|edit\n  panda chat [--agent <name>] [--yolo] [--continue] [--resume <id>] [--verbose]\n  panda agent new <name> [--template assistant|worker|coder] [--model provider:model] [--yes]\n  panda agent list | edit <name> [persona|user|memory] | show <name> [--prompt]\n  panda mcp list | tools <server>\n  panda skill list | new <name> | show <name> [--agent <name>]\n  panda daemon\n  panda web reset-login\n" + workbench + "  panda claude mcp-sync --account <name>\n  panda update   (off: merge upstream/development and rebuild)\n  panda --version\n")
 }
 
 func homeDir() (string, error) { return config.HomeDir(nil) }
@@ -236,7 +244,7 @@ func cmdInit(args []string) int {
 		return 2
 	}
 	if !*yes && !isTTY(os.Stdin) {
-		fmt.Fprintln(os.Stderr, "error: lana init needs a terminal; use --yes for default values")
+		fmt.Fprintln(os.Stderr, "error: panda init needs a terminal; use --yes for default values")
 		return 2
 	}
 	home, err := homeDir()
@@ -336,10 +344,10 @@ func cmdInit(args []string) int {
 		fmt.Println("· Sign in once with `claude auth login` if you haven't")
 	}
 	if len(missing) > 0 {
-		fmt.Printf("· set %s in %s or as a shell env var, then run: lana chat\n", strings.Join(missing, ", "), secretsPath)
+		fmt.Printf("· set %s in %s or as a shell env var, then run: panda chat\n", strings.Join(missing, ", "), secretsPath)
 		return 0
 	}
-	fmt.Println("· run: lana chat")
+	fmt.Println("· run: panda chat")
 	return 0
 }
 
@@ -467,7 +475,7 @@ func atomicWrite(path string, data []byte, mode os.FileMode) error {
 
 func cmdConfig(args []string) int {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "error: use lana config check|path|edit")
+		fmt.Fprintln(os.Stderr, "error: use panda config check|path|edit")
 		return 2
 	}
 	home, err := homeDir()
@@ -512,7 +520,7 @@ func cmdConfig(args []string) int {
 		}
 		return 0
 	case "path":
-		fmt.Printf("LANA_HOME  %s\n", home)
+		fmt.Printf("PANDA_HOME %s\n", home)
 		for _, item := range []string{"config.toml", "profiles/minimal.toml", "secrets.env", "lana.db", "logs/lana.log"} {
 			path := filepath.Join(home, filepath.FromSlash(item))
 			if _, err := os.Stat(path); err == nil {
@@ -528,12 +536,12 @@ func cmdConfig(args []string) int {
 			editor = os.Getenv("EDITOR")
 		}
 		if editor == "" {
-			fmt.Fprintln(os.Stderr, "error: set $EDITOR to use lana config edit")
+			fmt.Fprintln(os.Stderr, "error: set $EDITOR to use panda config edit")
 			return 2
 		}
 		path := filepath.Join(home, "config.toml")
 		if _, err := os.Stat(path); err != nil {
-			fmt.Fprintf(os.Stderr, "error: config does not exist yet at %s; run 'lana init'\n", path)
+			fmt.Fprintf(os.Stderr, "error: config does not exist yet at %s; run 'panda init'\n", path)
 			return 2
 		}
 		parts := strings.Fields(editor)

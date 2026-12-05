@@ -141,7 +141,7 @@ func TestSkillShow(t *testing.T) {
 		t.Fatalf("unknown agent exit = %d, stderr = %q", code, stderr)
 	}
 	stderr, code = captureStderr(t, func() int { return cmdSkill([]string{"show"}) })
-	if code != 2 || !strings.Contains(stderr, "use lana skill show <name>") {
+	if code != 2 || !strings.Contains(stderr, "use panda skill show <name>") {
 		t.Fatalf("usage exit = %d, stderr = %q", code, stderr)
 	}
 }

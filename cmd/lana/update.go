@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/ridhomujizat/lana-harness/internal/panda/brand"
 	"github.com/ridhomujizat/lana-harness/internal/selfupdate"
 	"github.com/ridhomujizat/lana-harness/web"
 )
@@ -230,6 +231,10 @@ func (s *updateService) eligible() selfupdate.Eligibility {
 	return s.elig
 }
 
+// selfUpdateOff, when set (main sets brand.SelfUpdateOff), turns self-update
+// off with that reason: panda must not install upstream lana releases.
+var selfUpdateOff string
+
 // runningVersion parses the running version; false for a dev build.
 func (s *updateService) runningVersion() (selfupdate.Version, bool) {
 	return selfupdate.ParseVersion(s.current)
@@ -237,7 +242,7 @@ func (s *updateService) runningVersion() (selfupdate.Version, bool) {
 
 // supported is false for a dev build or an unsupported OS (API-UPD-002).
 func (s *updateService) supported() bool {
-	if _, ok := s.runningVersion(); !ok {
+	if _, ok := s.runningVersion(); !ok || selfUpdateOff != "" {
 		return false
 	}
 	return selfupdate.SupportedOS(s.goos) && s.eligible().Supported
@@ -246,6 +251,9 @@ func (s *updateService) supported() bool {
 // canApply says whether the binary can be replaced, with the reason when not
 // (REQ-UPD-005).
 func (s *updateService) canApply() (bool, string) {
+	if selfUpdateOff != "" {
+		return false, selfUpdateOff
+	}
 	if _, ok := s.runningVersion(); !ok {
 		return false, "this is a development build (lana " + s.current + "); install a release to update from the dashboard"
 	}
@@ -283,6 +291,9 @@ func (s *updateService) statusLocked() web.UpdateStatus {
 		ManualReason:  reason,
 		ManualCommand: selfupdate.ManualCommand,
 		CheckError:    s.checkError,
+	}
+	if selfUpdateOff != "" {
+		status.ManualCommand = brand.UpdateCommand
 	}
 	if !s.checkedAt.IsZero() {
 		at := s.checkedAt.UnixMilli()
@@ -441,7 +452,7 @@ func (s *updateService) ApplyUpdate(ctx context.Context, version string, force b
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if !s.supported() {
-		return web.UpdateStatus{}, updateUnavailable("this lana build cannot update itself")
+		return web.UpdateStatus{}, updateUnavailable("this panda build cannot update itself")
 	}
 	if ok, reason := s.canApply(); !ok {
 		return web.UpdateStatus{}, updateUnavailable(reason)

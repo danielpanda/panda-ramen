@@ -47,7 +47,7 @@ describe("welcome page", () => {
     render(<WelcomePage onLoggedIn={vi.fn()} />);
 
     expect(await screen.findByText("This link has expired")).toBeTruthy();
-    expect(screen.getByText("Restart lana to get a new one.")).toBeTruthy();
+    expect(screen.getByText("Restart panda to get a new one.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Create password" })).toBeNull();
   });
 });

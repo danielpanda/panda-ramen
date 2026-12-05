@@ -650,14 +650,14 @@ export function Sidebar({
           <a
             className="ws grow"
             href="#/home"
-            aria-label="Lana home"
+            aria-label="Panda home"
             data-tip={collapsed ? daemonTip : undefined}
             data-tip-pos={collapsed ? "right" : undefined}
             onClick={onNavigate}
           >
             <LanaMark size={24} />
             <span className="ws-text grow">
-              <span className="ws-name lana-word trunc">LΛNΛ</span>
+              <span className="ws-name lana-word trunc">PΛNDΛ</span>
               <span className="ws-sub trunc" title={daemonTip}>
                 {daemon.meta}
               </span>
