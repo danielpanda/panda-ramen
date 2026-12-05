@@ -131,6 +131,14 @@ The funnel runs inside `Engine.Handle`, in this order:
    (`-r`, `-R`, `--recursive`, `-d recurse`, …) is never allowed here: it reads `.env` files, so it goes to layer 3.
    Layer 1 has already kept every path inside the workspace, and blocks `rg` flags that skip `.gitignore` (`-u`,
    `--unrestricted`, `--no-ignore*`, `--hidden`, `-.`).
+   Subagent delegation (`task`, `task_continue`; Claude Code sees them as `mcp__lana__task`, the engine as
+   `task`) is allowed too. Upstream marks them `RiskExec`, so under `ask` a one-shot `panda run` (no approver)
+   refused them with `approval unavailable`. The subagent runner refuses any agent outside the caller's
+   `subagents` list, and every call the child makes goes back through the funnel (layer 1 first), under
+   `ChildPolicy`. Read-only tools (`read_file`, `glob`, `grep`, `memory_read`, `knowledge_*` reads, …) are
+   `RiskRead`, which the engine allows before the funnel; layer 1 still checks their paths first.
+   `web_fetch`/`web_search` (`RiskNetwork`), `job_kill`, `skill_write` and MCP tools still ask the owner, so
+   they fail in one-shot `run` under `ask`.
 3. **Layer 3: Judge.** Applies to `bash`, `write_file` and `edit_file` calls that layers 1–2 did not decide. One
    read-only `agent -p --trust --mode ask --model $PANDA_JUDGE_MODEL` run receives the call, the workspace, and
    the owner's latest message. It replies `{"allow", "reason"}`, and a rejection reason is passed back to the
@@ -159,9 +167,10 @@ Known limits:
   tokens it uses, not the budget, but a long reasoning pass on a title costs more than 48 tokens.
 - `cursor_cli`: the Cursor CLI's own read tools do not pass through the funnel. Its confinement is `--mode ask`
   (no edits), an empty temp workspace, the scrubbed env, the preamble ("no tools"), and a deny-all
-  `.cursor/cli.json`. Whether that project file actually blocks reads outside the workspace (absolute paths,
-  `~`) is not verified against a live CLI yet; until it is, treat a prompt-injected transcript as able to make
-  Grok read a host file the daemon user can read.
+  `.cursor/cli.json`. **Host-read risk: VERIFIED / CLOSED** (2026-12-05, live on Windows 11, Cursor CLI
+  `2026.12.04-3564be9`, `grok-4.7-medium-fast`). A canary file outside the workspace, read by absolute path,
+  came back `BLOCKED` with the deny-all file. The control run, the same prompt without the file, printed the canary.
+  So the project file blocks host reads. Re-run the runbook canary test after a Cursor CLI major update.
 - `cursor_cli` passes the prompt as one argument, capped at `proc.MaxArgBytes` (120 KiB Unix, 30 KiB Windows).
   Longer conversations lose their oldest text. It reports no token usage.
 - A command name built from a variable (`$X -rf`) is not layer 1. It cannot pass layer 2 and goes to the judge.
@@ -179,6 +188,10 @@ Known limits:
 - Windows: Claude Code gets lana's added system prompt as a command-line argument (`--append-system-prompt` for
   turns, `--system-prompt` for prompt runs), and a Windows command line holds at most 32767 characters; a larger
   one fails to start the run.
+- One-shot `panda run` logs `memory capture stream failed ... context canceled` after the answer. This is
+  harmless. Memory capture (`agent/memcapture`) is a background GLM pass that starts when the turn ends. `run`
+  exits as soon as the answer prints, which cancels that pass. Only that turn's memory capture is lost. The
+  answer and the session are already saved, and the daemon and TUI do not exit early.
 - Windows: `panda update` (self-update) and the update watchdog are not supported: they download upstream lana
   releases and replace a running executable. The Workbench terminal is off.
 
@@ -190,7 +203,9 @@ Known limits:
   `.env` reads), layer 2 (no judge call), layer 3 escalation and rejection, the fallback to the owner, the privacy
   env, and the GLM mock HTTP test.
 - AC-P1-2: `tools/permission/panda_funnel_test.go` shows that layer 1 beats `trust`, layer 2 skips the owner under
-  `ask`, and layer 3 rejects before the owner is asked.
+  `ask`, and layer 3 rejects before the owner is asked. `TestPandaFunnelDelegation` and
+  `TestLayer2AllowsDelegation` show that `task`/`task_continue` pass layer 2 under `ask` with no approver. They
+  also show that a child session's `.env` read and `cat .env` are still blocked by layer 1.
 - AC-P1-3: `CGO_ENABLED=0 go build ./cmd/...` passes for linux/amd64, linux/arm64, darwin/amd64 and darwin/arm64.
 - AC-P1-4: the full upstream suite `go test ./...` still passes on Linux.
 - AC-P1-5: `configs/panda.example.toml` passes `config.Check` with GLM as the only executor (superseded by
@@ -225,8 +240,9 @@ Acceptance:
 - AC-P2-4: `proc.Command` kills the whole process group on cancel (`TestCommandKillsGroup`, Unix).
 - AC-P2-5: full `go test ./...` and the linux/darwin cross-build pass.
 
-Live checks still open (need a real `agent` login): the reply format of `--output-format text` with Grok, and
-whether the deny-all `.cursor/cli.json` blocks reads outside the temp workspace.
+Live checks (2026-12-05, Windows 11, done): `--output-format text` with Grok returns the plain answer, and the
+deny-all `.cursor/cli.json` blocks reads outside the temp workspace (canary `BLOCKED`, control readable; see
+Known limits).
 
 Future note, **Option A** (full external runtime `runtime/cursorcli`, modeled on `runtime/claudecode` and
 `runtime/antigravity`): it would let Grok edit files as an agent, at the cost of about 14 upstream files. Cursor's

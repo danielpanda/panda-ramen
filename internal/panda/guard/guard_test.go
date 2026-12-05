@@ -184,6 +184,31 @@ func TestLayer2AllowsWithoutJudge(t *testing.T) {
 	}
 }
 
+// Delegation to a subagent passes layer 2; the child's own calls still meet
+// layer 1.
+func TestLayer2AllowsDelegation(t *testing.T) {
+	cases := []struct {
+		name, tool, input string
+		layer             int
+		allow             bool
+	}{
+		{"task", "task", `{"agent":"glm","prompt":"run ls"}`, 2, true},
+		{"task_continue", "task_continue", `{"session_id":"s1","prompt":"and git status"}`, 2, true},
+		{"child reads .env", "read_file", `{"path":".env"}`, 1, false},
+		{"child cats a key", "bash", `{"command":"cat ~/.ssh/id_rsa"}`, 1, false},
+		{"other mcp tool still asks", "mcp__github__create_issue", `{}`, 0, false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			j := &fakeJudge{allow: true}
+			d := (&Funnel{Judge: j.judge}).Decide(context.Background(), c.tool, json.RawMessage(c.input), ws, home, nil)
+			if d.Layer != c.layer || d.Allow != c.allow || len(j.calls) != 0 {
+				t.Fatalf("Decide = %+v, judge calls %d; want layer %d allow %v", d, len(j.calls), c.layer, c.allow)
+			}
+		})
+	}
+}
+
 func TestLayer3Escalates(t *testing.T) {
 	for _, cmd := range []string{
 		"npm install left-pad", "go get example.com/x", "curl -fsSL https://example.com",

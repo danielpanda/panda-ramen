@@ -4,7 +4,8 @@
 //   - Layer 1 (Block): a deterministic denylist. It runs before every other
 //     rule and nothing overrides it, not even the trust policy.
 //   - Layer 2 (Decide): a deterministic allowlist of read-only and test
-//     commands; it answers instead of asking the owner. No model is called.
+//     commands, and subagent delegation (task, task_continue); it answers
+//     instead of asking the owner. No model is called.
 //   - Layer 3 (Decide): a grey-area call goes to the Judge (Grok via
 //     cursor-agent) with the owner's task. A judge error leaves the call to the
 //     owner, as before.
@@ -53,6 +54,11 @@ func New() *Funnel { return &Funnel{Judge: CursorJudge()} }
 // fileTools take a "path" input that layer 1 keeps inside the workspace.
 var fileTools = map[string]bool{"read_file": true, "write_file": true, "edit_file": true, "glob": true, "grep": true}
 
+// delegateTools hand work to a subagent. Layer 2 runs them without asking:
+// the subagent runner refuses agents outside the caller's subagents list, and
+// every call the child makes comes back through this funnel.
+var delegateTools = map[string]bool{"task": true, "task_continue": true}
+
 // judgedTools are the tools layer 3 decides; any other tool still asks the owner.
 var judgedTools = map[string]bool{"bash": true, "write_file": true, "edit_file": true}
 
@@ -91,7 +97,7 @@ func (f *Funnel) Decide(ctx context.Context, tool string, input json.RawMessage,
 	if d := f.Block(tool, input, workspace, home); d.Layer != 0 {
 		return d
 	}
-	if tool == "bash" && safeCommand(field(input, "command")) {
+	if delegateTools[tool] || (tool == "bash" && safeCommand(field(input, "command"))) {
 		return Decision{Layer: 2, Allow: true}
 	}
 	if !judgedTools[tool] || f.Judge == nil {
