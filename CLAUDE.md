@@ -8,11 +8,14 @@ code.
 - Put panda logic in `internal/panda/<pkg>/`. Upstream packages get thin, nil-safe hooks only.
 - Every upstream file panda touches is listed in the spec's "Upstream wiring points" table. A new hook adds a row
   there in the same change.
-- Keep the Go module path `github.com/ridhomujizat/lana-harness`, so `git merge upstream/main` stays clean.
+- Keep the Go module path `github.com/ridhomujizat/lana-harness`, so `git merge upstream/development` stays clean.
 - `internal/panda` must not import `tools/permission`. That package imports `guard`, so it would be an import cycle.
 - Use the standard library and the modules already in `go.mod`. Justify any new dependency in the spec.
-- Executors: GLM through the `openai_compat` provider. Brain and judge: Grok through `cursor-agent`. Do not enable
-  DeepSeek, Command Code, or Antigravity in `configs/panda.example.toml`.
+- Use lana's native workflow (skills, memory, subagents, router). Do not add a panda ticket, worktree, or brief
+  runner.
+- Brain: Claude Code running `claude-opus-5-5` with `reasoning_effort = "high"`. Tool-calling executor: GLM
+  through the `openai_compat` provider. Judge and read-only router target: Grok through the Cursor CLI (`agent`).
+  Do not enable DeepSeek, Command Code, or Antigravity in `configs/panda.example.toml`.
 
 ## Code implementation
 

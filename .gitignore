@@ -21,3 +21,8 @@ web/ui/node_modules/
 
 # Local implementer switch for .claude/bin/dsh-implement
 .claude/implementer.local
+.env
+.env.*
+!.env.panda.example
+.worktrees/
+.scratch/

@@ -16,11 +16,27 @@ import (
 // Judge settings, read from the daemon's environment.
 const (
 	judgeEnv      = "PANDA_JUDGE"       // "off" turns layer 3 off
-	judgeBinEnv   = "PANDA_JUDGE_BIN"   // default cursor-agent
+	judgeBinEnv   = "PANDA_JUDGE_BIN"   // default CursorBin()
 	judgeModelEnv = "PANDA_JUDGE_MODEL" // default DefaultJudgeModel
+	// CursorBinEnv overrides the Cursor CLI binary.
+	CursorBinEnv = "PANDA_CURSOR_BIN"
 )
 
-// DefaultJudgeModel is the cursor-agent model of the judge.
+// CursorBin returns the Cursor CLI binary: $PANDA_CURSOR_BIN, else "agent"
+// (the current name), else "cursor-agent" when only the old name is on PATH.
+func CursorBin() string {
+	if v := os.Getenv(CursorBinEnv); v != "" {
+		return v
+	}
+	if _, err := exec.LookPath("agent"); err != nil {
+		if _, err := exec.LookPath("cursor-agent"); err == nil {
+			return "cursor-agent"
+		}
+	}
+	return "agent"
+}
+
+// DefaultJudgeModel is the Cursor CLI model of the judge.
 const DefaultJudgeModel = "grok-4.7-medium-fast"
 
 const judgeTimeout = 90 * time.Second
@@ -33,13 +49,14 @@ var runJudge = func(ctx context.Context, dir string, env []string, bin string, a
 	return cmd.Output()
 }
 
-// CursorJudge returns the layer-3 judge: one read-only cursor-agent run
-// (--mode ask) per call. It returns nil when PANDA_JUDGE=off.
+// CursorJudge returns the layer-3 judge: one read-only Cursor CLI run
+// (--mode ask, --trust so it never waits on the workspace trust prompt) per
+// call. It returns nil when PANDA_JUDGE=off.
 func CursorJudge() Judge {
 	if os.Getenv(judgeEnv) == "off" {
 		return nil
 	}
-	bin := envOr(judgeBinEnv, "cursor-agent")
+	bin := envOr(judgeBinEnv, CursorBin())
 	model := envOr(judgeModelEnv, DefaultJudgeModel)
 	return func(ctx context.Context, r Request) (bool, string, error) {
 		ctx, cancel := context.WithTimeout(ctx, judgeTimeout)

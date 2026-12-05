@@ -93,8 +93,62 @@ func blockFields(f []string, workspace, home string, depth int) string {
 		return "mkfs is blocked"
 	case cmd == "git":
 		return blockGit(args)
+	case cmd == "rg" && rgUnignored(args):
+		return "rg flags that skip .gitignore (-u, --unrestricted, --no-ignore*, --hidden, -.) are blocked; they reach .env files"
 	}
 	return ""
+}
+
+// rgUnignored reports whether rg args make it read ignored or hidden files.
+func rgUnignored(args []string) bool {
+	for _, a := range args {
+		switch {
+		case a == "--":
+			return false
+		case a == "--unrestricted" || a == "--hidden" || strings.HasPrefix(a, "--no-ignore"):
+			return true
+		case clusterHas(a, "u.", "ABCEMTdefgjmrt"):
+			return true
+		}
+	}
+	return false
+}
+
+// grepRecursive reports whether grep args search directories recursively;
+// grep -r reads .env files that rg would skip.
+func grepRecursive(args []string) bool {
+	for i, a := range args {
+		switch {
+		case a == "--":
+			return false
+		case a == "--recursive" || a == "--dereference-recursive" || a == "--directories=recurse" || a == "-drecurse":
+			return true
+		case a == "-d" || a == "--directories":
+			if i+1 < len(args) && args[i+1] == "recurse" {
+				return true
+			}
+		case clusterHas(a, "rR", "ABCDdefm"):
+			return true
+		}
+	}
+	return false
+}
+
+// clusterHas reports whether a short-flag cluster (-nr) holds one of flags
+// before the first flag that takes a value (valued), whose rest is that value.
+func clusterHas(a, flags, valued string) bool {
+	if len(a) < 2 || a[0] != '-' || a[1] == '-' {
+		return false
+	}
+	for _, c := range a[1:] {
+		if strings.ContainsRune(flags, c) {
+			return true
+		}
+		if strings.ContainsRune(valued, c) {
+			return false
+		}
+	}
+	return false
 }
 
 func blockGit(args []string) string {

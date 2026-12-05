@@ -66,6 +66,19 @@ func outside(w, workspace, home string) bool {
 	return !devPaths[p] && !within(workspace, p) && !within(spillDir(home), p)
 }
 
+// Confine is the path jail: it returns why a file path may not be used from
+// workspace (a secret, or outside workspace and $LANA_HOME/spill), or "".
+// A relative p is taken from workspace.
+func Confine(p, workspace, home string) string {
+	if secretPath(p) {
+		return "access to a secret file is blocked: " + p
+	}
+	if toolPathOutside(p, slashRoot(workspace), home) {
+		return "path outside the workspace is blocked: " + p
+	}
+	return ""
+}
+
 // toolPathOutside reports whether a file tool's path leaves the workspace.
 // Relative paths are taken from the workspace.
 func toolPathOutside(p, workspace, home string) bool {

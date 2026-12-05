@@ -116,15 +116,8 @@ func blockReason(tool string, input json.RawMessage, workspace, home string) str
 	if !fileTools[tool] {
 		return ""
 	}
-	p := field(input, "path")
-	if p == "" {
-		return ""
-	}
-	if secretPath(p) {
-		return "access to a secret file is blocked: " + p
-	}
-	if toolPathOutside(p, workspace, home) {
-		return "path outside the workspace is blocked: " + p
+	if p := field(input, "path"); p != "" {
+		return Confine(p, workspace, home)
 	}
 	return ""
 }
@@ -147,7 +140,7 @@ func safeCommand(command string) bool {
 			return false
 		}
 		subs, ok := safeCommands[f[0]]
-		if !ok || (subs != nil && (len(f) < 2 || !subs[f[1]])) {
+		if !ok || (subs != nil && (len(f) < 2 || !subs[f[1]])) || (f[0] == "grep" && grepRecursive(f[1:])) {
 			return false
 		}
 		for _, w := range f[1:] {

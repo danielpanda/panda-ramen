@@ -27,8 +27,22 @@ model = "panda"
 tools = ["read_file", "write_file", "edit_file", "glob", "grep", "bash"]
 # ask: every non-read call goes through the funnel. Layer 1 blocks, layer 2 allows
 # read-only and test commands, and layer 3 sends the rest to the Grok judge
-# (cursor-agent, PANDA_JUDGE_MODEL). The owner is asked only when the judge fails.
+# (Cursor CLI, PANDA_JUDGE_MODEL). The owner is asked only when the judge fails.
 permission = "ask"
+# Output budget of every model step. Keep it at 8192 or more: glm-5.3-flash always
+# reasons first (it ignores thinking = disabled), and with a small budget the reply
+# text is empty. openai_compat omits max_tokens when this is 0, so GLM would use its
+# own server default.
+max_tokens = 16384
+
+# Daemon environment (not config.toml keys):
+#   PANDA_CURSOR_BIN   Cursor CLI binary (default "agent", else "cursor-agent" on PATH)
+#   PANDA_JUDGE=off    turn the layer-3 judge off; PANDA_JUDGE_MODEL picks its model
+#   PANDA_ENV_ALLOW    comma-separated secret-looking variables that child CLIs (Claude
+#                      Code, Cursor CLI) may keep. Every name with a KEY, TOKEN, SECRET,
+#                      PASSWORD, ... segment is dropped otherwise. Example, for gh/git:
+#                        export PANDA_ENV_ALLOW=GH_TOKEN,GITHUB_TOKEN
+#                      Set it in the shell or service unit. Panda never reads .env files.
 
 [router]
 background_model = "glm/glm-5.3-flash"

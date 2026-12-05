@@ -19,6 +19,10 @@ import (
 
 const examplePath = "../../../configs/panda.example.toml"
 
+// minMaxTokens is the smallest output budget at which GLM's reasoning still
+// leaves room for the answer (live test, glm-5.3-flash).
+const minMaxTokens = 8192
+
 // The default panda profile is valid, runs GLM 5.3 Flash with GLM 5.3 as the
 // fallback, routes calls through the funnel (ask), and enables no other
 // executor.
@@ -44,6 +48,10 @@ func TestExampleProfile(t *testing.T) {
 	if agent.Model != "panda" || agent.Permission != string(core.PolicyAsk) {
 		t.Errorf("default agent = model %q permission %q", agent.Model, agent.Permission)
 	}
+	// glm-5.3-flash reasons before it answers; a small budget leaves the text empty.
+	if agent.MaxTokens < minMaxTokens {
+		t.Errorf("default agent max_tokens = %d, want >= %d", agent.MaxTokens, minMaxTokens)
+	}
 	for name, p := range cfg.Providers {
 		if p.Disabled {
 			continue
@@ -65,13 +73,15 @@ func (s secrets) Lookup(name string) (core.Secret, bool) {
 // GLM_API_KEY as the bearer token.
 func TestGLMChatCompletion(t *testing.T) {
 	var gotPath, gotAuth, gotModel string
+	var gotMaxTokens *int
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath, gotAuth = r.URL.Path, r.Header.Get("Authorization")
 		var body struct {
-			Model string `json:"model"`
+			Model     string `json:"model"`
+			MaxTokens *int   `json:"max_tokens"`
 		}
 		_ = json.NewDecoder(r.Body).Decode(&body)
-		gotModel = body.Model
+		gotModel, gotMaxTokens = body.Model, body.MaxTokens
 		w.Header().Set("Content-Type", "text/event-stream")
 		fmt.Fprint(w, `data: {"id":"1","model":"glm-5.3-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"hello from glm"}}]}`+"\n\n")
 		fmt.Fprint(w, `data: {"id":"1","model":"glm-5.3-flash","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":3}}`+"\n\n")
@@ -86,8 +96,9 @@ func TestGLMChatCompletion(t *testing.T) {
 		t.Fatal(err)
 	}
 	stream, err := adapter.Stream(context.Background(), core.ChatRequest{
-		Model:    "glm-5.3-flash",
-		Messages: []core.Message{{Role: core.RoleUser, Content: []core.ContentBlock{{Kind: core.BlockText, Text: "hi"}}}},
+		Model:     "glm-5.3-flash",
+		Messages:  []core.Message{{Role: core.RoleUser, Content: []core.ContentBlock{{Kind: core.BlockText, Text: "hi"}}}},
+		MaxTokens: minMaxTokens,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -104,5 +115,9 @@ func TestGLMChatCompletion(t *testing.T) {
 	}
 	if !strings.Contains(text.String(), "hello from glm") {
 		t.Errorf("stream text = %q", text.String())
+	}
+	// openai_compat sends the agent's max_tokens as is (not max_completion_tokens).
+	if gotMaxTokens == nil || *gotMaxTokens != minMaxTokens {
+		t.Errorf("max_tokens sent = %v, want %d", gotMaxTokens, minMaxTokens)
 	}
 }

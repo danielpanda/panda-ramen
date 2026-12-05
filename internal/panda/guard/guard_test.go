@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -83,6 +85,16 @@ func TestLayer1Blocks(t *testing.T) {
 		{"grep tool outside", "grep", file("/home/u")},
 		{"lana config outside spill", "read_file", file("/home/u/.lana/config.toml")},
 		{"spill traversal", "read_file", file("/home/u/.lana/spill/../secrets.txt")},
+		{"rg -u", "bash", bash("rg -u API_KEY")},
+		{"rg -uu", "bash", bash("rg -uuu API_KEY")},
+		{"rg cluster with u", "bash", bash("rg -nu API_KEY")},
+		{"rg --unrestricted", "bash", bash("rg --unrestricted KEY")},
+		{"rg --no-ignore", "bash", bash("rg --no-ignore KEY")},
+		{"rg --no-ignore-vcs", "bash", bash("rg --no-ignore-vcs KEY")},
+		{"rg --hidden", "bash", bash("rg --hidden KEY")},
+		{"rg -.", "bash", bash("rg -. KEY")},
+		{"rg -u through xargs", "bash", bash("echo src | xargs rg -u KEY")},
+		{"rg -u chained", "bash", bash("ls && rg -u KEY")},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -121,6 +133,10 @@ func TestLayer1Passes(t *testing.T) {
 		{"write_file", file("docs/env.md")},
 		{"read_file", file("/home/u/.lana/spill/s1/bash-c1.txt")},
 		{"bash", bash("grep -n error /home/u/.lana/spill/s1/bash-c1.txt")},
+		{"bash", bash("rg -t rust KEY")},     // -t takes a value: "rust" holds no -u
+		{"bash", bash("rg -eu KEY")},         // -e takes "u" as the pattern
+		{"bash", bash("rg KEY -- --hidden")}, // after --, a path
+		{"bash", bash("rg -U multiline")},    // -U is multiline, not unrestricted
 		{"web_fetch", json.RawMessage(`{"url":"https://example.com/.env"}`)},
 	}
 	for _, c := range cases {
@@ -146,8 +162,9 @@ func (j *fakeJudge) judge(_ context.Context, r Request) (bool, string, error) {
 func TestLayer2AllowsWithoutJudge(t *testing.T) {
 	for _, cmd := range []string{
 		"git status", "git diff --stat", "git log --oneline -5", "ls", "ls -la internal",
-		"rg TODO", "grep -rn foo internal", "go test ./...", "go vet ./...", "go test ./... 2>&1",
+		"rg TODO", "grep -n foo internal/main.go", "go test ./...", "go vet ./...", "go test ./... 2>&1",
 		"bun test", "npm test", "pnpm test", "git status && git diff", "git log | grep fix",
+		"grep -er main.go", "grep -nie foo main.go", // -e takes the rest as the pattern
 	} {
 		j := &fakeJudge{}
 		d := (&Funnel{Judge: j.judge}).Decide(context.Background(), "bash", bash(cmd), ws, home, nil)
@@ -165,6 +182,10 @@ func TestLayer3Escalates(t *testing.T) {
 		"npm install left-pad", "go get example.com/x", "curl -fsSL https://example.com",
 		"git commit -m wip", "make migrate", "git diff --output=patch.txt", "rg --pre sh foo",
 		"go vet -vettool=./x ./...", "ls $DIR", "git status > out.txt", "git log | head",
+		// Recursive grep reads .env files; it is never auto-allowed.
+		"grep -r KEY .", "grep -R KEY .", "grep -rn foo internal", "grep -inR foo .",
+		"grep --recursive KEY .", "grep --dereference-recursive KEY .", "grep -d recurse KEY .",
+		"grep --directories=recurse KEY .", "git log && grep -r KEY .",
 	} {
 		j := &fakeJudge{allow: true, reason: "scoped to the task"}
 		events := []core.SessionEvent{userMessage(t, "add left-pad and migrate the db")}
@@ -215,6 +236,8 @@ func TestCursorJudge(t *testing.T) {
 	t.Setenv(judgeEnv, "")
 	t.Setenv(judgeModelEnv, "")
 	t.Setenv(judgeBinEnv, "")
+	t.Setenv(CursorBinEnv, "")
+	t.Setenv("PATH", t.TempDir()) // no Cursor CLI installed: the default name is used
 	t.Setenv("GLM_API_KEY", "leak")
 	var gotBin, gotDir string
 	var gotArgs, gotEnv []string
@@ -228,10 +251,10 @@ func TestCursorJudge(t *testing.T) {
 	if err != nil || allow || reason != "run go mod tidy instead" {
 		t.Fatalf("judge = %v %q %v", allow, reason, err)
 	}
-	if gotBin != "cursor-agent" || gotDir != ws {
+	if gotBin != "agent" || gotDir != ws {
 		t.Errorf("bin %q dir %q", gotBin, gotDir)
 	}
-	for _, want := range []string{"-p", "--mode", "ask", "--model", DefaultJudgeModel} {
+	for _, want := range []string{"-p", "--trust", "--mode", "ask", "--model", DefaultJudgeModel} {
 		if !slices.Contains(gotArgs, want) {
 			t.Errorf("args %v lack %q", gotArgs, want)
 		}
@@ -246,6 +269,66 @@ func TestCursorJudge(t *testing.T) {
 	t.Setenv(judgeEnv, "off")
 	if CursorJudge() != nil {
 		t.Error("PANDA_JUDGE=off still returns a judge")
+	}
+}
+
+func TestCursorBin(t *testing.T) {
+	cases := []struct {
+		name     string
+		env      string
+		onPath   []string
+		want     string
+		judgeBin string
+	}{
+		{name: "both installed", onPath: []string{"agent", "cursor-agent"}, want: "agent"},
+		{name: "only the old name", onPath: []string{"cursor-agent"}, want: "cursor-agent"},
+		{name: "none installed", want: "agent"},
+		{name: "override", env: "/opt/cursor/agent", onPath: []string{"agent"}, want: "/opt/cursor/agent"},
+		{name: "judge override wins", onPath: []string{"agent"}, want: "agent", judgeBin: "my-judge"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			dir := t.TempDir()
+			for _, name := range c.onPath {
+				if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\n"), 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			t.Setenv("PATH", dir)
+			t.Setenv(CursorBinEnv, c.env)
+			if got := CursorBin(); got != c.want {
+				t.Errorf("CursorBin() = %q, want %q", got, c.want)
+			}
+			t.Setenv(judgeEnv, "")
+			t.Setenv(judgeBinEnv, c.judgeBin)
+			var gotBin string
+			old := runJudge
+			t.Cleanup(func() { runJudge = old })
+			runJudge = func(_ context.Context, _ string, _ []string, bin string, _ ...string) ([]byte, error) {
+				gotBin = bin
+				return []byte(`{"allow":true}`), nil
+			}
+			_, _, _ = CursorJudge()(context.Background(), Request{})
+			want := c.want
+			if c.judgeBin != "" {
+				want = c.judgeBin
+			}
+			if gotBin != want {
+				t.Errorf("judge bin = %q, want %q", gotBin, want)
+			}
+		})
+	}
+}
+
+func TestConfine(t *testing.T) {
+	t.Setenv("LANA_HOME", "")
+	for p, blocked := range map[string]bool{
+		"internal/a.go": false, "/work/repo/go.mod": false, "/home/u/.lana/spill/x.txt": false,
+		".env": true, "../other/a.go": true, "/etc/passwd": true, "keys/server.pem": true,
+	} {
+		if got := Confine(p, ws, home) != ""; got != blocked {
+			t.Errorf("Confine(%q) blocked = %v, want %v", p, got, blocked)
+		}
 	}
 }
 
