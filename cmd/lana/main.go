@@ -26,8 +26,10 @@ import (
 	"github.com/ridhomujizat/lana-harness/config"
 	"github.com/ridhomujizat/lana-harness/core"
 	"github.com/ridhomujizat/lana-harness/internal/models"
+	"github.com/ridhomujizat/lana-harness/internal/panda/guard"
 	"github.com/ridhomujizat/lana-harness/providers/mock"
 	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/ridhomujizat/lana-harness/tools/permission"
 )
 
 var version = "dev"
@@ -55,6 +57,7 @@ func versionString() string {
 
 func main() {
 	setupTerminalLogging()
+	permission.PandaFunnel = guard.New()
 	os.Exit(run(os.Args[1:]))
 }
 

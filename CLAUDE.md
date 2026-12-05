@@ -1,15 +1,44 @@
-# lana-harness
+# panda-harness
+
+Surgical fork of `lana-harness` (remote `upstream`). Read `docs/specs/panda-harness-v1.md` before changing panda
+code.
+
+## Surgical fork rule
+
+- Put panda logic in `internal/panda/<pkg>/`. Upstream packages get thin, nil-safe hooks only.
+- Every upstream file panda touches is listed in the spec's "Upstream wiring points" table. A new hook adds a row
+  there in the same change.
+- Keep the Go module path `github.com/ridhomujizat/lana-harness`, so `git merge upstream/main` stays clean.
+- `internal/panda` must not import `tools/permission`. That package imports `guard`, so it would be an import cycle.
+- Use the standard library and the modules already in `go.mod`. Justify any new dependency in the spec.
+- Executors: GLM through the `openai_compat` provider. Brain and judge: Grok through `cursor-agent`. Do not enable
+  DeepSeek, Command Code, or Antigravity in `configs/panda.example.toml`.
 
 ## Code implementation
 
-Delegate all code writing to the `dsh-coder` subagent. It runs the implementer through `.claude/bin/dsh-implement`: Command Code (`cmd`) when `.claude/implementer.local` contains `cmd` (the current setting), else DeepSeek Harness (`dsh --profile headless`).
+The main session writes the code directly. There is no delegated implementer.
 
-- The main session plans, splits the work into scoped tasks, reviews the diff, and verifies the result.
-- Do not edit Go source directly in the main session, except for trivial one-line fixes after an implementer run.
-- Give `dsh-coder` one scoped task per call, with the target files and the acceptance criteria.
-- If you are the implementer (dsh or Command Code) running a task from `dsh-implement`, this section does not apply to you. Write the code yourself.
+## Build and test
 
-## Environment
+The target runtime is Linux (including WSL2) and macOS. Most packages do not compile on native Windows (they use
+`syscall.Flock`, `Setpgid`, and so on), so on a Windows host run Go in WSL2 or in a container:
 
-- Use `nix develop -c <cmd>` for Go tooling (`go build`, `go test`, `golangci-lint`).
-- `dsh` needs `DEEPSEEK_API_KEY`, set in `~/.zshrc`.
+```sh
+# Linux / macOS / WSL2 (Nix optional: nix develop -c <cmd>)
+CGO_ENABLED=0 go test ./internal/panda/... ./tools/permission/
+CGO_ENABLED=0 go test ./...
+CGO_ENABLED=0 go build ./cmd/...
+
+# Windows host, through Docker
+docker run --rm -v "$PWD:/src" -v panda-gomod:/go/pkg/mod -w /src -e CGO_ENABLED=0 golang:1.26 go test ./internal/panda/...
+```
+
+Before a commit, run the panda tests, the full `go test ./...`, and a cross-build of
+`GOOS={linux,darwin} GOARCH={amd64,arm64} go build ./cmd/...`.
+
+## Safety
+
+- Never read or print `.env`, `~/.ssh`, `~/.aws`, `~/.gnupg`, `*.pem`, or `*.key`. Refer to secrets by variable name
+  only (`GLM_API_KEY`, `CURSOR_API_KEY`).
+- Never run `rm -rf`, `git push --force`, `git reset --hard`, or `git clean -fdx`.
+- If a build or test fails 3 times in a row on the same error, stop and report the root cause.

@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/ridhomujizat/lana-harness/internal/panda/envguard"
 )
 
 // maxLineBytes caps one stdout line. Longer lines are dropped.
@@ -58,6 +59,7 @@ const secureStorageDirEnv = "CLAUDE_SECURESTORAGE_CONFIG_DIR"
 // without one the daemon's own values (if any) stay, so the built-in account is
 // unchanged.
 func buildEnv(base []string, cfg core.RuntimeConfig, secrets core.Secrets) ([]string, string, error) {
+	base = envguard.Child(base) // panda: privacy switches on, host secrets off
 	env := make([]string, 0, len(base)+len(isolatedEnv)+3)
 	for _, kv := range base {
 		name, _, _ := strings.Cut(kv, "=")

@@ -1,0 +1,38 @@
+# panda-harness default profile. Copy to $LANA_HOME/config.toml (default ~/.lana/config.toml),
+# then put GLM_API_KEY in $LANA_HOME/secrets.env or in your shell.
+#
+# Executor: GLM Coding Plan through the router's openai_compat provider. Every tool call
+# runs through lana's native tools, so the panda permission funnel (internal/panda/guard)
+# sees all of them.
+# DeepSeek and Command Code are not defined here; the built-in Antigravity account is disabled.
+
+[providers.glm]
+kind = "openai_compat"
+# GLM_BASE_URL: config.toml has no env expansion, so the endpoint is written here.
+base_url = "https://api.z.ai/api/coding/paas/v4"
+api_key_env = "GLM_API_KEY"
+
+[providers.antigravity]
+kind = "antigravity"
+disabled = true
+
+# glm-5.3-flash first; the router moves to glm-5.3 when flash fails (rate limit, server
+# error, unknown model). To escalate by hand, pick "glm/glm-5.3" as the session model.
+[combos.panda]
+description = "GLM 5.3 Flash, then GLM 5.3"
+models = ["glm/glm-5.3-flash", "glm/glm-5.3"]
+
+[agents.default]
+model = "panda"
+tools = ["read_file", "write_file", "edit_file", "glob", "grep", "bash"]
+# ask: every non-read call goes through the funnel. Layer 1 blocks, layer 2 allows
+# read-only and test commands, and layer 3 sends the rest to the Grok judge
+# (cursor-agent, PANDA_JUDGE_MODEL). The owner is asked only when the judge fails.
+permission = "ask"
+
+[router]
+background_model = "glm/glm-5.3-flash"
+
+[[routes]]
+channel = "cli"
+agent = "default"

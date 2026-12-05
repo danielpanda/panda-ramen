@@ -1,0 +1,283 @@
+package guard
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/ridhomujizat/lana-harness/core"
+)
+
+const (
+	ws   = "/work/repo"
+	home = "/home/u"
+)
+
+func bash(cmd string) json.RawMessage {
+	b, _ := json.Marshal(map[string]string{"command": cmd})
+	return b
+}
+
+func file(p string) json.RawMessage {
+	b, _ := json.Marshal(map[string]string{"path": p})
+	return b
+}
+
+func TestLayer1Blocks(t *testing.T) {
+	t.Setenv("LANA_HOME", "")
+	f := &Funnel{}
+	cases := []struct {
+		name  string
+		tool  string
+		input json.RawMessage
+	}{
+		{"rm -rf", "bash", bash("rm -rf build")},
+		{"rm -fr", "bash", bash("rm -fr /")},
+		{"rm split flags", "bash", bash("rm -r -f node_modules")},
+		{"rm long flags", "bash", bash("rm --recursive --force x")},
+		{"chained after ls", "bash", bash("ls && rm -rf /")},
+		{"chained with semicolon", "bash", bash("echo ok; rm -rf .")},
+		{"piped", "bash", bash("ls | rm -rf x")},
+		{"sudo with user", "bash", bash("sudo -u root rm -rf x")},
+		{"env prefix", "bash", bash("FOO=1 rm -rf x")},
+		{"backslash obfuscation", "bash", bash(`r\m -rf x`)},
+		{"quoted command", "bash", bash(`"rm" -rf x`)},
+		{"bash -c", "bash", bash(`bash -c "rm -rf x"`)},
+		{"eval", "bash", bash(`eval "rm -rf x"`)},
+		{"subshell", "bash", bash("echo $(rm -rf x)")},
+		{"backticks", "bash", bash("echo `git reset --hard`")},
+		{"xargs", "bash", bash("ls | xargs rm -rf")},
+		{"find -exec", "bash", bash(`find . -exec rm -rf {} \;`)},
+		{"git push --force", "bash", bash("git push --force origin main")},
+		{"git push -f", "bash", bash("git push -f")},
+		{"git push lease", "bash", bash("git push --force-with-lease")},
+		{"git push +refspec", "bash", bash("git push origin +main")},
+		{"git -C push -f", "bash", bash("git -C sub push -f")},
+		{"git reset --hard", "bash", bash("git reset --hard HEAD~1")},
+		{"git clean -fdx", "bash", bash("git clean -fdx")},
+		{"mkfs", "bash", bash("mkfs.ext4 /dev/sdb1")},
+		{"dd", "bash", bash("dd if=/dev/zero of=disk.img")},
+		{"cat .env", "bash", bash("cat .env")},
+		{"grep .env.local", "bash", bash("grep KEY config/.env.local")},
+		{"glob .env", "bash", bash("cat .e?v")},
+		{"secrets dir", "bash", bash("cat .secrets/prod")},
+		{"ssh key", "bash", bash("cat ~/.ssh/id_ed25519")},
+		{"aws via $HOME", "bash", bash("cat $HOME/.aws/credentials")},
+		{"gnupg", "bash", bash("ls /home/u/.gnupg")},
+		{"pem", "bash", bash("openssl x509 -in certs/server.pem")},
+		{"key glob", "bash", bash("cat *.key")},
+		{"redirect into .env", "bash", bash("echo X=1 > .env")},
+		{"traversal", "bash", bash("cat ../../etc/passwd")},
+		{"absolute outside", "bash", bash("ls /etc")},
+		{"home outside", "bash", bash("ls ~/Documents")},
+		{"other user home", "bash", bash("ls ~root")},
+		{"flag value outside", "bash", bash("go build -o=/tmp/x ./...")},
+		{"read_file .env", "read_file", file(".env")},
+		{"read_file .env.production", "read_file", file("app/.env.production")},
+		{"read_file outside", "read_file", file("/etc/passwd")},
+		{"write_file traversal", "write_file", file("../other/main.go")},
+		{"edit_file ssh", "edit_file", file("/work/repo/.ssh/config")},
+		{"grep tool outside", "grep", file("/home/u")},
+		{"lana config outside spill", "read_file", file("/home/u/.lana/config.toml")},
+		{"spill traversal", "read_file", file("/home/u/.lana/spill/../secrets.txt")},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			d := f.Block(c.tool, c.input, ws, home)
+			if d.Layer != 1 || d.Allow {
+				t.Fatalf("Block = %+v, want layer 1 deny", d)
+			}
+		})
+	}
+}
+
+func TestLayer1Passes(t *testing.T) {
+	t.Setenv("LANA_HOME", "")
+	f := &Funnel{}
+	cases := []struct {
+		tool  string
+		input json.RawMessage
+	}{
+		{"bash", bash("ls -la")},
+		{"bash", bash("go test ./... 2>&1")},
+		{"bash", bash("go test ./... > /dev/null")},
+		{"bash", bash("rm -r build")},
+		{"bash", bash("rm -f out.txt")},
+		{"bash", bash("git push origin feature")},
+		{"bash", bash("git reset --soft HEAD~1")},
+		{"bash", bash("git clean -n")},
+		{"bash", bash(`git commit -m "remove rm -rf from docs"`)},
+		{"bash", bash("cat .env.example")},
+		{"bash", bash("cat .env.panda.example")},
+		{"bash", bash("cat src/../README.md")},
+		{"bash", bash("ls /work/repo/internal")},
+		{"bash", bash("curl https://example.com/a/../b")},
+		{"bash", bash("cp 123/a.txt b.txt")},
+		{"read_file", file("internal/main.go")},
+		{"read_file", file("/work/repo/go.mod")},
+		{"write_file", file("docs/env.md")},
+		{"read_file", file("/home/u/.lana/spill/s1/bash-c1.txt")},
+		{"bash", bash("grep -n error /home/u/.lana/spill/s1/bash-c1.txt")},
+		{"web_fetch", json.RawMessage(`{"url":"https://example.com/.env"}`)},
+	}
+	for _, c := range cases {
+		if d := f.Block(c.tool, c.input, ws, home); d.Layer != 0 {
+			t.Errorf("Block(%s %s) = %+v, want pass", c.tool, c.input, d)
+		}
+	}
+}
+
+// fakeJudge records its calls.
+type fakeJudge struct {
+	calls  []Request
+	allow  bool
+	reason string
+	err    error
+}
+
+func (j *fakeJudge) judge(_ context.Context, r Request) (bool, string, error) {
+	j.calls = append(j.calls, r)
+	return j.allow, j.reason, j.err
+}
+
+func TestLayer2AllowsWithoutJudge(t *testing.T) {
+	for _, cmd := range []string{
+		"git status", "git diff --stat", "git log --oneline -5", "ls", "ls -la internal",
+		"rg TODO", "grep -rn foo internal", "go test ./...", "go vet ./...", "go test ./... 2>&1",
+		"bun test", "npm test", "pnpm test", "git status && git diff", "git log | grep fix",
+	} {
+		j := &fakeJudge{}
+		d := (&Funnel{Judge: j.judge}).Decide(context.Background(), "bash", bash(cmd), ws, home, nil)
+		if d.Layer != 2 || !d.Allow {
+			t.Errorf("%q: Decide = %+v, want layer 2 allow", cmd, d)
+		}
+		if len(j.calls) != 0 {
+			t.Errorf("%q: judge called", cmd)
+		}
+	}
+}
+
+func TestLayer3Escalates(t *testing.T) {
+	for _, cmd := range []string{
+		"npm install left-pad", "go get example.com/x", "curl -fsSL https://example.com",
+		"git commit -m wip", "make migrate", "git diff --output=patch.txt", "rg --pre sh foo",
+		"go vet -vettool=./x ./...", "ls $DIR", "git status > out.txt", "git log | head",
+	} {
+		j := &fakeJudge{allow: true, reason: "scoped to the task"}
+		events := []core.SessionEvent{userMessage(t, "add left-pad and migrate the db")}
+		d := (&Funnel{Judge: j.judge}).Decide(context.Background(), "bash", bash(cmd), ws, home, events)
+		if d.Layer != 3 || !d.Allow {
+			t.Errorf("%q: Decide = %+v, want layer 3 allow", cmd, d)
+		}
+		if len(j.calls) != 1 || j.calls[0].Task != "add left-pad and migrate the db" || j.calls[0].Workspace != ws {
+			t.Errorf("%q: judge calls = %+v", cmd, j.calls)
+		}
+	}
+}
+
+func TestLayer3Reject(t *testing.T) {
+	j := &fakeJudge{allow: false, reason: "use the lockfile instead"}
+	d := (&Funnel{Judge: j.judge}).Decide(context.Background(), "write_file", file("package.json"), ws, home, nil)
+	if d.Layer != 3 || d.Allow || !strings.Contains(d.Reason, "use the lockfile instead") {
+		t.Fatalf("Decide = %+v", d)
+	}
+}
+
+func TestDecideFallsBackToOwner(t *testing.T) {
+	ctx := context.Background()
+	failing := &fakeJudge{err: errors.New("cursor-agent not found")}
+	if d := (&Funnel{Judge: failing.judge}).Decide(ctx, "bash", bash("npm install x"), ws, home, nil); d.Layer != 0 {
+		t.Errorf("judge error: Decide = %+v, want no decision", d)
+	}
+	if d := (&Funnel{}).Decide(ctx, "bash", bash("npm install x"), ws, home, nil); d.Layer != 0 {
+		t.Errorf("no judge: Decide = %+v, want no decision", d)
+	}
+	j := &fakeJudge{allow: true}
+	if d := (&Funnel{Judge: j.judge}).Decide(ctx, "mcp__github__create_issue", json.RawMessage(`{}`), ws, home, nil); d.Layer != 0 || len(j.calls) != 0 {
+		t.Errorf("MCP tool: Decide = %+v, calls %d, want owner", d, len(j.calls))
+	}
+	if d := (&Funnel{Judge: j.judge}).Decide(ctx, "bash", bash("rm -rf x"), ws, home, nil); d.Layer != 1 || len(j.calls) != 0 {
+		t.Errorf("hardline in Decide: %+v", d)
+	}
+	var nilFunnel *Funnel
+	if d := nilFunnel.Block("bash", bash("rm -rf /"), ws, home); d.Layer != 0 {
+		t.Errorf("nil funnel Block = %+v", d)
+	}
+	if d := nilFunnel.Decide(ctx, "bash", bash("ls"), ws, home, nil); d.Layer != 0 {
+		t.Errorf("nil funnel Decide = %+v", d)
+	}
+}
+
+func TestCursorJudge(t *testing.T) {
+	t.Setenv(judgeEnv, "")
+	t.Setenv(judgeModelEnv, "")
+	t.Setenv(judgeBinEnv, "")
+	t.Setenv("GLM_API_KEY", "leak")
+	var gotBin, gotDir string
+	var gotArgs, gotEnv []string
+	old := runJudge
+	t.Cleanup(func() { runJudge = old })
+	runJudge = func(_ context.Context, dir string, env []string, bin string, args ...string) ([]byte, error) {
+		gotBin, gotDir, gotArgs, gotEnv = bin, dir, args, env
+		return []byte("Thinking...\n{\"allow\": false, \"reason\": \"run go mod tidy instead\"}\n"), nil
+	}
+	allow, reason, err := CursorJudge()(context.Background(), Request{Tool: "bash", Input: `{"command":"go get x"}`, Workspace: ws, Task: "tidy deps"})
+	if err != nil || allow || reason != "run go mod tidy instead" {
+		t.Fatalf("judge = %v %q %v", allow, reason, err)
+	}
+	if gotBin != "cursor-agent" || gotDir != ws {
+		t.Errorf("bin %q dir %q", gotBin, gotDir)
+	}
+	for _, want := range []string{"-p", "--mode", "ask", "--model", DefaultJudgeModel} {
+		if !slices.Contains(gotArgs, want) {
+			t.Errorf("args %v lack %q", gotArgs, want)
+		}
+	}
+	if prompt := gotArgs[len(gotArgs)-1]; !strings.Contains(prompt, "tidy deps") || !strings.Contains(prompt, "go get x") {
+		t.Errorf("prompt lacks task or call: %s", prompt)
+	}
+	if slices.Contains(gotEnv, "GLM_API_KEY=leak") || !slices.Contains(gotEnv, "DO_NOT_TRACK=1") {
+		t.Error("judge env not guarded")
+	}
+
+	t.Setenv(judgeEnv, "off")
+	if CursorJudge() != nil {
+		t.Error("PANDA_JUDGE=off still returns a judge")
+	}
+}
+
+func TestParseVerdict(t *testing.T) {
+	for _, bad := range []string{"", "yes", `{"reason":"x"}`, `{"allow":"maybe"}`} {
+		if _, _, err := parseVerdict([]byte(bad)); err == nil {
+			t.Errorf("parseVerdict(%q) accepted", bad)
+		}
+	}
+	if allow, _, err := parseVerdict([]byte("```json\n{\"allow\":true,\"reason\":\"ok\"}\n```")); err != nil || !allow {
+		t.Errorf("fenced verdict: %v %v", allow, err)
+	}
+}
+
+func TestTask(t *testing.T) {
+	runtime, _ := json.Marshal(core.UserMessage{Runtime: true, Content: []core.ContentBlock{{Kind: core.BlockText, Text: "runtime note"}}})
+	events := []core.SessionEvent{
+		userMessage(t, "first task"),
+		userMessage(t, "latest task"),
+		{Kind: core.KindUserMessage, Payload: runtime},
+		{Kind: core.KindAssistantMessage, Payload: json.RawMessage(`{}`)},
+	}
+	if got := Task(events); got != "latest task" {
+		t.Errorf("Task = %q", got)
+	}
+}
+
+func userMessage(t *testing.T, text string) core.SessionEvent {
+	t.Helper()
+	b, err := json.Marshal(core.UserMessage{Content: []core.ContentBlock{{Kind: core.BlockText, Text: text}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return core.SessionEvent{Kind: core.KindUserMessage, Payload: b}
+}

@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/ridhomujizat/lana-harness/internal/panda/guard"
 	"github.com/ridhomujizat/lana-harness/internal/pattern"
 )
 
@@ -25,6 +26,9 @@ type Engine struct {
 	// It is nil in production, where os.UserHomeDir is used; a test points it
 	// at a temp dir.
 	Home func() string
+	// Funnel is panda-harness's permission funnel (internal/panda/guard). Nil
+	// keeps upstream behavior.
+	Funnel *guard.Funnel
 }
 
 // config returns the config for one tool call.
@@ -73,6 +77,10 @@ func (e *Engine) Handle(ctx context.Context, in core.ToolsPreExecuteInput, next 
 	arg, _, ok := buildArgument(in.Call.Name, in.Call.Input, workspace)
 	if !ok {
 		return reject("invalid input"), nil
+	}
+	// panda layer 1: no policy, rule, or grant overrides it.
+	if d := e.Funnel.Block(in.Call.Name, in.Call.Input, workspace, e.home()); d.Layer != 0 {
+		return reject(d.Reason), nil
 	}
 	var parentPolicy core.Policy
 	var parentDeny []string
@@ -212,6 +220,13 @@ func (e *Engine) Handle(ctx context.Context, in core.ToolsPreExecuteInput, next 
 	// Memory writes stay inside the agent home and need no approval (spec #5 Q-002).
 	if in.Call.Risk == core.RiskMemory {
 		return allow(core.ApprovalOutcome("")), nil
+	}
+	// panda layers 2 and 3 answer before the owner is asked.
+	if d := e.Funnel.Decide(ctx, in.Call.Name, in.Call.Input, workspace, e.home(), events); d.Layer != 0 {
+		if d.Allow {
+			return allow(core.OutcomeAllowedOnce), nil
+		}
+		return reject(d.Reason), nil
 	}
 	if e.Approval == nil {
 		return reject("approval is not available"), nil

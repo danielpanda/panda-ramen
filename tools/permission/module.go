@@ -6,7 +6,12 @@ import (
 	"fmt"
 
 	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/ridhomujizat/lana-harness/internal/panda/guard"
 )
+
+// PandaFunnel is the funnel every new Engine gets. cmd/lana sets it at
+// startup; tests leave it nil and keep upstream behavior.
+var PandaFunnel *guard.Funnel
 
 func init() {
 	core.RegisterModule("permission", func() core.Module { return &permissionModule{} })
@@ -52,7 +57,7 @@ func (m *permissionModule) Install(b *core.Builder, cfg core.ModuleConfig) error
 		return fmt.Errorf("approval service is not available")
 	}
 	approval := approvalAny.(core.ApprovalService)
-	engine := &Engine{Store: store, Config: b.Config(), Approval: approval}
+	engine := &Engine{Store: store, Config: b.Config(), Approval: approval, Funnel: PandaFunnel}
 	// The approval service holds the live config (see ApplyConfig), so the
 	// engine reads agent permissions and rules from it on every call.
 	if svc, ok := approval.(*ApprovalService); ok {
