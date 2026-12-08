@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 // relevantMemoryEntries seeds an indexed memory: m4 matches all query tokens,

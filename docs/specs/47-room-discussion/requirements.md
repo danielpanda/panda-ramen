@@ -24,7 +24,7 @@
   - the discussion shows as a normal group chat; the summary is a small button that opens a dialog;
   - the group avatar shows two faces, three faces for three agents, two faces and "+N" above three;
   - a "New group room" flow is needed.
-- Design: `design/lana-design-system.figcraft`, page "Room discussion"; exports
+- Design: `design/panda-design-system.figcraft`, page "Room discussion"; exports
   `design/export/room-discussion-1..16-*.png`.
 
 ## Definitions

@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // fakeKnowledgeBackend adds the knowledge port to the in-memory backend.
@@ -164,14 +164,14 @@ func (b *fakeKnowledgeBackend) KnowledgeConsolidate(context.Context) error {
 func sampleKnowledgeStatus() core.KnowledgeStatus {
 	return core.KnowledgeStatus{
 		Available:        true,
-		Path:             "/Users/ridho/.lana/knowledge",
+		Path:             "/Users/ridho/.panda/knowledge",
 		Exists:           true,
 		Counts:           core.KnowledgeCounts{Pages: 42, Sources: 10, JournalDays: 7},
 		SourcesPending:   []string{"sources/2026-11-01 Rapat Q4.pdf"},
 		SourcesFailed:    []core.KnowledgeSourceError{{Path: "sources/x.md", Error: "invalid JSON from model"}},
 		InboxUnsupported: []string{"inbox/notes.docx"},
 		Embedding:        core.KnowledgeEmbeddingStatus{Provider: "openai", Model: "text-embedding-3-small", Chunks: 900, Vectors: 880},
-		Agent:            "lana",
+		Agent:            "panda",
 		AgentError:       "",
 		Consolidation:    core.KnowledgeConsolidation{Running: false, LastAt: 1761958800000, NextAt: 1762045200000, Report: "reports/lint-2026-11-01.md"},
 		Log:              []core.KnowledgeLogEntry{{Heading: "2026-11-01 03:00 consolidation", Lines: []string{"- created [[Proyek X]]"}}},
@@ -983,7 +983,7 @@ func sampleKnowledgeHealth() core.KnowledgeHealth {
 		NextAt:        "2026-11-12T03:00:00+07:00",
 		Lint:          &core.KnowledgeHealthLint{Date: "2026-11-11", Path: "reports/lint-2026-11-11.md", Pages: 2, Orphans: 1},
 		ReviewPending: 0,
-		Memory:        []core.KnowledgeHealthMemory{{Agent: "lana", Characters: 5210, Limit: 8000}},
+		Memory:        []core.KnowledgeHealthMemory{{Agent: "panda", Characters: 5210, Limit: 8000}},
 	}
 }
 
@@ -1006,7 +1006,7 @@ func TestKnowledgeHealthShape(t *testing.T) {
 	}
 	for _, key := range []string{
 		`"last_run":{"at":"2026-11-11T06:44:00+07:00"`, `"next_at":"2026-11-12T03:00:00+07:00"`,
-		`"lint":{"date":"2026-11-11"`, `"review_pending":0`, `"memory":[{"agent":"lana","characters":5210,"limit":8000}]`,
+		`"lint":{"date":"2026-11-11"`, `"review_pending":0`, `"memory":[{"agent":"panda","characters":5210,"limit":8000}]`,
 	} {
 		if !strings.Contains(rr.Body.String(), key) {
 			t.Fatalf("body has no %s: %s", key, rr.Body.String())

@@ -144,7 +144,7 @@ export interface CreateAgentDialogProps {
   initialModel?: string;
 }
 
-/* REQ-WEB-045 and spec 39 (REQ-CCT-009): every agent is a lana agent made
+/* REQ-WEB-045 and spec 39 (REQ-CCT-009): every agent is a panda agent made
    from a template. The model is optional; a Claude Code model shows its note
    and the Claude reasoning effort. */
 export function CreateAgentDialog({
@@ -850,7 +850,7 @@ export function AgentsPage() {
             </span>
             <span className="agent-add-title">Hire a new agent</span>
             <span className="agent-add-text">
-              Describe the job. Lana drafts its name, persona, tools and first
+              Describe the job. Panda drafts its name, persona, tools and first
               workflow for you to review.
             </span>
           </button>

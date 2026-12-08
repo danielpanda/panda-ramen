@@ -10,7 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
 )
 
 // Search bounds (REQ-KNW-031, -032, design §3).

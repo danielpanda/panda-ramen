@@ -3,7 +3,7 @@
 - **Status**: Approved (owner 2026-11-26: "di halam chat bisa archive bot biar yg ga kepake bisa di hide, dan bisa clear chat", design approved with "sip implement")
 - **Revision**: 1
 - **Branch**: feature/chat-archive
-- **Design**: design/lana-design-system.figcraft, page "Chat · Archive & clear" (frames 1–6 desktop, 7–9 phone)
+- **Design**: design/panda-design-system.figcraft, page "Chat · Archive & clear" (frames 1–6 desktop, 7–9 phone)
 - **Related**: spec 32 (agent rooms, API-ROOM-*), spec 72 (floating agent)
 
 ## Context
@@ -17,7 +17,7 @@ Decisions taken with the design (defaults the owner approved):
 - An archived room stays archived when new messages arrive. Its unread count shows on the Archived row.
 - Clear keeps the old sessions in History. It only moves the start of the room timeline. Undo is possible.
 - The Archived entry is a row at the bottom of the Chats list, not a fourth filter tab.
-- There is no "delete the old sessions" option in this spec (Lana has no session delete). The design's
+- There is no "delete the old sessions" option in this spec (Panda has no session delete). The design's
   checkbox is left out.
 
 ## Requirements
@@ -32,7 +32,7 @@ created only for archive or clear has `read_at` 0, which reads as "never read" a
 
 `POST /v1/rooms/{name}/archive` with `{"archived": true|false}`. `true` sets `archived_at` to now, `false` sets
 it to 0. The answer is `{"archived_at": n}`. Unknown room: 404 `room_not_found`. Body without a boolean
-`archived`: 400 `invalid_body`. The agent named `lana` cannot be archived: 409 `room_not_archivable`
+`archived`: 400 `invalid_body`. The agent named `panda` cannot be archived: 409 `room_not_archivable`
 (unarchiving it is allowed and harmless).
 
 Archive changes nothing else: schedules, workflows, channels and sending to the room keep working, and sending
@@ -72,7 +72,7 @@ new session, so the agent answers with an empty context.
 - The list, the filter counts, search and the "open the first room" default use only rooms with
   `archived_at == 0`.
 - A row shows a ⋯ button on hover in place of the time; right-click on the row opens the same menu:
-  "Archive chat", "Clear chat…", separator, "View profile" (`#/agents/<name>`). The `lana` row has no Archive
+  "Archive chat", "Clear chat…", separator, "View profile" (`#/agents/<name>`). The `panda` row has no Archive
   item.
 - After Archive, a toast "Chat archived" with Undo (6 s) appears at the bottom of the list column. Undo calls
   archive `false`. If the archived room was open, the page goes to `#/chats`.
@@ -94,7 +94,7 @@ new session, so the agent answers with an empty context.
 ### REQ-ARC-009: Room header menu (frame 4)
 
 The room header's ⋯ button opens: "Clear chat…" (sub "Remove every message in this chat"), "Archive chat" or
-"Unarchive chat" (for `lana`: disabled, sub "Main agent, always in Chats"), separator, "Room settings" (the
+"Unarchive chat" (for `panda`: disabled, sub "Main agent, always in Chats"), separator, "Room settings" (the
 existing settings action, if the room has one; otherwise "View profile").
 
 ### REQ-ARC-010: Clear dialog (frame 5)
@@ -122,7 +122,7 @@ archived room open in the panel stays open.
 
 ### REQ-ARC-013: Phone (frames 7–9)
 
-- Swiping a row left reveals two actions: More (opens the action sheet) and Archive (accent). Lana's row shows
+- Swiping a row left reveals two actions: More (opens the action sheet) and Archive (accent). Panda's row shows
   only More.
 - Long-press on a row opens a bottom sheet: the room avatar, name and presence, then "Archive chat" (sub "Hide
   it from Chats"), "Clear chat…" (sub "Remove every message"), "View profile".

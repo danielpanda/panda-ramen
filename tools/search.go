@@ -16,7 +16,7 @@ import (
 	"strings"
 
 	"github.com/bmatcuk/doublestar/v4"
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 	ignore "github.com/sabhiram/go-gitignore"
 )
 

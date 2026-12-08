@@ -10,7 +10,7 @@ import (
 
 // ManualCommand is the install one-liner the dashboard shows when the daemon
 // cannot replace its own binary (REQ-UPD-005, API-UPD-002).
-const ManualCommand = "curl -fsSL https://raw.githubusercontent.com/ridhomujizat/lana-harness/main/install.sh | bash"
+const ManualCommand = "curl -fsSL https://raw.githubusercontent.com/danielpanda/panda-ramen/main/install.sh | bash"
 
 // Eligibility says whether this process can update itself (design.md,
 // Eligibility).
@@ -40,7 +40,7 @@ func CheckEligibility(goos string, executable func() (string, error)) Eligibilit
 	}
 	path, err := executable()
 	if err != nil {
-		return Eligibility{Supported: true, Reason: "cannot resolve the lana executable: " + err.Error()}
+		return Eligibility{Supported: true, Reason: "cannot resolve the panda executable: " + err.Error()}
 	}
 	if resolved, err := filepath.EvalSymlinks(path); err == nil {
 		path = resolved
@@ -52,17 +52,17 @@ func CheckEligibility(goos string, executable func() (string, error)) Eligibilit
 	slashed := filepath.ToSlash(path)
 	switch {
 	case strings.HasPrefix(slashed, "/nix/store/"):
-		result.Reason = "lana runs from /nix/store, which is read-only"
+		result.Reason = "panda runs from /nix/store, which is read-only"
 		return result
 	case strings.Contains(slashed, "/Cellar/"):
-		result.Reason = "lana runs from a Homebrew Cellar (" + filepath.Dir(path) + "), which Homebrew manages"
+		result.Reason = "panda runs from a Homebrew Cellar (" + filepath.Dir(path) + "), which Homebrew manages"
 		return result
 	}
 	dir := filepath.Dir(path)
-	probe := filepath.Join(dir, ".lana-update-write-test-"+strconv.Itoa(os.Getpid()))
+	probe := filepath.Join(dir, ".panda-update-write-test-"+strconv.Itoa(os.Getpid()))
 	file, err := os.OpenFile(probe, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 	if err != nil {
-		result.Reason = fmt.Sprintf("lana cannot write to %s, the folder of its binary", dir)
+		result.Reason = fmt.Sprintf("panda cannot write to %s, the folder of its binary", dir)
 		return result
 	}
 	_ = file.Close()

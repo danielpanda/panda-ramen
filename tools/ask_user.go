@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/question"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/question"
 )
 
 var askUserSpec = json.RawMessage(`{"type":"object","properties":{"questions":{"type":"array","minItems":1,"maxItems":3,"items":{"type":"object","properties":{"question":{"type":"string","minLength":1,"maxLength":300},"header":{"type":"string","maxLength":30},"multi_select":{"type":"boolean"},"options":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"object","properties":{"label":{"type":"string","minLength":1,"maxLength":80},"description":{"type":"string","maxLength":200}},"required":["label"],"additionalProperties":false}}},"required":["question","options"],"additionalProperties":false}}},"required":["questions"],"additionalProperties":false}`)

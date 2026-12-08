@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/claudeshare"
+	"github.com/danielpanda/panda-ramen/internal/claudeshare"
 )
 
 const agyTestID = "7f3c2a10-1b2c-4d5e-8f90-a1b2c3d4e5f6"
@@ -18,15 +18,15 @@ const agyTestID = "7f3c2a10-1b2c-4d5e-8f90-a1b2c3d4e5f6"
 // REQ-WAG-001: the agy adapter reads the pane's record when it is newer than
 // the agy process; the owner's HOME is the built-in account.
 func TestAgyLookup(t *testing.T) {
-	lana, owner, account := t.TempDir(), t.TempDir(), t.TempDir()
+	panda, owner, account := t.TempDir(), t.TempDir(), t.TempDir()
 	started := time.Now().Add(-time.Minute)
-	q := agentQuery{Home: owner, SessionID: "abc123", LanaHome: lana, Started: started}
+	q := agentQuery{Home: owner, SessionID: "abc123", PandaHome: panda, Started: started}
 	if _, ok := agyLookup(q); ok {
 		t.Fatal("lookup without a record found one")
 	}
 	write := func(rec AgentRecord) {
 		t.Helper()
-		if err := WriteAgentRecord(lana, "abc123", rec); err != nil {
+		if err := WriteAgentRecord(panda, "abc123", rec); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -48,15 +48,15 @@ func TestAgyLookup(t *testing.T) {
 		{Agent: AgentAgy, ConversationID: "x; rm -rf ~"},
 		{Agent: "claude", ConversationID: agyTestID},
 	} {
-		if err := WriteAgentRecord(lana, "abc123", rec); err == nil {
+		if err := WriteAgentRecord(panda, "abc123", rec); err == nil {
 			t.Fatalf("wrote %+v", rec)
 		}
 	}
-	if err := WriteAgentRecord(lana, "../x", AgentRecord{Agent: AgentAgy, ConversationID: agyTestID}); err == nil {
+	if err := WriteAgentRecord(panda, "../x", AgentRecord{Agent: AgentAgy, ConversationID: agyTestID}); err == nil {
 		t.Fatal("wrote a record outside the folder")
 	}
-	removeAgentRecord(lana, "abc123")
-	if _, err := os.Stat(agentRecordPath(lana, "abc123")); !errors.Is(err, os.ErrNotExist) {
+	removeAgentRecord(panda, "abc123")
+	if _, err := os.Stat(agentRecordPath(panda, "abc123")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("record not removed: %v", err)
 	}
 }
@@ -84,7 +84,7 @@ func TestAgyResumeLine(t *testing.T) {
 // REQ-WAG-004: a restored named-account agy pane is relinked before it
 // resumes; the built-in account and other homes are not.
 func TestRelinkRestoredAgy(t *testing.T) {
-	lana := t.TempDir()
+	panda := t.TempDir()
 	var calls []string
 	old := relinkAgyMCP
 	relinkAgyMCP = func(account, owner string, _ time.Time) (claudeshare.Item, error) {
@@ -92,12 +92,12 @@ func TestRelinkRestoredAgy(t *testing.T) {
 		return claudeshare.Item{}, nil
 	}
 	t.Cleanup(func() { relinkAgyMCP = old })
-	named := filepath.Join(lana, "antigravity", "work")
-	if !relinkRestoredAgy(AgentAgy, named, lana, "/owner") {
+	named := filepath.Join(panda, "antigravity", "work")
+	if !relinkRestoredAgy(AgentAgy, named, panda, "/owner") {
 		t.Fatal("named account not relinked")
 	}
 	for _, c := range []struct{ agent, dir string }{{AgentAgy, ""}, {AgentAgy, "/elsewhere/home"}, {"claude", named}} {
-		if relinkRestoredAgy(c.agent, c.dir, lana, "/owner") {
+		if relinkRestoredAgy(c.agent, c.dir, panda, "/owner") {
 			t.Fatalf("%+v relinked", c)
 		}
 	}
@@ -127,8 +127,8 @@ func fakeAgyBin(t *testing.T) string {
 // the recorded home is the new one and the pane's old record is dropped; a
 // Claude Code switch of the agy pane is no_conversation.
 func TestSwitchAccountAgy(t *testing.T) {
-	lana := shortHome(t)
-	setCoreHome(lana)
+	panda := shortHome(t)
+	setCoreHome(panda)
 	t.Cleanup(func() { setCoreHome("") })
 	bin := fakeAgyBin(t)
 	ss := switchSession(t, bin, []string{"/bin/sh"})
@@ -137,7 +137,7 @@ func TestSwitchAccountAgy(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitOutput(t, ss, "fake-agy-ready")
-	if err := WriteAgentRecord(lana, ss.id, AgentRecord{Agent: AgentAgy, ConversationID: agyTestID, At: time.Now()}); err != nil {
+	if err := WriteAgentRecord(panda, ss.id, AgentRecord{Agent: AgentAgy, ConversationID: agyTestID, At: time.Now()}); err != nil {
 		t.Fatal(err)
 	}
 	ss.mu.Lock()
@@ -164,7 +164,7 @@ func TestSwitchAccountAgy(t *testing.T) {
 	if info := ss.info(); info.AgentConfigDir != account {
 		t.Fatalf("after switch: %+v", info)
 	}
-	if _, ok := readAgentRecord(lana, ss.id); ok {
+	if _, ok := readAgentRecord(panda, ss.id); ok {
 		t.Fatal("the old agy record is still there")
 	}
 }

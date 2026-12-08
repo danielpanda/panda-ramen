@@ -12,7 +12,7 @@
 | Background passes | spec 30 `agent/knowledge.Service` | extend the same service |
 | Conversation text | spec 29 `session_text` | add a read-only optional store interface |
 | Compaction | `agent/compaction.Service.run` | add an observer callback after a summary is stored |
-| Daemon-only work | `cmd/lana/daemon.go` starts channels and web | the daemon calls `Runtime.StartKnowledgeUpkeep` |
+| Daemon-only work | `cmd/panda/daemon.go` starts channels and web | the daemon calls `Runtime.StartKnowledgeUpkeep` |
 | Web data | optional backend interfaces (`DashboardBackend`) | add `KnowledgeBackend` the same way |
 | Telegram commands | `channels/telegram/chat.go handleCommand` | add `/save`; optional backend interface |
 
@@ -90,7 +90,7 @@ Knowledge agent (REQ-KNU-030) — `knowledgeAgent(cfg) (name string, reason stri
 - Non-empty notes → `AppendJournal(day of the last row, local)` with block:
 
   ```text
-  ## 14:05 · lana · telegram · session 06GS2SGJJSEVXER9PGXKGS0YZG "Deploy staging"
+  ## 14:05 · panda · telegram · session 06GS2SGJJSEVXER9PGXKGS0YZG "Deploy staging"
   - note one
   - note two
   ```
@@ -190,7 +190,7 @@ per page with the page and up to 3 pages it links (each cut to 4,000 runes), kno
 `[{"page": "...", "claim": "...", "contradicts": "...", "where": "Title or section"}]`, at most 5.
 Errors skip that page.
 
-Report `reports/lint-YYYY-MM-DD.md` (same-day rerun overwrites the report; reports are lana's own
+Report `reports/lint-YYYY-MM-DD.md` (same-day rerun overwrites the report; reports are panda's own
 files):
 
 ```markdown
@@ -217,7 +217,7 @@ Empty sections are omitted; no problems → `No problems found.` Lint never writ
 
 ## 9. Runtime and daemon wiring
 
-- `lana.go`:
+- `panda.go`:
   - `(*Runtime).StartKnowledgeUpkeep(ctx)`: looks up the knowledge service as `core.KnowledgeAdmin`;
     no-op when absent.
   - `KnowledgeStatus`, `KnowledgeReport`, `KnowledgeUpload(name, data)`, `KnowledgeConsolidate` pass
@@ -227,7 +227,7 @@ Empty sections are omitted; no problems → `No problems found.` Lint never writ
     URL → `tools.FetchMarkdown(ctx, url)` (exported from the spec 30 shared helper); text → `.md`;
     session = the channel's current session for `Address` and `Agent` when one exists. Returns
     `core.KnowledgeIngestResult`.
-- `cmd/lana/daemon.go`: call `rt.StartKnowledgeUpkeep(runCtx)` after channels start; the web bridge
+- `cmd/panda/daemon.go`: call `rt.StartKnowledgeUpkeep(runCtx)` after channels start; the web bridge
   implements `web.KnowledgeBackend`; the Telegram bridge implements `telegram.KnowledgeSaver`.
 
 ## 10. Telegram `/save` (API-KNU-002)

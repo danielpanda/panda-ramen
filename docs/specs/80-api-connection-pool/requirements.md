@@ -91,7 +91,7 @@ Dropping a row saves at once through REQ-ACP-003 with `runtime: "api"`. A page w
 custom page whose connections are in different groups, shows the rows as today, without handles.
 
 The note under the list replaces "Each connection is its own provider name … Put them in a combo …" with:
-"The top connection is used first. Lana moves to the next one when a connection runs out of credit, hits
+"The top connection is used first. Panda moves to the next one when a connection runs out of credit, hits
 its rate limit, or its key is rejected. Turn off Use as backup to keep a connection for agents set to it."
 With two or more pooled connections the page also shows the pool terms note of the subscription pages
 (`POOL_TERMS_NOTE`).

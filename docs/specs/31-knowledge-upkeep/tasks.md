@@ -34,7 +34,7 @@ Each task is one `dsh-coder` run. Test command for every task:
 - Status: Done 2026-11-01. Evidence: `go vet` clean, `go test -count=1 ./...` all ok; tests cover AC-KNU-003, AC-KNU-005, AC-KNU-006, busy, status shape. Runtime wiring done in T-005.
 - Files: new `agent/knowledge/{upkeep.go,inbox.go,promote.go,lint.go}` + tests,
   `agent/knowledge/compile.go` (refactor to `compileInput`), new `core.KnowledgeAdmin` in
-  `core/knowledge.go`, runtime wiring in `lana.go` and `cmd/lana/daemon.go` moved to T-004 to avoid a parallel edit of `lana.go`.
+  `core/knowledge.go`, runtime wiring in `panda.go` and `cmd/panda/daemon.go` moved to T-004 to avoid a parallel edit of `panda.go`.
 - Covers: REQ-KNU-010, -011, -020–024. Design §5–§9.
 - Acceptance: AC-KNU-003, AC-KNU-005, AC-KNU-006.
 
@@ -43,8 +43,8 @@ Each task is one `dsh-coder` run. Test command for every task:
 ### T-004 Telegram `/save`
 
 - Status: Done 2026-11-01. Evidence: `go vet ./...` clean, `go test -count=1 ./...` all ok; `channels/telegram/save_test.go` covers AC-KNU-004 (reply document/text, URL, text, caption, non-owner, unsupported, unavailable, duplicate, `/help`).
-- Files: `channels/telegram/{channel.go,chat.go}` + tests, `lana.go` (`IngestKnowledge`),
-  `tools/webfetch.go` (export `FetchMarkdown`), `cmd/lana/daemon.go` (bridge).
+- Files: `channels/telegram/{channel.go,chat.go}` + tests, `panda.go` (`IngestKnowledge`),
+  `tools/webfetch.go` (export `FetchMarkdown`), `cmd/panda/daemon.go` (bridge).
 - Covers: REQ-KNU-012, API-KNU-002. Design §9 (`IngestKnowledge`), §10.
 - Acceptance: AC-KNU-004.
 
@@ -54,24 +54,24 @@ Each task is one `dsh-coder` run. Test command for every task:
 
 ## End-to-end check 2026-11-01
 
-Real DeepSeek (`deepseek-flash`), temp `LANA_HOME`:
-- `lana run` + `knowledge_write` created `wiki/Pak Budi Santoso.md`; `index.md` and `log.md` updated.
+Real DeepSeek (`deepseek-flash`), temp `PANDA_HOME`:
+- `panda run` + `knowledge_write` created `wiki/Pak Budi Santoso.md`; `index.md` and `log.md` updated.
 - Next turn: `<context>` held `relevant knowledge: - Pak Budi Santoso (...)`; the answer used it with no tool call.
-- `lana daemon`: an `inbox/` note moved to `sources/`, compiled into 7 pages (source page, Proyek Atlas, PT Sinar, Rina Wijaya, PostgreSQL 16, Ridho, Jakarta link), appended to the existing Pak Budi page with a `**Conflict:**` line for the moved deadline.
+- `panda daemon`: an `inbox/` note moved to `sources/`, compiled into 7 pages (source page, Proyek Atlas, PT Sinar, Rina Wijaya, PostgreSQL 16, Ridho, Jakarta link), appended to the existing Pak Budi page with a `**Conflict:**` line for the moved deadline.
 - Journal pass wrote notes for 2 sessions; lint wrote `reports/lint-2026-11-01.md`.
 - Bugs found and fixed: raw newlines in model JSON (lenient decoder), compile prompt lacked the op schema (model invented keys; schema added), heading sent with `##` hashes, failed compile logged at Info (now Warn), fresh install consolidated on first start (now seeds the time), journal blocks without a blank line, flaky upkeep test cleanup.
 - Files: new `web/knowledge.go` + test, `web/server.go` (backend detection, routes),
-  `cmd/lana/daemon.go` or `cmd/lana/web.go` (bridge), `web/ui/src/views/knowledge.tsx` + test, nav and
+  `cmd/panda/daemon.go` or `cmd/panda/web.go` (bridge), `web/ui/src/views/knowledge.tsx` + test, nav and
   route files, API client, `web/dist`.
 - Covers: REQ-KNU-040, -041, API-KNU-003–006. Design §11.
 - Acceptance: AC-KNU-008.
 
 ## Readiness check 2026-11-01 (second pass)
 
-Real DeepSeek, temp `LANA_HOME`, daemon + web API over curl:
+Real DeepSeek, temp `PANDA_HOME`, daemon + web API over curl:
 - `session_search` called by the agent found the earlier Pak Budi session with snippets.
 - `knowledge_ingest` stored a PDF from the workspace and a URL (example.com) as sources.
-- Sources whose compile was cut by `lana run` exiting now stay `pending` (was `failed: context canceled`); the daemon re-queued and compiled them on start.
+- Sources whose compile was cut by `panda run` exiting now stay `pending` (was `failed: context canceled`); the daemon re-queued and compiled them on start.
 - Web: sign-in claim, `GET /v1/knowledge` (status), `POST /v1/knowledge/upload` (200; `.docx` → 400), `POST /v1/knowledge/consolidate` while running → 409 `busy`, `GET /v1/knowledge/report` → 200.
 - Consolidation: journaled 2 sessions, promoted the journal (3 operations), lint report listed the marked conflict; an uploaded note updated Rina Wijaya and Proyek Atlas and created Tim Bandung.
 - Not checked live: embeddings (no provider key or Ollama on this machine), Telegram `/save` (unit tests only), the web page in a browser (vitest only).

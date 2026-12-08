@@ -25,7 +25,7 @@
 | Persistence | `store/migrations` | this design | create one table `room_reads` |
 | State and lifecycle | spec #4 session status, spec #10 teams | requirements REQ-ROOM-006 | reuse; presence is derived, not stored |
 | Concurrency | web brokers, `configWriteMu` | this design | local: one room hub goroutine, per-room create lock |
-| Dependency direction | `web` → `Backend` interface → `cmd/lana` | unchanged | reuse |
+| Dependency direction | `web` → `Backend` interface → `cmd/panda` | unchanged | reuse |
 
 ## Visual Architecture Check
 
@@ -63,7 +63,7 @@ flowchart LR
 ## Repository fit
 
 - Backend code lives in the `web` package next to `sessions.go` and `dashboard.go`, and reaches
-  storage only through the `Backend` interface implemented in `cmd/lana/web.go`. This is the same
+  storage only through the `Backend` interface implemented in `cmd/panda/web.go`. This is the same
   split the sessions and dashboard endpoints use.
 - The store gets one migration and three small queries. Rooms are not a new stored entity; a room
   is the set of top-level sessions with `sessions.agent = name`.
@@ -233,7 +233,7 @@ flowchart LR
 
 - **Unit**: Go tests in `web/` with the existing fake backend; store tests for the new queries.
 - **Integration**: `go test ./store/...` against SQLite for the migration and queries.
-- **Runtime**: `make web`, start `lana daemon` locally, open Chats, send a message, watch presence.
+- **Runtime**: `make web`, start `panda daemon` locally, open Chats, send a message, watch presence.
 
 ## Risks and tradeoffs
 

@@ -67,7 +67,7 @@ func TestDaemonStatus(t *testing.T) {
 	store := &fakeDaemonStore{info: DaemonInfo{
 		PID:              4242,
 		StartedAt:        started.UnixMilli(),
-		Home:             "/home/owner/lana",
+		Home:             "/home/owner/panda",
 		Version:          "test",
 		GoVersion:        "go1.25",
 		OS:               "darwin",
@@ -109,7 +109,7 @@ func TestDaemonStatus(t *testing.T) {
 		got.RunningTurns[0].Title != "First" || got.RunningTurns[0].Agent != "helper" {
 		t.Fatalf("running_turns = %+v", got.RunningTurns)
 	}
-	if got.Home != "/home/owner/lana" || got.Version != "test" || got.GoVersion != "go1.25" ||
+	if got.Home != "/home/owner/panda" || got.Version != "test" || got.GoVersion != "go1.25" ||
 		got.OS != "darwin" || got.Arch != "arm64" {
 		t.Fatalf("daemon info = %+v", got)
 	}

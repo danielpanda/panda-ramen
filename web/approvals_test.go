@@ -15,11 +15,11 @@ import (
 	"testing"
 	"time"
 
-	lana "github.com/ridhomujizat/lana-harness"
-	"github.com/ridhomujizat/lana-harness/config"
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/id"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	panda "github.com/danielpanda/panda-ramen"
+	"github.com/danielpanda/panda-ramen/config"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/id"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 // fakeApprovalClock drives approval expiry without waiting ten minutes.
@@ -397,11 +397,11 @@ agent = "assistant"
 	broker := newApprovals()
 	clock := newFakeApprovalClock()
 	broker.setClock(clock)
-	rt, err := lana.New(context.Background(), lana.Options{
+	rt, err := panda.New(context.Background(), panda.Options{
 		Home:      t.TempDir(),
 		Layers:    []config.Layer{{Name: "test", TOML: []byte(layer)}},
 		Providers: map[string]core.Provider{"mock": mock.New(script)},
-	}, lana.ApproveWith(broker.Ask), lana.ApproveChannels("web"))
+	}, panda.ApproveWith(broker.Ask), panda.ApproveChannels("web"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -415,12 +415,12 @@ agent = "assistant"
 	defer unsubscribe()
 
 	type runResult struct {
-		result lana.Result
+		result panda.Result
 		err    error
 	}
 	done := make(chan runResult, 1)
 	go func() {
-		result, runErr := rt.Run(context.Background(), lana.Request{Prompt: "write it", SessionID: info.ID})
+		result, runErr := rt.Run(context.Background(), panda.Request{Prompt: "write it", SessionID: info.ID})
 		done <- runResult{result: result, err: runErr}
 	}()
 
@@ -435,7 +435,7 @@ agent = "assistant"
 		if result.err != nil {
 			t.Fatalf("run error: %v", result.err)
 		}
-		if result.result.StopReason != lana.StopEndTurn || result.result.Text != "done" {
+		if result.result.StopReason != panda.StopEndTurn || result.result.Text != "done" {
 			t.Fatalf("run result = %+v", result.result)
 		}
 	case <-time.After(10 * time.Second):
@@ -616,7 +616,7 @@ func TestApprovalHardlineEscalate(t *testing.T) {
 // message.
 func approvalCodeFromMessage(t *testing.T, message string) string {
 	t.Helper()
-	const prefix = "Lana approval code: "
+	const prefix = "Panda approval code: "
 	i := strings.Index(message, prefix)
 	if i < 0 {
 		t.Fatalf("message %q has no approval code", message)

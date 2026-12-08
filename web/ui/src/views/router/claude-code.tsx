@@ -14,12 +14,12 @@ import type { ProviderShape } from "./presets";
 import { ProviderLogo } from "./provider-logo";
 
 /* Spec 39 (REQ-CCT-009..011): Claude Code is a router target. Every agent is
-   a lana agent; an agent whose model is "<account>/<model>" of a Claude Code
+   a panda agent; an agent whose model is "<account>/<model>" of a Claude Code
    account runs its turns in Claude Code. These helpers find Claude Code
    models in the router choices and group them per account. */
 
 export const CLAUDE_CODE_NOTE =
-  "Runs in Claude Code with your Claude plan. Claude Code uses its own file and shell tools; lana's memory, knowledge, calendar, workflow and other tools come in through MCP. Max steps and compaction settings don't apply.";
+  "Runs in Claude Code with your Claude plan. Claude Code uses its own file and shell tools; panda's memory, knowledge, calendar, workflow and other tools come in through MCP. Max steps and compaction settings don't apply.";
 
 export const ACCOUNTS_TERMS_NOTE =
   "Use separate accounts for separate purposes (for example personal and work). Switching between your own accounts to get around plan limits can break Anthropic's terms.";

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func init() {
@@ -19,7 +19,7 @@ func (m *Module) ID() string                  { return "sqlite_store" }
 func (m *Module) Requires() []core.ServiceKey { return nil }
 func (m *Module) Provides() []core.ServiceKey { return []core.ServiceKey{core.ServiceSessions} }
 func (m *Module) Install(b *core.Builder, cfg core.ModuleConfig) error {
-	path := "lana.db"
+	path := "panda.db"
 	if raw, ok := cfg.Values["path"]; ok {
 		if text, ok := raw.(string); ok && text != "" {
 			path = text

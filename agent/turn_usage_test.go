@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 func usagePtr(input, output int64) *core.Usage {

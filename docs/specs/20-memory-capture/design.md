@@ -86,7 +86,7 @@ English; keep the file's language).
 - `core.AgentConfig.MemoryCapture *bool` `toml:"memory_capture"` (nil = true).
 - `config/validate.go`: accept the key. `web/agents.go`: read/write the field like the other
   agent booleans. `web/ui/src/views/agent-detail.tsx`: one toggle "Remember things automatically"
-  with help text "After each turn, lana checks the conversation for preferences and corrections and
+  with help text "After each turn, panda checks the conversation for preferences and corrections and
   saves them to memory." Shown only when the agent has `memory_write`.
 
 ## 4. Malformed tool-call nudge (REQ-MEM-020)

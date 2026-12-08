@@ -11,8 +11,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 // mockAdapter answers every request with a fixed reply and usage.

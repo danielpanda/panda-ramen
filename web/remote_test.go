@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/tailscale"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/tailscale"
 )
 
 const (
@@ -462,7 +462,7 @@ func TestRemoteRevokeOwnSessionClearsCookie(t *testing.T) {
 	if rr.Code != http.StatusOK {
 		t.Fatalf("revoke own status = %d, body = %q", rr.Code, rr.Body.String())
 	}
-	if raw := rr.Header().Get("Set-Cookie"); !strings.Contains(raw, "lana_session=;") || !strings.Contains(raw, "Max-Age=0") {
+	if raw := rr.Header().Get("Set-Cookie"); !strings.Contains(raw, "panda_session=;") || !strings.Contains(raw, "Max-Age=0") {
 		t.Fatalf("Set-Cookie = %q, want a cleared session cookie", raw)
 	}
 }

@@ -32,7 +32,7 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "review", label: "Reviews" },
 ];
 
-/* Journal links read as "Lana journal (8 Nov 2026)"; the label function is
+/* Journal links read as "Panda journal (8 Nov 2026)"; the label function is
    passed in because the renderer is not a component. */
 function wikiOpener(label: (name: string) => string) {
   return function wikiOpen(target: string, text: string) {

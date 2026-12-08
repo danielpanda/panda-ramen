@@ -32,7 +32,7 @@ export interface WorkbenchSession {
   restored?: string;
   resumed_agent?: string;
   /* Spec 69: the worktree the agent in this pane reported with
-     `lana workbench use`, and when. The daemon adds them; the core never
+     `panda workbench use`, and when. The daemon adds them; the core never
      sends them. */
   work_dir?: string;
   work_dir_at?: string;
@@ -230,7 +230,7 @@ export function subscribeWorkbench(
 
 /* Files dropped on a terminal in a browser: the daemon saves them and returns
    their absolute paths, which the page types into the session. The macOS app
-   sends real paths instead (LanaWebView). */
+   sends real paths instead (PandaWebView). */
 export function uploadWorkbenchDrops(files: File[]): Promise<string[]> {
   const form = new FormData();
   for (const file of files) form.append("files", file, file.name);

@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/sqlitex"
+	"github.com/danielpanda/panda-ramen/internal/sqlitex"
 )
 
 func mustVersion(t *testing.T, s string) Version {
@@ -113,9 +113,9 @@ func TestSelect(t *testing.T) {
 		{"AC-UPD-001 stable", base, ChannelStable, "0.1.0"},
 		{"AC-UPD-002 beta", append(append([]Release{}, base...), release("v0.2.0-beta.1", true, asset, SumsAsset)), ChannelBeta, "0.2.0-beta.1"},
 		{"stable ignores newer beta", append(append([]Release{}, base...), release("v0.2.0-beta.1", true, asset, SumsAsset)), ChannelStable, "0.1.0"},
-		{"AC-UPD-003 missing asset skipped", []Release{release("v0.1.0", false, asset, SumsAsset), release("v0.1.1", false, "lana-linux-amd64", SumsAsset)}, ChannelStable, "0.1.0"},
+		{"AC-UPD-003 missing asset skipped", []Release{release("v0.1.0", false, asset, SumsAsset), release("v0.1.1", false, "panda-linux-amd64", SumsAsset)}, ChannelStable, "0.1.0"},
 		{"missing sums skipped", []Release{release("v0.1.1", false, asset)}, ChannelStable, ""},
-		{"AC-UPD-003 none", []Release{release("v0.1.1", false, "lana-linux-amd64", SumsAsset)}, ChannelStable, ""},
+		{"AC-UPD-003 none", []Release{release("v0.1.1", false, "panda-linux-amd64", SumsAsset)}, ChannelStable, ""},
 		{"draft ignored", []Release{draft}, ChannelBeta, ""},
 		{"older ignored", []Release{release("v0.0.9", false, asset, SumsAsset), release("v0.1.0-beta.1", true, asset, SumsAsset)}, ChannelBeta, ""},
 	}
@@ -153,14 +153,14 @@ func TestClientReleases(t *testing.T) {
 		gotPath = r.URL.Path
 		gotQuery = r.URL.RawQuery
 		_, _ = fmt.Fprint(w, `[
-			{"tag_name":"v0.1.0","name":"lana 0.1.0","body":"notes","html_url":"https://x/v0.1.0","draft":false,"prerelease":false,
-			 "published_at":"2026-11-08T10:00:00Z","assets":[{"name":"lana-linux-amd64","size":12,"browser_download_url":"https://x/a"}]},
+			{"tag_name":"v0.1.0","name":"panda 0.1.0","body":"notes","html_url":"https://x/v0.1.0","draft":false,"prerelease":false,
+			 "published_at":"2026-11-08T10:00:00Z","assets":[{"name":"panda-linux-amd64","size":12,"browser_download_url":"https://x/a"}]},
 			{"tag_name":"nightly","assets":[]}
 		]`)
 	}))
 	defer server.Close()
 	env := map[string]string{EnvAPI: server.URL + "/", EnvRepo: "owner/name", EnvToken: "tok"}
-	client := NewClientFromEnv(server.Client(), func(k string) string { return env[k] }, "lana/test")
+	client := NewClientFromEnv(server.Client(), func(k string) string { return env[k] }, "panda/test")
 	releases, err := client.Releases(context.Background())
 	if err != nil {
 		t.Fatal(err)
@@ -172,7 +172,7 @@ func TestClientReleases(t *testing.T) {
 		t.Fatalf("releases = %d, want 1 (the non-semver tag is dropped)", len(releases))
 	}
 	r := releases[0]
-	if r.Version.String() != "0.1.0" || r.Name != "lana 0.1.0" || r.Notes != "notes" || r.URL != "https://x/v0.1.0" ||
+	if r.Version.String() != "0.1.0" || r.Name != "panda 0.1.0" || r.Notes != "notes" || r.URL != "https://x/v0.1.0" ||
 		r.PublishedAt.IsZero() || len(r.Assets) != 1 || r.Assets[0].Size != 12 || r.Assets[0].URL != "https://x/a" {
 		t.Fatalf("release = %+v", r)
 	}
@@ -219,21 +219,21 @@ func sumLine(data []byte, name string) string {
 // TestDownloadAndVerify covers downloading with progress, the size cap, and
 // the checksum check (AC-UPD-007).
 func TestDownloadAndVerify(t *testing.T) {
-	payload := []byte(strings.Repeat("lana-binary-", 10000))
+	payload := []byte(strings.Repeat("panda-binary-", 10000))
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/bin":
 			w.Header().Set("Content-Length", fmt.Sprint(len(payload)))
 			_, _ = w.Write(payload)
 		case "/sums":
-			_, _ = fmt.Fprint(w, "# comment\n"+sumLine([]byte("other"), "lana-linux-amd64")+strings.Replace(sumLine(payload, "lana-darwin-arm64"), "  ", " *", 1))
+			_, _ = fmt.Fprint(w, "# comment\n"+sumLine([]byte("other"), "panda-linux-amd64")+strings.Replace(sumLine(payload, "panda-darwin-arm64"), "  ", " *", 1))
 		default:
 			http.NotFound(w, r)
 		}
 	}))
 	defer server.Close()
 	dir := t.TempDir()
-	dest := filepath.Join(dir, "lana-0.1.0.download")
+	dest := filepath.Join(dir, "panda-0.1.0.download")
 	var last, total int64
 	n, err := Download(context.Background(), server.Client(), server.URL+"/bin", dest, 0, func(done, t int64) { last, total = done, t })
 	if err != nil {
@@ -246,13 +246,13 @@ func TestDownloadAndVerify(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := VerifyFile(dest, "lana-darwin-arm64", sums); err != nil {
+	if err := VerifyFile(dest, "panda-darwin-arm64", sums); err != nil {
 		t.Fatalf("verify: %v", err)
 	}
-	if err := VerifyFile(dest, "lana-linux-amd64", sums); err == nil || !strings.Contains(err.Error(), "checksum mismatch") {
+	if err := VerifyFile(dest, "panda-linux-amd64", sums); err == nil || !strings.Contains(err.Error(), "checksum mismatch") {
 		t.Fatalf("mismatch err = %v", err)
 	}
-	if err := VerifyFile(dest, "lana-linux-arm64", sums); err == nil {
+	if err := VerifyFile(dest, "panda-linux-arm64", sums); err == nil {
 		t.Fatal("missing entry accepted")
 	}
 
@@ -278,8 +278,8 @@ func TestDownloadAndVerify(t *testing.T) {
 
 func TestParseSums(t *testing.T) {
 	hexA := strings.Repeat("a", 64)
-	got := ParseSums([]byte(hexA + "  lana-darwin-arm64\n" + strings.ToUpper(hexA) + " *SHA\nbad line\n\n"))
-	if got["lana-darwin-arm64"] != hexA || got["SHA"] != hexA || len(got) != 2 {
+	got := ParseSums([]byte(hexA + "  panda-darwin-arm64\n" + strings.ToUpper(hexA) + " *SHA\nbad line\n\n"))
+	if got["panda-darwin-arm64"] != hexA || got["SHA"] != hexA || len(got) != 2 {
 		t.Fatalf("sums = %v", got)
 	}
 }
@@ -287,11 +287,11 @@ func TestParseSums(t *testing.T) {
 // TestCheckEligibility covers REQ-UPD-005 and design.md, Eligibility.
 func TestCheckEligibility(t *testing.T) {
 	dir := t.TempDir()
-	exe := filepath.Join(dir, "lana")
+	exe := filepath.Join(dir, "panda")
 	if err := os.WriteFile(exe, []byte("bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	link := filepath.Join(t.TempDir(), "lana-link")
+	link := filepath.Join(t.TempDir(), "panda-link")
 	if err := os.Symlink(exe, link); err != nil {
 		t.Fatal(err)
 	}
@@ -305,10 +305,10 @@ func TestCheckEligibility(t *testing.T) {
 	if got := CheckEligibility("windows", fixed(exe)); got.Supported || got.CanApply {
 		t.Fatalf("windows = %+v", got)
 	}
-	if got := CheckEligibility("linux", fixed("/nix/store/abc-lana/bin/lana")); got.CanApply || !strings.Contains(got.Reason, "/nix/store") {
+	if got := CheckEligibility("linux", fixed("/nix/store/abc-panda/bin/panda")); got.CanApply || !strings.Contains(got.Reason, "/nix/store") {
 		t.Fatalf("nix = %+v", got)
 	}
-	if got := CheckEligibility("darwin", fixed("/opt/homebrew/Cellar/lana/0.1.0/bin/lana")); got.CanApply || !strings.Contains(got.Reason, "Homebrew") {
+	if got := CheckEligibility("darwin", fixed("/opt/homebrew/Cellar/panda/0.1.0/bin/panda")); got.CanApply || !strings.Contains(got.Reason, "Homebrew") {
 		t.Fatalf("cellar = %+v", got)
 	}
 	if got := CheckEligibility("linux", func() (string, error) { return "", errors.New("boom") }); got.CanApply || got.Reason == "" {
@@ -316,7 +316,7 @@ func TestCheckEligibility(t *testing.T) {
 	}
 	if runtime.GOOS != "windows" && os.Getuid() != 0 {
 		readOnly := t.TempDir()
-		roExe := filepath.Join(readOnly, "lana")
+		roExe := filepath.Join(readOnly, "panda")
 		if err := os.WriteFile(roExe, []byte("bin"), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -330,7 +330,7 @@ func TestCheckEligibility(t *testing.T) {
 	}
 	entries, _ := os.ReadDir(dir)
 	for _, entry := range entries {
-		if strings.HasPrefix(entry.Name(), ".lana-update-write-test") {
+		if strings.HasPrefix(entry.Name(), ".panda-update-write-test") {
 			t.Fatalf("write test file left behind: %s", entry.Name())
 		}
 	}
@@ -376,7 +376,7 @@ func TestStateFiles(t *testing.T) {
 	if err := RemovePending(p); err != nil {
 		t.Fatalf("second remove: %v", err)
 	}
-	if got := p.Download("v0.1.0-beta.2"); filepath.Base(got) != "lana-0.1.0-beta.2.download" {
+	if got := p.Download("v0.1.0-beta.2"); filepath.Base(got) != "panda-0.1.0-beta.2.download" {
 		t.Fatalf("download path = %s", got)
 	}
 }
@@ -418,7 +418,7 @@ func readDB(t *testing.T, path string) string {
 func TestBackupRestorePrune(t *testing.T) {
 	home := t.TempDir()
 	p := Paths{Home: home}
-	makeDB(t, filepath.Join(home, "lana.db"), "old-sessions")
+	makeDB(t, filepath.Join(home, "panda.db"), "old-sessions")
 	makeDB(t, filepath.Join(home, "knowledge.db"), "old-index")
 	if err := os.WriteFile(filepath.Join(home, "config.toml"), []byte("# old\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -427,7 +427,7 @@ func TestBackupRestorePrune(t *testing.T) {
 		t.Fatal(err)
 	}
 	binDir := t.TempDir()
-	exe := filepath.Join(binDir, "lana")
+	exe := filepath.Join(binDir, "panda")
 	if err := os.WriteFile(exe, []byte("old-binary"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -440,17 +440,17 @@ func TestBackupRestorePrune(t *testing.T) {
 	if filepath.Base(dir) != "0.1.0-beta.1-to-0.1.0-20261108T101500Z" {
 		t.Fatalf("backup dir = %s", dir)
 	}
-	wantFiles := []string{"knowledge.db", "lana.db", "config.toml", "lana"}
+	wantFiles := []string{"knowledge.db", "panda.db", "config.toml", "panda"}
 	if strings.Join(manifest.Files, ",") != strings.Join(wantFiles, ",") || manifest.ExePath != exe || manifest.CreatedAt != now.UnixMilli() {
 		t.Fatalf("manifest = %+v", manifest)
 	}
 
 	// The new version changes everything.
-	makeDB(t, filepath.Join(home, "lana.db"), "new-sessions")
+	makeDB(t, filepath.Join(home, "panda.db"), "new-sessions")
 	makeDB(t, filepath.Join(home, "knowledge.db"), "new-index")
 	_ = os.WriteFile(filepath.Join(home, "config.toml"), []byte("# new\n"), 0o644)
-	_ = os.WriteFile(filepath.Join(home, "lana.db-wal"), []byte("stale wal"), 0o600)
-	newBin := filepath.Join(home, "updates", "lana-0.1.0.download")
+	_ = os.WriteFile(filepath.Join(home, "panda.db-wal"), []byte("stale wal"), 0o600)
+	newBin := filepath.Join(home, "updates", "panda-0.1.0.download")
 	_ = os.WriteFile(newBin, []byte("new-binary"), 0o600)
 	if err := ReplaceExecutable(newBin, exe); err != nil {
 		t.Fatal(err)
@@ -465,8 +465,8 @@ func TestBackupRestorePrune(t *testing.T) {
 	if err := Restore(dir, home, ""); err != nil {
 		t.Fatal(err)
 	}
-	if got := readDB(t, filepath.Join(home, "lana.db")); got != "old-sessions" {
-		t.Fatalf("lana.db = %q", got)
+	if got := readDB(t, filepath.Join(home, "panda.db")); got != "old-sessions" {
+		t.Fatalf("panda.db = %q", got)
 	}
 	if got := readDB(t, filepath.Join(home, "knowledge.db")); got != "old-index" {
 		t.Fatalf("knowledge.db = %q", got)

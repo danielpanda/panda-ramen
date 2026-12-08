@@ -15,7 +15,7 @@ changes in the source shape.
 
 The function needs a runtime that:
 - the guardian (an LLM) writes reliably;
-- runs inside the single lana binary with no host runtime (ADR 0013);
+- runs inside the single panda binary with no host runtime (ADR 0013);
 - cannot touch files, the network, processes, or tools, because the script is written by a model that
   has read untrusted input;
 - can be stopped on time.

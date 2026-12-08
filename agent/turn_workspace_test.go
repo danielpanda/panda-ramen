@@ -8,14 +8,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 // AC-WS-001: a turn creates the session workspace with mode 0700 before the
 // agent's bash call runs.
 func TestTurnCreatesMissingWorkspace(t *testing.T) {
-	ws := filepath.Join(t.TempDir(), "lana", "workspace")
+	ws := filepath.Join(t.TempDir(), "panda", "workspace")
 	h := newHarness(t, mock.Script{Responses: []mock.Response{
 		toolResponse("c1", "bash", `{"command":"pwd"}`),
 		textResponse("done"),

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/id"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/id"
 )
 
 // event is one NDJSON stream event. The provider streams AI SDK events:
@@ -239,7 +239,7 @@ func callInput(raw json.RawMessage) json.RawMessage {
 	return raw
 }
 
-// mapStop converts AI SDK finish reasons to lana stop reasons.
+// mapStop converts AI SDK finish reasons to panda stop reasons.
 func mapStop(reason string) string {
 	switch reason {
 	case "", "stop", "error":

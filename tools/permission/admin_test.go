@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // adminCall builds an mcp_manage add call with the admin risk class.

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/pathguard"
-	"github.com/ridhomujizat/lana-harness/internal/spill"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/pathguard"
+	"github.com/danielpanda/panda-ramen/internal/spill"
 )
 
 // maxToolOutput is the largest tool output read into memory before the spill

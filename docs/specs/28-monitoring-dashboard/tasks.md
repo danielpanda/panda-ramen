@@ -13,10 +13,10 @@ These tasks must not touch them.
 - Status: Done 2026-11-01. Evidence: `go build`, `go vet`, `go test -race ./...`, golangci-lint (0 issues)
   pass. Live API on a copy of the owner's DB: `24h`/`7d`/`30d` return 200 with the API-DSH-001 shape;
   `range=bad` returns 400 `invalid_request`. Review fix: a cancelled `assistant/attempt` is not a retry.
-- Files: `core/session.go`, `store/store.go`, `store/memstore/memstore.go`, `lana.go`, new
+- Files: `core/session.go`, `store/store.go`, `store/memstore/memstore.go`, `panda.go`, new
   `internal/stats/*`, new `internal/logring/*`, new `web/dashboard.go`, `web/dashboard_test.go`,
-  `web/sessions.go` (`SetBackend` only), `web/server.go` (`routes()` only), `cmd/lana/daemon.go`,
-  `cmd/lana/web.go`, their tests.
+  `web/sessions.go` (`SetBackend` only), `web/server.go` (`routes()` only), `cmd/panda/daemon.go`,
+  `cmd/panda/web.go`, their tests.
 - Covers: REQ-DSH-002–009 (data), API-DSH-001, AC-DSH-001–003. Design §2–§6.
 
 ### T-002 Web UI dashboard
@@ -42,7 +42,7 @@ These tasks must not touch them.
 
 - Status: Done 2026-11-01. Evidence: `go test -race ./...` all ok, golangci-lint 0 issues.
 - Files: `internal/stats/stats.go`, `internal/stats/stats_test.go`, `web/dashboard.go`,
-  `web/dashboard_test.go`, `cmd/lana/web.go`, `cmd/lana/web_dashboard_test.go`.
+  `web/dashboard_test.go`, `cmd/panda/web.go`, `cmd/panda/web_dashboard_test.go`.
 - Covers: REQ-DSH-011, API-DSH-001 r2, AC-DSH-007.
 
 ### T-005 UI agent filter
@@ -55,7 +55,7 @@ These tasks must not touch them.
 
 ### T-006 List configured agents in `agents`
 
-- Status: Done 2026-11-01 (race tests and lint ok; daemon restarted). Owner report: the select showed only `lana` on 24h because `default`
+- Status: Done 2026-11-01 (race tests and lint ok; daemon restarted). Owner report: the select showed only `panda` on 24h because `default`
   had no events in the last 24 hours.
-- Files: `cmd/lana/web.go`, `cmd/lana/web_dashboard_test.go`.
+- Files: `cmd/panda/web.go`, `cmd/panda/web_dashboard_test.go`.
 - Covers: API-DSH-001 r2 `agents` rule, REQ-DSH-011.

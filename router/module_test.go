@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func bootLLM(t *testing.T, config core.Config, secrets core.Secrets, values map[string]any) (*core.Context, error) {
@@ -39,7 +39,7 @@ func TestModuleProvidesRouter(t *testing.T) {
 			"mocked": {Kind: "openai_compat", BaseURL: "mock://local"},
 		},
 		Combos: map[string]core.ComboConfig{"coding": {Models: []string{"mocked/m", "a/x"}}},
-		Agents: map[string]core.AgentConfig{"lana": {Model: "coding"}},
+		Agents: map[string]core.AgentConfig{"panda": {Model: "coding"}},
 	}
 	ctx, err := bootLLM(t, cfg, nil, map[string]any{
 		"_providers": map[string]core.Provider{"mocked": custom},
@@ -96,7 +96,7 @@ func TestModuleMissingSecretThroughCombo(t *testing.T) {
 	cfg := core.Config{
 		Providers: map[string]core.ProviderConfig{"a": fakeProvider(t, "a", &fakeBehavior{}), "b": b, "u": unused},
 		Combos:    map[string]core.ComboConfig{"coding": {Models: []string{"a/x", "b/y"}}, "spare": {Models: []string{"u/z"}}},
-		Agents:    map[string]core.AgentConfig{"lana": {Model: "coding"}},
+		Agents:    map[string]core.AgentConfig{"panda": {Model: "coding"}},
 	}
 	var logs bytes.Buffer
 	previous := slog.Default()

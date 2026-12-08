@@ -20,7 +20,7 @@ func TestSetTableKey(t *testing.T) {
 		{
 			name: "replace single-line value and keep comments and tables",
 			initial: `# top comment
-[agents.lana]
+[agents.panda]
 provider = "openai"
 mcp = ["docs"]
 
@@ -28,11 +28,11 @@ mcp = ["docs"]
 [web]
 enabled = true
 `,
-			header: "[agents.lana]",
+			header: "[agents.panda]",
 			key:    "mcp",
 			value:  `["docs", "fs"]`,
 			want: `# top comment
-[agents.lana]
+[agents.panda]
 provider = "openai"
 mcp = ["docs", "fs"]
 
@@ -43,34 +43,34 @@ enabled = true
 		},
 		{
 			name: "replace multi-line array and keep the inline comment",
-			initial: `[agents.lana]
+			initial: `[agents.panda]
 mcp = [
   "docs",
   "fs",
 ] # keep this
 model = "m"
 `,
-			header: "[agents.lana]",
+			header: "[agents.panda]",
 			key:    "mcp",
 			value:  `["docs"]`,
-			want: `[agents.lana]
+			want: `[agents.panda]
 mcp = ["docs"] # keep this
 model = "m"
 `,
 		},
 		{
 			name: "append missing key at the end of the table body",
-			initial: `[agents.lana]
+			initial: `[agents.panda]
 provider = "openai"
 
 # web settings
 [web]
 enabled = true
 `,
-			header: "[agents.lana]",
+			header: "[agents.panda]",
 			key:    "mcp",
 			value:  `["docs"]`,
-			want: `[agents.lana]
+			want: `[agents.panda]
 provider = "openai"
 mcp = ["docs"]
 
@@ -81,59 +81,59 @@ enabled = true
 		},
 		{
 			name:    "append at EOF without a trailing newline",
-			initial: "[agents.lana]\nprovider = \"openai\"",
-			header:  "[agents.lana]",
+			initial: "[agents.panda]\nprovider = \"openai\"",
+			header:  "[agents.panda]",
 			key:     "mcp",
 			value:   `["docs"]`,
-			want:    "[agents.lana]\nprovider = \"openai\"\nmcp = [\"docs\"]\n",
+			want:    "[agents.panda]\nprovider = \"openai\"\nmcp = [\"docs\"]\n",
 		},
 		{
 			name:    "replace on a file without a trailing newline",
-			initial: "[agents.lana]\nmcp = [\"docs\"]",
-			header:  "[agents.lana]",
+			initial: "[agents.panda]\nmcp = [\"docs\"]",
+			header:  "[agents.panda]",
 			key:     "mcp",
 			value:   `["fs"]`,
-			want:    "[agents.lana]\nmcp = [\"fs\"]",
+			want:    "[agents.panda]\nmcp = [\"fs\"]",
 		},
 		{
 			name:    "CRLF line endings stay identical",
-			initial: "[agents.lana]\r\nprovider = \"openai\"\r\nmcp = [\"docs\"]\r\n\r\n[web]\r\nenabled = true\r\n",
-			header:  "[agents.lana]",
+			initial: "[agents.panda]\r\nprovider = \"openai\"\r\nmcp = [\"docs\"]\r\n\r\n[web]\r\nenabled = true\r\n",
+			header:  "[agents.panda]",
 			key:     "mcp",
 			value:   `["fs"]`,
-			want:    "[agents.lana]\r\nprovider = \"openai\"\r\nmcp = [\"fs\"]\r\n\r\n[web]\r\nenabled = true\r\n",
+			want:    "[agents.panda]\r\nprovider = \"openai\"\r\nmcp = [\"fs\"]\r\n\r\n[web]\r\nenabled = true\r\n",
 		},
 		{
 			name: "basic string with bracket and hash",
-			initial: `[agents.lana]
+			initial: `[agents.panda]
 command = "echo ] # done" # real comment
 model = "m"
 `,
-			header: "[agents.lana]",
+			header: "[agents.panda]",
 			key:    "command",
 			value:  `'printf ] #'`,
-			want: `[agents.lana]
+			want: `[agents.panda]
 command = 'printf ] #' # real comment
 model = "m"
 `,
 		},
 		{
 			name: "literal string with bracket and hash",
-			initial: `[agents.lana]
+			initial: `[agents.panda]
 command = 'echo ] # done' # real comment
 model = "m"
 `,
-			header: "[agents.lana]",
+			header: "[agents.panda]",
 			key:    "command",
 			value:  `"printf ] #"`,
-			want: `[agents.lana]
+			want: `[agents.panda]
 command = "printf ] #" # real comment
 model = "m"
 `,
 		},
 		{
 			name: "multi-line array with brackets and hashes in strings",
-			initial: `[agents.lana]
+			initial: `[agents.panda]
 args = [
   "a]",
   'b#',
@@ -142,42 +142,42 @@ args = [
 ]
 model = "m"
 `,
-			header: "[agents.lana]",
+			header: "[agents.panda]",
 			key:    "args",
 			value:  `['x']`,
-			want: `[agents.lana]
+			want: `[agents.panda]
 args = ['x']
 model = "m"
 `,
 		},
 		{
 			name: "multi-line string with brackets and hashes",
-			initial: `[agents.lana]
+			initial: `[agents.panda]
 prompt = """
 close ] and # hash
 """
 model = "m"
 `,
-			header: "[agents.lana]",
+			header: "[agents.panda]",
 			key:    "prompt",
 			value:  `"hello"`,
-			want: `[agents.lana]
+			want: `[agents.panda]
 prompt = "hello"
 model = "m"
 `,
 		},
 		{
 			name: "key-like line inside a multi-line string is not a key",
-			initial: `[agents.lana]
+			initial: `[agents.panda]
 prompt = """
 mcp = ["fake"]
 """
 mcp = ["real"]
 `,
-			header: "[agents.lana]",
+			header: "[agents.panda]",
 			key:    "mcp",
 			value:  `["fs"]`,
-			want: `[agents.lana]
+			want: `[agents.panda]
 prompt = """
 mcp = ["fake"]
 """
@@ -186,38 +186,38 @@ mcp = ["fs"]
 		},
 		{
 			name: "sub-table key is not replaced by the parent",
-			initial: `[agents.lana]
+			initial: `[agents.panda]
 mcp = ["docs"]
 
-[agents.lana.rules]
+[agents.panda.rules]
 mcp = ["rules"]
 `,
-			header: "[agents.lana]",
+			header: "[agents.panda]",
 			key:    "mcp",
 			value:  `["fs"]`,
-			want: `[agents.lana]
+			want: `[agents.panda]
 mcp = ["fs"]
 
-[agents.lana.rules]
+[agents.panda.rules]
 mcp = ["rules"]
 `,
 		},
 		{
 			name: "key only in a sub-table is appended to the parent",
-			initial: `[agents.lana]
+			initial: `[agents.panda]
 provider = "openai"
 
-[agents.lana.rules]
+[agents.panda.rules]
 mcp = ["rules"]
 `,
-			header: "[agents.lana]",
+			header: "[agents.panda]",
 			key:    "mcp",
 			value:  `["fs"]`,
-			want: `[agents.lana]
+			want: `[agents.panda]
 provider = "openai"
 mcp = ["fs"]
 
-[agents.lana.rules]
+[agents.panda.rules]
 mcp = ["rules"]
 `,
 		},
@@ -238,7 +238,7 @@ mcp = ["rules"]
 // TestSetTableKeyMissingTable asserts that a missing table is an error and not
 // an append, unlike RewriteTable.
 func TestSetTableKeyMissingTable(t *testing.T) {
-	candidate, err := SetTableKey([]byte("[web]\nenabled = true\n"), "[agents.lana]", "mcp", `["docs"]`)
+	candidate, err := SetTableKey([]byte("[web]\nenabled = true\n"), "[agents.panda]", "mcp", `["docs"]`)
 	if !errors.Is(err, ErrTableNotFound) {
 		t.Fatalf("error = %v, want ErrTableNotFound", err)
 	}
@@ -251,7 +251,7 @@ func TestSetTableKeyMissingTable(t *testing.T) {
 // only the value range changes.
 func TestSetTableKeyPreservesBytes(t *testing.T) {
 	const initial = `# before
-[agents.lana]
+[agents.panda]
 provider = "openai"
 mcp = ["docs"] # servers
 
@@ -259,12 +259,12 @@ mcp = ["docs"] # servers
 [web]
 enabled = true
 `
-	got, err := SetTableKey([]byte(initial), "[agents.lana]", "mcp", `["docs", "fs"]`)
+	got, err := SetTableKey([]byte(initial), "[agents.panda]", "mcp", `["docs", "fs"]`)
 	if err != nil {
 		t.Fatalf("SetTableKey: %v", err)
 	}
 	const want = `# before
-[agents.lana]
+[agents.panda]
 provider = "openai"
 mcp = ["docs", "fs"] # servers
 

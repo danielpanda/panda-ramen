@@ -4,7 +4,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/internal/panda/brand"
+	"github.com/danielpanda/panda-ramen/internal/panda/brand"
 )
 
 // logoWidth is the cell width of every logo row.

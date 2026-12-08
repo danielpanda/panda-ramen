@@ -11,7 +11,7 @@
 
 | Source | Reference | Used for |
 |---|---|---|
-| Owner request 2026-10-31 | "Build the foundation like deepseek-harness so lana can run long tasks, cache hits do not miss often, and context is handled" | goal |
+| Owner request 2026-10-31 | "Build the foundation like deepseek-harness so panda can run long tasks, cache hits do not miss often, and context is handled" | goal |
 | Review 2026-10-31 | `agent/turn.go:405` runs `agent.pre_step` only for claimed messages, so auto compaction never runs inside a tool loop; `agent/turn.go:408` passes `AgentName: ""`, so `context_window` is ignored; `core/derive.go:25` drops all history before a summary (no retained tail); `internal/agenthome/prompt.go:94` puts the time to the minute in the system prompt; `providers/openai/adapter.go:38` total HTTP timeout cuts long streams; `agent/retry.go` retries only before the first event, 1/2/4 s, no `Retry-After`; `providers/openai/classify.go:30` detects only `context_length_exceeded` | problem |
 | deepseek-harness | `packages/compaction/compaction-basic/README.md`, `packages/compaction/compaction-tool-result-pruner/README.md`, `packages/spill/spill-policy/README.md`, `docs/subsystems/spill.md`, `packages/core/agent-loop/README.md` (KV cache sections) at `/Users/ridho/coding/project/rnd/deepseek-harness` | reference design |
 
@@ -94,7 +94,7 @@ at a fraction of a miss).
 - **REQ-LTC-040** No built-in turn budget, as in deepseek-harness (`agent-loop` README, "No built-in
   turn budget"). A turn runs until the model stops calling tools, the owner cancels, or an error
   ends it. `max_steps` becomes opt-in: unset or `0` means no limit for root agents and subagents;
-  a positive value (no upper bound) still caps the turn. When a configured cap is reached, lana runs
+  a positive value (no upper bound) still caps the turn. When a configured cap is reached, panda runs
   one more step without tools asking for a status report (done, remaining work, next step), then
   ends with reason `max_steps`.
 - **REQ-LTC-041** Runaway control for unattended work belongs to the next spec (scheduler), modeled

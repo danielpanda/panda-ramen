@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // accountRegistry is a stub registry that knows Claude Code and Antigravity
@@ -116,15 +116,15 @@ func TestBackgroundChainKeepsAntigravity(t *testing.T) {
 	}
 }
 
-// REQ-AGY-001: the account home is $LANA_HOME/antigravity/<name>; the built-in
+// REQ-AGY-001: the account home is $PANDA_HOME/antigravity/<name>; the built-in
 // account has none.
 func TestAntigravityHome(t *testing.T) {
-	t.Setenv("LANA_HOME", "/env/lana")
+	t.Setenv("PANDA_HOME", "/env/panda")
 	cases := []struct{ name, want string }{
 		{Antigravity, ""},
 		{"", ""},
-		{"agy-work", "/env/lana/antigravity/agy-work"},
-		{"agy-2", "/env/lana/antigravity/agy-2"},
+		{"agy-work", "/env/panda/antigravity/agy-work"},
+		{"agy-2", "/env/panda/antigravity/agy-2"},
 	}
 	for _, tc := range cases {
 		if got := AntigravityHome(tc.name); got != tc.want {

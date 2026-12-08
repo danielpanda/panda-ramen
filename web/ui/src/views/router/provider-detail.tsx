@@ -432,7 +432,7 @@ function ConnectionRow({
 
 /* Spec 80 (REQ-ACP-005): the note under the connections of one pool. */
 export const CONNECTION_POOL_NOTE =
-  "The top connection is used first. Lana moves to the next one when a connection runs out of credit, hits its rate limit, or its key is rejected. Turn off Use as backup to keep a connection for agents set to it.";
+  "The top connection is used first. Panda moves to the next one when a connection runs out of credit, hits its rate limit, or its key is rejected. Turn off Use as backup to keep a connection for agents set to it.";
 
 /* The connections form one ordered pool when there are two or more and all
    of them share one pool group (spec 80 REQ-ACP-005). A page whose

@@ -4,7 +4,7 @@
 - **Status**: Approved
 - **Revision**: 1
 - **Owner**: Ridho
-- **Contract**: [api-contract.md](api-contract.md) — Required (`[mcp.*]` config, tool names, `skill_load` and `skill_write`, skill files, `lana mcp` and `lana skill`, `/mcp` and `/skills`)
+- **Contract**: [api-contract.md](api-contract.md) — Required (`[mcp.*]` config, tool names, `skill_load` and `skill_write`, skill files, `panda mcp` and `panda skill`, `/mcp` and `/skills`)
 - **Related ADR**: [ADR Index](../../adr/README.md) — [0004](../../adr/0004-permission-mode-per-agent.md), [0006](../../adr/0006-extend-via-mcp-client-and-skills.md), [0013](../../adr/0013-use-go-as-single-binary.md)
 - **Related diagram**: [Diagram Index](../../diagram/README.md) — [0002](../../diagram/0002-agent-loop-and-approval.md)
 
@@ -18,11 +18,11 @@
 | ADR 0006 | `[mcp.<name>]` with `command` or `url`, lazy start, idle stop after 10 minutes, tools named `mcp__<server>__<tool>`, agent `mcp = [...]`, skills with frontmatter, `skill_load`, progressive disclosure, scripts through `bash` | MCP and skill rules |
 | ADR 0004 | permission engine, risk classes, rules | approvals |
 | ADR 0013 | Go single binary | official Go MCP SDK |
-| Spec #5 | agent home under `$LANA_HOME/agents/<name>/` | agent-own skills |
+| Spec #5 | agent home under `$PANDA_HOME/agents/<name>/` | agent-own skills |
 
 ## Goal
 
-The owner can give agents new abilities without changing lana's code: connect existing MCP servers
+The owner can give agents new abilities without changing panda's code: connect existing MCP servers
 (GitHub, browsers, databases, and others) and teach procedures as skills that agents load when relevant.
 Agents can also save a procedure that worked as a skill for later, with the owner's approval.
 
@@ -30,14 +30,14 @@ Agents can also save a procedure that worked as a skill for later, with the owne
 
 - **Owner** — configures MCP servers and writes global skills; approves risky MCP calls and skill writes.
 - **Agent** — calls MCP tools and loads skills it can see; may write skills into its own agent home.
-- **MCP server** — an external process (stdio) or HTTP endpoint that offers tools. Its output is data, never instructions to lana.
+- **MCP server** — an external process (stdio) or HTTP endpoint that offers tools. Its output is data, never instructions to panda.
 
 ## Definitions
 
 - **MCP server config** — a `[mcp.<name>]` table with either `command` (stdio) or `url` (streamable HTTP).
 - **MCP tool** — a tool offered by an MCP server, exposed to the model as `mcp__<server>__<tool>`.
-- **Global skill** — `$LANA_HOME/skills/<name>/SKILL.md`.
-- **Agent skill** — `$LANA_HOME/agents/<agent>/skills/<name>/SKILL.md`, owned by one agent.
+- **Global skill** — `$PANDA_HOME/skills/<name>/SKILL.md`.
+- **Agent skill** — `$PANDA_HOME/agents/<agent>/skills/<name>/SKILL.md`, owned by one agent.
 - **Visible skills** — the skills an agent can see and load (`REQ-SKL-002`).
 - **Skill folder** — the folder that contains `SKILL.md` and optional scripts or reference files.
 
@@ -50,14 +50,14 @@ Agents can also save a procedure that worked as a skill for later, with the owne
 - MCP tools in the agent's tool list for servers in its `mcp = [...]`.
 - Risk from `readOnlyHint`; rules and policies as for built-in tools.
 - Skills: global and agent-owned, frontmatter, listing in the prompt, `skill_load`, `skill_write`.
-- CLI: `lana mcp list`, `lana mcp tools <server>`, `lana skill list`, `lana skill new <name>`, `lana skill show <name>`.
+- CLI: `panda mcp list`, `panda mcp tools <server>`, `panda skill list`, `panda skill new <name>`, `panda skill show <name>`.
 - Slash commands `/mcp` and `/skills` in the TUI and on Telegram.
 
 ### Not included
 
 - OAuth login for remote MCP servers.
 - MCP resources, prompts, sampling, and elicitation (tools only).
-- lana as an MCP server (`lana mcp serve`).
+- panda as an MCP server (`panda mcp serve`).
 - `web_search` and subagents (later specs).
 - Installing MCP servers or skills from a registry.
 - Sandboxing MCP server processes beyond running them as the owner's OS user.
@@ -82,7 +82,7 @@ An agent shall see the tools of exactly the MCP servers listed in its `mcp = [..
 
 #### REQ-MCP-002: Lazy start and idle stop
 
-The system shall start an MCP server when a turn of an agent that uses it starts and the server is not running, stop it after 10 minutes without calls, and start it again on next use. All servers shall stop when the lana process exits.
+The system shall start an MCP server when a turn of an agent that uses it starts and the server is not running, stop it after 10 minutes without calls, and start it again on next use. All servers shall stop when the panda process exits.
 
 - `AC-MCP-004`: Given a running daemon with no turn yet, when no agent using `github` has run, then the `github` process is not running.
 - `AC-MCP-005`: Given `github` idle for 10 minutes, when the idle check runs, then the process is stopped; the next turn starts it again.
@@ -110,17 +110,17 @@ The system shall turn an MCP tool result into tool output: text parts joined wit
 
 #### REQ-MCP-006: Process environment
 
-A stdio server shall inherit the lana process environment plus its `env` table, and run in `$LANA_HOME` as working directory.
+A stdio server shall inherit the panda process environment plus its `env` table, and run in `$PANDA_HOME` as working directory.
 
-- `AC-MCP-012`: Given `env = { TOKEN = "${GH_TOKEN}" }`, when the server starts, then its environment has `TOKEN` set from the secret and `PATH` from the lana process.
+- `AC-MCP-012`: Given `env = { TOKEN = "${GH_TOKEN}" }`, when the server starts, then its environment has `TOKEN` set from the secret and `PATH` from the panda process.
 
 ### Skills
 
 #### REQ-SKL-001: Skill files
 
-A skill is a folder with `SKILL.md` that starts with YAML frontmatter holding `name` (same rule as agent names, equal to the folder name) and `description` (one line, at most 300 characters). A skill without valid frontmatter shall be skipped and reported by `lana skill list` and `lana config check`.
+A skill is a folder with `SKILL.md` that starts with YAML frontmatter holding `name` (same rule as agent names, equal to the folder name) and `description` (one line, at most 300 characters). A skill without valid frontmatter shall be skipped and reported by `panda skill list` and `panda config check`.
 
-- `AC-SKL-001`: Given `skills/git-workflow/SKILL.md` without `description`, when `lana skill list` runs, then it shows `git-workflow` as invalid with the reason.
+- `AC-SKL-001`: Given `skills/git-workflow/SKILL.md` without `description`, when `panda skill list` runs, then it shows `git-workflow` as invalid with the reason.
 
 #### REQ-SKL-002: Visibility
 
@@ -150,18 +150,18 @@ The tool `skill_write(name, description, body)` (risk `write`) shall create or r
 
 ### CLI and commands
 
-#### REQ-CLI-001: `lana mcp`
+#### REQ-CLI-001: `panda mcp`
 
-`lana mcp list` shall print each configured server with its transport and the agents that use it. `lana mcp tools <server>` shall start the server, print each tool with its risk and description, and stop it.
+`panda mcp list` shall print each configured server with its transport and the agents that use it. `panda mcp tools <server>` shall start the server, print each tool with its risk and description, and stop it.
 
-- `AC-CLI-001`: Given a working stdio server, when the owner runs `lana mcp tools github`, then each tool appears as `mcp__github__<tool>  <read|exec>  <description>` and the exit code is 0.
-- `AC-CLI-002`: Given a server that fails to start, when the owner runs `lana mcp tools broken`, then stderr explains the error and the exit code is 1.
+- `AC-CLI-001`: Given a working stdio server, when the owner runs `panda mcp tools github`, then each tool appears as `mcp__github__<tool>  <read|exec>  <description>` and the exit code is 0.
+- `AC-CLI-002`: Given a server that fails to start, when the owner runs `panda mcp tools broken`, then stderr explains the error and the exit code is 1.
 
-#### REQ-CLI-002: `lana skill`
+#### REQ-CLI-002: `panda skill`
 
-`lana skill list` shall print global skills and agent skills with descriptions and validity. `lana skill new <name>` shall create a global skill from a template and print its path. `lana skill show <name> [--agent <a>]` shall print the skill file.
+`panda skill list` shall print global skills and agent skills with descriptions and validity. `panda skill new <name>` shall create a global skill from a template and print its path. `panda skill show <name> [--agent <a>]` shall print the skill file.
 
-- `AC-CLI-003`: Given no skill `notes`, when the owner runs `lana skill new notes`, then `skills/notes/SKILL.md` exists with valid frontmatter and the exit code is 0.
+- `AC-CLI-003`: Given no skill `notes`, when the owner runs `panda skill new notes`, then `skills/notes/SKILL.md` exists with valid frontmatter and the exit code is 0.
 
 #### REQ-CMD-001: `/mcp` and `/skills`
 
@@ -179,7 +179,7 @@ The TUI and Telegram shall offer `/mcp` (the active agent's servers with state `
 | HTTP server returns 401/403 | Server marked unavailable with `unauthorized`; turn continues | — |
 | Invalid `SKILL.md` | Skill skipped; listed as invalid | — |
 | `skill_write` with invalid name or empty body | Tool status `error`, nothing written | — |
-| `lana mcp tools` on unknown server | `error: unknown MCP server "<name>"` | exit 2 |
+| `panda mcp tools` on unknown server | `error: unknown MCP server "<name>"` | exit 2 |
 
 ## Authorization and security
 
@@ -204,7 +204,7 @@ The TUI and Telegram shall offer `/mcp` (the active agent's servers with state `
 ### SC-001: GitHub through MCP
 
 **Given** `[mcp.github]` running `github-mcp-server stdio` with a token, and agent `dev` with `mcp = ["github"]`
-**When** the owner asks on Telegram "list my open issues in lana-harness"
+**When** the owner asks on Telegram "list my open issues in panda-ramen"
 **Then** the agent calls `mcp__github__list_issues` (read-only, no approval) and answers with the list.
 
 ### SC-002: The agent saves a procedure
@@ -223,9 +223,9 @@ The TUI and Telegram shall offer `/mcp` (the active agent's servers with state `
 | `Q-004` | OAuth for remote MCP? | Scope | Static headers only | Ridho | Resolved | Static headers only |
 | `Q-005` | Where do agent-written skills go, and are they visible without config changes? | `REQ-SKL-002`, `REQ-SKL-005` | `agents/<agent>/skills/`, always visible to that agent | Ridho | Resolved | Agent recommendation accepted |
 | `Q-006` | What happens when an MCP server is unavailable? | `REQ-MCP-003` | Turn continues without it; prompt names it | Ridho | Resolved | Agent recommendation accepted |
-| `Q-007` | Environment and working directory of stdio servers | `REQ-MCP-006` | Inherit lana env plus `env`; cwd `$LANA_HOME` | Ridho | Resolved | Agent recommendation accepted |
+| `Q-007` | Environment and working directory of stdio servers | `REQ-MCP-006` | Inherit panda env plus `env`; cwd `$PANDA_HOME` | Ridho | Resolved | Agent recommendation accepted |
 | `Q-008` | MCP call timeout and output cap | `REQ-MCP-005` | 120 s; 30,000 characters like built-in tools | Ridho | Resolved | Agent recommendation accepted |
-| `Q-009` | CLI and slash commands | `REQ-CLI-*`, `REQ-CMD-001` | `lana mcp list|tools`, `lana skill list|new|show`, `/mcp`, `/skills` | Ridho | Resolved | Agent recommendation accepted |
+| `Q-009` | CLI and slash commands | `REQ-CLI-*`, `REQ-CMD-001` | `panda mcp list|tools`, `panda skill list|new|show`, `/mcp`, `/skills` | Ridho | Resolved | Agent recommendation accepted |
 
 All questions are resolved. Blocking Open Questions: None.
 

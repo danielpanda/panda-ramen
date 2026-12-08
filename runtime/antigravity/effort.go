@@ -4,12 +4,12 @@ import (
 	"context"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/models"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/models"
 )
 
 // resolveModel returns the agy model a turn sets (spec 76 REQ-MES-005). agy
-// lists one model per effort ("gemini-4-neon-low" … "-xhigh"); lana offers
+// lists one model per effort ("gemini-4-neon-low" … "-xhigh"); panda offers
 // the base model ("gemini-4-neon") with an effort beside it. For a base model
 // the turn picks the variant "<base>-<effort>" when agy lists it, else the
 // base's default variant ("high" when listed, else the first). A full variant

@@ -689,7 +689,7 @@ export function AntigravityDetail() {
     const info = failureOf(failure);
     if (info.code === "folder_outside_home") {
       setError(
-        "The folder of " + what + " is outside lana's antigravity folder, so lana did not delete anything. Remove it without the folder."
+        "The folder of " + what + " is outside panda's antigravity folder, so panda did not delete anything. Remove it without the folder."
       );
       setDetails([]);
       return;
@@ -869,7 +869,7 @@ export function AntigravityDetail() {
           <h1>Antigravity</h1>
           <p className="rt-dh-sub">
             Your Google Antigravity plan, through the agy program on this machine. Agents pick its models like any other
-            model; the turn runs in Antigravity with the agent&apos;s persona, memory, and lana tools.
+            model; the turn runs in Antigravity with the agent&apos;s persona, memory, and panda tools.
           </p>
           <div className="rt-dh-status">
             <Badge tone={state.tone} dot={state.tone !== "gray"}>
@@ -905,10 +905,10 @@ export function AntigravityDetail() {
               {installed
                 ? "agy " +
                   (status.version || "on this machine") +
-                  " is too old. lana needs " +
+                  " is too old. panda needs " +
                   status.min_version +
                   " or newer. Update it, then reload this page."
-                : "lana runs Antigravity through the agy program, version " +
+                : "panda runs Antigravity through the agy program, version " +
                   status.min_version +
                   " or newer. Install it on this machine, then reload this page."}{" "}
               <a href="https://antigravity.google" target="_blank" rel="noopener noreferrer">

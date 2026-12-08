@@ -4,7 +4,7 @@
    fires once and they fit the final box. */
 
 const ATTR = "data-layout-anim";
-export const LAYOUT_SETTLED = "lana:layout-settled";
+export const LAYOUT_SETTLED = "panda:layout-settled";
 /* Matches the CSS transitions (220ms) with a little slack. */
 export const LAYOUT_MOTION_MS = 240;
 

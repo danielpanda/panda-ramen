@@ -2,7 +2,7 @@
 
 package workbench
 
-import "github.com/ridhomujizat/lana-harness/internal/workbench/agentdetect"
+import "github.com/danielpanda/panda-ramen/internal/workbench/agentdetect"
 
 // foreground is unavailable off macOS and Linux, so the started program's
 // name is kept (REQ-WB-013).

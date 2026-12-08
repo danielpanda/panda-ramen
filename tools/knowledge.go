@@ -12,7 +12,7 @@ import (
 	"unicode/utf8"
 
 	htmltomarkdown "github.com/JohannesKaufmann/html-to-markdown/v2"
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // The knowledge tool bounds (design §6).
@@ -36,7 +36,7 @@ const knowledgeSearchGuidance = "Search knowledge_search before answering about 
 	"Save lasting knowledge with knowledge_write, or knowledge_ingest for documents, links, and long notes. " +
 	"Keep memory_write for short facts about the owner and yourself. " +
 	"Your own domain holds knowledge of your field; search scope=agent:<name> to look into another agent's field. " +
-	"When a fact changed, call knowledge_write action=supersede with the one line that holds the old fact; lana strikes and dates it for you, so never write strikethrough by hand."
+	"When a fact changed, call knowledge_write action=supersede with the one line that holds the old fact; panda strikes and dates it for you, so never write strikethrough by hand."
 
 // Knowledge scope values the tools accept (REQ-DKN-010, REQ-DKN-020).
 const (

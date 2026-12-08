@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // MaxCallsLimit is the largest page of call records (API-RTR-012).

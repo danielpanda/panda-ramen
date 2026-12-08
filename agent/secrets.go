@@ -1,6 +1,6 @@
 package agent
 
-import "github.com/ridhomujizat/lana-harness/core"
+import "github.com/danielpanda/panda-ramen/core"
 
 // SetSecretRequests installs the secret request service the secret_request tool
 // uses (spec 53). It is set at boot, before any turn starts.

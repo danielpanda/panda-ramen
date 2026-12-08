@@ -1,6 +1,6 @@
 import type { PackageView } from "../api/toolbox";
 
-/* Spec 56: plugins add features to Lana pages. A plugin needs one installed
+/* Spec 56: plugins add features to Panda pages. A plugin needs one installed
    tool (spec 34); it turns on by itself once that tool is installed. */
 
 export interface PluginDef {

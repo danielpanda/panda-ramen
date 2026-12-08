@@ -166,10 +166,10 @@ footer b { color: var(--text-3); font-weight: 500; }
     <div class="gen-controls">
       <label for="nameInput">Nama agen</label>
       <div class="field">
-        <input id="nameInput" type="text" value="Lana" autocomplete="off" spellcheck="false">
+        <input id="nameInput" type="text" value="Panda" autocomplete="off" spellcheck="false">
         <button id="rollBtn" type="button">Acak ulang</button>
       </div>
-      <p class="hint">Nama kosong memakai &ldquo;lana&rdquo;. Tombol acak menggeser benih tanpa mengubah nama, jadi kamu bisa berkeliling varian.</p>
+      <p class="hint">Nama kosong memakai &ldquo;panda&rdquo;. Tombol acak menggeser benih tanpa mengubah nama, jadi kamu bisa berkeliling varian.</p>
       <dl class="recipe" id="recipe"></dl>
       <p class="seed">seed <code id="seedOut">&mdash;</code></p>
     </div>
@@ -685,13 +685,13 @@ footer b { color: var(--text-3); font-weight: 500; }
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var nonce = 0;
 
-  var SAMPLE = ['Lana', 'Bima', 'Sari', 'Raka', 'Dewi', 'Arjuna', 'Nadia', 'Tio',
+  var SAMPLE = ['Panda', 'Bima', 'Sari', 'Raka', 'Dewi', 'Arjuna', 'Nadia', 'Tio',
                 'Maya', 'Kirana', 'Bayu', 'Luna', 'Ozzy', 'Pixel', 'Scout', 'Echo',
                 'Nova', 'Juno', 'Rex', 'Milo', 'Ada', 'Kai', 'Zara', 'Iris'];
 
   function currentName() {
     var v = (nameInput.value || '').trim().toLowerCase();
-    return v || 'lana';
+    return v || 'panda';
   }
 
   function isDark() {

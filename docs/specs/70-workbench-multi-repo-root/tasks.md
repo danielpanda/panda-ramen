@@ -35,4 +35,4 @@ Go code goes through the `dsh-coder` implementer, one task per run. Web code (`w
 - [x] `T-006` Web: root Files tree, ⌘P on a root, ⌘+click, Worktrees on a root
 - [x] `T-007` Web: phone sheet
 - [x] `T-008` Live check
-  - Evidence: 2026-11-22 scratch daemon ~/.lana-ar :18488: resolve returns roots for sxored (27), rdms (4), sxored-hub (2); cold summary of sxored ~0.19 s; grouped Changes, root Files, picker and agent-here checked in headless Chrome. Phone sheet not checked live. on `~/coding/sxored` (27 repos) and `~/coding/infomedia/rdms` with a scratch daemon
+  - Evidence: 2026-11-22 scratch daemon ~/.panda-ar :18488: resolve returns roots for sxored (27), rdms (4), sxored-hub (2); cold summary of sxored ~0.19 s; grouped Changes, root Files, picker and agent-here checked in headless Chrome. Phone sheet not checked live. on `~/coding/sxored` (27 repos) and `~/coding/infomedia/rdms` with a scratch daemon

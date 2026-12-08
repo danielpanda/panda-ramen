@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/models"
+	"github.com/danielpanda/panda-ramen/internal/models"
 )
 
 const (

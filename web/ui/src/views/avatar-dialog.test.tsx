@@ -93,7 +93,7 @@ beforeEach(() => {
     restart_required: false,
   }));
   vi.mocked(deleteAgentAvatar).mockResolvedValue({
-    name: "lana",
+    name: "panda",
     avatar: DEFAULT,
     avatar_source: "default",
     color: "brand",
@@ -116,7 +116,7 @@ describe("AvatarDialog", () => {
     const onSaved = vi.fn();
     render(
       <AvatarDialog
-        name="lana"
+        name="panda"
         color="brand"
         avatar={SAVED}
         source="saved"
@@ -131,7 +131,7 @@ describe("AvatarDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Randomize" }));
     await waitFor(() => expect(shows("#00aa00")).toBe(true));
     const randomCall = vi.mocked(generateAgentAvatar).mock.calls[0];
-    expect(randomCall?.[0]).toBe("lana");
+    expect(randomCall?.[0]).toBe("panda");
     expect(randomCall?.[1]).toMatchObject({ mode: "random", color: "brand" });
     expect(screen.getByText("A random character.")).toBeTruthy();
 
@@ -162,9 +162,9 @@ describe("AvatarDialog", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(putAgentAvatar).toHaveBeenCalledWith("lana", { avatar: PICKED, color: "brand" });
+    expect(putAgentAvatar).toHaveBeenCalledWith("panda", { avatar: PICKED, color: "brand" });
     expect(onSaved).toHaveBeenCalledWith({ avatar: PICKED, color: "brand", restartRequired: false });
-    expect(getAgentAvatar("lana")).toEqual({ avatar: PICKED, color: "brand", source: "saved" });
+    expect(getAgentAvatar("panda")).toEqual({ avatar: PICKED, color: "brand", source: "saved" });
   });
 
   it("asks the model to draw from a description", async () => {
@@ -174,7 +174,7 @@ describe("AvatarDialog", () => {
       seed: 3,
       source: "model",
     });
-    render(<AvatarDialog name="lana" color="brand" avatar={SAVED} onClose={vi.fn()} />);
+    render(<AvatarDialog name="panda" color="brand" avatar={SAVED} onClose={vi.fn()} />);
     await waitFor(() => expect(getRouter).toHaveBeenCalled());
     fireEvent.change(screen.getByLabelText("Description"), {
       target: { value: "  a teal wizard  " },
@@ -203,7 +203,7 @@ describe("AvatarDialog", () => {
       seed: 4,
       source: "local",
     });
-    render(<AvatarDialog name="lana" color="brand" avatar={SAVED} onClose={vi.fn()} />);
+    render(<AvatarDialog name="panda" color="brand" avatar={SAVED} onClose={vi.fn()} />);
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "red cap" } });
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
     const alert = await screen.findByRole("alert");
@@ -226,7 +226,7 @@ describe("AvatarDialog", () => {
       source: "local",
     });
     render(
-      <AvatarDialog name="lana" color="brand" avatar={SAVED} source="saved" onClose={vi.fn()} />
+      <AvatarDialog name="panda" color="brand" avatar={SAVED} source="saved" onClose={vi.fn()} />
     );
     fireEvent.click(screen.getByRole("button", { name: "Teal" }));
     await waitFor(() => expect(shows("#13b5c8")).toBe(true));
@@ -243,7 +243,7 @@ describe("AvatarDialog", () => {
   });
 
   it("recolors only the tile of a drawn avatar", () => {
-    render(<AvatarDialog name="lana" color="brand" avatar={DRAWN} onClose={vi.fn()} />);
+    render(<AvatarDialog name="panda" color="brand" avatar={DRAWN} onClose={vi.fn()} />);
     fireEvent.change(screen.getByLabelText("Custom"), { target: { value: "#ABCDEF" } });
     expect(preview().style.getPropertyValue("--pxc")).toBe("#abcdef");
     expect(generateAgentAvatar).not.toHaveBeenCalled();
@@ -255,11 +255,11 @@ describe("AvatarDialog", () => {
   it("shows a color validation error inline", async () => {
     vi.mocked(putAgentAvatar).mockRejectedValueOnce(
       new ApiError(422, "validation_failed", "Invalid config.", [
-        { key: "agents.lana.color", message: "must be a token or #rrggbb" },
+        { key: "agents.panda.color", message: "must be a token or #rrggbb" },
       ])
     );
     const onClose = vi.fn();
-    render(<AvatarDialog name="lana" color="brand" avatar={SAVED} onClose={onClose} />);
+    render(<AvatarDialog name="panda" color="brand" avatar={SAVED} onClose={onClose} />);
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("Color: must be a token or #rrggbb");
@@ -271,7 +271,7 @@ describe("AvatarDialog", () => {
     const onSaved = vi.fn();
     render(
       <AvatarDialog
-        name="lana"
+        name="panda"
         color="#ff3d9a"
         avatar={SAVED}
         source="saved"
@@ -281,10 +281,10 @@ describe("AvatarDialog", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Reset to default" }));
     await waitFor(() => expect(shows("#777777")).toBe(true));
-    expect(deleteAgentAvatar).toHaveBeenCalledWith("lana");
+    expect(deleteAgentAvatar).toHaveBeenCalledWith("panda");
     expect(onClose).not.toHaveBeenCalled();
     expect(onSaved).toHaveBeenCalledWith({ avatar: DEFAULT, color: "brand", restartRequired: false });
-    expect(getAgentAvatar("lana")).toEqual({ avatar: DEFAULT, color: "brand", source: "default" });
+    expect(getAgentAvatar("panda")).toEqual({ avatar: DEFAULT, color: "brand", source: "default" });
     expect(screen.getByText("The default avatar, picked from the agent’s name.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Reset to default" })).toBeNull();
     expect(screen.getByRole("button", { name: "Saved avatar" })).toBeTruthy();
@@ -295,7 +295,7 @@ describe("AvatarDialog", () => {
       new ApiError(400, "invalid_model", "model offline")
     );
     render(
-      <AvatarDialog name="lana" color="brand" avatar={DEFAULT} source="default" onClose={vi.fn()} />
+      <AvatarDialog name="panda" color="brand" avatar={DEFAULT} source="default" onClose={vi.fn()} />
     );
     expect(screen.queryByRole("button", { name: "Reset to default" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
@@ -304,7 +304,7 @@ describe("AvatarDialog", () => {
   });
 
   it("lists router models with Claude Code and Antigravity", async () => {
-    render(<AvatarDialog name="lana" color="brand" avatar={null} onClose={vi.fn()} />);
+    render(<AvatarDialog name="panda" color="brand" avatar={null} onClose={vi.fn()} />);
     expect(screen.getByText("No avatar yet. Randomize or generate one to start.")).toBeTruthy();
     await waitFor(() => expect(getRouter).toHaveBeenCalled());
     const picker = document.getElementById("avatar-model") as HTMLElement;
@@ -331,7 +331,7 @@ describe("AvatarDialog", () => {
   });
 
   it("remembers the picked model for the next drawing", async () => {
-    render(<AvatarDialog name="lana" color="brand" avatar={SAVED} onClose={vi.fn()} />);
+    render(<AvatarDialog name="panda" color="brand" avatar={SAVED} onClose={vi.fn()} />);
     await waitFor(() => expect(getRouter).toHaveBeenCalled());
     fireEvent.click(document.getElementById("avatar-model") as HTMLElement);
     fireEvent.click(await screen.findByRole("option", { name: "gpt-5-mini" }));

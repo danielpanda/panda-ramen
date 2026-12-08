@@ -31,17 +31,17 @@ add or change items themselves.
 ## Actors
 
 - **Owner** — signed in to the web UI or talking in the Telegram owner chat. Full rights.
-- **Agent** — any lana agent, through the `calendar` tool. Same rights as the owner on calendar items
+- **Agent** — any panda agent, through the `calendar` tool. Same rights as the owner on calendar items
   (owner decision: "Selalu bebas"). An agent cannot change workflow definitions through the calendar.
 - **Google Calendar** — an external system linked by the owner. Two-way sync.
 - **ICS subscriber** — any calendar app that holds the secret feed URL. Read only.
 
 ## Definitions
 
-- **Item** — a calendar record stored by lana. Kinds: `event`, `task`, `reminder`, `note`, `habit`.
+- **Item** — a calendar record stored by panda. Kinds: `event`, `task`, `reminder`, `note`, `habit`.
 - **Occurrence** — one dated instance of an item. A non-repeating item has one occurrence. A repeating
   item has one occurrence per matching date.
-- **Action** — what lana runs when an occurrence is due: `agent_prompt`, `run_workflow` or `send_message`.
+- **Action** — what panda runs when an occurrence is due: `agent_prompt`, `run_workflow` or `send_message`.
 - **Workflow slot** — a future time at which an active workflow's schedule or interval trigger fires.
   It is computed, not stored.
 - **Workflow run entry** — a past or current workflow run shown at its start time.
@@ -49,7 +49,7 @@ add or change items themselves.
   another time, or skipped.
 - **Entry** — anything the calendar shows: an item occurrence, a workflow slot, a workflow run entry or a
   Google event.
-- **Missed** — an occurrence with an action whose due time passed while lana could not run it.
+- **Missed** — an occurrence with an action whose due time passed while panda could not run it.
 - **Calendar time zone** — the IANA zone used to lay out days and expand repeats. Default: the daemon
   host's local zone.
 
@@ -75,7 +75,7 @@ add or change items themselves.
 - Running a missed action late on its own. The owner runs it by hand (REQ-CAL-007).
 - Google Tasks. Tasks, notes and habits are not synced to Google.
 - Inviting other people, attendees, RSVP, video links.
-- Several owners or shared calendars between lana installs.
+- Several owners or shared calendars between panda installs.
 - Changing a workflow's cron from the calendar. The workflow editor stays the only place.
 - Background jobs, knowledge upkeep and chat activity on the calendar (owner decision).
 - Writing through the ICS feed (CalDAV).
@@ -191,7 +191,7 @@ session or run and the error text if any. A firing runs at most once, also acros
 ### REQ-CAL-007: Missed
 
 The system shall mark a firing `missed`, and never run it on its own, when its due time is more than
-5 minutes in the past at the moment lana first sees it (for example after the daemon was stopped). The
+5 minutes in the past at the moment panda first sees it (for example after the daemon was stopped). The
 owner is told once per daemon start with the list of missed firings. The owner can run a missed firing
 by hand or dismiss it.
 
@@ -263,21 +263,21 @@ item from Telegram happens by talking to an agent, which uses the `calendar` too
 The system shall link one Google account through OAuth, chosen by the owner, and sync two ways:
 
 - Google events from the calendars the owner selects appear as entries.
-- An event created, changed or deleted in lana on a synced calendar is written to Google.
-- A Google-side change updates the linked lana item. When both sides changed since the last sync, the
+- An event created, changed or deleted in panda on a synced calendar is written to Google.
+- A Google-side change updates the linked panda item. When both sides changed since the last sync, the
   later `updated` time wins and the loser is kept in the item's history.
-- Only `event` and `reminder` items sync. An action on a lana item stays in lana; it is not written to
+- Only `event` and `reminder` items sync. An action on a panda item stays in panda; it is not written to
   Google.
-- New lana events go to one target calendar chosen by the owner.
+- New panda events go to one target calendar chosen by the owner.
 
 #### Acceptance criteria
 
-- `AC-CAL-020`: Given a linked account, when an event is created in Google, then it appears in lana within
+- `AC-CAL-020`: Given a linked account, when an event is created in Google, then it appears in panda within
   one sync interval (default 5 minutes) or right after "Sync now".
-- `AC-CAL-021`: Given a lana event linked to Google, when it is moved in lana, then the Google event has the
+- `AC-CAL-021`: Given a panda event linked to Google, when it is moved in panda, then the Google event has the
   new time after the next push (within 1 minute).
 - `AC-CAL-022`: Given Google returns an auth error, when sync runs, then the link state becomes
-  `needs_reauth`, the web UI shows it, and lana items are not deleted.
+  `needs_reauth`, the web UI shows it, and panda items are not deleted.
 
 ### REQ-CAL-013: ICS feed
 

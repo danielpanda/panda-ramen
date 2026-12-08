@@ -21,7 +21,7 @@
 | Spec #9 `REQ-WEB-011` to `REQ-WEB-016` | Inline approval flow, first answer wins, `409` on later answers, cancel | question broker behavior (same pattern) |
 | Spec #9 decision 6 (rev 2) | Session status `waiting_input` | session list status |
 | Spec #6 | Telegram owner rules, approval keyboard, `REQ-TG-004` inbox | Telegram responder |
-| Code (read 2026-10-30) | `core/approval.go`, `core/tool.go`, `core/event.go`, `tools/registry.go`, `tools/bash.go`, `agent/turn.go`, `store/store.go`, `tools/permission/`, `cmd/lana/daemon.go`, `web/approvals.go`, `web/sse.go`, `channels/telegram/approve.go`, `channels/cli/tui/approver.go`, `lana.go`, `lana_channel.go` | feasibility and gaps, listed in `design.md` |
+| Code (read 2026-10-30) | `core/approval.go`, `core/tool.go`, `core/event.go`, `tools/registry.go`, `tools/bash.go`, `agent/turn.go`, `store/store.go`, `tools/permission/`, `cmd/panda/daemon.go`, `web/approvals.go`, `web/sse.go`, `channels/telegram/approve.go`, `channels/cli/tui/approver.go`, `panda.go`, `panda_channel.go` | feasibility and gaps, listed in `design.md` |
 
 Anything not supported by a source or an explicit approval goes into Blocking Open Questions. The owner lifted the approval gate on 2026-10-30. Every question in this file was answered with the agent's recommendation, marked `Rekomendasi agent:`.
 
@@ -33,7 +33,7 @@ with the answer. If nobody can answer, the agent continues without it and says s
 
 ## Actors
 
-- **Owner** — the one person who uses the daemon. Answers questions in the web view, in the owner's Telegram chat, or in `lana chat`. Owner rights match the existing approval rights.
+- **Owner** — the one person who uses the daemon. Answers questions in the web view, in the owner's Telegram chat, or in `panda chat`. Owner rights match the existing approval rights.
 - **Agent model** — calls the `ask_user` tool. It receives the answers, or an `unavailable` result, as the tool output. It has no other way to read the answers.
 - **Channel responder** — the code that shows a question and collects the answer: the web question broker, the Telegram channel, or the CLI TUI. Each responder answers only for sessions of its own channel.
 - **Daemon and runtime** — own the session log, the session status, and the timeout. They decide the final outcome if no responder answers.
@@ -60,7 +60,7 @@ with the answer. If nobody can answer, the agent continues without it and says s
 - The `waiting_input` session status while a request is open.
 - The events `question/asked` and `question/answered` in the session log, and their replay rules at resume.
 - A 30-minute timeout for every request.
-- The rules that let the library and `lana run` continue without a responder.
+- The rules that let the library and `panda run` continue without a responder.
 
 ### Not included
 
@@ -189,7 +189,7 @@ The card shall have an accessible name from its title. The progress shall be ann
 
 #### REQ-ASK-015: Question from another channel
 
-The web view shall show an open request of a session whose responder is not the web broker, such as a Telegram session or a session held by `lana chat`, read-only. The card shall say where the answer is expected: `Waiting for an answer in Telegram` or `Waiting for an answer in lana chat (PID <pid>)`. The web view shall not submit answers for such a request.
+The web view shall show an open request of a session whose responder is not the web broker, such as a Telegram session or a session held by `panda chat`, read-only. The card shall say where the answer is expected: `Waiting for an answer in Telegram` or `Waiting for an answer in panda chat (PID <pid>)`. The web view shall not submit answers for such a request.
 
 - `AC-ASK-027`: Given a Telegram session has an open request, when the owner opens the session in the web view, then the card is shown without submit controls and with the text `Waiting for an answer in Telegram`.
 
@@ -207,17 +207,17 @@ The Telegram channel shall send one message per question to the chat of the sess
 
 #### REQ-ASK-017: CLI prompt
 
-The `lana chat` TUI shall show an open request in the transcript area as a numbered list, following the texts in the contract. Digits pick options. `s` skips the current question. `Something else` takes the number after the last option and opens the input line. On a multi-select question, digits toggle options and Enter moves on or submits. A request answered or cancelled shall leave one transcript line with the outcome.
+The `panda chat` TUI shall show an open request in the transcript area as a numbered list, following the texts in the contract. Digits pick options. `s` skips the current question. `Something else` takes the number after the last option and opens the input line. On a multi-select question, digits toggle options and Enter moves on or submits. A request answered or cancelled shall leave one transcript line with the outcome.
 
-- `AC-ASK-031`: Given `lana chat` shows a two-option single-select question, when the owner presses `2`, then the answer `option 2` is recorded, and the transcript shows `✓ answered: <label>`.
+- `AC-ASK-031`: Given `panda chat` shows a two-option single-select question, when the owner presses `2`, then the answer `option 2` is recorded, and the transcript shows `✓ answered: <label>`.
 
 ### Non-interactive runs
 
 #### REQ-ASK-018: Runs without a responder
 
-The system shall end a request at once with `unavailable` and reason `no_responder` when no interactive responder exists for the session. This covers `lana run` without `--ask`, cron turns, and library runtimes without a question responder. With `lana run --ask`, the request is answered on the terminal device with a numbered prompt, as approvals are.
+The system shall end a request at once with `unavailable` and reason `no_responder` when no interactive responder exists for the session. This covers `panda run` without `--ask`, cron turns, and library runtimes without a question responder. With `panda run --ask`, the request is answered on the terminal device with a numbered prompt, as approvals are.
 
-- `AC-ASK-032`: Given `lana run` is started without `--ask` and the agent calls `ask_user`, then the run does not wait for input and the model receives `{"status":"unavailable","reason":"no_responder"}`.
+- `AC-ASK-032`: Given `panda run` is started without `--ask` and the agent calls `ask_user`, then the run does not wait for input and the model receives `{"status":"unavailable","reason":"no_responder"}`.
 
 ### Security and integrity
 
@@ -285,7 +285,7 @@ The transcript of every channel shall show the `ask_user` call as one tool line 
 
 - The web endpoint uses the same owner login, `Host` and `Origin` checks, and CSRF header as the other `/v1` endpoints (spec #9, ADR 0016).
 - Telegram answers come only from the owner (the existing `isOwner` rule). Group members may not answer.
-- The CLI answers come from the terminal running `lana chat` or `lana run --ask`. No other process can answer.
+- The CLI answers come from the terminal running `panda chat` or `panda run --ask`. No other process can answer.
 - A request never leaves its channel. A web tab cannot answer a Telegram or CLI request (`REQ-ASK-015`).
 - Question text is in `tool/call` and the card. The `question/asked` event holds no question text. The `question` SSE event holds the questions, as the approval event holds the tool argument.
 
@@ -327,7 +327,7 @@ The transcript of every channel shall show the `ask_user` call as one tool line 
 
 ### SC-004: Question in a terminal run
 
-**Given** the owner runs `lana run` without `--ask`
+**Given** the owner runs `panda run` without `--ask`
 **When** the agent calls `ask_user`
 **Then** the run does not wait, the model receives `no_responder`, and the run ends normally (`AC-ASK-032`)
 
@@ -335,7 +335,7 @@ The transcript of every channel shall show the `ask_user` call as one tool line 
 
 | ID | Question | Controls | Requested reference | Owner | Status | Resolution |
 |---|---|---|---|---|---|---|
-| `Q-001` | Does `lana run --ask` answer questions on the terminal, as it does for approvals? | `REQ-ASK-018` | Brief says non-interactive `lana run` is unavailable | Ridho | Resolved | Rekomendasi agent: yes. With `--ask`, the same numbered prompt on `/dev/tty` answers questions. Without `--ask`, the request is unavailable at once. |
+| `Q-001` | Does `panda run --ask` answer questions on the terminal, as it does for approvals? | `REQ-ASK-018` | Brief says non-interactive `panda run` is unavailable | Ridho | Resolved | Rekomendasi agent: yes. With `--ask`, the same numbered prompt on `/dev/tty` answers questions. Without `--ask`, the request is unavailable at once. |
 | `Q-002` | Which tool status do `answered` and `unavailable` results use? | `REQ-ASK-006` | — | Ridho | Resolved | Rekomendasi agent: `success` for both, so the model continues and the transcript does not show an error. The state is in the JSON `status` field. |
 | `Q-003` | What happens to answers collected in the card when the timeout passes before submission? | `REQ-ASK-007` | — | Ridho | Resolved | Rekomendasi agent: discard them. The request is `unavailable` with reason `timeout`. Partial answers are never submitted. |
 | `Q-004` | Does a single-select answer on the last question submit at once? | `REQ-ASK-005` | Mockup says choosing records the answer and advances | Ridho | Resolved | Rekomendasi agent: yes. On the last question, the choice submits the request, so the owner does not need an extra button. |
@@ -370,7 +370,7 @@ The transcript of every channel shall show the `ask_user` call as one tool line 
 | `REQ-ASK-015` | `AC-ASK-027` | `Q-013` |
 | `REQ-ASK-016` | `AC-ASK-028`, `AC-ASK-029`, `AC-ASK-030` | Brief (Telegram); spec #6 owner rules; `Q-007` |
 | `REQ-ASK-017` | `AC-ASK-031` | Brief (CLI prompt) |
-| `REQ-ASK-018` | `AC-ASK-032` | Brief (`lana run`); `Q-001` |
+| `REQ-ASK-018` | `AC-ASK-032` | Brief (`panda run`); `Q-001` |
 | `REQ-ASK-019` | `AC-ASK-033`, `AC-ASK-034` | Spec #9 `REQ-WEB-005`–`007`; spec #6 |
 | `REQ-ASK-020` | `AC-ASK-035` | Spec #9 `REQ-WEB-013` |
 

@@ -1,6 +1,6 @@
 # Contract: Foundation (workspace, profile loader, Context/module/hook)
 
-- **Issue**: [`#2`](https://github.com/ridhomujizat/lana-harness/issues/2)
+- **Issue**: [`#2`](https://github.com/danielpanda/panda-ramen/issues/2)
 - **Requirements**: [requirements.md](requirements.md)
 - **Requirements revision**: 4
 - **Requirements status**: Approved
@@ -14,13 +14,13 @@ This file defines the exact form of the config format and the public Go API. Beh
 
 | Item | Decision |
 |---|---|
-| Go module | `github.com/ridhomujizat/lana-harness` (ADR 0013) |
+| Go module | `github.com/danielpanda/panda-ramen` (ADR 0013) |
 | Go version | Directive `go 1.24` in `go.mod`. Toolchain from `flake.lock`, `GOTOOLCHAIN=local` |
 | Build | `CGO_ENABLED=0`, no cgo |
 | Encoding | UTF-8. TOML v1.0 |
 | Key names | `snake_case` in TOML and JSON. Go identifier names follow Go rules |
 | Time | Fields `created_at` and `updated_at` in Unix milliseconds (`int64`) |
-| `LANA_HOME` | Default `~/.lana`. The env `LANA_HOME` overrides the location |
+| `PANDA_HOME` | Default `~/.panda`. The env `PANDA_HOME` overrides the location |
 | Secret | Type `core.Secret`. Shows `***` in all output (`fmt`, `slog`, JSON, TOML) |
 | Stability | Before `v1.0.0`, public API changes are recorded in the CHANGELOG (ADR 0014) |
 | Public packages | `config` and `core`. Other packages in the module are not guaranteed stable |
@@ -70,13 +70,13 @@ This file defines the exact form of the config format and the public Go API. Beh
 |---:|---|---|---|
 | 1 | `base` | Built-in rows (`API-CONF-009`) | Always present |
 | 2 | `profile:<name>` | Built-in profile (`API-CONF-009`) | Unknown name: error (`AC-PROF-002`) |
-| 3 | `<LANA_HOME>/profiles/<name>.toml` | File | Skipped (`AC-CONF-002`) |
-| 4 | `<LANA_HOME>/config.toml` | File | Skipped |
+| 3 | `<PANDA_HOME>/profiles/<name>.toml` | File | Skipped (`AC-CONF-002`) |
+| 4 | `<PANDA_HOME>/config.toml` | File | Skipped |
 | 5 | Each `--patch <file>`, in order | File | Error: `patch file not found: <path>` |
 | 6 | Each `Layers` entry, in order | Memory | Not applicable |
 
-- The `LANA_HOME` path is used only if `Options.Home` is set (`API-CONF-014`).
-- Relative paths in config (for example `prompt_file`) are resolved from `LANA_HOME` (`AC-CONF-015`).
+- The `PANDA_HOME` path is used only if `Options.Home` is set (`API-CONF-014`).
+- Relative paths in config (for example `prompt_file`) are resolved from `PANDA_HOME` (`AC-CONF-015`).
 - The layer name of a file for origins and errors is its absolute path. The layer name of a memory layer is `Layer.Name`.
 
 ## API-CONF-002: Top-level schema and `version`
@@ -141,7 +141,7 @@ deny = ["bash(rm -rf*)", "bash(sudo*)"]
 | `provider` | string | No | Must exist in `providers` (`REQ-CONF-003`) |
 | `model` | string | No | String type |
 | `fallback` | array of strings | No | Array of strings type. Contents in `provider:model` form are not checked in this spec |
-| `prompt_file` | string | No | String type. Relative path from `LANA_HOME` |
+| `prompt_file` | string | No | String type. Relative path from `PANDA_HOME` |
 | `workspace` | string | No | String type |
 | `tools` | array of strings | No | Array of strings type. Tool names are checked by spec #3 |
 | `subagents` | array of strings | No | Each value must exist in `agents` |
@@ -190,7 +190,7 @@ agent = "coder"
 | `agent` | string | Yes | Must exist in `agents` (`REQ-CONF-003`) |
 | `match` | table | No | Opaque in this spec. Content validation is in the channel module |
 
-- The order of `[[routes]]` is preserved. The first `cli` route is the default for `lana chat` (spec #1).
+- The order of `[[routes]]` is preserved. The first `cli` route is the default for `panda chat` (spec #1).
 - The `routes` list from the last layer that writes it replaces the entire list (`AC-CONF-007`).
 
 ## API-CONF-006: `[mcp.<name>]`
@@ -234,7 +234,7 @@ token_env = "TELEGRAM_BOT_TOKEN"
 [[modules]]
 id = "store"
 module = "sqlite_store"
-config = { path = "lana.db" }
+config = { path = "panda.db" }
 
 [[modules]]
 id = "channel.telegram"
@@ -283,7 +283,7 @@ Layer `base` (compiled into the binary). Used by `chat` and `run`:
 |---|---|---|---|
 | `llm` | `llm` | `{}` | Spec #3 (`API-PROV-001`) |
 | `tools` | `tools` | `{}` | Spec #3 (`API-AGENT-009`) |
-| `store` | `sqlite_store` | `{ path = "lana.db" }` | Spec #4 (`API-STORE-001`) |
+| `store` | `sqlite_store` | `{ path = "panda.db" }` | Spec #4 (`API-STORE-001`) |
 | `agent` | `agent` | `{}` | Spec #3 (`API-AGENT-007`) |
 | `permission` | `permission` | `{}` | Spec #4 (`API-PERM-003`) |
 | `approval` | `approval` | `{}` | Spec #4 (`API-APPR-001`) |
@@ -293,7 +293,7 @@ Layer `base` (compiled into the binary). Used by `chat` and `run`:
 - `store` uses `sqlite_store`. A library without `Home` uses `memstore` (spec #3 `API-LIB-001`). The `Store` option uses `provided_store`. See design `DQ-016`.
 - The module names above are implemented in specs #3 and #4. Until then, the built-in config fails `module` validation as unknown (see `CQ-032`). Tests use fake modules with the same names.
 - Profiles outside the built-in list (`daemon`, `acp`, `sdk`, `mcp`) are added by the spec that brings their modules.
-- The file `<LANA_HOME>/profiles/<name>.toml` uses the same schema as `config.toml`.
+- The file `<PANDA_HOME>/profiles/<name>.toml` uses the same schema as `config.toml`.
 - Unknown profile: error `unknown profile: <name> (available: <list, sorted>)`.
 
 ## API-CONF-010: `secrets.env` and lookup order
@@ -305,7 +305,7 @@ OPENAI_API_KEY=sk-...
 
 | Rule | Value |
 |---|---|
-| Location | `<LANA_HOME>/secrets.env` |
+| Location | `<PANDA_HOME>/secrets.env` |
 | Format | `NAME=value` per line. Empty lines and lines starting with `#` are ignored |
 | Quotes | Surrounding `"..."` or `'...'` in the value is removed |
 | Other lines | Validation error with line number |
@@ -316,7 +316,7 @@ OPENAI_API_KEY=sk-...
 Permission warning message:
 
 ```text
-secrets.env has permission 0644 (should be 0600); run: chmod 600 /Users/ridho/.lana/secrets.env
+secrets.env has permission 0644 (should be 0600); run: chmod 600 /Users/ridho/.panda/secrets.env
 ```
 
 - The file is still read after the warning.
@@ -349,8 +349,8 @@ Every error is a `config.Error` (`API-CONF-014`). Format of `Error()`:
 Example (per `API-CLI-009` in spec #1):
 
 ```text
-/Users/ridho/.lana/config.toml:12: agents.coder.provider: provider 'anthropik' is not registered (available: openai)
-/Users/ridho/.lana/config.toml:4: agents.coder.permision: unknown key (did you mean: permission?)
+/Users/ridho/.panda/config.toml:12: agents.coder.provider: provider 'anthropik' is not registered (available: openai)
+/Users/ridho/.panda/config.toml:4: agents.coder.permision: unknown key (did you mean: permission?)
 unknown profile: xyz (available: headless, minimal)
 ```
 
@@ -399,12 +399,12 @@ package config
 import (
 	"context"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Options controls config reading. Empty fields use defaults.
 type Options struct {
-	Home    string                            // "" = no file from LANA_HOME
+	Home    string                            // "" = no file from PANDA_HOME
 	Profile string                            // "" = "minimal"
 	Patches []string                          // --patch file paths, in order
 	Layers  []Layer                           // memory layers, after Patches
@@ -468,7 +468,7 @@ type Errors []Error
 
 func (e Errors) Error() string // lines separated by "\n"
 
-// HomeDir returns LANA_HOME or ~/.lana.
+// HomeDir returns PANDA_HOME or ~/.panda.
 func HomeDir(env func(name string) (string, bool)) (string, error)
 
 // ProfileNames returns the names of the built-in profiles, sorted alphabetically.
@@ -1168,7 +1168,7 @@ type ModuleRow struct {
 ```go
 var (
 	ErrNotFound              = errors.New("not found")
-	ErrClosed                = errors.New("subscription closed") // lana.ErrClosed (spec #3) is different
+	ErrClosed                = errors.New("subscription closed") // panda.ErrClosed (spec #3) is different
 	ErrNoDefault             = errors.New("default handler is not set")
 	ErrContextTooLong        = errors.New("context too long")
 	ErrPrefixTooShort        = errors.New("session prefix must be at least 6 characters")
@@ -1428,7 +1428,7 @@ func DeriveMessages(events []SessionEvent) ([]Message, error)
 | `CQ-023` | `Lease` and prefix rule | `API-CORE-009`, `API-CORE-014`, `API-CORE-015` | Ridho | Resolved | Agent recommendation (reconciliation): `TryLease` returns `release func() error`. `core.Lease` is removed. `LeaseHeldError` from spec #2 is used with `errors.As`. The prefix rule (at least 6 characters, exactly one) is in `core.ResolvePrefix` with `ErrPrefixTooShort`, `ErrNotFound`, and `AmbiguousPrefixError`. |
 | `CQ-024` | Argument type of `Append` | `API-CORE-009` | Ridho | Resolved | Agent recommendation (reconciliation): `EventDraft` from spec #2 is used. `NewEvent` from spec #4 is removed. |
 | `CQ-025` | Hook I/O shape and minimum shape | `API-CORE-005` | Ridho | Resolved | Agent recommendation (reconciliation): I/O types in `API-CORE-005` were raised from the minimum shape to the final types. Spec #2 says specs #3 and #4 may fill in behavior. This type change is recorded here and in the CHANGELOG before v1.0.0 (ADR 0014). |
-| `CQ-026` | `ProviderError` and context too long | `API-CORE-014`, `API-CORE-015` | Ridho | Resolved | Agent recommendation (reconciliation): `core.ProviderError{Class, Status, Message}` and sentinel `core.ErrContextTooLong`. `Is(ErrContextTooLong)` is true for class `context_length`. The spec #3 adapter creates it. Spec #4 compaction uses `errors.Is`. `lana.ProviderError` in spec #3 becomes an alias. |
+| `CQ-026` | `ProviderError` and context too long | `API-CORE-014`, `API-CORE-015` | Ridho | Resolved | Agent recommendation (reconciliation): `core.ProviderError{Class, Status, Message}` and sentinel `core.ErrContextTooLong`. `Is(ErrContextTooLong)` is true for class `context_length`. The spec #3 adapter creates it. Spec #4 compaction uses `errors.Is`. `panda.ProviderError` in spec #3 becomes an alias. |
 | `CQ-027` | Compaction in `core` | `API-CORE-003`, `API-CORE-015` | Ridho | Resolved | Agent recommendation (reconciliation): `Compactor` and `CompactionResult` are in `core`. `ServiceCompaction = "compaction"` is added in `API-CORE-003`. `AgentRegistry` (spec #3) has no `CompactNow`. |
 | `CQ-028` | History derivation in `core` | `API-CORE-009`, `API-CORE-015` | Ridho | Resolved | Agent recommendation (reconciliation): `core.DeriveMessages(events) ([]Message, error)` is a pure function without I/O. The store wraps it: `ChainEvents` then `DeriveMessages`. Spec #3 implements the subset without compaction. Spec #4 adds compaction and does not change results for logs without compaction. |
 | `CQ-029` | Owner of event payload fields | `API-CORE-008` | Ridho | Resolved | Agent recommendation (reconciliation): `API-CORE-008` is the single table of payload fields. Spec #3 (`API-AGENT-008`) and spec #4 (event table) refer here. Additions: `session/created.workspace` and `parent_call_id`, `model/selection.agent`, `turn/end.error`, `assistant/attempt.model`, `approval/*.request_id`, `compaction/summary.summary`. `system/message` uses `text`. |

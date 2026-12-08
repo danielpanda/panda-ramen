@@ -82,7 +82,7 @@ flowchart LR
   - Requirements: `REQ-ROOM-002`, `REQ-ROOM-005`
   - Acceptance criteria: covered by `T-003`
   - Contract operations: Not applicable (internal)
-  - Scope: `SessionFilter.Agent` (+ `Before` if missing), `CountAgentEvents`, migration `0005_room_reads.sql`, `RoomReadAt`/`SetRoomRead`, `Backend` plumbing in `cmd/lana/web.go`, store tests.
+  - Scope: `SessionFilter.Agent` (+ `Before` if missing), `CountAgentEvents`, migration `0005_room_reads.sql`, `RoomReadAt`/`SetRoomRead`, `Backend` plumbing in `cmd/panda/web.go`, store tests.
   - Completion evidence:
     - Status: Completed
     - Command/test: `go test ./store/... ./core/... ./web/... ./cmd/...`
@@ -191,7 +191,7 @@ flowchart LR
   - Scope: `make web`, `go build ./...`, `go test ./...`, `gofmt -l .`, `golangci-lint run ./...`, `npx vitest run`, local daemon smoke.
   - Completion evidence:
     - Status: Completed
-    - Command/test: `make web`, `go vet ./...`, `go test -race ./...`, `golangci-lint run ./...`, `npm test`; runtime smoke on a copy of LANA_HOME (port 18399, Telegram off) with CDP screenshots
+    - Command/test: `make web`, `go vet ./...`, `go test -race ./...`, `golangci-lint run ./...`, `npm test`; runtime smoke on a copy of PANDA_HOME (port 18399, Telegram off) with CDP screenshots
     - Result: pass; smoke found 7 UI bugs and 2 API issues, all fixed
     - PR/commit: 498e3b4, 2ee7f16, 60f1dc3
     - Deviation: None
@@ -215,7 +215,7 @@ flowchart LR
 
 ## Runtime smoke notes (T-010, 2026-11-02)
 
-- Daemon built from this branch ran on a copy of the owner's `LANA_HOME` (sessions copied with
+- Daemon built from this branch ran on a copy of the owner's `PANDA_HOME` (sessions copied with
   `sqlite3 .backup`, Telegram disabled, port 18399, one team `career` added).
 - API: `GET /v1/rooms` returned real rows; `POST /v1/rooms/default/messages` with blank text →
   400 `empty_message`, unknown room → 404 `room_not_found`, `new_topic` → new web session, the

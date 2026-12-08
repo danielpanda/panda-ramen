@@ -21,10 +21,10 @@ requirements do not state.
 
 | Topic | Decision or authority |
 |---|---|
-| CLI exit codes | `lana run` and `lana chat` keep their existing exit codes. An unavailable question is not an error. |
-| stdout and stderr output | Prompts go to the TUI or to `/dev/tty`, never to stdout of `lana run`. Answers in JSON output are not printed. |
+| CLI exit codes | `panda run` and `panda chat` keep their existing exit codes. An unavailable question is not an error. |
+| stdout and stderr output | Prompts go to the TUI or to `/dev/tty`, never to stdout of `panda run`. Answers in JSON output are not printed. |
 | Config format | No new config keys in v1. The 30-minute timeout is a constant. |
-| Authentication | Web: owner browser session cookie, `Host` and `Origin` checks, and the `X-Lana-CSRF` header (spec #9 `API-WEB-002`, ADR 0016). Telegram: owner user ID of the chat. CLI: the terminal. |
+| Authentication | Web: owner browser session cookie, `Host` and `Origin` checks, and the `X-Panda-CSRF` header (spec #9 `API-WEB-002`, ADR 0016). Telegram: owner user ID of the chat. CLI: the terminal. |
 | Versioning | Payloads carry `v` = 1 (`core.PayloadVersion`). A new field is added without a version bump. |
 | Serialization | JSON with snake_case keys. Times are Unix milliseconds. IDs are strings. Repository convention. |
 | Error envelope | Web errors use the existing `{"error":{"code","message"}}` envelope of spec #9 (`writeAPIError`). |
@@ -35,11 +35,11 @@ requirements do not state.
 |---|---|---|---|---|---|
 | `API-ASK-001` | Tool | model call | `ask_user` | `REQ-ASK-001`, `REQ-ASK-002`, `REQ-ASK-006` | `AC-ASK-001` to `AC-ASK-005`, `AC-ASK-011`, `AC-ASK-012` |
 | `API-ASK-002` | Event | session log | `question/asked`, `question/answered` | `REQ-ASK-010`, `REQ-ASK-008` | `AC-ASK-015`, `AC-ASK-018` |
-| `API-ASK-003` | Go library | `lana.AskWith`, `lana.AskChannels` | `core.Hooks.QuestionAsk` | `REQ-ASK-003`, `REQ-ASK-018` | `AC-ASK-006`, `AC-ASK-007`, `AC-ASK-032` |
+| `API-ASK-003` | Go library | `panda.AskWith`, `panda.AskChannels` | `core.Hooks.QuestionAsk` | `REQ-ASK-003`, `REQ-ASK-018` | `AC-ASK-006`, `AC-ASK-007`, `AC-ASK-032` |
 | `API-ASK-004` | HTTP (SSE) | `GET` | `/v1/sessions/{id}/stream`, event `question` | `REQ-ASK-011` | `AC-ASK-019`, `AC-ASK-021` |
 | `API-ASK-005` | HTTP | `POST` | `/v1/questions/{request_id}` | `REQ-ASK-011`, `REQ-ASK-019` | `AC-ASK-019`, `AC-ASK-020`, `AC-ASK-033` |
 | `API-ASK-006` | Telegram | inline keyboard callback | `q:<tok>:<qi>:<act>[:<oi>]` and texts | `REQ-ASK-016`, `REQ-ASK-019` | `AC-ASK-028` to `AC-ASK-030`, `AC-ASK-034` |
-| `API-ASK-007` | CLI | TUI and line prompt | `lana chat`, `lana run --ask` | `REQ-ASK-017`, `REQ-ASK-018` | `AC-ASK-031`, `AC-ASK-032` |
+| `API-ASK-007` | CLI | TUI and line prompt | `panda chat`, `panda run --ask` | `REQ-ASK-017`, `REQ-ASK-018` | `AC-ASK-031`, `AC-ASK-032` |
 | `API-ASK-008` | Session status | `status` field | value `waiting_input` | `REQ-ASK-009` | `AC-ASK-016`, `AC-ASK-017` |
 
 ## API-ASK-001: `ask_user` tool
@@ -210,7 +210,7 @@ A request with no responder writes both events too, in order, so the audit pair 
 
 ## API-ASK-003: Go library options and responder hook
 
-- **Goal**: Let embedders and the daemon answer questions, as `lana.ApproveWith` answers approvals.
+- **Goal**: Let embedders and the daemon answer questions, as `panda.ApproveWith` answers approvals.
 - **Requirements**: `REQ-ASK-003`, `REQ-ASK-018`
 - **Acceptance criteria**: `AC-ASK-006`, `AC-ASK-007`, `AC-ASK-032`
 - **Stability**: New
@@ -219,7 +219,7 @@ A request with no responder writes both events too, in order, so the audit pair 
 ### Input
 
 ```go
-// package lana
+// package panda
 type AskFunc = func(ctx context.Context, req core.QuestionRequest) core.QuestionOutcome
 
 func AskWith(fn AskFunc) Option
@@ -517,7 +517,7 @@ answer or is skipped. Single-select answers submit at once for the last question
 
 ## API-ASK-007: CLI prompt
 
-- **Goal**: Show an open request in `lana chat` and answer it with keys. The same text is used for line mode on `/dev/tty`.
+- **Goal**: Show an open request in `panda chat` and answer it with keys. The same text is used for line mode on `/dev/tty`.
 - **Requirements**: `REQ-ASK-017`, `REQ-ASK-018`
 - **Acceptance criteria**: `AC-ASK-031`, `AC-ASK-032`
 - **Stability**: New
@@ -525,7 +525,7 @@ answer or is skipped. Single-select answers submit at once for the last question
 
 ### Input
 
-TUI (`lana chat`). Keys:
+TUI (`panda chat`). Keys:
 
 | Key | Single-select | Multi-select | Something else input | Notes |
 |---|---|---|---|---|
@@ -561,7 +561,7 @@ Multi-select prompt:
   s) Skip      Enter) next
 ```
 
-Line mode (`lana run --ask`, `/dev/tty`). One line is read per prompt:
+Line mode (`panda run --ask`, `/dev/tty`). One line is read per prompt:
 
 | Prompt | Accepted reply |
 |---|---|
@@ -644,11 +644,11 @@ Not applicable.
 |---|---|---|---|---|
 | `API-ASK-001` | `REQ-ASK-001`, `REQ-ASK-002`, `REQ-ASK-006` | `AC-ASK-001` to `AC-ASK-005`, `AC-ASK-011`, `AC-ASK-012` | `tools/ask_user.go`, `internal/question` | `tools/ask_user_test.go`, `internal/question/question_test.go` |
 | `API-ASK-002` | `REQ-ASK-008`, `REQ-ASK-010` | `AC-ASK-015`, `AC-ASK-018` | `core/event.go`, `store/store.go` | `store/store_test.go`, `internal/question/question_test.go` |
-| `API-ASK-003` | `REQ-ASK-003`, `REQ-ASK-018` | `AC-ASK-006`, `AC-ASK-007`, `AC-ASK-032` | `lana.go`, `core/hooks.go` | `lana_questions_test.go`, `cmd/lana/main_test.go` |
+| `API-ASK-003` | `REQ-ASK-003`, `REQ-ASK-018` | `AC-ASK-006`, `AC-ASK-007`, `AC-ASK-032` | `panda.go`, `core/hooks.go` | `panda_questions_test.go`, `cmd/panda/main_test.go` |
 | `API-ASK-004` | `REQ-ASK-011` | `AC-ASK-019`, `AC-ASK-021` | `web/questions.go`, `web/sse.go` | `web/questions_test.go`, `web/sse_test.go` |
 | `API-ASK-005` | `REQ-ASK-011`, `REQ-ASK-019` | `AC-ASK-019`, `AC-ASK-020`, `AC-ASK-033` | `web/questions.go` | `web/questions_test.go` |
 | `API-ASK-006` | `REQ-ASK-016`, `REQ-ASK-019` | `AC-ASK-028` to `AC-ASK-030`, `AC-ASK-034` | `channels/telegram/ask.go`, `channels/telegram/chat.go` | `channels/telegram/ask_test.go` |
-| `API-ASK-007` | `REQ-ASK-017`, `REQ-ASK-018` | `AC-ASK-031`, `AC-ASK-032` | `channels/cli/tui/asker.go`, `cmd/lana/main.go` | `channels/cli/tui/tui_test.go`, `cmd/lana/main_test.go` |
+| `API-ASK-007` | `REQ-ASK-017`, `REQ-ASK-018` | `AC-ASK-031`, `AC-ASK-032` | `channels/cli/tui/asker.go`, `cmd/panda/main.go` | `channels/cli/tui/tui_test.go`, `cmd/panda/main_test.go` |
 | `API-ASK-008` | `REQ-ASK-009` | `AC-ASK-016`, `AC-ASK-017` | `store/store.go`, `store/memstore/memstore.go` | `store/store_test.go` |
 
 ## Blocking Contract Questions

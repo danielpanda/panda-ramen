@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/models"
-	"github.com/ridhomujizat/lana-harness/internal/routerdb"
+	"github.com/danielpanda/panda-ramen/internal/models"
+	"github.com/danielpanda/panda-ramen/internal/routerdb"
 )
 
 // fakeRouterBackend is an in-memory RouterBackend for the handler tests.
@@ -115,7 +115,7 @@ models = ["deepseek/deepseek-flash", "local/qwen"]
 [combos.idle]
 models = ["local/qwen"]
 
-[agents.lana]
+[agents.panda]
 model = "coding"
 
 [agents.coder]
@@ -170,17 +170,17 @@ func TestRouterOverview(t *testing.T) {
 	}
 	ds := body.Providers[0]
 	if ds.Name != "deepseek" || ds.Kind != "deepseek" || ds.BaseURL != "" || ds.DefaultBaseURL != "https://api.deepseek.com/v1" ||
-		ds.KeyState != "set" || strings.Join(ds.UsedBy, ",") != "coder,lana" {
+		ds.KeyState != "set" || strings.Join(ds.UsedBy, ",") != "coder,panda" {
 		t.Fatalf("deepseek row = %+v", ds)
 	}
-	if local := body.Providers[1]; local.KeyState != "unset" || local.DefaultBaseURL != "" || strings.Join(local.UsedBy, ",") != "coder,lana" {
+	if local := body.Providers[1]; local.KeyState != "unset" || local.DefaultBaseURL != "" || strings.Join(local.UsedBy, ",") != "coder,panda" {
 		t.Fatalf("local row = %+v", local)
 	}
 	if spare := body.Providers[2]; len(spare.UsedBy) != 0 || spare.UsedBy == nil {
 		t.Fatalf("spare row = %+v", spare)
 	}
 	if len(body.Combos) != 2 || body.Combos[0].Name != "coding" || body.Combos[0].Description != "DeepSeek first" ||
-		strings.Join(body.Combos[0].UsedBy, ",") != "lana" || len(body.Combos[1].UsedBy) != 0 {
+		strings.Join(body.Combos[0].UsedBy, ",") != "panda" || len(body.Combos[1].UsedBy) != 0 {
 		t.Fatalf("combos = %+v", body.Combos)
 	}
 	if len(body.Cooling) != 1 || body.Cooling[0].Target != "local/qwen" || !body.Cooling[0].Until.Equal(until) {
@@ -338,7 +338,7 @@ func TestRouterCallsEndpoint(t *testing.T) {
 	s, _, fake, cookie, csrf := newRouterTestServer(t, routerTestConfig)
 	cost := 0.001
 	fake.calls = routerdb.CallPage{
-		Calls: []routerdb.Call{{ID: 123, Source: "turn", Agent: "lana", Requested: "coding", Provider: "deepseek",
+		Calls: []routerdb.Call{{ID: 123, Source: "turn", Agent: "panda", Requested: "coding", Provider: "deepseek",
 			Model: "deepseek-flash", Attempt: 1, Outcome: "ok", CostUSD: &cost}},
 		NextBefore: 123,
 	}
@@ -490,7 +490,7 @@ func TestRouterCombos(t *testing.T) {
 	if used.code != http.StatusConflict {
 		t.Fatalf("used delete = %d %s", used.code, used.body)
 	}
-	if envelope := decodeError(t, used); envelope.Error.Code != "in_use" || envelope.Error.Message != "used by agents: lana" {
+	if envelope := decodeError(t, used); envelope.Error.Code != "in_use" || envelope.Error.Message != "used by agents: panda" {
 		t.Fatalf("used delete error = %+v", envelope.Error)
 	}
 	missing := serveMCP(t, s, http.MethodDelete, "/v1/router/combos/nope", `{"expected_version":"`+version+`"}`, cookie, csrf)

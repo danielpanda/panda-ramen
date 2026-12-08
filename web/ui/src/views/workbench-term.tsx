@@ -15,7 +15,7 @@ export type { SendInput };
    alive while the session is in the layout. This component is a thin wrapper: it
    re-parents the cached host into the pane box while it is mounted and detaches
    it on unmount, so switching tabs or spaces does not replay the scrollback.
-   Workbench shortcuts (⌘K) clear a session's screen via the "lana:wb-clear"
+   Workbench shortcuts (⌘K) clear a session's screen via the "panda:wb-clear"
    event, handled by the cache entry. */
 
 /* The dark terminal draws no background of its own (allowTransparency):

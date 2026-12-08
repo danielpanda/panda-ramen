@@ -8,7 +8,7 @@ func TestSetTelegramStatusStoresFunc(t *testing.T) {
 	s := &Server{}
 	status := TelegramStatus{
 		State:        "connected",
-		BotUsername:  "lana_bot",
+		BotUsername:  "panda_bot",
 		ChatCount:    2,
 		OwnerCount:   1,
 		PollingSince: int64Ptr(1000),

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 func groupMessages(t *testing.T, h *harness) []core.AssistantMessage {
@@ -49,7 +49,7 @@ func TestGroupEveryoneAnswers(t *testing.T) {
 	if len(msgs) != 3 {
 		t.Fatalf("messages=%+v", msgs)
 	}
-	if msgs[0].SourceName != "lana" || msgs[1].SourceName != "karin" || msgs[2].SourceName != "dana" || !msgs[2].Passed {
+	if msgs[0].SourceName != "panda" || msgs[1].SourceName != "karin" || msgs[2].SourceName != "dana" || !msgs[2].Passed {
 		t.Fatalf("speakers=%+v", msgs)
 	}
 	if text(msgs[1]) != "Gaji pasar 28–40 jt." || msgs[0].Source != GroupSource {
@@ -106,7 +106,7 @@ func TestGroupLeadModeUnchanged(t *testing.T) {
 
 func TestMentionsIn(t *testing.T) {
 	h := newDiscussionHarness(t, mock.Script{}, core.TeamConfig{})
-	got := h.reg.mentionsIn("@Karin dan @dana, juga @nobody", []string{"lana", "karin", "dana"})
+	got := h.reg.mentionsIn("@Karin dan @dana, juga @nobody", []string{"panda", "karin", "dana"})
 	if strings.Join(got, ",") != "karin,dana" {
 		t.Fatalf("mentions=%v", got)
 	}

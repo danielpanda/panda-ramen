@@ -25,7 +25,7 @@ import { ago, prettyValue, tokens, useWorkflowStream } from "./workflow-common";
 /* Spec #44 Script Parse UI: the Script tab of a script_parse node, the
    "Convert to Script Parse" banner of agent steps, and the convert preview. */
 
-const DISMISS_KEY = "lana.wf.script-suggest.dismissed";
+const DISMISS_KEY = "panda.wf.script-suggest.dismissed";
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

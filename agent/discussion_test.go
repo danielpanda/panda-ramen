@@ -6,15 +6,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
-	"github.com/ridhomujizat/lana-harness/tools"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
+	"github.com/danielpanda/panda-ramen/tools"
 )
 
 func newDiscussionHarness(t *testing.T, script mock.Script, team core.TeamConfig) *harness {
 	t.Helper()
 	h := newSubagentHarness(t, script, map[string]core.AgentConfig{
-		"lana":  {Provider: "mock", Model: "lead-model"},
+		"panda": {Provider: "mock", Model: "lead-model"},
 		"karin": {Provider: "mock", Model: "m", Description: "Jobs"},
 		"dana":  {Provider: "mock", Model: "m", Description: "Finance"},
 	})
@@ -23,7 +23,7 @@ func newDiscussionHarness(t *testing.T, script mock.Script, team core.TeamConfig
 			t.Fatal(err)
 		}
 	}
-	team.Lead = "lana"
+	team.Lead = "panda"
 	team.Members = []string{"karin", "dana"}
 	if team.Mode == "" {
 		team.Mode = core.TeamModeLead
@@ -72,7 +72,7 @@ func TestDiscussionFlow(t *testing.T) {
 		t.Fatalf("result=%+v", result)
 	}
 	started, msgs, ended := discussionEvents(t, h)
-	if len(started) != 1 || started[0].Topic != "Ambil tawaran?" || len(started[0].Members) != 2 || started[0].Rounds != 3 || started[0].Lead != "lana" {
+	if len(started) != 1 || started[0].Topic != "Ambil tawaran?" || len(started[0].Members) != 2 || started[0].Rounds != 3 || started[0].Lead != "panda" {
 		t.Fatalf("started=%+v", started)
 	}
 	if len(msgs) != 4 {
@@ -91,7 +91,7 @@ func TestDiscussionFlow(t *testing.T) {
 		t.Fatalf("ended=%+v", ended)
 	}
 	notes, err := h.reg.RoomMemory().List("career")
-	if err != nil || len(notes) != 1 || notes[0].Kind != "decision" || notes[0].Agent != "lana" {
+	if err != nil || len(notes) != 1 || notes[0].Kind != "decision" || notes[0].Agent != "panda" {
 		t.Fatalf("notes=%+v err=%v", notes, err)
 	}
 	if h.reg.disc.get(h.info.ID) != nil {
@@ -127,7 +127,7 @@ func discussionUnit(t *testing.T, team core.TeamConfig) (*harness, *discussionRu
 	t.Helper()
 	h := newDiscussionHarness(t, mock.Script{}, team)
 	cfg := h.reg.config.Teams["career"]
-	d := &discussionRunner{reg: h.reg, team: "career", lead: "lana", cfg: cfg, allowed: cfg.Members}
+	d := &discussionRunner{reg: h.reg, team: "career", lead: "panda", cfg: cfg, allowed: cfg.Members}
 	tc := core.ToolCtx{SessionID: h.info.ID, TurnID: "t1", CallID: "c1"}
 	out, err := d.Start(context.Background(), tc, core.DiscussStart{Topic: "T", Opening: "O", Members: []core.DiscussionMember{{Agent: "karin"}, {Agent: "dana"}}})
 	if err != nil || out.Status != core.ToolStatusSuccess {
@@ -350,7 +350,7 @@ func TestTaskPromptBuildsOnTeammates(t *testing.T) {
 }
 
 func TestToolCallFacts(t *testing.T) {
-	name, note, file := toolCallFacts(json.RawMessage(`{"name":"mcp__lana__knowledge_read","input":{"ref":"agents/karin/wiki/csv-guide.md"}}`))
+	name, note, file := toolCallFacts(json.RawMessage(`{"name":"mcp__panda__knowledge_read","input":{"ref":"agents/karin/wiki/csv-guide.md"}}`))
 	if name != "knowledge_read" || note != "csv-guide" || file != "" {
 		t.Fatalf("read = %q %q %q", name, note, file)
 	}

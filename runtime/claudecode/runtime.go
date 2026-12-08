@@ -1,8 +1,8 @@
-// Package claudecode runs the user's installed Claude Code as a lana agent
+// Package claudecode runs the user's installed Claude Code as a panda agent
 // runtime over headless stream-json (ADR 0018, spec 38).
 //
-// lana starts the unmodified `claude` binary, one process per lana session,
-// and translates its stream into core.RuntimeEvent values. lana never reads,
+// panda starts the unmodified `claude` binary, one process per panda session,
+// and translates its stream into core.RuntimeEvent values. panda never reads,
 // copies, or stores Claude credentials and never calls Anthropic endpoints.
 package claudecode
 
@@ -23,7 +23,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Name is the runtime name agents use: runtime = "claude-code".
@@ -81,9 +81,9 @@ type Runtime struct {
 	sem  *fifoSem
 
 	mu        sync.Mutex
-	procs     map[string]*process  // live processes by lana session ID
+	procs     map[string]*process  // live processes by panda session ID
 	starting  map[string]bool      // sessions whose process is starting
-	claudeIDs map[string]claudeRef // Claude session by lana session ID
+	claudeIDs map[string]claudeRef // Claude session by panda session ID
 	closed    bool
 	// mcpFiles are the --mcp-config files of live processes (API-CCT-014).
 	mcpFiles map[string]bool
@@ -206,7 +206,7 @@ func New(deps core.RuntimeDeps, opts Options) *Runtime {
 	}
 }
 
-// claudeRef is the Claude session a lana session ran last, with its account:
+// claudeRef is the Claude session a panda session ran last, with its account:
 // a session of one account is never resumed on another (REQ-CCT-010).
 type claudeRef struct {
 	id      string
@@ -343,7 +343,7 @@ func (r *Runtime) RunTurn(ctx context.Context, turn core.RuntimeTurn) error {
 		r.countTurn(account, -1, 0)
 	}()
 
-	// A change of the prompt head or the lana tool set starts a new process
+	// A change of the prompt head or the panda tool set starts a new process
 	// that resumes the Claude session (REQ-CCT-005). The account is part of
 	// the key, so a process never serves two accounts (REQ-CCT-010).
 	promptSum := sha256.Sum256([]byte(turn.Config.AppendSystemPrompt))
@@ -450,14 +450,14 @@ func (r *Runtime) startSessionProcess(ctx context.Context, turn core.RuntimeTurn
 		}
 		switch {
 		case err != nil:
-			r.log.Warn("claude: lana tools are not available to this process", "session", sid, "error", err)
+			r.log.Warn("claude: panda tools are not available to this process", "session", sid, "error", err)
 		default:
 			// API-CCT-014: the config (with the session token) goes in a
 			// 0600 file that is removed when the process exits.
 			path, err := r.writeMCPConfig(config)
 			if err != nil {
 				rel()
-				r.log.Warn("claude: lana tools are not available to this process", "session", sid, "error", err)
+				r.log.Warn("claude: panda tools are not available to this process", "session", sid, "error", err)
 				break
 			}
 			mcpConfig = path
@@ -503,7 +503,7 @@ func (r *Runtime) startSessionProcess(ctx context.Context, turn core.RuntimeTurn
 }
 
 // initModel is one entry of the initialize response's models list. The
-// response also holds account data, which lana never decodes.
+// response also holds account data, which panda never decodes.
 type initModel struct {
 	Value       string `json:"value"`
 	ID          string `json:"id"`
@@ -841,7 +841,7 @@ func (r *Runtime) writeMCPConfig(config string) (string, error) {
 	if dir == "" {
 		dir = os.TempDir()
 	}
-	f, err := os.CreateTemp(dir, "lana-mcp-*.json")
+	f, err := os.CreateTemp(dir, "panda-mcp-*.json")
 	if err != nil {
 		return "", fmt.Errorf("write MCP config: %w", err)
 	}

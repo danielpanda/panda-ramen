@@ -32,7 +32,7 @@ const COMBOS_LABEL = "Combos";
 /* With an empty search and more models than this, the groups other than
    Combos and the selected model's group start collapsed. */
 export const COLLAPSE_THRESHOLD = 40;
-export const COLLAPSE_STORAGE_KEY = "lana.modelPicker.collapsed";
+export const COLLAPSE_STORAGE_KEY = "panda.modelPicker.collapsed";
 
 /* The effort hint of a model with known levels. */
 export function effortHint(efforts: string[] | undefined): string | undefined {

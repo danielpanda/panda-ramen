@@ -1,7 +1,7 @@
 package antigravity
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 
 	"context"
 	"fmt"
@@ -14,14 +14,14 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
-// acpArgs is the argv after the binary: `agy acp` only. lana never passes
+// acpArgs is the argv after the binary: `agy acp` only. panda never passes
 // --dangerously-skip-permissions or --sandbox (REQ-AGY-002, ADR 0022).
 var acpArgs = []string{"acp"}
 
-// scrubbedEnv lists the variables lana never passes to agy, so agy always
+// scrubbedEnv lists the variables panda never passes to agy, so agy always
 // uses the account's own Google login and never an API key, Agent Platform
 // (Vertex) credentials, or a cloud project (ADR 0022, API-AGY-010).
 var scrubbedEnv = []string{
@@ -134,7 +134,7 @@ type procState struct {
 	tier           string
 }
 
-// process is one running `agy acp` child serving one lana session.
+// process is one running `agy acp` child serving one panda session.
 type process struct {
 	sessionID string
 	key       string // config key; a change starts a new process

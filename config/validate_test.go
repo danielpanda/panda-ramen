@@ -325,10 +325,10 @@ func TestKnowledgeModelRequired(t *testing.T) {
 func TestKnowledgeUpkeepKeysValid(t *testing.T) {
 	home := t.TempDir()
 	writeFile(t, filepath.Join(home, "config.toml"), strings.Join([]string{
-		"[agents.lana]",
+		"[agents.panda]",
 		"",
 		"[knowledge]",
-		"agent = \"lana\"",
+		"agent = \"panda\"",
 		"journal = false",
 		"consolidate_at = \"03:00\"",
 	}, "\n")+"\n")
@@ -337,8 +337,8 @@ func TestKnowledgeUpkeepKeysValid(t *testing.T) {
 		t.Fatalf("valid knowledge upkeep keys rejected: %v", err)
 	}
 	k := res.Config.Knowledge
-	if k.Agent != "lana" {
-		t.Fatalf("agent = %q, want lana", k.Agent)
+	if k.Agent != "panda" {
+		t.Fatalf("agent = %q, want panda", k.Agent)
 	}
 	if k.Journal == nil || *k.Journal {
 		t.Fatalf("journal = %v, want false", k.Journal)
@@ -351,7 +351,7 @@ func TestKnowledgeUpkeepKeysValid(t *testing.T) {
 // API-KNU-001: knowledge.agent must name a configured agent.
 func TestKnowledgeAgentUnknown(t *testing.T) {
 	home := t.TempDir()
-	writeFile(t, filepath.Join(home, "config.toml"), "[agents.lana]\n\n[knowledge]\nagent = \"ghost\"\n")
+	writeFile(t, filepath.Join(home, "config.toml"), "[agents.panda]\n\n[knowledge]\nagent = \"ghost\"\n")
 	_, err := Load(context.Background(), Options{Home: home, Env: envMap(nil)})
 	var errs Errors
 	if !errors.As(err, &errs) {

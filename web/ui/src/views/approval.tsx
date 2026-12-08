@@ -9,7 +9,7 @@ import { cut } from "../lib/format";
 
    Spec 63 REQ-HLF-007: a hardline request shows the rule and reason in a danger
    strip, never offers "allow for session", and, at the block tier, runs only
-   after the owner types the Lana password or a Telegram code. */
+   after the owner types the Panda password or a Telegram code. */
 
 const OUTCOME_WORDS: Record<string, string> = {
   allowed_once: "Approved once",
@@ -371,12 +371,12 @@ export function ApprovalCard({
         <div className="approval-stepup">
           <p className="approval-stepup-hint">
             {showCode
-              ? "This command needs your Lana password or a Telegram code to run."
-              : "This command needs your Lana password to run."}
+              ? "This command needs your Panda password or a Telegram code to run."
+              : "This command needs your Panda password to run."}
           </p>
           <div className="approval-stepup-field">
             <label className="label" htmlFor={passwordId}>
-              Lana password
+              Panda password
             </label>
             <input
               ref={passwordRef}

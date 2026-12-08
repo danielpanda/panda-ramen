@@ -8,7 +8,7 @@
 - **Requirements status**: Approved
 - **Contract status**: Approved
 - **Status**: Approved
-- **Design revision**: 4 (revision 2: daemon backend cancels the runtime turn on shutdown; revision 3: `lana.ApproveChannels`; revision 4: pending chats, `enabled` key, status snapshot)
+- **Design revision**: 4 (revision 2: daemon backend cancels the runtime turn on shutdown; revision 3: `panda.ApproveChannels`; revision 4: pending chats, `enabled` key, status snapshot)
 
 ## Architecture references
 
@@ -26,14 +26,14 @@
 | 0004 | Approval keeps the same outcomes and 10-minute timeout; only the answerer changes |
 | 0008 | Long polling, edits throttled to 1 second, inline keyboard. Go `net/http` instead of `reqwest` (ADR 0013) |
 | 0009 | Chat sessions are ordinary sessions with channel `telegram`; nothing new is stored |
-| 0010 | No `daemon` built-in profile yet; `lana daemon` uses the default effective config. A profile can be added with the HTTP API spec |
+| 0010 | No `daemon` built-in profile yet; `panda daemon` uses the default effective config. A profile can be added with the HTTP API spec |
 
 No new ADR: the choices are local and reversible.
 
 ## Visual Architecture Check
 
 - New boundary: yes, Telegram Bot API (external system).
-- New long-running process: yes, `lana daemon`.
+- New long-running process: yes, `panda daemon`.
 - Multi-component flow with concurrency: yes. Feature-local diagrams below.
 
 ## Feature-local view
@@ -44,11 +44,11 @@ No new ADR: the choices are local and reversible.
 flowchart LR
   TG["Telegram Bot API"] <-->|"HTTPS long poll"| C["channels/telegram.Channel"]
   C --> W["chat worker (one goroutine per chat)"]
-  W -->|"Backend port"| B["cmd/lana daemonBackend"]
-  B --> RT["lana.Runtime"]
+  W -->|"Backend port"| B["cmd/panda daemonBackend"]
+  B --> RT["panda.Runtime"]
   RT -->|"ApproveWith"| AP["Channel.Approve"]
   AP --> W
-  D["cmd/lana daemon.go"] --> C
+  D["cmd/panda daemon.go"] --> C
   D --> L["daemon.lock (flock)"]
 ```
 
@@ -77,10 +77,10 @@ sequenceDiagram
 
 ## Repository fit
 
-- The TUI already uses a `Backend` port implemented in `cmd/lana/chat.go` on top of `lana.Runtime`. Telegram follows the same pattern so `channels/telegram` imports only `core` and `internal/*` (import rule test).
+- The TUI already uses a `Backend` port implemented in `cmd/panda/chat.go` on top of `panda.Runtime`. Telegram follows the same pattern so `channels/telegram` imports only `core` and `internal/*` (import rule test).
 - Live frames (`text_delta`, `tool_call`, `tool_result`) come from `Runtime.SubscribeLive`; the TUI pump in `channels/cli/tui/model.go` shows how to read them during `RunTurn`.
 - `primaryArg` (tool argument summary) lives in the TUI package; it moves to `internal/toolfmt` so both channels share it.
-- Spec #1 requires a session lock (`REQ-SESS`, `DQ-002`), and `store.TryLease` exists, but no caller takes the lease today. This spec adds `Runtime.LeaseSession` and uses it in both `lana chat` and the daemon.
+- Spec #1 requires a session lock (`REQ-SESS`, `DQ-002`), and `store.TryLease` exists, but no caller takes the lease today. This spec adds `Runtime.LeaseSession` and uses it in both `panda chat` and the daemon.
 
 ## Proposed design
 
@@ -93,7 +93,7 @@ sequenceDiagram
 - **`channels/telegram/config.go` (rev 4)** — `Config.Enabled` (default `true`). `ParseConfig` accepts `enabled` as a boolean. When `Enabled` is false, the "no `[[routes]]`" error does not apply.
 - **`channels/telegram/api.go` (rev 4)** — `Chat` gains `title`, `first_name`, and `username`. The Bot API already sends these fields, so no request is added.
 - **`channels/telegram/channel.go` (rev 4)** — `Run` sets the polling start after `Start` succeeds. `dispatch` sets the last message time for message updates and calls `pending.record` for chats without a route. The `info` log line stays.
-- **`cmd/lana/daemon.go` (rev 4)** — checks `enabled` before the token and the routes. With the token missing and the web view on, it logs a warning, continues with `StatusFor(cfg, false)`, and gives the web view a status function. The type of that function is set in `T-010`.
+- **`cmd/panda/daemon.go` (rev 4)** — checks `enabled` before the token and the routes. With the token missing and the web view on, it logs a warning, continues with `StatusFor(cfg, false)`, and gives the web view a status function. The type of that function is set in `T-010`.
 - **`channels/telegram` (new)**:
   - `api.go` — minimal Bot API client over `net/http` with JSON bodies; typed errors `ErrUnauthorized`, `*RetryAfterError`, `*APIError`. Base URL from `api_base`.
   - `config.go` — parse and validate `[channels.telegram]` and telegram routes into `Config{TokenEnv, OwnerIDs, APIBase, Routes map[int64]string}`.
@@ -101,23 +101,23 @@ sequenceDiagram
   - `chat.go` — chat worker: resolves the active agent and session through the port, handles commands, owns the live message (`liveMessage` with throttled editor and typing ticker), keeps per-chat in-memory usage for `/status`.
   - `approve.go` — `Channel.Approve(ctx, req)`: finds the chat by `req.SessionID`, sends the keyboard, waits on a reply channel, the 10-minute timer, or `ctx.Done()`.
   - `Backend` port: `ChatSession(ctx, chatID, routeAgent) (core.SessionInfo, error)`, `NewSession(ctx, chatID, agent)`, `SwitchAgent(ctx, chatID, agent)`, `RunTurn`, `Send`, `Cancel`, `SubscribeLive`, `Compact`, `Memory`, `AgentNames`, `AgentModel`, `Policy`, `Lease(ctx, sessionID) (release func(), error)`.
-- **`lana.go`** — new methods:
+- **`panda.go`** — new methods:
   - `ChannelSession(ctx, channel, address, agent, workspace)` finds the most recent session with that channel, address, and agent, or creates one.
   - `ActiveAgent(ctx, channel, address)` returns the agent of the most recent session for that address, or "".
   - `LeaseSession(ctx, id)` wraps `store.TryLease`.
   - `CreateChannelSession(ctx, channel, address, agent, workspace)` for `/new`.
-- **`cmd/lana/daemon.go` (new)** — `lana daemon`: flags and logging, `daemon.lock` with `flock` and PID, config checks with the contract's exit codes, token lookup through config secrets, `runtimeFor` with `ApproveWith(channel.Approve)`, `daemonBackend` adapter, `signal.NotifyContext` for SIGINT/SIGTERM, shutdown deadline 10 seconds.
-- **`lana.ApproveChannels(channels...)` (new option)** — the `ApproveWith` answerer only handled sessions with channel `library` or `cli`; the daemon passes `ApproveChannels("telegram")` so Telegram sessions reach `Channel.Approve`. Found in the manual smoke test.
+- **`cmd/panda/daemon.go` (new)** — `panda daemon`: flags and logging, `daemon.lock` with `flock` and PID, config checks with the contract's exit codes, token lookup through config secrets, `runtimeFor` with `ApproveWith(channel.Approve)`, `daemonBackend` adapter, `signal.NotifyContext` for SIGINT/SIGTERM, shutdown deadline 10 seconds.
+- **`panda.ApproveChannels(channels...)` (new option)** — the `ApproveWith` answerer only handled sessions with channel `library` or `cli`; the daemon passes `ApproveChannels("telegram")` so Telegram sessions reach `Channel.Approve`. Found in the manual smoke test.
 - **Shutdown of a running turn** — `Runtime.Run` keeps running when its ctx ends, so `daemonBackend.RunTurn` watches ctx and calls `Runtime.Cancel` for the session.
-- **`cmd/lana/chat.go`** — takes `LeaseSession` on the chat session and on every session it switches to; a held lease gives `error: session <id> is in use by process <pid>`, exit 2 (spec #1 behavior).
+- **`cmd/panda/chat.go`** — takes `LeaseSession` on the chat session and on every session it switches to; a held lease gives `error: session <id> is in use by process <pid>`, exit 2 (spec #1 behavior).
 
 ### Contract mapping
 
 | Contract operation | Implementation |
 |---|---|
-| `API-DMN-001` | `cmd/lana/daemon.go` |
+| `API-DMN-001` | `cmd/panda/daemon.go` |
 | `API-TG-001` | `channels/telegram/config.go` |
-| `API-TG-002` | `chat.go`, `lana.ChannelSession`, `ActiveAgent`, `CreateChannelSession`, `LeaseSession` |
+| `API-TG-002` | `chat.go`, `panda.ChannelSession`, `ActiveAgent`, `CreateChannelSession`, `LeaseSession` |
 | `API-TG-003` | `chat.go` (`liveMessage`), `internal/tgfmt`, `internal/toolfmt` |
 | `API-TG-004` | `approve.go` |
 | `API-TG-005` | `chat.go` commands |
@@ -168,28 +168,28 @@ sequenceDiagram
 
 | Requirement | Component |
 |---|---|
-| `REQ-DMN-*` | `cmd/lana/daemon.go` |
+| `REQ-DMN-*` | `cmd/panda/daemon.go` |
 | `REQ-TG-001`, `REQ-TG-002` | `config.go`, `channel.go`, `chat.go` |
-| `REQ-TG-003` through `REQ-TG-005` | `chat.go`, `lana.go` session methods |
+| `REQ-TG-003` through `REQ-TG-005` | `chat.go`, `panda.go` session methods |
 | `REQ-TG-006` through `REQ-TG-010` | `chat.go`, `internal/tgfmt`, `internal/toolfmt` |
 | `REQ-TG-011` | `approve.go` |
 | `REQ-TG-012`, `REQ-TG-013` | `chat.go` |
 | `REQ-TG-014`, `REQ-TG-015` | `api.go`, `channel.go` |
-| `REQ-DMN-005`, `REQ-DMN-006` (rev 4) | `config.go`, `cmd/lana/daemon.go` |
+| `REQ-DMN-005`, `REQ-DMN-006` (rev 4) | `config.go`, `cmd/panda/daemon.go` |
 | `REQ-TG-016` (rev 4) | `pending.go`, `channel.go` (`dispatch`) |
-| `REQ-TG-017`, `REQ-TG-018`, `REQ-TG-019` (rev 4) | `channel.go` (`Run`, `Status`), `status.go`, `cmd/lana/daemon.go` |
+| `REQ-TG-017`, `REQ-TG-018`, `REQ-TG-019` (rev 4) | `channel.go` (`Run`, `Status`), `status.go`, `cmd/panda/daemon.go` |
 
 ## Acceptance verification map
 
 | Acceptance criteria | Verification |
 |---|---|
-| `AC-DMN-001` through `AC-DMN-004` | `cmd/lana/daemon_test.go` with a fake Bot API (`httptest.Server`) and `MockLlm` |
+| `AC-DMN-001` through `AC-DMN-004` | `cmd/panda/daemon_test.go` with a fake Bot API (`httptest.Server`) and `MockLlm` |
 | `AC-TG-001` through `AC-TG-006`, `AC-TG-015` through `AC-TG-021` | `channels/telegram` tests with a fake Bot API recording calls and a fake `Backend` |
 | `AC-TG-007`, `AC-TG-009`, `AC-TG-010`, `AC-TG-011` | `channels/telegram` live message tests with a fake clock |
 | `AC-TG-008` | `internal/tgfmt` table tests |
 | `AC-TG-012` through `AC-TG-014` | approval tests with the fake Bot API and a short timeout |
-| spec #1 lock | `cmd/lana` test: two runtimes, second `LeaseSession` fails |
-| `AC-DMN-005` through `AC-DMN-007`, `AC-TG-027` (rev 4) | `channels/telegram` config tests; `cmd/lana/daemon_test.go` with no token and with `enabled = false` |
+| spec #1 lock | `cmd/panda` test: two runtimes, second `LeaseSession` fails |
+| `AC-DMN-005` through `AC-DMN-007`, `AC-TG-027` (rev 4) | `channels/telegram` config tests; `cmd/panda/daemon_test.go` with no token and with `enabled = false` |
 | `AC-TG-022`, `AC-TG-023` (rev 4) | `pending_test.go` with a fake clock and 51 chats |
 | `AC-TG-024` through `AC-TG-026` (rev 4) | `telegram_test.go` status tests with the fake Bot API |
 
@@ -204,7 +204,7 @@ sequenceDiagram
 - Edits at 1 per second per chat stay under Telegram limits for one owner; many busy groups could hit 429, handled by `retry_after`.
 - HTML conversion is a subset; unusual Markdown falls back to plain text rather than failing.
 - In-memory offset may re-deliver the last batch after a crash; acceptable for chat.
-- `lana chat` now refuses a session held by the daemon. This is spec #1 behavior that was missing.
+- `panda chat` now refuses a session held by the daemon. This is spec #1 behavior that was missing.
 
 ## Blocking Design Questions
 
@@ -212,4 +212,4 @@ None.
 
 ## Change log
 
-- Revision 4 (2026-10-30): pending chats kept in memory for 24 hours (`pending.go`); `enabled` key and token-missing rule in `config.go` and `cmd/lana/daemon.go`; status snapshot in `status.go`. Owner decision, spec #9 rev 2 decision 12. Requirements `REQ-DMN-005`, `REQ-DMN-006`, `REQ-TG-016` to `REQ-TG-019`; contract `API-TG-007`.
+- Revision 4 (2026-10-30): pending chats kept in memory for 24 hours (`pending.go`); `enabled` key and token-missing rule in `config.go` and `cmd/panda/daemon.go`; status snapshot in `status.go`. Owner decision, spec #9 rev 2 decision 12. Requirements `REQ-DMN-005`, `REQ-DMN-006`, `REQ-TG-016` to `REQ-TG-019`; contract `API-TG-007`.

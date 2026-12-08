@@ -259,7 +259,7 @@ export function ToolDetailPage({ id }: { id: string }) {
           <p>{pkg.description}</p>
           <p className="tl-hero-meta">
             {pkg.category ? <span>{pkg.category}</span> : null}
-            {pkg.source === "custom" ? <span>Custom tool</span> : <span>From the lana catalog</span>}
+            {pkg.source === "custom" ? <span>Custom tool</span> : <span>From the panda catalog</span>}
             {pkg.homepage ? (
               <a href={pkg.homepage} target="_blank" rel="noreferrer">
                 {pkg.homepage.replace(/^https?:\/\//, "")} <Ic name="external-link" size={12} />
@@ -322,7 +322,7 @@ export function ToolDetailPage({ id }: { id: string }) {
       <Panel title="Use with agents">
         <p className="tl-lead">
           {pkg.mcp
-            ? "Agents you turn on here can drive the browser: open pages, read them, click, type, log in and take screenshots. Logins are kept in a private browser profile for lana."
+            ? "Agents you turn on here can drive the browser: open pages, read them, click, type, log in and take screenshots. Logins are kept in a private browser profile for panda."
             : "Agents you turn on here can run this tool's commands in chats."}
         </p>
         {agents.length === 0 ? <p className="muted">No agents yet.</p> : null}

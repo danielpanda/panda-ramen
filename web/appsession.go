@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// The desktop app sign-in of spec #52. The Lana.app window is a WKWebView with
+// The desktop app sign-in of spec #52. The Panda.app window is a WKWebView with
 // its own cookie jar, so the browser's session cookie does not reach it. The
 // app asks the daemon for a short-lived app link with the local secret
 // (API-DSK-001) and loads it in the window; the link sets the session cookie

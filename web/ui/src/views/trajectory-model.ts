@@ -755,7 +755,7 @@ function pushUser(
     pushRecord(state, {
       key: "context-" + event.seq + "-runtime",
       kind: "context",
-      title: text ? "lana note · " + preview(text, 100) : "lana note",
+      title: text ? "panda note · " + preview(text, 100) : "panda note",
       seqs: [event.seq],
       events: [event],
       text,

@@ -6,7 +6,7 @@ import (
 )
 
 // WorkflowHooks connect the Telegram channel to the workflow service
-// (API-WF-022). cmd/lana installs them with SetWorkflowHooks.
+// (API-WF-022). cmd/panda installs them with SetWorkflowHooks.
 type WorkflowHooks struct {
 	// Command handles "/<command> [rest]" from an owner; handled=false lets the
 	// normal command handling run.

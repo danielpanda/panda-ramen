@@ -17,10 +17,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/mcpconfig"
-	"github.com/ridhomujizat/lana-harness/internal/toolbox"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
-	"github.com/ridhomujizat/lana-harness/internal/workflow"
+	"github.com/danielpanda/panda-ramen/internal/mcpconfig"
+	"github.com/danielpanda/panda-ramen/internal/toolbox"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/workflow"
 )
 
 const (
@@ -71,7 +71,7 @@ var toolboxMCPLoops sync.Map
 // the /v1/toolbox routes answer 503 toolbox_unavailable.
 //
 // Installing the port also starts the managed-MCP loop: the loop keeps the
-// [mcp.<package id>] servers lana recorded in step with the installed packages
+// [mcp.<package id>] servers panda recorded in step with the installed packages
 // (it updates or removes a recorded server, never adds one) and follows the
 // toolbox change stream, and it stops with the server (REQ-TB-011).
 func (s *Server) SetToolbox(b ToolboxBackend) {
@@ -929,8 +929,8 @@ func (s *Server) writeToolboxError(w http.ResponseWriter, operation string, err 
 	}
 }
 
-// toolboxManagedMCPFile names the file, under <LANA_HOME>/tools, that records
-// the MCP servers lana created for installed packages (REQ-TB-011).
+// toolboxManagedMCPFile names the file, under <PANDA_HOME>/tools, that records
+// the MCP servers panda created for installed packages (REQ-TB-011).
 const toolboxManagedMCPFile = ".managed-mcp.json"
 
 // applyToolboxMCP keeps the managed MCP servers in config.toml in step with the
@@ -939,7 +939,7 @@ const toolboxManagedMCPFile = ".managed-mcp.json"
 // re-renders a recorded [mcp.<id>] when the package's command or args changed,
 // and a recorded name that is no longer provided (the package was uninstalled)
 // is dropped from every agent's mcp list and then removed from config. A server
-// lana did not create is never touched. On any failure the function logs and
+// panda did not create is never touched. On any failure the function logs and
 // returns; the next toolbox event retries.
 func (s *Server) applyToolboxMCP(ctx context.Context, backend ToolboxBackend, store ConfigStore) {
 	if backend == nil || store == nil {
@@ -1028,7 +1028,7 @@ func (s *Server) applyToolboxMCP(ctx context.Context, backend ToolboxBackend, st
 	}
 }
 
-// toolboxManagedMCPPath is <LANA_HOME>/tools/.managed-mcp.json, the managed-MCP
+// toolboxManagedMCPPath is <PANDA_HOME>/tools/.managed-mcp.json, the managed-MCP
 // record of REQ-TB-011.
 func (s *Server) toolboxManagedMCPPath(store ConfigStore) string {
 	home := s.cfg.Home

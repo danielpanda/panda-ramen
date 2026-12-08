@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/calendar"
+	"github.com/danielpanda/panda-ramen/internal/calendar"
 )
 
 func sampleCalendarItem(id string, createdAt int64) calendar.Item {
@@ -33,7 +33,7 @@ func sampleCalendarItem(id string, createdAt int64) calendar.Item {
 		Action:    &calendar.Action{Type: calendar.ActionRunWorkflow, WorkflowID: "wf", Input: json.RawMessage(`{"x":1}`)},
 		Google:    &calendar.GoogleRef{CalendarID: "primary", EventID: "ev1", ETag: `"e1"`, Sync: calendar.SyncSynced},
 		CreatedBy: calendar.Owner,
-		UpdatedBy: "lana",
+		UpdatedBy: "panda",
 		CreatedAt: createdAt,
 		UpdatedAt: createdAt + 1,
 	}
@@ -161,7 +161,7 @@ func TestCalendarOverrides(t *testing.T) {
 	if err := s.PutOverride(ctx, o); err != nil {
 		t.Fatal(err)
 	}
-	item := calendar.Override{Source: calendar.OverrideItem, Ref: "ci_a", Occurrence: 5, Op: calendar.OpSkip, By: "lana", At: 6}
+	item := calendar.Override{Source: calendar.OverrideItem, Ref: "ci_a", Occurrence: 5, Op: calendar.OpSkip, By: "panda", At: 6}
 	if err := s.PutOverride(ctx, item); err != nil {
 		t.Fatal(err)
 	}
@@ -335,7 +335,7 @@ func TestCalendarHabitChecks(t *testing.T) {
 	checks := []calendar.HabitCheck{
 		{ItemID: "ci_b", Date: "2026-11-01", By: calendar.Owner, At: 1},
 		{ItemID: "ci_a", Date: "2026-11-02", By: calendar.Owner, At: 2},
-		{ItemID: "ci_a", Date: "2026-11-01", By: "lana", At: 3},
+		{ItemID: "ci_a", Date: "2026-11-01", By: "panda", At: 3},
 	}
 	for _, c := range checks {
 		if err := s.SetHabitCheck(ctx, c); err != nil {
@@ -376,8 +376,8 @@ func TestCalendarHistory(t *testing.T) {
 	s, _ := openTest(t)
 	lines := []calendar.HistoryLine{
 		{ItemID: "ci_a", At: 10, By: calendar.Owner, Summary: "created"},
-		{ItemID: "ci_b", At: 15, By: "lana", Summary: "created b"},
-		{ItemID: "ci_a", At: 20, By: "lana", Summary: "moved", Snapshot: `{"title":"x"}`},
+		{ItemID: "ci_b", At: 15, By: "panda", Summary: "created b"},
+		{ItemID: "ci_a", At: 20, By: "panda", Summary: "moved", Snapshot: `{"title":"x"}`},
 		{ItemID: "ci_a", At: 20, By: calendar.Owner, Summary: "renamed"},
 		{ItemID: "ci_a", At: 5, By: calendar.Owner, Summary: "late append, older time"},
 	}
@@ -511,7 +511,7 @@ func TestCalendarClosedStore(t *testing.T) {
 // left it: migrations 0001-0006 applied and user_version set to 6.
 func v6Database(t *testing.T) (*sql.DB, string) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "lana.db")
+	path := filepath.Join(t.TempDir(), "panda.db")
 	dsn := "file:" + path + "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
@@ -544,7 +544,7 @@ func v6Database(t *testing.T) (*sql.DB, string) {
 func TestMigrateV6ToV7Calendar(t *testing.T) {
 	ctx := context.Background()
 	db, path := v6Database(t)
-	if _, err := db.Exec("INSERT INTO workflows (id, name, guardian, status, version, created_at, updated_at) VALUES ('wf-old', 'Old', 'lana', 'draft', 1, 1, 1)"); err != nil {
+	if _, err := db.Exec("INSERT INTO workflows (id, name, guardian, status, version, created_at, updated_at) VALUES ('wf-old', 'Old', 'panda', 'draft', 1, 1, 1)"); err != nil {
 		t.Fatal(err)
 	}
 	var before int

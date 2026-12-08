@@ -35,7 +35,7 @@ Each task is one `dsh-coder` run. Test command for every task:
 
 ### T-003 Knowledge service and compile pass
 
-- Status: Done 2026-11-01. Evidence: `go vet ./...` clean, `go test -count=1 ./...` all ok; `agent/knowledge` tests cover AC-KNW-003, AC-KNW-004, queue order, unknown agent. Also touched: blank import in `lana.go`, module fixtures in `config/profile_test.go`, `config/load_test.go`, `tools/mcp_manage_test.go`.
+- Status: Done 2026-11-01. Evidence: `go vet ./...` clean, `go test -count=1 ./...` all ok; `agent/knowledge` tests cover AC-KNW-003, AC-KNW-004, queue order, unknown agent. Also touched: blank import in `panda.go`, module fixtures in `config/profile_test.go`, `config/load_test.go`, `tools/mcp_manage_test.go`.
 - Files: new `core/knowledge.go`; new `agent/knowledge/{module.go,service.go,compile.go}` + tests;
   `agent/registry.go` (sink `SetKnowledge`, getter); `core/event.go` (kind, payload);
   `store/store.go` (`validKinds`); `config/profile.go` (module); `core/context.go`
@@ -51,7 +51,7 @@ Each task is one `dsh-coder` run. Test command for every task:
 - Files: new `tools/knowledge.go` + test; `tools/webfetch.go` (shared fetch helper);
   `tools/module.go`; `core/tool.go` (`ToolCtx.Knowledge`); `agent/turn.go` (ToolCtx, recall,
   `buildPrompt` parameter); `internal/agenthome/prompt.go` (`RelevantKnowledge`); `agent/loopguard.go`;
-  `lana.go` (catalog); tests.
+  `panda.go` (catalog); tests.
 - Covers: REQ-KNW-040–044, -050, API-KNW-003. Design §6, §7.
 - Acceptance: AC-KNW-006, AC-KNW-007.
 

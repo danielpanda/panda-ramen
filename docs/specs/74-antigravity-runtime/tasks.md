@@ -59,15 +59,15 @@ Every task keeps all Claude Code behavior and tests unchanged.
 ### T-005 Root package
 
 - Status: Done 2026-11-26 (89849cb)
-- Files: `lana_runtime.go`, new `lana_agy_signin.go`, `lana_agy_usage.go` (+ tests building `fakeagy`),
-  `lana.go`, `lana_router.go`, `lana_workflow.go`, `lana_calendar.go` where they special-case Claude.
+- Files: `panda_runtime.go`, new `panda_agy_signin.go`, `panda_agy_usage.go` (+ tests building `fakeagy`),
+  `panda.go`, `panda_router.go`, `panda_workflow.go`, `panda_calendar.go` where they special-case Claude.
 - Done when: AC-AGY-002 (record provider), AC-AGY-012 (snapshot), AC-AGY-013/014 at the Go API level.
 
 ### T-006 Web API
 
 - Status: Done 2026-11-26 (89849cb)
 - Files: new `web/antigravity.go` (+ test), `web/providers.go`, `web/router.go`, new
-  `cmd/lana/web_agy.go`, `cmd/lana/web_router.go`.
+  `cmd/panda/web_agy.go`, `cmd/panda/web_router.go`.
 - Done when: API-AGY-020…027 handler tests pass.
 
 ## Wave 4
@@ -84,7 +84,7 @@ Every task keeps all Claude Code behavior and tests unchanged.
 
 ### T-008 Live check
 
-- Status: In progress 2026-11-26: scratch LANA_HOME ~/.lana-agy :18493; built-in account turn OK (persona, `run_command` approval, lana MCP `mcp_lana_memory_write` → prefix fix 8b96d24, tier "Google AI Pro", call record); deny rule `bash(rm *)` refused agy `rm`. Pending: owner UI check, second Google account sign-in, pool order
-- Scratch daemon with its own `LANA_HOME` and port, built from this branch: built-in account turn with a
-  tool approval and a lana MCP tool call (record how agy names MCP tools, adjust the tool note); add a
+- Status: In progress 2026-11-26: scratch PANDA_HOME ~/.panda-agy :18493; built-in account turn OK (persona, `run_command` approval, panda MCP `mcp_panda_memory_write` → prefix fix 8b96d24, tier "Google AI Pro", call record); deny rule `bash(rm *)` refused agy `rm`. Pending: owner UI check, second Google account sign-in, pool order
+- Scratch daemon with its own `PANDA_HOME` and port, built from this branch: built-in account turn with a
+  tool approval and a panda MCP tool call (record how agy names MCP tools, adjust the tool note); add a
   second account with the owner's second Google account; both accounts' windows on the Router page.

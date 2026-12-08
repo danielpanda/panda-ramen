@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 var toolSearchSpec = json.RawMessage(`{"type":"object","properties":{"query":{"type":"string","description":"Keywords, or select:<name>[,<name>...] for exact tools."},"limit":{"type":"integer","minimum":1,"maximum":10,"description":"Max results, default 5."}},"required":["query"]}`)

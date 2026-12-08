@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // mustEval resolves a path's symlinks.
@@ -205,7 +205,7 @@ func TestSignInContextCancel(t *testing.T) {
 	}
 }
 
-// The built-in account is never signed in by lana.
+// The built-in account is never signed in by panda.
 func TestSignInBuiltin(t *testing.T) {
 	h := newHarness(t, "acp_turn1.jsonl", Options{})
 	code := make(chan string)

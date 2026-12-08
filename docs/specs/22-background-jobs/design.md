@@ -60,7 +60,7 @@ func (r *Registry) ContextLine(sessionID string) string      // REQ-JOB-017, mar
 
 ## 4. Wiring
 
-- The registry is created once per runtime (`lana.go`, next to the spill store), `Root` = home.
+- The registry is created once per runtime (`panda.go`, next to the spill store), `Root` = home.
   It is passed into `ToolCtx.Jobs` by `agent/toolrunner.go` (find where `ToolCtx` is built).
 - `<context>` line: `agenthome.PromptInput` gains `Jobs string`; `ContextBlock` appends it when
   non-empty; agent/turn.go fills it from `registry.ContextLine(sessionID)` when building the turn

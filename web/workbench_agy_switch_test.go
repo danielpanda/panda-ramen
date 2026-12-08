@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench"
+	"github.com/danielpanda/panda-ramen/internal/workbench"
 )
 
 // Spec 83 REQ-WAG-003, REQ-WAG-004: the switch endpoint takes agy_account,

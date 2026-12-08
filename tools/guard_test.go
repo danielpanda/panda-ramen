@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // mustEval resolves symlinks so a comparison matches the guard's output on a
@@ -116,11 +116,11 @@ func TestResolvePathAnywhere(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err = ResolvePathAnywhere(ws, "~/lana-tilde.txt")
+	got, err = ResolvePathAnywhere(ws, "~/panda-tilde.txt")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := filepath.Join(mustEval(t, home), "lana-tilde.txt"); got != want {
+	if want := filepath.Join(mustEval(t, home), "panda-tilde.txt"); got != want {
 		t.Fatalf("tilde got=%q want=%q", got, want)
 	}
 }

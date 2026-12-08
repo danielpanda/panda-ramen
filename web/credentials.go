@@ -17,11 +17,11 @@ import (
 
 	"golang.org/x/crypto/argon2"
 
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 const (
-	// credentialFileName is the owner credential file under $LANA_HOME.
+	// credentialFileName is the owner credential file under $PANDA_HOME.
 	credentialFileName = "web.json"
 	// credentialFileMode is the mode of web.json.
 	credentialFileMode = 0o600
@@ -43,7 +43,7 @@ const (
 	argonSaltLen   = 16
 )
 
-// credentialFile is the on-disk form of $LANA_HOME/web.json. Version 1 files
+// credentialFile is the on-disk form of $PANDA_HOME/web.json. Version 1 files
 // carry only token_sha256; version 2 adds the password fields.
 type credentialFile struct {
 	Version        int    `json:"version"`
@@ -66,7 +66,7 @@ type credentialStore struct {
 	hasToken       bool
 }
 
-// loadCredentials reads $LANA_HOME/web.json. A missing file yields an empty
+// loadCredentials reads $PANDA_HOME/web.json. A missing file yields an empty
 // store (no password, no token); the file is not created here. An empty home
 // means there is no credential store at all and login always fails.
 func loadCredentials(home string) (*credentialStore, error) {

@@ -305,7 +305,7 @@ func (s *Service) notifyMissed(ctx context.Context, missed []missedFiring) {
 	if len(missed) == 1 {
 		noun = "action was"
 	}
-	lines := []string{fmt.Sprintf("⚠ %d calendar %s missed while lana could not run them:", len(missed), noun)}
+	lines := []string{fmt.Sprintf("⚠ %d calendar %s missed while panda could not run them:", len(missed), noun)}
 	for i, m := range missed {
 		if i == maxMissedNames {
 			lines = append(lines, fmt.Sprintf("and %d more", len(missed)-maxMissedNames))

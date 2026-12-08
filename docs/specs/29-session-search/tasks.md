@@ -20,9 +20,9 @@ Each task is one `dsh-coder` run. Test command for every task:
 
 ### T-002 `session_search` tool and wiring
 
-- Status: Done 2026-11-01. Evidence: `go vet ./...` clean, `go test -count=1 ./...` all ok (tools, agent, archtest). Smoke test on a copy of `~/.lana/lana.db`: migration 3→4 backfilled 166 rows (82 user, 84 assistant); `SearchText` for "boss", "telegram token", "memory" returns ranked hits with snippets.
+- Status: Done 2026-11-01. Evidence: `go vet ./...` clean, `go test -count=1 ./...` all ok (tools, agent, archtest). Smoke test on a copy of `~/.panda/panda.db`: migration 3→4 backfilled 166 rows (82 user, 84 assistant); `SearchText` for "boss", "telegram token", "memory" returns ranked hits with snippets.
 - Files: new `tools/session_search.go`, new `tools/session_search_test.go`, `tools/module.go`,
-  `core/tool.go` (`ToolCtx.Sessions`), `agent/turn.go` (set it), `agent/loopguard.go`, `lana.go`
+  `core/tool.go` (`ToolCtx.Sessions`), `agent/turn.go` (set it), `agent/loopguard.go`, `panda.go`
   (catalog), tests.
 - Covers: REQ-SSR-010–018. Design §3.
 - Acceptance: AC-SSR-003, AC-SSR-004, AC-SSR-005.

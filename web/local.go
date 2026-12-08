@@ -6,13 +6,13 @@ import (
 	"net/http"
 )
 
-// The daemon-only local control endpoint of API-WLG-008. `lana web reset-login`
+// The daemon-only local control endpoint of API-WLG-008. `panda web reset-login`
 // (REQ-WLG-006) uses it to ask a running daemon for a sign-in link without a
 // browser session.
 const (
 	// LocalSecretHeader carries the daemon local secret. The daemon writes the
-	// same value to $LANA_HOME/daemon.secret.
-	LocalSecretHeader = "X-Lana-Local-Secret"
+	// same value to $PANDA_HOME/daemon.secret.
+	LocalSecretHeader = "X-Panda-Local-Secret"
 	// LocalSignInPath is the local control path that returns a sign-in link.
 	LocalSignInPath = "/v1/local/sign-in-link"
 )
@@ -48,7 +48,7 @@ func (s *Server) registerLocalRoutes() {
 }
 
 // handleLocalSignInLink answers POST /v1/local/sign-in-link (API-WLG-008). A
-// request must carry the daemon secret in X-Lana-Local-Secret and come from a
+// request must carry the daemon secret in X-Panda-Local-Secret and come from a
 // loopback address; the answer is the one-time sign-in link. The optional
 // query parameter next (spec #41) names the dashboard hash, such as
 // "#/calendar", the link opens after the claim; an unsafe next is ignored.
@@ -82,8 +82,8 @@ func isLoopbackRemote(remoteAddr string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-// RequestReset marks reset_requested in $LANA_HOME/web.json so the next daemon
-// start opens a sign-in link (REQ-WLG-006). `lana web reset-login` calls it when
+// RequestReset marks reset_requested in $PANDA_HOME/web.json so the next daemon
+// start opens a sign-in link (REQ-WLG-006). `panda web reset-login` calls it when
 // no daemon is running; the CLI lives in another package, so the credential
 // store is reached through this entry point.
 func RequestReset(home string) error {
@@ -97,7 +97,7 @@ func RequestReset(home string) error {
 	return store.SetResetRequested(true)
 }
 
-// ResetRequested reports whether $LANA_HOME/web.json asks for a reset. It reads
+// ResetRequested reports whether $PANDA_HOME/web.json asks for a reset. It reads
 // the file through loadCredentials, the same store the daemon uses.
 func ResetRequested(home string) (bool, error) {
 	store, err := loadCredentials(home)

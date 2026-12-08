@@ -33,8 +33,8 @@ Requirements, contract, and design are Approved (2026-10-30, Ridho, lifted gate)
 | `AC-ASK-003` | `API-ASK-001` | `T-003` | — | `tools/ask_user_test.go` four questions rejected, no event | Pass |
 | `AC-ASK-004` | `API-ASK-001` | `T-003` | — | `tools/ask_user_test.go` duplicate labels rejected | Pass |
 | `AC-ASK-005` | `API-ASK-001` | `T-003` | — | `tools/ask_user_test.go` valid input opens one request | Pass |
-| `AC-ASK-006` | `API-ASK-003` | `T-005` | — | `cmd/lana/daemon_test.go` router sends telegram session to Telegram only | Pass |
-| `AC-ASK-007` | `API-ASK-003` | `T-005` | — | `lana_questions_test.go` no `AskWith` returns `no_responder` at once | Pass |
+| `AC-ASK-006` | `API-ASK-003` | `T-005` | — | `cmd/panda/daemon_test.go` router sends telegram session to Telegram only | Pass |
+| `AC-ASK-007` | `API-ASK-003` | `T-005` | — | `panda_questions_test.go` no `AskWith` returns `no_responder` at once | Pass |
 | `AC-ASK-008` | `API-ASK-001` | `T-003` | — | `internal/question/question_test.go` second request busy | Pass |
 | `AC-ASK-009` | `API-ASK-001`, `API-ASK-002` | `T-003` | — | `internal/question/question_test.go` three entries in order, one submission | Pass |
 | `AC-ASK-010` | — (UI) | `T-007` | — | Browser check: Next disabled with no selection | Pass |
@@ -59,7 +59,7 @@ Requirements, contract, and design are Approved (2026-10-30, Ridho, lifted gate)
 | `AC-ASK-029` | `API-ASK-006` | `T-008` | — | `channels/telegram/ask_test.go` armed text is the answer, not inbox | Pass |
 | `AC-ASK-030` | `API-ASK-006` | `T-008` | — | `channels/telegram/ask_test.go` non-owner refused | Pass |
 | `AC-ASK-031` | `API-ASK-007` | `T-006` | — | `channels/cli/tui/tui_test.go` key 2 records option 2 | Pass |
-| `AC-ASK-032` | `API-ASK-003`, `API-ASK-007` | `T-005` | — | `cmd/lana/main_test.go` `lana run` without `--ask` returns no_responder | Pass |
+| `AC-ASK-032` | `API-ASK-003`, `API-ASK-007` | `T-005` | — | `cmd/panda/main_test.go` `panda run` without `--ask` returns no_responder | Pass |
 | `AC-ASK-033` | `API-ASK-005` | `T-004` | — | `web/questions_test.go` missing CSRF refused | Pass |
 | `AC-ASK-034` | `API-ASK-006` | `T-008` | — | `channels/telegram/ask_test.go` closed token text | Pass |
 | `AC-ASK-035` | `API-ASK-001` | `T-007` | — | `web/render_test.go` tool line `ask_user · 2 questions`, status word | Pass |
@@ -71,7 +71,7 @@ flowchart LR
   T1["T-001: core types, events, hook, service key"] --> T2["T-002: store projection, resume, running checks"]
   T2 --> T3["T-003: question service, ask_user tool, agent wiring"]
   T3 --> T4["T-004: web broker, POST, SSE question"]
-  T3 --> T5["T-005: router, library facade, lana run --ask"]
+  T3 --> T5["T-005: router, library facade, panda run --ask"]
   T5 --> T6["T-006: CLI TUI prompt"]
   T5 --> T8["T-008: Telegram keyboard"]
   T4 --> T7["T-007: web card UI"]
@@ -126,7 +126,7 @@ flowchart LR
     - `nix develop -c go test -count=1 ./store/...`
   - Completion evidence:
     - Status: Not started
-    - Command/test: `go test -count=1 ./store/... . ./cmd/lana/ ./internal/archtest/`, `golangci-lint run ./store/...` (TestResumeRepairOrphanQuestion AC-ASK-015, TestProjectionQuestionWaitingThenRunning AC-ASK-016, TestTurnStartRejectedWhileWaitingInput AC-ASK-017, TestMigrateV2ToV3SessionsWaitingInput)
+    - Command/test: `go test -count=1 ./store/... . ./cmd/panda/ ./internal/archtest/`, `golangci-lint run ./store/...` (TestResumeRepairOrphanQuestion AC-ASK-015, TestProjectionQuestionWaitingThenRunning AC-ASK-016, TestTurnStartRejectedWhileWaitingInput AC-ASK-017, TestMigrateV2ToV3SessionsWaitingInput)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. Migration `0003` rebuilds `sessions` (foreign keys off around that migration, `foreign_key_check` before commit); `schemaVersion` 3
@@ -149,7 +149,7 @@ flowchart LR
     - `agent/registry.go`: `questions core.QuestionService` field and `SetQuestions`
     - `agent/turn.go` (`ToolCtx{...}` at the `pipeline.Run` call, about line 491): `Questions: rn.reg.questions`
     - `agent/turn_test.go`: tool not enabled case
-    - `module` wiring that creates `internal/question.Service` and sets `ServiceQuestion` (in `lana.go` or the boot path, where `Approval` is provided)
+    - `module` wiring that creates `internal/question.Service` and sets `ServiceQuestion` (in `panda.go` or the boot path, where `Approval` is provided)
   - Scope:
     - The tool is risk `read`. Do not change `tools/permission/evaluator.go`.
     - The service never calls a responder when the input is invalid, or when another request is open for the session.
@@ -186,32 +186,32 @@ flowchart LR
     - `nix develop -c go test -count=1 ./internal/archtest/`
   - Completion evidence:
     - Status: Not started
-    - Command/test: `go test -race -count=1 ./web/ ./cmd/lana/`, `golangci-lint run ./web/...` (questions_test.go AC-ASK-019, 020, 033; sse_test.go AC-ASK-021; sessions_test.go waiting_input)
+    - Command/test: `go test -race -count=1 ./web/ ./cmd/panda/`, `golangci-lint run ./web/...` (questions_test.go AC-ASK-019, 020, 033; sse_test.go AC-ASK-021; sessions_test.go waiting_input)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. `Ask` returns `(QuestionOutcome, error)` as core.QuestionService does
 
-- [x] `T-005` Add the question router, the library facade, and the `lana run --ask` line prompt
+- [x] `T-005` Add the question router, the library facade, and the `panda run --ask` line prompt
   - Issue/PR: `—`
   - Depends on: `T-003`, `T-004` (for `webServer.Questions().Ask`)
   - Requirements: `REQ-ASK-003`, `REQ-ASK-018`
   - Acceptance criteria: `AC-ASK-006`, `AC-ASK-007`, `AC-ASK-032`
   - Contract operations: `API-ASK-003`, `API-ASK-007`
   - Target files:
-    - `lana.go`: `AskFunc`, `AskWith(fn) Option`, `AskChannels(...) Option`, `runtimeOptions` fields; in `New`, install `coreCtx.Hooks.QuestionAsk.Use` like the approval hook (recover, validate outcome, `no_responder` fallback); default channels `library` and `cli`
-    - `lana_channel.go` or `lana.go`: a validator for question outcomes (`validQuestionOutcome`)
-    - `cmd/lana/daemon.go`: `QuestionRouter` with `sessionInfo`, `telegram`, `web` fields, same switch as `ApprovalRouter`; pass `lana.AskWith(router.Ask)` and `lana.AskChannels("telegram", "web")` as extra options to `runtimeFor`
-    - `cmd/lana/main.go`: `lineQuestioner` copied from `lineAnswerer` (opens `/dev/tty`, prompts as `API-ASK-007` line mode, returns `unavailable` `no_responder` without a terminal); wired only when `--ask` is set for `lana run`
-    - `cmd/lana/daemon_test.go`, `cmd/lana/main_test.go`, `lana_questions_test.go` (new, root package)
+    - `panda.go`: `AskFunc`, `AskWith(fn) Option`, `AskChannels(...) Option`, `runtimeOptions` fields; in `New`, install `coreCtx.Hooks.QuestionAsk.Use` like the approval hook (recover, validate outcome, `no_responder` fallback); default channels `library` and `cli`
+    - `panda_channel.go` or `panda.go`: a validator for question outcomes (`validQuestionOutcome`)
+    - `cmd/panda/daemon.go`: `QuestionRouter` with `sessionInfo`, `telegram`, `web` fields, same switch as `ApprovalRouter`; pass `panda.AskWith(router.Ask)` and `panda.AskChannels("telegram", "web")` as extra options to `runtimeFor`
+    - `cmd/panda/main.go`: `lineQuestioner` copied from `lineAnswerer` (opens `/dev/tty`, prompts as `API-ASK-007` line mode, returns `unavailable` `no_responder` without a terminal); wired only when `--ask` is set for `panda run`
+    - `cmd/panda/daemon_test.go`, `cmd/panda/main_test.go`, `panda_questions_test.go` (new, root package)
   - Scope:
-    - `lana run` without `--ask` passes no question option. The hook then returns `no_responder`.
+    - `panda run` without `--ask` passes no question option. The hook then returns `no_responder`.
     - The router never sends a request to a channel other than the one the session belongs to.
   - Verification:
-    - `nix develop -c go test -count=1 . ./cmd/lana/ -run 'Question|Ask|Approve'`
+    - `nix develop -c go test -count=1 . ./cmd/panda/ -run 'Question|Ask|Approve'`
     - `nix develop -c go test -count=1 ./internal/archtest/`
   - Completion evidence:
     - Status: Not started
-    - Command/test: `go test -count=1 . ./cmd/lana/ ./internal/question/ ./internal/archtest/`, `golangci-lint run` (TestQuestionRouterTelegramOnly AC-ASK-006, TestRunWithoutAskReturnsNoResponder AC-ASK-032, TestQuestionWithoutResponder AC-ASK-007)
+    - Command/test: `go test -count=1 . ./cmd/panda/ ./internal/question/ ./internal/archtest/`, `golangci-lint run` (TestQuestionRouterTelegramOnly AC-ASK-006, TestRunWithoutAskReturnsNoResponder AC-ASK-032, TestQuestionWithoutResponder AC-ASK-007)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. The router entries for web and Telegram are wired in `T-004` and `T-008`
@@ -225,7 +225,7 @@ flowchart LR
   - Target files:
     - `channels/cli/tui/asker.go` (new): `Asker` copied from `Approver` (`NewAsker`, `SetProgram`, `Ask`)
     - `channels/cli/tui/model.go`: `questionMsg`, `questionState`, `handleQuestionKey` (keys in `API-ASK-007`), `renderQuestion` placed next to `renderApproval`; transcript lines for outcomes
-    - `cmd/lana/chat.go`: `asker := tui.NewAsker()`, pass `lana.AskWith(asker.Ask)` and `lana.AskChannels("cli")` as extra options; `tui.Options` gets the asker and the program is set as for the approver
+    - `cmd/panda/chat.go`: `asker := tui.NewAsker()`, pass `panda.AskWith(asker.Ask)` and `panda.AskChannels("cli")` as extra options; `tui.Options` gets the asker and the program is set as for the approver
     - `channels/cli/tui/tui_test.go`: key tests
   - Scope:
     - Ctrl+C keeps its existing meaning (cancel the turn), and the request ends `cancelled`.
@@ -233,10 +233,10 @@ flowchart LR
     - Keep the approval menu untouched.
   - Verification:
     - `nix develop -c go test -count=1 ./channels/cli/tui/ -run 'Question|Approv'`
-    - `nix develop -c go test -count=1 ./cmd/lana/ -run 'Chat'`
+    - `nix develop -c go test -count=1 ./cmd/panda/ -run 'Chat'`
   - Completion evidence:
     - Status: Not started
-    - Command/test: `go test -count=1 ./channels/cli/... ./cmd/lana/ ./internal/archtest/`, `golangci-lint run` (tui_test.go AC-ASK-031, Something else, skip, multi select, Ctrl+C)
+    - Command/test: `go test -count=1 ./channels/cli/... ./cmd/panda/ ./internal/archtest/`, `golangci-lint run` (tui_test.go AC-ASK-031, Something else, skip, multi select, Ctrl+C)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. `tui.Asker` mirrors `tui.Approver`
@@ -293,7 +293,7 @@ flowchart LR
     - `nix develop -c go test -count=1 ./channels/telegram/`
   - Completion evidence:
     - Status: Not started
-    - Command/test: `go test -race -count=1 ./channels/telegram/ ./cmd/lana/`, `golangci-lint run` (ask_test.go AC-ASK-028..030, AC-ASK-034; daemon_test.go web question routing)
+    - Command/test: `go test -race -count=1 ./channels/telegram/ ./cmd/panda/`, `golangci-lint run` (ask_test.go AC-ASK-028..030, AC-ASK-034; daemon_test.go web question routing)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh, together with the daemon wiring of `QuestionRouter.web` and `.telegram`
@@ -317,6 +317,6 @@ flowchart LR
   - Completion evidence:
     - Status: Not started
     - Command/test: —
-    - Result: Automated gate passed on 2026-10-30: `gofmt` clean, `go build ./...`, `go test -count=1 ./...`, `go test -race` (web, cmd/lana, agent, channels, store, internal/question), `golangci-lint run ./...` 0 issues, `make release` (3 platforms); headless Chrome screenshots of every page compared with design/export/screens. Pending: keyboard-only walk-through and VoiceOver run by the owner
+    - Result: Automated gate passed on 2026-10-30: `gofmt` clean, `go build ./...`, `go test -count=1 ./...`, `go test -race` (web, cmd/panda, agent, channels, store, internal/question), `golangci-lint run ./...` 0 issues, `make release` (3 platforms); headless Chrome screenshots of every page compared with design/export/screens. Pending: keyboard-only walk-through and VoiceOver run by the owner
     - PR/commit: —
     - Deviation: —

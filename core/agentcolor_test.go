@@ -12,7 +12,7 @@ func TestResolveAgentColor(t *testing.T) {
 		"":         "success",
 		"dana":     "gray",
 		"coder":    "brand",
-		"lana":     "success",
+		"panda":    "error",
 		"karin":    "brand",
 		"default":  "brand",
 		"reviewer": "blue",

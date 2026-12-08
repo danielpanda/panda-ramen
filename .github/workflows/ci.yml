@@ -30,7 +30,7 @@ jobs:
         run: nix develop -c make release
       - name: Static Linux check
         if: runner.os == 'Linux'
-        run: file dist/lana-linux-amd64 | grep -q 'statically linked'
+        run: file dist/panda-linux-amd64 | grep -q 'statically linked'
       - name: Binary size summary
         if: success()
         run: |
@@ -39,7 +39,7 @@ jobs:
             echo ''
             echo '| platform | bytes |'
             echo '|---|---:|'
-            for f in dist/lana-*; do
+            for f in dist/panda-*; do
               name=$(basename "$f")
               size=$(wc -c < "$f" | tr -d ' ')
               echo "| $name | $size |"

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
-	"github.com/ridhomujizat/lana-harness/internal/models"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/internal/models"
 )
 
 // Antigravity is the built-in provider of Antigravity targets (ADR 0022). It

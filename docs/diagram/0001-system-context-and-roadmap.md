@@ -4,7 +4,7 @@
 - **Related diagram**: [0002. Agent Loop and Approval](0002-agent-loop-and-approval.md), [0003. Data Model and Scheduler](0003-data-model-and-scheduler.md), [0004. Profile, Fork, Subagent, and Protocols](0004-profile-fork-subagent-and-protocols.md), [0005. Agentic Tool Integration](0005-agentic-tool-integration.md)
 - **Purpose**: system context, map of services and hooks, dependencies between packages, runtime topology, and the implementation roadmap.
 
-This diagram shows the process boundary of `lana`, what lives inside it, and the external systems it contacts. For the
+This diagram shows the process boundary of `panda`, what lives inside it, and the external systems it contacts. For the
 flow of a single agent turn, see diagram 0002.
 
 > Keep this diagram in sync with the related ADRs. If an ADR and this diagram disagree, update both in the same change.
@@ -14,7 +14,7 @@ flow of a single agent turn, see diagram 0002.
 ```mermaid
 flowchart LR
   subgraph Users["Users and clients"]
-    Term["Terminal - lana chat"]
+    Term["Terminal - panda chat"]
     TG["Telegram app"]
     WA["WhatsApp app"]
     Browser["Browser - dashboard"]
@@ -25,13 +25,13 @@ flowchart LR
     Harness["Other harness - MCP client"]
   end
 
-  subgraph Lana["lana process - one binary, profile chosen at boot"]
+  subgraph Panda["panda process - one binary, profile chosen at boot"]
     Doors["Entry points: channels, REST, ACP, SDK, MCP server, A2A"]
     Agents["ctx.agents and agent loop"]
     Hooks["Hooks: pre_step, llm.stream, tools, approval"]
     Tools["ctx.tools: builtin, MCP, skill, task"]
     Sched["Cron scheduler"]
-    Store[("lana.db: session event log")]
+    Store[("panda.db: session event log")]
   end
 
   subgraph External["External services"]
@@ -43,7 +43,7 @@ flowchart LR
     MCPS["MCP servers"]
   end
 
-  FS[("Workspace and ~/.lana")]
+  FS[("Workspace and ~/.panda")]
 
   Term -->|HTTP SSE| Doors
   Browser -->|HTTP SSE| Doors
@@ -99,14 +99,14 @@ flowchart TD
 
 ## Dependencies Between Packages
 
-Arrow direction = "imports". `core` does not import other packages in this module. A Go service that embeds `lana`
-only imports the `lana` and `core` packages.
+Arrow direction = "imports". `core` does not import other packages in this module. A Go service that embeds `panda`
+only imports the `panda` and `core` packages.
 
 ```mermaid
 flowchart TD
-  Main["cmd/lana"]
+  Main["cmd/panda"]
   Embed["Other Go service"]
-  Lana["lana - public API"]
+  Panda["panda - public API"]
   Core["core"]
   Agent["agent"]
   Store["store"]
@@ -118,18 +118,18 @@ flowchart TD
   Proto["protocol"]
   Web["web"]
 
-  Main --> Lana
+  Main --> Panda
   Main --> Chan
   Main --> Proto
   Main --> Web
-  Embed --> Lana
+  Embed --> Panda
   Embed --> Core
-  Lana --> Config
-  Lana --> Agent
-  Lana --> Store
-  Lana --> Prov
-  Lana --> Tool
-  Lana --> Mcp
+  Panda --> Config
+  Panda --> Agent
+  Panda --> Store
+  Panda --> Prov
+  Panda --> Tool
+  Panda --> Mcp
   Agent --> Core
   Store --> Core
   Config --> Core
@@ -189,7 +189,7 @@ flowchart TD
 KISS defaults:
 
 - One binary, one DB file. Modules are compiled into the binary; there are no runtime plugins in v1.
-- A Go service that needs an agent embeds the `lana` package instead of running a separate process.
+- A Go service that needs an agent embeds the `panda` package instead of running a separate process.
 - Telegram long polling, not webhooks.
 - FTS5 memory, not vectors.
 - No OS sandbox. The workspace boundary and fail-closed approval are the v1 lines of defense.
@@ -211,13 +211,13 @@ flowchart LR
 ## Implementation Checklist
 
 1. **M0 Foundation (spec #2)** — `flake.nix` with Go from nixpkgs and `GOTOOLCHAIN=local`, Go module, package layout, import-rule test, GitHub Actions CI (macOS arm64 and Linux x86_64). Layered profile loader, `core` (Context, Module, generic hooks).
-2. **M1 Agent loop and Go library (spec #3)** — `openai_compat` adapter with streaming, turn and step agent loop with an inbox, builtin tools, `MockLlm`, `minimal` and `headless` profiles. Public `lana` package: `New`, `Run`, `Stream`, custom tools.
+2. **M1 Agent loop and Go library (spec #3)** — `openai_compat` adapter with streaming, turn and step agent loop with an inbox, builtin tools, `MockLlm`, `minimal` and `headless` profiles. Public `panda` package: `New`, `Run`, `Stream`, custom tools.
 3. **M2 Sessions and permissions (spec #4)** — append-only `session_events` on `modernc.org/sqlite`, projections, derive, resume, fork, lease, automatic and manual compaction. Permission on `tools.pre_execute`, fail-closed `ctx.approval`.
-4. **M2.5 Embeddable runtime (spec #5)** — `store/postgres` (append-only, `pg_try_advisory_lock`), `lana.Agent` in code, `Budget` per run with `turn/end` reason `budget`, `MaxConcurrentRuns`, `observability/otel`. The same store contract tests for SQLite, Postgres, and memory (ADR 0015).
-5. **M3 CLI and TUI (spec #1)** — `lana chat` (inline Bubble Tea), `lana run`, `lana init`, `lana config`.
-6. **M4 MCP, skills, subagents, MCP server** — `go-sdk` MCP client with lazy start, `skill_load`, the `task` tool, Anthropic adapter, `lana mcp` (stdio and streamable HTTP, elicitation for approval).
+4. **M2.5 Embeddable runtime (spec #5)** — `store/postgres` (append-only, `pg_try_advisory_lock`), `panda.Agent` in code, `Budget` per run with `turn/end` reason `budget`, `MaxConcurrentRuns`, `observability/otel`. The same store contract tests for SQLite, Postgres, and memory (ADR 0015).
+5. **M3 CLI and TUI (spec #1)** — `panda chat` (inline Bubble Tea), `panda run`, `panda init`, `panda config`.
+6. **M4 MCP, skills, subagents, MCP server** — `go-sdk` MCP client with lazy start, `skill_load`, the `task` tool, Anthropic adapter, `panda mcp` (stdio and streamable HTTP, elicitation for approval).
 7. **M5 Daemon and REST API** — `daemon` profile, REST + SSE (`/v1/runs`, `/v1/sessions`, per-client tokens, OpenAPI), Telegram, routing, scheduler, FTS5 memory.
-8. **M6 ACP, SDK, web, A2A** — `lana acp`, `lana sdk`, dashboard (`embed.FS`), A2A server (agent card, task = session).
-9. **M7 WhatsApp and release** — WhatsApp channel, `lana service install`, `distroless/static` Docker image. Measure targets: binary < 40 MB, idle RAM < 30 MB.
+8. **M6 ACP, SDK, web, A2A** — `panda acp`, `panda sdk`, dashboard (`embed.FS`), A2A server (agent card, task = session).
+9. **M7 WhatsApp and release** — WhatsApp channel, `panda service install`, `distroless/static` Docker image. Measure targets: binary < 40 MB, idle RAM < 30 MB.
 10. **Tests at every milestone** — `MockLlm`, golden `derive_messages`, resume from a truncated log, permission matcher, OpenAI format contract, profile merge, `testscript` for the CLI.
 11. **Observability** — `log/slog` with an optional JSON handler. Redaction of API keys and tokens in logs and event payloads.

@@ -53,7 +53,7 @@ interface Saved {
 }
 
 function storageKey(worktree: string, path: string): string {
-  return "lana.figcraft.view:" + worktree.replace(/\/+$/, "") + "/" + path;
+  return "panda.figcraft.view:" + worktree.replace(/\/+$/, "") + "/" + path;
 }
 
 function loadSaved(key: string): Saved {
@@ -556,7 +556,7 @@ export function FigcraftView({
             <MenuItem
               icon="external-link"
               label="Open in FigCraft"
-              hint="On the Mac that runs Lana"
+              hint="On the Mac that runs Panda"
               onClick={() => {
                 setMenu("");
                 openInFigcraft(worktree, path).catch((err) => setToast(errorMessage(err)));
@@ -586,7 +586,7 @@ export function FigcraftView({
           <b>{failure.kind === "missing" ? "figcraft-cli not found" : "Could not read the file"}</b>
           <span>
             {failure.kind === "missing"
-              ? "The viewer renders with figcraft-cli on the Mac that runs Lana. Install FigCraft's CLI (0.18 or newer) or set its path."
+              ? "The viewer renders with figcraft-cli on the Mac that runs Panda. Install FigCraft's CLI (0.18 or newer) or set its path."
               : failure.message}
           </span>
           {failure.kind === "missing" ? <code className="fv-state-code">{failure.message}</code> : null}

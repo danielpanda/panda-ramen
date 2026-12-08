@@ -27,17 +27,17 @@ If you are a new engineer, read the ADR index below before diving into code or a
 | [0011](0011-subagent-as-child-session.md) | Run subagents as child sessions | Accepted | 2026-10-29 |
 | [0012](0012-acp-and-sdk-json-rpc.md) | Provide an ACP server and an SDK JSON-RPC server | Accepted | 2026-10-29 |
 | [0013](0013-use-go-as-single-binary.md) | Use Go as a single binary and library | Accepted | 2026-10-29 |
-| [0014](0014-integration-as-agentic-tool.md) | Provide lana as an agentic tool for other services | Accepted | 2026-10-29 |
-| [0015](0015-embeddable-runtime-for-services.md) | Make lana an embeddable runtime for services | Accepted | 2026-10-29 |
+| [0014](0014-integration-as-agentic-tool.md) | Provide panda as an agentic tool for other services | Accepted | 2026-10-29 |
+| [0015](0015-embeddable-runtime-for-services.md) | Make panda an embeddable runtime for services | Accepted | 2026-10-29 |
 | [0016](0016-owner-auth-for-browser.md) | Authenticate the browser with an owner token and a session cookie | Accepted | 2026-10-30 |
 | [0017](0017-agent-teams-as-roster-over-subagents.md) | Model agent teams as a roster of agents over subagent child sessions | Accepted | 2026-10-30 |
 | [0018](0018-claude-code-as-external-agent-runtime.md) | Run Claude Code as an external agent runtime over headless stream-json | Accepted | 2026-11-08 |
 | [0019](0019-llm-router-as-embeddable-core.md) | Route all LLM calls through an embeddable router package | Accepted | 2026-11-08 |
-| [0020](0020-claude-code-as-router-target-with-lana-context.md) | Offer Claude Code as a router target that runs with lana's context and tools | Accepted; superseded in part by 0023 | 2026-11-08 |
+| [0020](0020-claude-code-as-router-target-with-panda-context.md) | Offer Claude Code as a router target that runs with panda's context and tools | Accepted; superseded in part by 0023 | 2026-11-08 |
 | [0021](0021-embedded-js-sandbox-for-workflow-scripts.md) | Run guardian-written workflow scripts in an embedded JavaScript sandbox | Accepted | 2026-11-08 |
 | [0022](0022-antigravity-as-router-target-through-agy-acp.md) | Offer Antigravity as a router target that runs through the official `agy acp` | Proposed; superseded in part by 0023 | 2026-11-25 |
 | [0023](0023-claude-code-and-antigravity-through-the-router-endpoint.md) | Serve Claude Code and Antigravity models through the router as headless CLI calls | Accepted | 2026-11-26 |
-| [0024](0024-hard-fork-panda-ramen.md) | Hard-fork lana-harness as Panda Ramen and port upstream fixes by cherry-pick | Accepted | 2026-12-08 |
+| [0024](0024-hard-fork-panda-ramen.md) | Hard-fork panda-ramen as Panda Ramen and port upstream fixes by cherry-pick | Accepted | 2026-12-08 |
 
 ## How to add an ADR
 

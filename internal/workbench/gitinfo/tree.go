@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench/preview"
+	"github.com/danielpanda/panda-ramen/internal/workbench/preview"
 )
 
 // treeMaxEntries is how many entries one folder of the file tree returns before

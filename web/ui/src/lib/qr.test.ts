@@ -39,7 +39,7 @@ describe("encodeQr", () => {
   });
 
   it("is deterministic", () => {
-    expect(encodeQr("lana")).toEqual(encodeQr("lana"));
+    expect(encodeQr("panda")).toEqual(encodeQr("panda"));
   });
 
   it("throws when the text cannot fit", () => {

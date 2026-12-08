@@ -126,7 +126,7 @@ func (t ApprovalTarget) root() string {
 //
 // When stepUp is true the approval is a Block-tier hardline match that the
 // macOS banner must not allow: ApprovalID is left empty so the app posts a
-// plain banner without actions, and the body ends with " Open Lana to
+// plain banner without actions, and the body ends with " Open Panda to
 // confirm." The suffix is appended after the ApprovalMax cut so it is never
 // cut, and the key still dedupes on the approval id (REQ-HLF-007, spec 63).
 func ApprovalAsked(approvalID, agent, tool, argument string, target ApprovalTarget, stepUp bool) Event {
@@ -136,7 +136,7 @@ func ApprovalAsked(approvalID, agent, tool, argument string, target ApprovalTarg
 	}
 	body = OneLine(body, ApprovalMax)
 	if stepUp {
-		body += " Open Lana to confirm."
+		body += " Open Panda to confirm."
 	}
 	e := Event{
 		Kind:          KindApprovalAsked,
@@ -394,7 +394,7 @@ func triggerLabel(trigger string) string {
 func agentLabel(agent string) string {
 	agent = strings.TrimSpace(agent)
 	if agent == "" {
-		return "lana"
+		return "panda"
 	}
 	return OneLine(agent, titlePartMax)
 }

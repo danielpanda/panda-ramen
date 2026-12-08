@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // searchSpecs is a fixed deferred tool set: a unique bare name

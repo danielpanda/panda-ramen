@@ -14,12 +14,12 @@ import (
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/tools"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/tools"
 )
 
 func TestMain(m *testing.M) {
-	if os.Getenv("LANA_MCP_TEST_SERVER") == "1" {
+	if os.Getenv("PANDA_MCP_TEST_SERVER") == "1" {
 		runStdioServer()
 		return
 	}
@@ -336,8 +336,8 @@ func TestStdioServer(t *testing.T) {
 			Command: os.Args[0],
 			Args:    []string{"-test.run=^$"},
 			Env: map[string]core.Secret{
-				"LANA_MCP_TEST_SERVER": core.NewSecret("1"),
-				"PROBE":                core.NewSecret("probe-value"),
+				"PANDA_MCP_TEST_SERVER": core.NewSecret("1"),
+				"PROBE":                 core.NewSecret("probe-value"),
 			},
 		},
 	}, home, tools.NewRegistry())

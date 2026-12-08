@@ -64,11 +64,11 @@ flowchart LR
     LOG[("session_events")]
   end
   subgraph Responders["responders (routed by session channel)"]
-    ROUTER["cmd/lana: QuestionRouter"]
+    ROUTER["cmd/panda: QuestionRouter"]
     WEB["web: Questions broker"]
     TG["channels/telegram: ask.go"]
     TUI["channels/cli/tui: asker.go"]
-    LINE["cmd/lana: line prompt on /dev/tty"]
+    LINE["cmd/panda: line prompt on /dev/tty"]
   end
   RUN --> TOOL
   TOOL -->|ToolCtx.Questions| SVC
@@ -77,7 +77,7 @@ flowchart LR
   ROUTER -->|channel web| WEB
   ROUTER -->|channel telegram| TG
   ROUTER -->|channel cli| TUI
-  ROUTER -->|lana run --ask| LINE
+  ROUTER -->|panda run --ask| LINE
   WEB -->|SSE question| BROWSER["browser card"]
   BROWSER -->|POST /v1/questions/{id}| WEB
 ```
@@ -141,14 +141,14 @@ What the feature builds on, with the real names:
 | Tool gate | `tools/permission/evaluator.go` (`Engine.Handle`) | risk `read` is allowed before policy; no change |
 | Turn tool execution | `agent/turn.go` (`ToolCtx{...}` at the `pipeline.Run` call) | add `Questions: rn.reg.questions` |
 | Agent registry fields | `agent/registry.go` (`type Registry struct`) | add `questions` and a setter |
-| Responder hook wiring | `lana.go` (`ApproveWith`, `ApproveChannels`, `coreCtx.Hooks.ApprovalRequest.Use`) | copy as `AskWith`, `AskChannels`, `Hooks.QuestionAsk.Use` |
-| Daemon router | `cmd/lana/daemon.go` (`ApprovalRouter`, `runtimeFor(..., router.Approve, ...)`) | copy as `QuestionRouter`; pass as extra options |
+| Responder hook wiring | `panda.go` (`ApproveWith`, `ApproveChannels`, `coreCtx.Hooks.ApprovalRequest.Use`) | copy as `AskWith`, `AskChannels`, `Hooks.QuestionAsk.Use` |
+| Daemon router | `cmd/panda/daemon.go` (`ApprovalRouter`, `runtimeFor(..., router.Approve, ...)`) | copy as `QuestionRouter`; pass as extra options |
 | Web broker | `web/approvals.go` (`Approvals`, `Ask`, `answer`, `subscribe`, `handleAnswerApproval`) | copy as `Questions` broker |
 | SSE stream | `web/sse.go` (`handleSessionStream`, `approvalReplay`, `case event := <-approvalEvents`) | add a `question` branch next to `approval` |
 | Telegram approval | `channels/telegram/approve.go` (`Approve`, `answerApproval`), `chat.go` (`handleCallback` with prefix `a:`) | add prefix `q:` and `ask.go` |
 | Telegram text routing | `channels/telegram/chat.go` (`handleText`, `running` branch sends to inbox) | intercept when `Something else` is armed |
 | CLI approval | `channels/cli/tui/approver.go` (`Approver.Ask`), `model.go` (`approvalMsg`, `handleApprovalKey`, `renderApproval`) | copy as `Asker` and `questionMsg` |
-| Line prompt | `cmd/lana/main.go` (`lineAnswerer`, `/dev/tty`, used when `--ask`) | copy as `lineQuestioner` |
+| Line prompt | `cmd/panda/main.go` (`lineAnswerer`, `/dev/tty`, used when `--ask`) | copy as `lineQuestioner` |
 | Session projection | `store/store.go` (`validKinds`, `appendLocked` status switch, `Open`, `RebuildProjections`), `store/memstore/memstore.go` | add kinds and the `waiting_input` rule |
 | Resume closing | `store/store.go` (`Open`: orphaned approval and orphaned call loops) | add orphan question loop |
 | Module and Context keys | `core/context.go` (`ServiceApproval`), `core/boot.go` (`{ServiceApproval, &c.Approval}`) | add `ServiceQuestion` and `Context.Questions` |
@@ -163,10 +163,10 @@ What the feature builds on, with the real names:
 | Turn-start guard compares with `running` | `store/store.go` `appendLocked` (`ErrTurnActive` check) | compare with `running` or `waiting_input` |
 | Resume only closes orphaned calls and approvals | `store/store.go` `Open` | close orphaned requests with `interrupted` |
 | `Open` only resumes when status is `running` | `store/store.go` `Open` | treat `waiting_input` as running |
-| Other `running` checks | `agent/compaction/compaction.go` (`compact`, `info.Status == "running"`), `cmd/lana/web.go` (`TurnRunning` at about lines 788 and 848) | treat `waiting_input` as running |
+| Other `running` checks | `agent/compaction/compaction.go` (`compact`, `info.Status == "running"`), `cmd/panda/web.go` (`TurnRunning` at about lines 788 and 848) | treat `waiting_input` as running |
 | Telegram plain text always goes to the inbox while a turn runs | `channels/telegram/chat.go` `handleText` | take the answer first while `Something else` is armed |
 | Status display maps only `running` | `web/render.go`, `channels/cli/tui/model.go`, `channels/telegram/chat.go` | map `waiting_input` to a word (`waiting for you`) |
-| Approval routing only knows `telegram` and `web` | `cmd/lana/daemon.go` `ApprovalRouter.Approve` | `QuestionRouter` with the same switch |
+| Approval routing only knows `telegram` and `web` | `cmd/panda/daemon.go` `ApprovalRouter.Approve` | `QuestionRouter` with the same switch |
 | Templates list no question tool | `internal/agenthome/templates.go` (`allTools`) | add `ask_user` for new agents (`Q-006`) |
 | `toolfmt.PrimaryArg` has no case for `ask_user` | `internal/toolfmt/toolfmt.go` | first question text, cut to 60 characters |
 
@@ -184,15 +184,15 @@ What the feature builds on, with the real names:
 | Tool | `tools/ask_user.go` (new) | `ask_user` spec, input checks, calls `tc.Questions.Ask`, returns the JSON output |
 | Tool wiring | `tools/module.go` | add to `builtins` |
 | Turn wiring | `agent/registry.go`, `agent/turn.go` | `Registry.questions`, `SetQuestions`; `ToolCtx.Questions` |
-| Runtime facade | `lana.go`, `lana_channel.go` | `AskWith`, `AskChannels`, install the hook, pass the service to the registry |
-| Daemon router | `cmd/lana/daemon.go` | `QuestionRouter` by session channel |
-| Line prompt | `cmd/lana/main.go` | `lineQuestioner` for `lana run --ask` |
+| Runtime facade | `panda.go`, `panda_channel.go` | `AskWith`, `AskChannels`, install the hook, pass the service to the registry |
+| Daemon router | `cmd/panda/daemon.go` | `QuestionRouter` by session channel |
+| Line prompt | `cmd/panda/main.go` | `lineQuestioner` for `panda run --ask` |
 | Web broker | `web/questions.go` (new), `web/server.go` (field, `Questions()`, route registration), `web/sse.go` | open requests, subscribe, answer, endpoint, `question` SSE |
 | Web UI | `web/assets/views/question.js` (new), `web/assets/views/session.js` (mount point above the composer), `web/assets/api.js` (POST helper), `web/assets/app.css` (card styles) | card, keyboard, live region |
 | Telegram | `channels/telegram/ask.go` (new), `channels/telegram/chat.go` (`q:` callbacks, armed text capture), `channels/telegram/channel.go` (`QuestionTimeout`, `questions` map) | keyboard, texts, capture |
-| CLI | `channels/cli/tui/asker.go` (new), `channels/cli/tui/model.go` (message, keys, render), `cmd/lana/chat.go` (wiring) | TUI prompt |
+| CLI | `channels/cli/tui/asker.go` (new), `channels/cli/tui/model.go` (message, keys, render), `cmd/panda/chat.go` (wiring) | TUI prompt |
 | Store | `store/store.go`, `store/memstore/memstore.go` | valid kinds, status projection, turn guard, resume closing |
-| Other status checks | `agent/compaction/compaction.go`, `cmd/lana/web.go` | `waiting_input` counts as running |
+| Other status checks | `agent/compaction/compaction.go`, `cmd/panda/web.go` | `waiting_input` counts as running |
 
 ### Contract mapping
 
@@ -200,11 +200,11 @@ What the feature builds on, with the real names:
 |---|---|
 | `API-ASK-001` | `tools/ask_user.go` (`Spec`, `Risk` returns `core.RiskRead`, `Call`) |
 | `API-ASK-002` | `internal/question/service.go` (writes both events), `store/store.go` (valid kinds, projection, orphan closing) |
-| `API-ASK-003` | `lana.go` (`AskWith`, `AskChannels`, hook install), `core/hooks.go` |
+| `API-ASK-003` | `panda.go` (`AskWith`, `AskChannels`, hook install), `core/hooks.go` |
 | `API-ASK-004` | `web/questions.go` (`subscribe`, replay), `web/sse.go` (`case question`) |
 | `API-ASK-005` | `web/questions.go` (`registerQuestionRoutes`, `handleAnswerQuestion`) |
 | `API-ASK-006` | `channels/telegram/ask.go` (keyboard, texts, `answerQuestion`), `chat.go` (`handleCallback` case `q`) |
-| `API-ASK-007` | `channels/cli/tui/asker.go`, `model.go`, `cmd/lana/main.go` (`lineQuestioner`) |
+| `API-ASK-007` | `channels/cli/tui/asker.go`, `model.go`, `cmd/panda/main.go` (`lineQuestioner`) |
 | `API-ASK-008` | `store/store.go` (`appendLocked`), `store/memstore/memstore.go` |
 
 ### Ask and answer
@@ -232,16 +232,16 @@ The web and Telegram turns run on the daemon context, so a request opened by a t
 
 ### Responder routing
 
-`cmd/lana/daemon.go` gets a `QuestionRouter` with the same shape as `ApprovalRouter`:
+`cmd/panda/daemon.go` gets a `QuestionRouter` with the same shape as `ApprovalRouter`:
 
 - `sessionInfo` returns the session's channel.
 - `telegram` is `channel.Ask` (nil when Telegram is not configured).
 - `web` is `webServer.Questions().Ask` (nil when the web view is off).
 - Any other channel, a nil responder, or a lookup error returns `unavailable` `no_responder`.
 
-`runtimeFor` gets the router through the extra options: `lana.AskWith(router.Ask)` and `lana.AskChannels("telegram", "web")`. `cmd/lana/chat.go` passes `lana.AskWith(asker.Ask)` and `lana.AskChannels("cli")` through the same extra option. `lana run --ask` passes `lana.AskWith(lineQuestioner)` and `lana.AskChannels("cli")` when `--ask` is set; without `--ask`, no question option is passed and the hook returns `no_responder`.
+`runtimeFor` gets the router through the extra options: `panda.AskWith(router.Ask)` and `panda.AskChannels("telegram", "web")`. `cmd/panda/chat.go` passes `panda.AskWith(asker.Ask)` and `panda.AskChannels("cli")` through the same extra option. `panda run --ask` passes `panda.AskWith(lineQuestioner)` and `panda.AskChannels("cli")` when `--ask` is set; without `--ask`, no question option is passed and the hook returns `no_responder`.
 
-When `AskChannels` is not given, the default is `library` and `cli`, the same default as `ApproveChannels` (`lana.go` `approveChannels`).
+When `AskChannels` is not given, the default is `library` and `cli`, the same default as `ApproveChannels` (`panda.go` `approveChannels`).
 
 ### Web broker
 
@@ -277,7 +277,7 @@ Telegram uses the same answer rule as the web view: the first accepted answer wi
 
 - `channels/cli/tui/asker.go`: `Asker` copies `Approver`. `Ask` sends a `questionMsg` to the program and waits on a reply channel or `ctx.Done()`.
 - `model.go`: a `questionState` (request, reply, per-question index, answers, highlight index, `Something else` input state) and `handleQuestionKey` for the keys in `API-ASK-007`. `renderQuestion` renders the prompt in the transcript area, the same place `renderApproval` uses.
-- The line prompt in `cmd/lana/main.go` copies `lineAnswerer`: it opens `/dev/tty`, writes the prompt lines, reads one line per prompt, and returns `unavailable` `no_responder` if the terminal cannot be opened.
+- The line prompt in `cmd/panda/main.go` copies `lineAnswerer`: it opens `/dev/tty`, writes the prompt lines, reads one line per prompt, and returns `unavailable` `no_responder` if the terminal cannot be opened.
 
 ### Persistence
 
@@ -292,7 +292,7 @@ The `ErrTurnActive` check for `KindTurnStart` changes from `status == "running"`
 
 **Resume (`Store.Open`).** `Open` closes a session only when its status is `running`. It now also closes when the status is `waiting_input`. The loop that closes orphaned approvals gets a sibling loop for orphaned requests: each `question/asked` without a `question/answered` gets `question/answered` with outcome `unavailable`, reason `interrupted`, responder `none`. The loop writes before the `turn/end { interrupted }` event, as the other orphan loops do.
 
-**Other status checks.** `agent/compaction/compaction.go` (`compact`, the check `info.Status == "running" && !allowActive`) and `cmd/lana/web.go` (`TurnRunning` and the status check near lines 788 and 848) treat `waiting_input` as running. A compaction while a question is open is refused with `ErrTurnActive`.
+**Other status checks.** `agent/compaction/compaction.go` (`compact`, the check `info.Status == "running" && !allowActive`) and `cmd/panda/web.go` (`TurnRunning` and the status check near lines 788 and 848) treat `waiting_input` as running. A compaction while a question is open is refused with `ErrTurnActive`.
 
 **Display.** `web/render.go` (status word), `channels/cli/tui/model.go`, and `channels/telegram/chat.go` map `waiting_input` to the words `waiting for you`. The web list label is `Waiting for you` (`Q-009`).
 
@@ -301,7 +301,7 @@ The `ErrTurnActive` check for `KindTurnStart` changes from `status == "running"`
 | Failure | Handling |
 |---|---|
 | Event write for `question/asked` fails | No request opens. Tool returns an error. Nothing is sent to a responder |
-| Responder panics | The hook's recover (as `lana.go` for approvals) turns it into `unavailable` `no_responder` |
+| Responder panics | The hook's recover (as `panda.go` for approvals) turns it into `unavailable` `no_responder` |
 | Responder returns unknown status | Treated as `unavailable` `no_responder` |
 | Responder returns answers that do not match | Treated as `unavailable` `no_responder`; a log line is written |
 | Event write for `question/answered` fails | Logged. The tool still returns the answers it has. Resume closes the orphan on the next open |
@@ -333,7 +333,7 @@ The `ErrTurnActive` check for `KindTurnStart` changes from `status == "running"`
 
 The card follows `design/export/screens/sessions-question.layout.txt` and `sessions-question-multi-select.layout.txt`, with
 PNG renders beside them in `design/export/screens/`. Tokens are in `design/export/tokens.css`. The mockup source is
-`design/lana-design-system.figcraft` (FigCraft file; read it with the design tool, not as text).
+`design/panda-design-system.figcraft` (FigCraft file; read it with the design tool, not as text).
 
 Mapping from the layout to the card:
 
@@ -366,7 +366,7 @@ The card is not modal. It does not trap focus.
 | Closed by this tab | Card replaced by a one-line summary in the turn: `Answered` or `Skipped` |
 | Closed elsewhere (409, or `question/answered` from the stream) | Card closes with `Already answered elsewhere` in the live region |
 | Expired or cancelled | Card closes with `Question expired` or `Question cancelled` |
-| Another channel (read-only) | Card with no controls and text `Waiting for an answer in Telegram` (or `lana chat (PID n)`) |
+| Another channel (read-only) | Card with no controls and text `Waiting for an answer in Telegram` (or `panda chat (PID n)`) |
 
 ### Keyboard and focus
 
@@ -398,7 +398,7 @@ The card is not modal. It does not trap focus.
 | `REQ-ASK-015` | Web broker (other channels), Web UI states |
 | `REQ-ASK-016` | Telegram |
 | `REQ-ASK-017` | CLI |
-| `REQ-ASK-018` | Responder routing (`lana run --ask`) |
+| `REQ-ASK-018` | Responder routing (`panda run --ask`) |
 | `REQ-ASK-019` | Security |
 | `REQ-ASK-020` | `internal/toolfmt` (`PrimaryArg` for `ask_user`); status words in each channel |
 

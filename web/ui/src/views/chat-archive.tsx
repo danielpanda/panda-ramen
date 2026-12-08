@@ -94,7 +94,7 @@ export function ListToast({
 /* Row menu (REQ-ARC-007)                                           */
 /* ---------------------------------------------------------------- */
 
-/* The ⋯ menu of a live row: Archive (not for lana), Clear, View profile. */
+/* The ⋯ menu of a live row: Archive (not for panda), Clear, View profile. */
 export function ChatMenuItems({
   row,
   onArchive,
@@ -106,7 +106,7 @@ export function ChatMenuItems({
 }) {
   return (
     <>
-      {row.name === "lana" ? null : (
+      {row.name === "panda" ? null : (
         <MenuItem icon="archive" onClick={onArchive}>
           Archive chat
         </MenuItem>
@@ -332,7 +332,7 @@ function useIsPhone(): boolean {
 export { useIsPhone };
 
 /* Long-press (~500 ms) opens the sheet; swiping left reveals More and Archive
-   (or Unarchive in the archived view). Lana's row shows only More. */
+   (or Unarchive in the archived view). Panda's row shows only More. */
 export function PhoneChatRow({
   row,
   colors,
@@ -358,7 +358,7 @@ export function PhoneChatRow({
   const longPress = useRef<ReturnType<typeof setTimeout> | null>(null);
   const suppress = useRef(false);
   const archiveLabel = archivedView ? "Unarchive" : "Archive";
-  const showArchive = archivedView || row.name !== "lana";
+  const showArchive = archivedView || row.name !== "panda";
 
   const cancelLongPress = useCallback(() => {
     if (longPress.current !== null) {
@@ -503,7 +503,7 @@ function ChatSheet({
                 <span className="chat-sheet-item-sub">Show it in Chats again</span>
               </span>
             </button>
-          ) : row.name === "lana" ? null : (
+          ) : row.name === "panda" ? null : (
             <button
               type="button"
               className="chat-sheet-item"

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/tailscale"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/tailscale"
 )
 
 const (
@@ -264,7 +264,7 @@ func (s *Server) refuseRemote(next http.Handler) http.Handler {
 }
 
 // TelegramOwnerMessenger delivers a plain-text message to the owner's Telegram
-// private chats (REQ-RA-070). cmd/lana implements it with the running channel.
+// private chats (REQ-RA-070). cmd/panda implements it with the running channel.
 type TelegramOwnerMessenger interface {
 	// SendOwnerMessage sends text to every owner private chat and returns the
 	// number of messages sent.

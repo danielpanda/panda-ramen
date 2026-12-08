@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/models"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/models"
 )
 
 // ErrUnsupported is returned for content that cannot be mapped to OpenAI.
@@ -255,7 +255,7 @@ var openAIUnknownEfforts = []string{"low", "medium", "high"}
 // effort sends nothing (the model default applies). A value the catalog model
 // lists is sent as is; any other value falls back to the model's default
 // (spec 76 REQ-MES-003). A catalog model without thinking never gets the
-// field, since OpenAI rejects it there. lana's internal "off" sends the
+// field, since OpenAI rejects it there. panda's internal "off" sends the
 // model's lowest level ("minimal", "none"), and nothing on an unknown model.
 // Catalog thinking models also drop temperature, which OpenAI reasoning
 // models reject.

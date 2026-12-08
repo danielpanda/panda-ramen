@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // deferThreshold is the number of deferrable tools above which a native turn

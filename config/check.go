@@ -6,13 +6,13 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
 )
 
 // Check validates candidate as the home config.toml layer without writing any
 // file. It runs the same parsing, layer merge, interpolation, and validation as
-// Load; the candidate takes the place of $LANA_HOME/config.toml.
+// Load; the candidate takes the place of $PANDA_HOME/config.toml.
 //
 // Validation failures use the same shape as Load: the returned error is an
 // Errors slice whose entries carry File, Key, and Msg (plus line and column
@@ -30,7 +30,7 @@ func Check(ctx context.Context, home string, candidate []byte) (Result, error) {
 
 // LegacyUserWarnings returns the API-HOME-003 warnings for per-agent USER.md
 // files that still have entries. After the migration these files are no longer
-// read; their entries belong in the shared $LANA_HOME/USER.md.
+// read; their entries belong in the shared $PANDA_HOME/USER.md.
 func LegacyUserWarnings(home string, cfg core.Config) []string {
 	names := make([]string, 0, len(cfg.Agents))
 	for name := range cfg.Agents {

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 type fakeModule struct{ name string }
@@ -83,10 +83,10 @@ func TestMissingProfileSkipped(t *testing.T) {
 	}
 }
 
-func TestLanaHomeEnv(t *testing.T) {
+func TestPandaHomeEnv(t *testing.T) {
 	home := t.TempDir()
 	writeFile(t, filepath.Join(home, "config.toml"), "[agents.x]\nmodel = \"home\"\n")
-	env := envMap(map[string]string{"LANA_HOME": home})
+	env := envMap(map[string]string{"PANDA_HOME": home})
 	got, err := HomeDir(env)
 	if err != nil {
 		t.Fatal(err)
@@ -99,7 +99,7 @@ func TestLanaHomeEnv(t *testing.T) {
 		t.Fatal(err)
 	}
 	if res.Config.Agents["x"].Model != "home" {
-		t.Fatalf("config.toml was not read from LANA_HOME")
+		t.Fatalf("config.toml was not read from PANDA_HOME")
 	}
 }
 

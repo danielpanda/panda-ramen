@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/router"
-	"github.com/ridhomujizat/lana-harness/store/memstore"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/router"
+	"github.com/danielpanda/panda-ramen/store/memstore"
 )
 
 // The router owns retry, backoff, fallback, and cooldown (REQ-RTR-005); its

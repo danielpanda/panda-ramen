@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/workflow"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/workflow"
 )
 
 // fakeBuilderService is a WorkflowBuilderService that records the calls and

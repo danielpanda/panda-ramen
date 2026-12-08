@@ -608,8 +608,8 @@ func TestAutomationRootsAndRunDirCleanup(t *testing.T) {
 		if read[0] != filepath.Dir(abs) {
 			t.Errorf("read root 0 = %q, want the file folder %q", read[0], filepath.Dir(abs))
 		}
-		if !strings.HasPrefix(filepath.Base(read[1]), "lana-figcraft-") || write[0] != read[1] {
-			t.Errorf("run temp roots = read %q, write %q, want the same lana-figcraft- folder", read[1], write[0])
+		if !strings.HasPrefix(filepath.Base(read[1]), "panda-figcraft-") || write[0] != read[1] {
+			t.Errorf("run temp roots = read %q, write %q, want the same panda-figcraft- folder", read[1], write[0])
 		}
 		if _, err := os.Stat(read[1]); !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("run temp folder %q still exists", read[1])

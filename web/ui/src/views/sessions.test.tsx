@@ -52,7 +52,7 @@ describe("sessions list", () => {
         id: "abc",
         channel: "web",
         address: "",
-        agent: "lana",
+        agent: "panda",
         title: "Disk check",
         status: "idle",
         preview: "All good",
@@ -65,7 +65,7 @@ describe("sessions list", () => {
     ]);
     render(<SessionsPage />);
     expect(await screen.findByText("Disk check")).toBeTruthy();
-    expect(screen.getByText("lana")).toBeTruthy();
+    expect(screen.getByText("panda")).toBeTruthy();
     expect(screen.getByText("Web")).toBeTruthy();
   });
 });
@@ -77,13 +77,13 @@ describe("sessions list avatars", () => {
   });
 
   it("shows the stored sprite for the row's agent", async () => {
-    setAgentAvatar("lana", sampleAvatar(), "#12b5a6");
+    setAgentAvatar("panda", sampleAvatar(), "#12b5a6");
     stubSessionsFetch([
       {
         id: "abc",
         channel: "web",
         address: "",
-        agent: "lana",
+        agent: "panda",
         title: "Disk check",
         status: "idle",
         preview: "All good",

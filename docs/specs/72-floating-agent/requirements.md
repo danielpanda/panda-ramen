@@ -1,6 +1,6 @@
 # Spec 72: Floating agent
 
-Status: Implemented r1, 2026-11-23 (approved the same day: "oke sip skrng implement"). Owner: design reviewed in chat on 2026-11-23. Design: FigCraft page "Floating agent" in `design/lana-design-system.figcraft` (frames 1–14 and the behavior notes).
+Status: Implemented r1, 2026-11-23 (approved the same day: "oke sip skrng implement"). Owner: design reviewed in chat on 2026-11-23. Design: FigCraft page "Floating agent" in `design/panda-design-system.figcraft` (frames 1–14 and the behavior notes).
 
 ## Problem
 
@@ -29,7 +29,7 @@ The owner wants one floating agent at the bottom right of every page, with full 
 
 ### State
 
-- **REQ-FA-001** A store `app/floating-agent-store.ts` keeps, per browser in localStorage (`lana.floatingAgent.v1`): the current room name, whether the panel is open, the panel view (`list` or `room`), whether the pill is tucked into the edge (default tucked), the phone bubble position (`side` left/right/top/bottom and `pct` 0–1 along that side), and whether the phone bubble is hidden. Blocked storage starts from defaults. The old dock key `lana.chatDock.v1` is removed on first load.
+- **REQ-FA-001** A store `app/floating-agent-store.ts` keeps, per browser in localStorage (`panda.floatingAgent.v1`): the current room name, whether the panel is open, the panel view (`list` or `room`), whether the pill is tucked into the edge (default tucked), the phone bubble position (`side` left/right/top/bottom and `pct` 0–1 along that side), and whether the phone bubble is hidden. Blocked storage starts from defaults. The old dock key `panda.chatDock.v1` is removed on first load.
 - **REQ-FA-002** The current room defaults to, in order: the room the owner last opened in the panel or on the Chats page, a room waiting on the owner, a working room, the room with the newest message.
 
 ### Desktop pill (> 760 px)
@@ -63,4 +63,4 @@ The owner wants one floating agent at the bottom right of every page, with full 
 ### Clean-up
 
 - **REQ-FA-050** The chat dock (`chat-dock.tsx`, `chat-dock-store.ts`, `chat-dock.css`, its tests) is removed. The Chats page rows move to a shared `room-list-row.tsx` used by the Chats page and the panel list.
-- **REQ-FA-051** The preview harness accepts `?fa=` to pin the floating agent state (e.g. `?fa=lana:open:room`, `?fa=list`, `?fa=notif:researcher`).
+- **REQ-FA-051** The preview harness accepts `?fa=` to pin the floating agent state (e.g. `?fa=panda:open:room`, `?fa=list`, `?fa=notif:researcher`).

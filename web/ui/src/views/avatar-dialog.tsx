@@ -84,7 +84,7 @@ export const PART_FIELDS: readonly { key: keyof AvatarCatalog & keyof AvatarPart
 const BACKGROUND_MODEL = "";
 
 /* The model the owner picked last for a drawing, kept per browser. */
-export const MODEL_STORAGE_KEY = "lana.avatar.drawModel";
+export const MODEL_STORAGE_KEY = "panda.avatar.drawModel";
 
 function storedModel(): string {
   try {

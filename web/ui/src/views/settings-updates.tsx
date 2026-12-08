@@ -65,9 +65,9 @@ export function SettingsUpdatesSection() {
     if (result.check_error) {
       setMessage("");
     } else if (result.available) {
-      setMessage("lana " + result.available.version + " is available.");
+      setMessage("panda " + result.available.version + " is available.");
     } else {
-      setMessage("lana is up to date.");
+      setMessage("panda is up to date.");
     }
   }
 
@@ -102,7 +102,7 @@ export function SettingsUpdatesSection() {
     body = (
       <div className="srow">
         <div>
-          <div className="t">lana {status.current || "unknown"}</div>
+          <div className="t">panda {status.current || "unknown"}</div>
           <div className="d">
             This build cannot update itself. Development builds and this
             platform need a manual install.
@@ -124,10 +124,10 @@ export function SettingsUpdatesSection() {
       <>
         <div className="srow">
           <div>
-            <div className="t">lana {status.current}</div>
+            <div className="t">panda {status.current}</div>
             <div className="d">
               {lastCheck}
-              {upToDate ? " lana is up to date." : ""}
+              {upToDate ? " panda is up to date." : ""}
             </div>
             {status.check_error ? (
               <p className="settings-update-error" role="alert">
@@ -153,24 +153,24 @@ export function SettingsUpdatesSection() {
             <div>
               <div className="t">
                 {active && job
-                  ? "Updating to lana " + job.version
+                  ? "Updating to panda " + job.version
                   : available
-                    ? "lana " + available.version + " is available"
+                    ? "panda " + available.version + " is available"
                     : ""}
               </div>
               <div className="d">
                 {active
                   ? view.restarting || (job && job.state === "restarting")
-                    ? "Restarting. The card in the corner shows when lana is back."
+                    ? "Restarting. The card in the corner shows when panda is back."
                     : (step ? step.label : "Working") +
                       ". The card in the corner shows the progress."
                   : !status.can_apply
-                    ? "lana cannot update itself here" +
+                    ? "panda cannot update itself here" +
                       (status.manual_reason ? ": " + status.manual_reason : "") +
                       "."
                     : available && available.upgrade_notes
                       ? "This release has upgrade notes. Read them before you update."
-                      : "The update downloads, checks the new version, and restarts lana."}
+                      : "The update downloads, checks the new version, and restarts panda."}
               </div>
               {!active && !status.can_apply && status.manual_command ? (
                 <div className="upd-cmd settings-update-manual">

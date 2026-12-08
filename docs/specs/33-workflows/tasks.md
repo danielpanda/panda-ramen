@@ -11,7 +11,7 @@
 
 ## Execution rules
 
-- Work happens on branch `feature/workflows` in the worktree `../lana-harness-workflows`. It is not merged into
+- Work happens on branch `feature/workflows` in the worktree `../panda-ramen-workflows`. It is not merged into
   `development` without the owner.
 - Go code goes through `dsh-coder` (CLAUDE.md). `web/ui` is coded in the main session.
 - Waves: T-001 → (T-002 ‖ T-003) → (T-004 ‖ T-005 ‖ T-006) → T-007 → T-008. The web UI chain (T-009–T-011) runs beside
@@ -43,11 +43,11 @@
   - Evidence: `go test -race ./internal/workflow` pass · commit 5afd654, 567f2e6, f4a82fa
 - [x] `T-005` Web handlers, stream, webhook, chat command — `web/workflows.go`, `web/sessions.go` hook, tests
   - Evidence: `go test ./web/...` pass · commit 94b1964
-- [x] `T-006` Runtime glue — `lana_workflow.go`, `lana.go` (create/start/close), tests
+- [x] `T-006` Runtime glue — `panda_workflow.go`, `panda.go` (create/start/close), tests
   - Evidence: `go test -race . -run Workflow` pass · commit ae71630
 - [x] `T-007` Telegram — `channels/telegram/workflow.go` (owner buttons, `w:` callbacks, command hook), tests
   - Evidence: `go test -race ./channels/telegram/...` pass · commit 6ee1715
-- [x] `T-008` Wiring — `cmd/lana/daemon.go`, `cmd/lana/web.go`
+- [x] `T-008` Wiring — `cmd/panda/daemon.go`, `cmd/panda/web.go`
   - Evidence: `go test -race . ./cmd/...` pass · commit see git log
 - [x] `T-009` Web API client, routes, sidebar, fixtures
   - Evidence: `npm run typecheck, eslint` pass · commit fb5b84d
@@ -66,7 +66,7 @@
 
 ## Runtime smoke notes (T-012, 2026-11-05)
 
-Daemon built from this branch on a copy of the owner's `LANA_HOME` (sessions copied with `sqlite3 .backup`,
+Daemon built from this branch on a copy of the owner's `PANDA_HOME` (sessions copied with `sqlite3 .backup`,
 Telegram off, MCP removed, port 18399), real DeepSeek provider. Screenshots in [evidence/](evidence/).
 
 | Check | Result |
@@ -87,9 +87,9 @@ the run on the HTTP request context, so the run stopped when the request ended; 
 
 Not exercised live: Telegram buttons and `/command` in Telegram (unit tests only, Telegram was off), the
 Obscura browser node (unit test for the missing-binary path only), schedule/interval firing on the wall clock
-(unit tests with a fake clock), lana event triggers.
+(unit tests with a fake clock), panda event triggers.
 
-### Follow-up smoke (2026-11-05, scratch LANA_HOME, port 18398, build e38e0b9)
+### Follow-up smoke (2026-11-05, scratch PANDA_HOME, port 18398, build e38e0b9)
 
 | Check | Result |
 |---|---|

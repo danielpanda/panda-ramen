@@ -22,7 +22,7 @@ provider = "mock"
 model = "coder"
 `
 
-// fakeBotAPIBackend implements TelegramChecker the way the cmd/lana adapter
+// fakeBotAPIBackend implements TelegramChecker the way the cmd/panda adapter
 // does: it reads no value from the request and calls Bot API getMe with the
 // configured token.
 type fakeBotAPIBackend struct {
@@ -81,7 +81,7 @@ func newFakeBotAPI(t *testing.T, token, username string, calls *int) *httptest.S
 			"result": map[string]any{
 				"id":         42,
 				"is_bot":     true,
-				"first_name": "Lana",
+				"first_name": "Panda",
 				"username":   username,
 			},
 		})
@@ -129,7 +129,7 @@ func telegramTestConfig(extra string) string {
 // ok:false without leaking a value.
 func TestChannelsTelegramCheckFakeBotAPI(t *testing.T) {
 	calls := 0
-	api := newFakeBotAPI(t, "tok-good", "lana_bot", &calls)
+	api := newFakeBotAPI(t, "tok-good", "panda_bot", &calls)
 	raw := telegramTestConfig("api_base = \"" + api.URL + "\"\n")
 	s, _, cookie, csrf := newChannelsServer(t, raw)
 	backend := &fakeBotAPIBackend{fakeWebBackend: newFakeWebBackend(), apiBase: api.URL, token: "tok-good"}
@@ -141,8 +141,8 @@ func TestChannelsTelegramCheckFakeBotAPI(t *testing.T) {
 	}
 	var result map[string]any
 	response.json(t, &result)
-	if result["ok"] != true || result["bot_username"] != "lana_bot" {
-		t.Fatalf("check result = %v, want ok true and bot_username lana_bot", result)
+	if result["ok"] != true || result["bot_username"] != "panda_bot" {
+		t.Fatalf("check result = %v, want ok true and bot_username panda_bot", result)
 	}
 	if calls != 1 {
 		t.Fatalf("fake Bot API getMe calls = %d, want 1", calls)
@@ -170,7 +170,7 @@ func TestChannelsTelegramCheckFakeBotAPI(t *testing.T) {
 // a token the Bot API rejects returns ok:false, and the token never appears.
 func TestChannelsTelegramInvalidToken(t *testing.T) {
 	calls := 0
-	api := newFakeBotAPI(t, "tok-good", "lana_bot", &calls)
+	api := newFakeBotAPI(t, "tok-good", "panda_bot", &calls)
 	s, _, cookie, csrf := newChannelsServer(t, telegramTestConfig("api_base = \""+api.URL+"\"\n"))
 	s.SetBackend(&fakeBotAPIBackend{fakeWebBackend: newFakeWebBackend(), apiBase: api.URL, token: "tok-bad"})
 
@@ -195,7 +195,7 @@ func TestChannelsTelegramDisconnect(t *testing.T) {
 	raw := telegramTestConfig("")
 	s, store, cookie, csrf := newChannelsServer(t, raw)
 	s.SetTelegramStatus(func() TelegramStatus {
-		return TelegramStatus{State: "connected", BotUsername: "lana_bot", ChatCount: 1, OwnerCount: 1}
+		return TelegramStatus{State: "connected", BotUsername: "panda_bot", ChatCount: 1, OwnerCount: 1}
 	})
 
 	body := fmt.Sprintf(`{"enabled":false,"expected_version":%q}`, channelConfigVersion(t, store))
@@ -229,8 +229,8 @@ func TestChannelsTelegramDisconnect(t *testing.T) {
 	if telegram["status"] != "off" || telegram["enabled"] != false {
 		t.Fatalf("telegram card = %v, want off and enabled false", telegram)
 	}
-	if telegram["bot_url"] != "https://t.me/lana_bot" {
-		t.Fatalf("telegram bot_url = %v, want https://t.me/lana_bot", telegram["bot_url"])
+	if telegram["bot_url"] != "https://t.me/panda_bot" {
+		t.Fatalf("telegram bot_url = %v, want https://t.me/panda_bot", telegram["bot_url"])
 	}
 	chats, _ := telegram["chats"].([]any)
 	if len(chats) != 1 {

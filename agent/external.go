@@ -14,10 +14,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
-	"github.com/ridhomujizat/lana-harness/internal/models"
-	"github.com/ridhomujizat/lana-harness/internal/spill"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/internal/models"
+	"github.com/danielpanda/panda-ramen/internal/spill"
 )
 
 // ExternalUsage is the usage of one turn of an external agent runtime such as
@@ -64,9 +64,9 @@ type ExternalHooks struct {
 	Tier func(runtime, account, tier string)
 }
 
-// SetToolHost installs the loopback MCP host that serves lana's tools to
+// SetToolHost installs the loopback MCP host that serves panda's tools to
 // Claude Code turns (ADR 0020, REQ-CCT-006). The root package sets it at
-// boot; nil turns lana tools off for those turns.
+// boot; nil turns panda tools off for those turns.
 func (r *Registry) SetToolHost(h core.RuntimeToolHost) {
 	r.runtimeMu.Lock()
 	r.toolHost = h
@@ -107,7 +107,7 @@ func (r *Registry) isScheduled(sessionID string) bool {
 	return r.scheduled[sessionID] > 0
 }
 
-// MarkBackground marks the session's turns as lana background work (a
+// MarkBackground marks the session's turns as panda background work (a
 // workflow guardian's structured call) until the returned func is called.
 // Spec 78 REQ-RPR-009 (superseding spec 39 revision 5): they run on the
 // agent's own chain like any turn, Claude Code and Antigravity included; a
@@ -299,7 +299,7 @@ func externalResume(events []core.SessionEvent, runtime, account string) resumeS
 	return st
 }
 
-// claudeToolNote tells Claude how lana's tools are named over MCP. tools are
+// claudeToolNote tells Claude how panda's tools are named over MCP. tools are
 // the MCP tool names actually served (the result of claudeMCPTools), listed
 // sorted so the prompt is stable and only names the tools this agent has. An
 // empty list returns "" and the caller appends no note.
@@ -309,11 +309,11 @@ func claudeToolNote(tools []string) string {
 	}
 	names := append([]string(nil), tools...)
 	sort.Strings(names)
-	return "## lana tools\nlana's own tools are available as MCP tools named mcp__lana__<tool>: " +
+	return "## panda tools\npanda's own tools are available as MCP tools named mcp__panda__<tool>: " +
 		strings.Join(names, ", ") + ". The tool notes above use the plain names. Use your own tools for files and shell commands."
 }
 
-// antigravityToolNote tells Antigravity which of lana's tools its lana MCP
+// antigravityToolNote tells Antigravity which of panda's tools its panda MCP
 // server serves (spec 74). agy has its own shell, file, and search tools.
 func antigravityToolNote(tools []string) string {
 	if len(tools) == 0 {
@@ -321,7 +321,7 @@ func antigravityToolNote(tools []string) string {
 	}
 	names := append([]string(nil), tools...)
 	sort.Strings(names)
-	return "## lana tools\nlana's own tools are available as MCP tools named mcp_lana_<tool>: " +
+	return "## panda tools\npanda's own tools are available as MCP tools named mcp_panda_<tool>: " +
 		strings.Join(names, ", ") + ". The tool notes above use the plain names. Use your own tools for files, shell commands, and search."
 }
 
@@ -333,11 +333,11 @@ func externalToolNote(runtime string, tools []string) string {
 	return claudeToolNote(tools)
 }
 
-// claudeOwnTools are the lana tools Claude Code has itself: they are not
+// claudeOwnTools are the panda tools Claude Code has itself: they are not
 // served over MCP (REQ-CCT-006).
 var claudeOwnTools = []string{"bash", "edit_file", "glob", "grep", "read_file", "write_file"}
 
-// claudeMCPTools returns the offered lana tools served to Claude Code: all of
+// claudeMCPTools returns the offered panda tools served to Claude Code: all of
 // them except the file and shell tools and the job tools that come with bash.
 func claudeMCPTools(offered []string) []string {
 	out := make([]string, 0, len(offered))
@@ -350,11 +350,11 @@ func claudeMCPTools(offered []string) []string {
 	return out
 }
 
-// mcpToolName returns the lana tool name of a runtime tool call to the lana
-// MCP server: Claude Code names it "mcp__lana__memory_write", agy 1.5.17
-// "mcp_lana_memory_write" (recorded live 2026-11-26) -> "memory_write".
+// mcpToolName returns the panda tool name of a runtime tool call to the panda
+// MCP server: Claude Code names it "mcp__panda__memory_write", agy 1.5.17
+// "mcp_panda_memory_write" (recorded live 2026-11-26) -> "memory_write".
 func mcpToolName(name string) (string, bool) {
-	for _, prefix := range []string{"mcp__lana__", "mcp_lana_"} {
+	for _, prefix := range []string{"mcp__panda__", "mcp_panda_"} {
 		if strings.HasPrefix(name, prefix) && len(name) > len(prefix) {
 			return name[len(prefix):], true
 		}
@@ -550,11 +550,11 @@ func (x *externalTurn) handle(ev core.RuntimeEvent) {
 		if len(input) == 0 {
 			input = json.RawMessage("{}")
 		}
-		// REQ-CCT-006: a call to lana's MCP server is a lana tool call: lana
+		// REQ-CCT-006: a call to panda's MCP server is a panda tool call: panda
 		// ran it through its tool runner, so the log shows the plain name.
 		name, external := ev.Name, true
-		if lanaName, ok := mcpToolName(ev.Name); ok {
-			name, external = lanaName, false
+		if pandaName, ok := mcpToolName(ev.Name); ok {
+			name, external = pandaName, false
 		}
 		block := core.ContentBlock{Kind: core.BlockToolUse, ID: ev.ID, Name: name, Input: input}
 		text := x.pendingText
@@ -595,20 +595,20 @@ func (x *externalTurn) storedOutput(callID, output string) string {
 	return spillPreview(output, path)
 }
 
-// externalApprove routes a runtime permission request through lana's tool
+// externalApprove routes a runtime permission request through panda's tool
 // gate: the workflow gate, then the permission engine with the agent's rules,
 // policy, and owner approval (ADR 0004, REQ-CCR-005). The request is matched
-// as the equivalent lana tool call, so bash(rm *) or read_file(/etc/*) rules
+// as the equivalent panda tool call, so bash(rm *) or read_file(/etc/*) rules
 // apply to Claude's Bash and Read. Every failure denies (fail-closed).
 func (rn *Runner) externalApprove(turnID, agentName string) func(context.Context, core.RuntimeApproval) (bool, string) {
 	return func(ctx context.Context, req core.RuntimeApproval) (allow bool, message string) {
 		defer func() {
 			if v := recover(); v != nil {
 				slog.Error("external approval panicked", "session_id", rn.sessionID, "panic", v)
-				allow, message = false, "lana could not decide this tool call"
+				allow, message = false, "panda could not decide this tool call"
 			}
 		}()
-		// REQ-CCT-006: a lana MCP tool is gated when lana runs it, by the
+		// REQ-CCT-006: a panda MCP tool is gated when panda runs it, by the
 		// same permission engine, so Claude's own ask is answered allow here.
 		if _, ok := mcpToolName(req.ToolName); ok {
 			return true, ""
@@ -627,7 +627,7 @@ func (rn *Runner) externalApprove(turnID, agentName string) func(context.Context
 		call := core.ToolCall{SessionID: rn.sessionID, TurnID: turnID, CallID: req.CallID, Name: name, Input: input, Risk: req.Risk}
 		decision, err := rn.reg.hooks.ToolsPreExecute.Call(ctx, core.ToolsPreExecuteInput{AgentName: agentName, Call: call})
 		if err != nil {
-			return false, "lana could not decide this tool call: " + err.Error()
+			return false, "panda could not decide this tool call: " + err.Error()
 		}
 		if ctx.Err() != nil {
 			return false, "the request was cancelled"
@@ -637,7 +637,7 @@ func (rn *Runner) externalApprove(turnID, agentName string) func(context.Context
 			if reason == "" {
 				reason = "rejected"
 			}
-			return false, "lana denied this tool call: " + reason
+			return false, "panda denied this tool call: " + reason
 		}
 		return true, ""
 	}
@@ -647,13 +647,13 @@ func (rn *Runner) externalApprove(turnID, agentName string) func(context.Context
 // Antigravity (ADR 0018, ADR 0020, ADR 0022). It writes the same events as a
 // native turn: turn/start, user/message, one step/start, assistant/message,
 // tool/call, tool/result, step/end with the usage, and turn/end. The runtime
-// gets lana's prompt head and tools (REQ-CCT-005, REQ-CCT-006); lana's
+// gets panda's prompt head and tools (REQ-CCT-005, REQ-CCT-006); panda's
 // compaction, loop guard, and step cap do not run. A pooled address tries the
 // accounts of its pool in order (spec 75, REQ-PAF-001): an account that fails
 // before any output with auth, rate_limit, or quota is cooled down and the
 // next one runs. When the runtime fails before any output and no account is
 // left, and the chain has a target outside the external runtimes, it reports
-// fallback without ending the turn; runTurn then continues it in lana's loop
+// fallback without ending the turn; runTurn then continues it in panda's loop
 // (REQ-CCT-004, REQ-AGY-008).
 func (rn *Runner) runExternalTurn(ctx context.Context, initial inboxItem, turnID, continueReason string, res resolvedAgent) (result TurnResult, fallback bool) {
 	result = TurnResult{SessionID: rn.sessionID, TurnID: turnID}
@@ -711,7 +711,7 @@ func (rn *Runner) runExternalTurn(ctx context.Context, initial inboxItem, turnID
 	}
 	if early := run.early; early != nil {
 		if len(res.chain) > 0 && ctx.Err() == nil {
-			slog.Info("external runtime failed before output; the turn continues in lana's loop",
+			slog.Info("external runtime failed before output; the turn continues in panda's loop",
 				"session_id", rn.sessionID, "turn_id", turnID, "runtime", runtime, "target", llmcall.Address(head), "class", early.Class, "next", llmcall.Address(res.chain[0]))
 			return result, true
 		}
@@ -785,7 +785,7 @@ type externalOutcome struct {
 	stop  string // "" = end_turn
 	early *core.RuntimeEarlyError
 	// owner reports that the owner message was stored; specs and system are
-	// the lana tools and prompt head of the turn, for memory capture.
+	// the panda tools and prompt head of the turn, for memory capture.
 	owner  bool
 	specs  []core.ToolSpec
 	system string
@@ -793,7 +793,7 @@ type externalOutcome struct {
 
 // externalPrep is the part of an external turn every account of a pool
 // shares: the stored owner message as the runtime input, and the prompt head
-// and lana tools.
+// and panda tools.
 type externalPrep struct {
 	input  []core.ContentBlock
 	tools  []string
@@ -802,7 +802,7 @@ type externalPrep struct {
 }
 
 // externalPrepare stores the owner message with its <context> block and
-// builds the runtime's prompt head and lana tool set. ok is false when the
+// builds the runtime's prompt head and panda tool set. ok is false when the
 // turn ends without running the runtime (a rejected message, a write error);
 // out then says how.
 func (rn *Runner) externalPrepare(ctx context.Context, x *externalTurn, initial inboxItem, continueReason, runtime string) (prep externalPrep, out externalOutcome, ok bool) {
@@ -843,14 +843,14 @@ func (rn *Runner) externalPrepare(ctx context.Context, x *externalTurn, initial 
 		input.Content = append(input.Content, ownerAttachmentBlocks(res.workspace, initial.attachments)...)
 	}
 
-	// REQ-CCT-005, REQ-CCT-006: the prompt head and the lana tools of a
+	// REQ-CCT-005, REQ-CCT-006: the prompt head and the panda tools of a
 	// native turn of this agent, without the tools the runtime has itself
 	// (Claude Code and agy both have shell, file, and search tools).
 	offered, unavailable, skills := rn.offeredTools(ctx, res)
 	tools := claudeMCPTools(offered)
 	specs, err := rn.reg.tools.Specs(tools)
 	if err != nil {
-		slog.Warn("lana tools for the external runtime", "session_id", rn.sessionID, "runtime", runtime, "error", err)
+		slog.Warn("panda tools for the external runtime", "session_id", rn.sessionID, "runtime", runtime, "error", err)
 		specs, tools = nil, nil
 	}
 	// Spec 64 scope: the external runtime reads its own project files
@@ -930,7 +930,7 @@ func (rn *Runner) externalAttempt(ctx context.Context, x *externalTurn, prep ext
 	}
 	st := externalResume(chain, runtime, target.Provider)
 	if st.switched {
-		// REQ-CCT-003, REQ-CCT-010: a turn ran in lana's loop or on another
+		// REQ-CCT-003, REQ-CCT-010: a turn ran in panda's loop or on another
 		// account since the stored runtime session, so this turn starts a new
 		// one.
 		rt.Close(rn.sessionID)
@@ -946,14 +946,14 @@ func (rn *Runner) externalAttempt(ctx context.Context, x *externalTurn, prep ext
 	input := prep.input
 	if st.resumeID == "" {
 		// REQ-PAF-002: a new runtime session gets the conversation so far from
-		// lana's own log.
+		// panda's own log.
 		if block := movedContext(chain, x.turnID, st.previous, target.Provider); block != "" {
 			input = append([]core.ContentBlock{{Kind: core.BlockText, Text: block}}, input...)
 		}
 	}
 
-	// REQ-CCT-006: lana's tools over the loopback MCP host. A host that
-	// cannot serve leaves the runtime without lana's tools, with a note.
+	// REQ-CCT-006: panda's tools over the loopback MCP host. A host that
+	// cannot serve leaves the runtime without panda's tools, with a note.
 	var openMCP func() (string, func(), error)
 	mcpKey := ""
 	if host := rn.reg.toolHostFor(); host != nil && len(prep.specs) > 0 {
@@ -962,9 +962,9 @@ func (rn *Runner) externalAttempt(ctx context.Context, x *externalTurn, prep ext
 		// uses (REQ-MEM-010).
 		ownerTurn := !res.child
 		if err := host.Bind(rn.sessionID, prep.specs, rn.claudeToolCall(ctx, x.turnID, res, prep.tools, ownerTurn)); err != nil {
-			slog.Warn("lana tools are not available to the external runtime", "session_id", rn.sessionID, "runtime", runtime, "error", err)
+			slog.Warn("panda tools are not available to the external runtime", "session_id", rn.sessionID, "runtime", runtime, "error", err)
 			x.append(core.KindSystemMessage, core.SystemMessage{V: core.PayloadVersion, Subtype: core.SystemSubtypeNote,
-				Text: "lana's tools are not available to " + runtimeTitle(runtime) + " in this turn: " + err.Error()})
+				Text: "panda's tools are not available to " + runtimeTitle(runtime) + " in this turn: " + err.Error()})
 		} else {
 			defer host.Unbind(rn.sessionID)
 			sessionID := rn.sessionID
@@ -1071,7 +1071,7 @@ func applyAccount(cfg *core.RuntimeConfig, home, runtime, name string, account c
 	cfg.ConfigDir = llmcall.ClaudeConfigDir(home, name, account)
 }
 
-// claudeToolCall runs one lana tool for a Claude Code turn through the tool
+// claudeToolCall runs one panda tool for a Claude Code turn through the tool
 // runner, so the permission engine, approvals, input checks, and spill apply
 // (REQ-CCT-006). The call ends when the turn ends or Claude drops the request.
 // The tool/call and tool/result events come from Claude's own stream.

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Spec 53 REQ-SEC-004: an open secret request waits for input, and a resume

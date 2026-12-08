@@ -1,6 +1,6 @@
 # Tasks: CLI and TUI chat
 
-- **Issue**: [`#1`](https://github.com/ridhomujizat/lana-harness/issues/1)
+- **Issue**: [`#1`](https://github.com/danielpanda/panda-ramen/issues/1)
 - **Requirements**: [requirements.md](requirements.md)
 - **Contract**: [api-contract.md](api-contract.md) — Required
 - **Design**: [design.md](design.md)
@@ -46,8 +46,8 @@
 ```mermaid
 flowchart LR
   Core["Spec 2: core"] --> T1
-  T1["T-001: CLI skeleton"] --> T2["T-002: lana init"]
-  T1 --> T3["T-003: lana config"]
+  T1["T-001: CLI skeleton"] --> T2["T-002: panda init"]
+  T1 --> T3["T-003: panda config"]
   T1 --> T4["T-004: CLI sessions and lock"]
   T4 --> T5["T-005: TUI skeleton"]
   T5 --> T6["T-006: Streaming and tool calls"]
@@ -55,7 +55,7 @@ flowchart LR
   T6 --> T8["T-008: Approval and yolo"]
   T7 --> T8
   T8 --> T9["T-009: Slash commands"]
-  T4 --> T10["T-010: lana run"]
+  T4 --> T10["T-010: panda run"]
   T2 --> T11["T-011: Final verification"]
   T3 --> T11
   T9 --> T11
@@ -73,11 +73,11 @@ flowchart LR
   - Scope:
     - `cobra` commands for the global flags and the `chat`, `run`, `init`, `config` subcommands.
     - `ExitError` and exit code mapping per design.
-    - `slog` logging: file for `chat`, stderr for the others, `-v` and `LANA_LOG`.
+    - `slog` logging: file for `chat`, stderr for the others, `-v` and `PANDA_LOG`.
     - Error messages start with `error: ` on stderr.
   - Verification:
-    - `go test ./cmd/lana/...` (unit tests for exit code mapping and flag parsing)
-    - `lana --help` and `lana --version` exit 0
+    - `go test ./cmd/panda/...` (unit tests for exit code mapping and flag parsing)
+    - `panda --help` and `panda --version` exit 0
   - Completion evidence:
     - Status: Completed
     - Command/test: see docs/eval/deepseek-flash-20261029.md
@@ -85,7 +85,7 @@ flowchart LR
     - PR/commit: branch eval/deepseek-flash-20261029-spec-1
     - Deviation: None
 
-- [x] `T-002` Implement `lana init`
+- [x] `T-002` Implement `panda init`
   - Issue/PR: `—`
   - Depends on: `T-001`
   - Requirements: `REQ-INIT-001`
@@ -97,7 +97,7 @@ flowchart LR
     - `secrets.env` with mode `0600` from creation.
     - Content of `agents/default.md`.
   - Verification:
-    - `go test ./cmd/lana -run TestScript/init`
+    - `go test ./cmd/panda -run TestScript/init`
   - Completion evidence:
     - Status: Completed
     - Command/test: see docs/eval/deepseek-flash-20261029.md
@@ -105,7 +105,7 @@ flowchart LR
     - PR/commit: branch eval/deepseek-flash-20261029-spec-1
     - Deviation: None
 
-- [x] `T-003` Implement `lana config` and `--dump-config`
+- [x] `T-003` Implement `panda config` and `--dump-config`
   - Issue/PR: `—`
   - Depends on: `T-001`
   - Requirements: `REQ-CONF-001`
@@ -116,7 +116,7 @@ flowchart LR
     - `path`, `edit` (`$VISUAL` then `$EDITOR`, split with `shlex`).
     - `--dump-config=toml|json` with origin comments and `Secret` redaction.
   - Verification:
-    - `go test ./cmd/lana -run TestScript/config`
+    - `go test ./cmd/panda -run TestScript/config`
   - Completion evidence:
     - Status: Completed
     - Command/test: see docs/eval/deepseek-flash-20261029.md
@@ -250,7 +250,7 @@ flowchart LR
     - PR/commit: branch eval/deepseek-flash-20261029-spec-1
     - Deviation: None
 
-- [x] `T-010` Implement `lana run`
+- [x] `T-010` Implement `panda run`
   - Issue/PR: `—`
   - Depends on: `T-004`, spec #3 (`headless` profile, `MockLlm`)
   - Requirements: `REQ-RUN-001`, `REQ-RUN-002`, `REQ-RUN-003`, `REQ-EXIT-001`
@@ -262,7 +262,7 @@ flowchart LR
     - `TtyAnswerer` via `/dev/tty`, fail-closed.
     - `signal.NotifyContext` for SIGINT, exit 130.
   - Verification:
-    - `go test ./cmd/lana -run 'TestScript/run'`
+    - `go test ./cmd/panda -run 'TestScript/run'`
   - Completion evidence:
     - Status: Completed
     - Command/test: see docs/eval/deepseek-flash-20261029.md
@@ -279,10 +279,10 @@ flowchart LR
   - Scope:
     - Run all tests, lint, format, and the release build.
     - Manual smoke test in Ghostty, iTerm2, and Terminal.app: `Shift+Enter`, paste, scrollback after exit, `NO_COLOR`, approval, `/fork`.
-    - Smoke test with a real OpenAI provider: `lana init --yes`, `lana chat`, `lana run --output json`.
+    - Smoke test with a real OpenAI provider: `panda init --yes`, `panda chat`, `panda run --output json`.
     - Measure the release binary size and record it.
   - Verification:
-    - `test -z "$(gofmt -l .)" && golangci-lint run ./... && go test -race ./... && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" ./cmd/lana`
+    - `test -z "$(gofmt -l .)" && golangci-lint run ./... && go test -race ./... && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" ./cmd/panda`
   - Completion evidence:
     - Status: Completed
     - Command/test: see docs/eval/deepseek-flash-20261029.md

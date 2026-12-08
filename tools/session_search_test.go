@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // fakeSessionSearcher is a core.SessionSearcher that returns canned results
@@ -55,7 +55,7 @@ func TestSessionSearchDiscovery(t *testing.T) {
 	ts := time.Date(2026, 10, 28, 14, 2, 0, 0, time.Local).UnixMilli()
 	fake := &fakeSessionSearcher{hits: []core.TextHit{
 		{
-			Session: core.SessionInfo{ID: "s1", Agent: "lana", Channel: "telegram", Title: "Deploy staging"},
+			Session: core.SessionInfo{ID: "s1", Agent: "panda", Channel: "telegram", Title: "Deploy staging"},
 			Row:     core.TextRow{SessionID: "s1", Seq: 142, Role: "user", CreatedAt: ts, Text: "deploy staging failed"},
 			Snippet: "«deploy» ke «staging» gagal",
 			Around: []core.TextRow{
@@ -65,7 +65,7 @@ func TestSessionSearchDiscovery(t *testing.T) {
 			},
 		},
 		{
-			Session: core.SessionInfo{ID: "s2", Agent: "lana", Channel: "web", Title: "Untitled"},
+			Session: core.SessionInfo{ID: "s2", Agent: "panda", Channel: "web", Title: "Untitled"},
 			Row:     core.TextRow{SessionID: "s2", Seq: 18, Role: "assistant", CreatedAt: ts, Text: "staging"},
 			Snippet: "… «staging» …",
 		},
@@ -76,12 +76,12 @@ func TestSessionSearchDiscovery(t *testing.T) {
 		t.Fatalf("status = %q, output = %q", out.Status, out.Output)
 	}
 	want := "Found 2 sessions for \"deploy staging\":\n\n" +
-		"1. session s1 (lana, telegram, \"Deploy staging\"), 2026-10-28 14:02\n" +
+		"1. session s1 (panda, telegram, \"Deploy staging\"), 2026-10-28 14:02\n" +
 		"   seq 140 owner: deploy staging plan\n" +
 		" > seq 142 owner: «deploy» ke «staging» gagal\n" +
-		"   seq 143 lana: I will look\n" +
-		"2. session s2 (lana, web, \"Untitled\"), 2026-10-28 14:02\n" +
-		" > seq 18 lana: … «staging» …\n" +
+		"   seq 143 panda: I will look\n" +
+		"2. session s2 (panda, web, \"Untitled\"), 2026-10-28 14:02\n" +
+		" > seq 18 panda: … «staging» …\n" +
 		"\nRead more with session_search session_id=s1 around_seq=142.\n"
 	if out.Output != want {
 		t.Fatalf("output =\n%q\nwant\n%q", out.Output, want)
@@ -199,7 +199,7 @@ func TestSessionSearchLimitClamp(t *testing.T) {
 func TestSessionSearchScroll(t *testing.T) {
 	ts := time.Date(2026, 10, 20, 9, 13, 0, 0, time.Local).UnixMilli()
 	fake := &fakeSessionSearcher{
-		info: core.SessionInfo{ID: "s1", Agent: "lana", Channel: "web", Title: "Deploy"},
+		info: core.SessionInfo{ID: "s1", Agent: "panda", Channel: "web", Title: "Deploy"},
 		rows: []core.TextRow{
 			{SessionID: "s1", Seq: 17, Role: "user", CreatedAt: ts, Text: "start"},
 			{SessionID: "s1", Seq: 18, Role: "assistant", CreatedAt: ts, Text: "middle"},
@@ -210,9 +210,9 @@ func TestSessionSearchScroll(t *testing.T) {
 	if out.Status != core.ToolStatusSuccess {
 		t.Fatalf("status = %q, output = %q", out.Status, out.Output)
 	}
-	want := "session s1 (lana, web, \"Deploy\"), seq 17–19:\n" +
+	want := "session s1 (panda, web, \"Deploy\"), seq 17–19:\n" +
 		"seq 17 2026-10-20 09:13 owner: start\n" +
-		"> seq 18 2026-10-20 09:13 lana: middle\n" +
+		"> seq 18 2026-10-20 09:13 panda: middle\n" +
 		"seq 19 2026-10-20 09:13 owner: end\n"
 	if out.Output != want {
 		t.Fatalf("output =\n%q\nwant\n%q", out.Output, want)
@@ -227,9 +227,9 @@ func TestSessionSearchScroll(t *testing.T) {
 
 // REQ-SSR-013: an empty window still renders the session header.
 func TestSessionSearchScrollEmptyWindow(t *testing.T) {
-	fake := &fakeSessionSearcher{info: core.SessionInfo{ID: "s1", Agent: "lana", Channel: "web", Title: "Empty"}}
+	fake := &fakeSessionSearcher{info: core.SessionInfo{ID: "s1", Agent: "panda", Channel: "web", Title: "Empty"}}
 	out := callSessionSearch(t, core.ToolCtx{Sessions: fake}, `{"session_id":"s1","around_seq":5}`)
-	if out.Status != core.ToolStatusSuccess || !strings.HasPrefix(out.Output, "session s1 (lana, web, \"Empty\"), seq 5:") {
+	if out.Status != core.ToolStatusSuccess || !strings.HasPrefix(out.Output, "session s1 (panda, web, \"Empty\"), seq 5:") {
 		t.Fatalf("out = %+v", out)
 	}
 }
@@ -238,7 +238,7 @@ func TestSessionSearchScrollEmptyWindow(t *testing.T) {
 func TestSessionSearchContextCut(t *testing.T) {
 	long := strings.Repeat("x", 500)
 	fake := &fakeSessionSearcher{hits: []core.TextHit{{
-		Session: core.SessionInfo{ID: "s1", Agent: "lana", Channel: "web", Title: "Long"},
+		Session: core.SessionInfo{ID: "s1", Agent: "panda", Channel: "web", Title: "Long"},
 		Row:     core.TextRow{SessionID: "s1", Seq: 42, Role: "user", Text: "hit"},
 		Snippet: "«hit»",
 		Around: []core.TextRow{
@@ -259,7 +259,7 @@ func TestSessionSearchContextCut(t *testing.T) {
 func TestSessionSearchScrollCut(t *testing.T) {
 	long := strings.Repeat("y", 1600)
 	fake := &fakeSessionSearcher{
-		info: core.SessionInfo{ID: "s1", Agent: "lana", Channel: "web", Title: "Long"},
+		info: core.SessionInfo{ID: "s1", Agent: "panda", Channel: "web", Title: "Long"},
 		rows: []core.TextRow{{SessionID: "s1", Seq: 3, Role: "assistant", Text: long}},
 	}
 	out := callSessionSearch(t, core.ToolCtx{Sessions: fake}, `{"session_id":"s1","around_seq":3}`)
@@ -277,7 +277,7 @@ func TestSessionSearchOutputCut(t *testing.T) {
 	hits := make([]core.TextHit, 0, 40)
 	for i := 0; i < 40; i++ {
 		hits = append(hits, core.TextHit{
-			Session: core.SessionInfo{ID: fmt.Sprintf("s%02d", i), Agent: "lana", Channel: "web", Title: "T"},
+			Session: core.SessionInfo{ID: fmt.Sprintf("s%02d", i), Agent: "panda", Channel: "web", Title: "T"},
 			Row:     core.TextRow{SessionID: fmt.Sprintf("s%02d", i), Seq: int64(i), Role: "user", Text: "hit"},
 			Snippet: strings.Repeat("z", 400),
 		})

@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	// SessionsFileName is the browser session record file under $LANA_HOME.
+	// SessionsFileName is the browser session record file under $PANDA_HOME.
 	SessionsFileName = "web-sessions.json"
 	// SessionsFileMode is the only accepted mode for web-sessions.json.
 	SessionsFileMode os.FileMode = 0o600
@@ -43,7 +43,7 @@ type SessionRecord struct {
 	ControlUntil int64  `json:"control_until,omitempty"`
 }
 
-// SessionsFile is the on-disk form of $LANA_HOME/web-sessions.json.
+// SessionsFile is the on-disk form of $PANDA_HOME/web-sessions.json.
 type SessionsFile struct {
 	Version  int             `json:"version"`
 	Sessions []SessionRecord `json:"sessions"`

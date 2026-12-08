@@ -7,7 +7,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/internal/calendar"
+	"github.com/danielpanda/panda-ramen/internal/calendar"
 )
 
 // Store implements calendar.Store (spec #35, migration 0007).

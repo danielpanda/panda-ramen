@@ -1,7 +1,7 @@
 package tools
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 
 	"context"
 	"encoding/json"
@@ -13,8 +13,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/pathenv"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/pathenv"
 )
 
 var bashSpec = json.RawMessage(`{"type":"object","properties":{"command":{"type":"string","minLength":1,"description":"Shell command to run with sh -c."},"timeout_secs":{"type":"integer","minimum":1,"maximum":600,"description":"Timeout in seconds (1-600). Defaults to 120."},"run_in_background":{"type":"boolean","description":"Start the command as a background job and return its id without waiting for exit. Use for servers and watchers."}},"required":["command"],"additionalProperties":false}`)

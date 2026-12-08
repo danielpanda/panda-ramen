@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/config"
+	"github.com/danielpanda/panda-ramen/config"
 )
 
 // The revision 3 setup body of the Router onboarding: several providers, a
@@ -26,7 +26,7 @@ func newRouterSetupBody(providers []map[string]any, model string) map[string]any
 		"agent": map[string]any{
 			"name":       "default",
 			"template":   "assistant",
-			"workspace":  "~/lana/workspace",
+			"workspace":  "~/panda/workspace",
 			"permission": "ask",
 		},
 		"persona": map[string]any{
@@ -58,7 +58,7 @@ func saveRouterSetup(t *testing.T, body map[string]any) (*testConfigStore, []Pro
 	return store, seen, response
 }
 
-// checkSavedConfig runs config.Check on the saved file, as `lana config check`
+// checkSavedConfig runs config.Check on the saved file, as `panda config check`
 // would.
 func checkSavedConfig(t *testing.T, store *testConfigStore) string {
 	t.Helper()

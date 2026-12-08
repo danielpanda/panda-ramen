@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // The fakekey kind builds one fake adapter per API key: its behavior is

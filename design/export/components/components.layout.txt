@@ -2,7 +2,7 @@
 # Notation: row/col = flex direction; gap; pad=top,right,bottom,left; size f=fixed h=hug f=fill (first letter); bg/border use tokens from ../tokens.css
 frame "Components" col gap=64 pad=64,64,64,64 f1440xh4917 bg=--bg-primary
   frame "Header" col gap=8 f1312xh136
-    text "lana · Design system" 14/20 Semibold color=--text-brand-secondary
+    text "panda · Design system" 14/20 Semibold color=--text-brand-secondary
     text "Components" 36/44 Semibold color=--text-primary
     text "Base components in the Untitled UI pattern. Every layer is bound to semantic tokens, so each variant works in light and dark mode." 18/28 Regular color=--text-tertiary
   frame "Icons" col gap=24 f1312xh187
@@ -150,12 +150,12 @@ frame "Components" col gap=64 pad=64,64,64,64 f1440xh4917 bg=--bg-primary
         component "State=Focused" col gap=6 f320xh98
           text "Owner token" 14/20 Medium color=--text-secondary
           frame "Input" row gap=8 pad=10,14,10,14 cross=center f320xh46 bg=--bg-primary border=--border-brand radius=8 shadow
-            text "lana_tok_…" 16/24 Regular color=--text-primary
+            text "panda_tok_…" 16/24 Regular color=--text-primary
           text "Owner token from the daemon log." 14/20 Regular color=--text-tertiary
         component "State=Error" col gap=6 f320xh98
           text "Owner token" 14/20 Medium color=--text-secondary
           frame "Input" row gap=8 pad=10,14,10,14 cross=center f320xh46 bg=--bg-primary border=--border-error radius=8 shadow
-            text "lana_tok_…" 16/24 Regular color=--text-primary
+            text "panda_tok_…" 16/24 Regular color=--text-primary
           text "The token is not valid." 14/20 Regular color=--text-error-primary
         component "State=Disabled" col gap=6 f320xh98
           text "Owner token" 14/20 Medium color=--text-secondary

@@ -120,7 +120,7 @@ describe("skill editor", () => {
       content:
         "---\nname: deploy\ndescription: Deploy app\n---\nStep one\n",
       version: "v1",
-      path: "/home/owner/.lana/skills/deploy/SKILL.md",
+      path: "/home/owner/.panda/skills/deploy/SKILL.md",
     });
 
     render(<SkillEditorPage scope="global" name="deploy" />);
@@ -129,7 +129,7 @@ describe("skill editor", () => {
     ).toBeTruthy();
     expect(screen.getByDisplayValue("Deploy app")).toBeTruthy();
     expect(screen.getByDisplayValue(/Step one/)).toBeTruthy();
-    expect(screen.getByText("$LANA_HOME/skills/deploy/")).toBeTruthy();
+    expect(screen.getByText("$PANDA_HOME/skills/deploy/")).toBeTruthy();
     expect(screen.getByText("1 of 1")).toBeTruthy();
   });
 

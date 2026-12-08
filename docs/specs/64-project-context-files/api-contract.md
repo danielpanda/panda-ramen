@@ -16,7 +16,7 @@
 | `[agents.<name>]` in `config.toml` | `context_files` | array of strings | No | Absent: `["AGENTS.md", "CLAUDE.md"]`. Empty array: feature off. Each item is a non-empty file name without `/` or `\`, and not `.` or `..`. |
 
 Validation errors use the existing `config/validate.go` messages, for example
-`agents.lana.context_files[0]: must be a file name without a path separator`.
+`agents.panda.context_files[0]: must be a file name without a path separator`.
 
 ## Prompt and tool-result format
 
@@ -26,7 +26,7 @@ Not a contract operation, but stable text the tests pin:
 # Project instructions
 These are project instructions written for coding agents. Follow the ones that apply to your tools.
 
-<project-context path="/Users/me/lana/AGENTS.md">
+<project-context path="/Users/me/panda/AGENTS.md">
 …file text…
 </project-context>
 ```

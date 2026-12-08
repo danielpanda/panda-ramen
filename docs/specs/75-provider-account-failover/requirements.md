@@ -50,9 +50,9 @@ address; the built-in account can be left out the same way through its optional 
 ### REQ-PAF-002: Context when the account changes
 
 The ACP or Claude session of one account cannot be resumed on another. When a turn runs on an account
-other than the one holding the session's stored runtime session, lana starts a new runtime session and
+other than the one holding the session's stored runtime session, panda starts a new runtime session and
 puts a context block in front of the user message: "Conversation so far (moved from <old account>):"
-followed by the session's last turns from lana's own event log (owner and assistant text only, newest
+followed by the session's last turns from panda's own event log (owner and assistant text only, newest
 last, at most 12 000 characters, oldest turns dropped first). No model call is made to build it.
 
 - `AC-PAF-003`: Given a session with two earlier turns on `antigravity` and a third turn that fails over
@@ -61,7 +61,7 @@ last, at most 12 000 characters, oldest turns dropped first). No model call is m
 
 ### REQ-PAF-003: Sticky account
 
-After a turn succeeds on an account, later turns of the same lana session start at that account. A new
+After a turn succeeds on an account, later turns of the same panda session start at that account. A new
 session starts at the first account of the pool.
 
 - `AC-PAF-004`: Given a session that failed over to `agy-2`, the next turn runs on `agy-2` first and
@@ -92,12 +92,12 @@ the provider; the key is recorded by its secret name only (`key` field), never i
 The Claude Code page and the Antigravity page shall each have an "Account order" list: one row per
 account of the pool (label or name, plan/tier, its windows as a small bar, cooldown "Resting until
 14:05", a "Use as backup" switch for `pool`), with a drag handle. The top row is used first. Dropping a row
-saves at once: lana rewrites `priority` of every account of that provider as 10, 20, 30, … in the new
+saves at once: panda rewrites `priority` of every account of that provider as 10, 20, 30, … in the new
 order in one config write (`expected_version` guarded), and the list shows "Saved". Keyboard: the handle
 takes focus, ↑/↓ move the row, and the move is announced. Accounts with `pool = false` stay in the list,
 dimmed, below a "Not used as backup" divider, and can be dragged back. An API provider's page has the
 same list for its keys (secret names only, never values) with "Add backup key". With more than one
-personal subscription account in a pool the page shows: "Lana moves to the next account when one runs
+personal subscription account in a pool the page shows: "Panda moves to the next account when one runs
 out. Using several personal accounts to get around plan limits can break the provider's terms."
 
 - `AC-PAF-007`: Given accounts `antigravity`, `agy-2`, `agy-3`, when the owner drags `agy-3` to the top,

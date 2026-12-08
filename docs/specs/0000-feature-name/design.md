@@ -48,7 +48,7 @@ If any trigger is `Yes`, include the smallest useful Mermaid view below.
 
 ```mermaid
 flowchart LR
-  User["User"] --> Cli["lana chat"]
+  User["User"] --> Cli["panda chat"]
   Cli --> Agent["ctx.agents"]
 ```
 

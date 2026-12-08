@@ -45,7 +45,7 @@ import {
 } from "./settings-pages";
 
 /* Settings > Remote access (spec 57, REQ-RA-080 through REQ-RA-083): open
-   Lana from the phone through Tailscale Serve. A remote browser sees the page
+   Panda from the phone through Tailscale Serve. A remote browser sees the page
    read-only (REQ-RA-040, REQ-RA-082). */
 
 const CONTROL_OPTIONS = [5, 15, 30, 60, 120].map((m) => ({
@@ -186,8 +186,8 @@ function setupSteps(status: TailscaleStatus, addr: string): SetupStep[] {
       : {
           key: "serve",
           state: status.serving ? "ok" : "todo",
-          title: "Serve Lana over HTTPS",
-          detail: "Lana runs: tailscale serve --bg --https=443 http://" + addr,
+          title: "Serve Panda over HTTPS",
+          detail: "Panda runs: tailscale serve --bg --https=443 http://" + addr,
           mono: true,
         }
   );
@@ -418,7 +418,7 @@ export function SettingsRemotePage() {
       <SettingsPanel
         active="remote"
         title="Remote access"
-        description="Open Lana from your phone over your tailnet. The daemon stays on 127.0.0.1; Tailscale serves it over HTTPS."
+        description="Open Panda from your phone over your tailnet. The daemon stays on 127.0.0.1; Tailscale serves it over HTTPS."
       >
         {state === "loading" && !data ? (
           <div className="settings-loading-inline" aria-busy="true">
@@ -474,7 +474,7 @@ export function SettingsRemotePage() {
                     {enabled
                       ? "tailscale serve · https:443 → " + addr
                       : ready
-                        ? "Turn it on to serve Lana at https://" + status.dns_name + "."
+                        ? "Turn it on to serve Panda at https://" + status.dns_name + "."
                         : "Finish the steps below, then turn it on. Nothing is reachable from other devices yet."}
                   </div>
                 </div>
@@ -555,7 +555,7 @@ export function SettingsRemotePage() {
                   <div>
                     <div className="t">Private to your tailnet</div>
                     <div className="d">
-                      Lana uses tailscale serve, never Funnel, so the address is
+                      Panda uses tailscale serve, never Funnel, so the address is
                       not on the public internet. The daemon keeps listening on
                       127.0.0.1 only.
                     </div>
@@ -614,7 +614,7 @@ export function SettingsRemotePage() {
                       </li>
                     </ul>
                     <p className="d remote-install">
-                      Install Lana as a phone app: on iPhone, open the address in
+                      Install Panda as a phone app: on iPhone, open the address in
                       Safari and tap Share, then Add to Home Screen. On Android,
                       open it in Chrome and tap Install app.
                     </p>
@@ -786,7 +786,7 @@ function RemoteSettings({
           <span>
             <span className="t">Require Tailscale identity</span>
             <span className="d">
-              Lana reads Tailscale-User-Login from tailscale serve. Requests
+              Panda reads Tailscale-User-Login from tailscale serve. Requests
               without an allowed login are refused before the password.
             </span>
           </span>

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // fakeSecretRequester records the request and returns a fixed outcome.

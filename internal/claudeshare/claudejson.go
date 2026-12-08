@@ -126,7 +126,7 @@ func readJSONObject(path string) (map[string]json.RawMessage, error) {
 // writeFileAtomic writes data to path (0600) through a temporary file in the
 // same folder renamed over it.
 func writeFileAtomic(path string, data []byte) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".lana-*")
+	tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".panda-*")
 	if err != nil {
 		return err
 	}

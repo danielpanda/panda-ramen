@@ -224,7 +224,7 @@ export function SettingsGeneralPage({
       return;
     }
     if (!config || !config.version) {
-      setError("config.toml is missing. Run lana init before changing the address.");
+      setError("config.toml is missing. Run panda init before changing the address.");
       setDetails([]);
       setMessage("The address was not saved.");
       return;
@@ -569,7 +569,7 @@ export function SettingsGeneralPage({
             </div>
             <div className="settings-about mono">
               {daemon
-                ? "lana " +
+                ? "panda " +
                   (daemon.version || "unknown") +
                   " · " +
                   (daemon.go_version || "Go unknown") +

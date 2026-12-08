@@ -1,6 +1,6 @@
-# lana
+# panda
 
-lana is a personal AI agent harness. It runs agents with tools (files, shell, web, memory,
+panda is a personal AI agent harness. It runs agents with tools (files, shell, web, memory,
 skills, MCP, subagents), keeps every session in SQLite, and talks to you through a terminal
 chat, Telegram, and a web dashboard. It also keeps long-term knowledge: a searchable history of
 your conversations and an Obsidian-compatible wiki that grows from what you share.
@@ -19,7 +19,7 @@ beta (`0.x.y-beta.N`): config keys, events, and tools may still change between b
   - Go 1.25 or newer, and make. Node.js 22 is needed only to rebuild the web dashboard; the
     built dashboard is already in `web/dist`.
 
-No C compiler is needed: lana builds with `CGO_ENABLED=0`.
+No C compiler is needed: panda builds with `CGO_ENABLED=0`.
 
 ## Install
 
@@ -28,17 +28,17 @@ No C compiler is needed: lana builds with `CGO_ENABLED=0`.
 The repository is public, so no GitHub login is needed:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ridhomujizat/lana-harness/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/danielpanda/panda-ramen/main/install.sh | bash
 ```
 
 The script picks the binary for your OS and CPU (macOS arm64/amd64, Linux amd64/arm64) from the
 newest GitHub Release (betas included), checks it against `SHA256SUMS`, and installs it to
-`~/.local/bin/lana`. Options:
+`~/.local/bin/panda`. Options:
 
 ```sh
-LANA_VERSION=v0.1.0-beta.1 bash install.sh      # a specific version
-LANA_INSTALL_DIR=/usr/local/bin bash install.sh # another folder
-LANA_FROM_DIR=dist bash install.sh              # binaries from a local `make release checksums`
+PANDA_VERSION=v0.1.0-beta.1 bash install.sh      # a specific version
+PANDA_INSTALL_DIR=/usr/local/bin bash install.sh # another folder
+PANDA_FROM_DIR=dist bash install.sh              # binaries from a local `make release checksums`
 ```
 
 Run the same command again to upgrade, or use the update card in the dashboard (see
@@ -50,8 +50,8 @@ release yet publishes one through `.github/workflows/release.yml`.
 1. Get the source:
 
    ```sh
-   git clone https://github.com/ridhomujizat/lana-harness.git
-   cd lana-harness
+   git clone https://github.com/danielpanda/panda-ramen.git
+   cd panda-ramen
    git checkout main             # stable; development has the work in progress
    ```
 
@@ -67,63 +67,63 @@ release yet publishes one through `.github/workflows/release.yml`.
    CGO_ENABLED=0 make install
    ```
 
-`make install` builds `./lana` with the version, commit, and build date, then copies it to
-`~/.local/bin/lana`. Use `make install PREFIX=/usr/local` to install somewhere else.
-`make build` alone writes `./lana` in the repo without installing it. `make release checksums`
+`make install` builds `./panda` with the version, commit, and build date, then copies it to
+`~/.local/bin/panda`. Use `make install PREFIX=/usr/local` to install somewhere else.
+`make build` alone writes `./panda` in the repo without installing it. `make release checksums`
 builds the release binaries and `SHA256SUMS` into `dist/`.
 
-### Put lana on your PATH
+### Put panda on your PATH
 
 ```sh
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc   # then open a new terminal
-lana --version
-# lana 0.1.0-beta.1 (61af960, 2026-11-01T17:36:08Z)
+panda --version
+# panda 0.1.0-beta.1 (61af960, 2026-11-01T17:36:08Z)
 ```
 
 ### 3. Create the config
 
 ```sh
-lana init --provider deepseek     # or openai, openrouter, anthropic, claude-code
-lana init --provider claude-code --fallback deepseek/deepseek-flash   # Claude plan first, DeepSeek when it fails
+panda init --provider deepseek     # or openai, openrouter, anthropic, claude-code
+panda init --provider claude-code --fallback deepseek/deepseek-flash   # Claude plan first, DeepSeek when it fails
 ```
 
 Every preset writes the router form: the agent's `model = "<provider>/<model>"`. `--provider claude-code` uses your
 own Claude Code login (`claude-code/sonnet`, no API key; sign in once with `claude auth login`). `--fallback` adds a
 second model and saves the pair as the combo `default`.
 
-Prefer a browser? Start `lana daemon` and open the dashboard: the setup wizard connects Claude Code and any number of
+Prefer a browser? Start `panda daemon` and open the dashboard: the setup wizard connects Claude Code and any number of
 API keys (each tested as you paste it), then picks the main model, an optional fallback, and the background model.
 
-This creates `~/.lana` (override with `LANA_HOME`):
+This creates `~/.panda` (override with `PANDA_HOME`):
 
 | File | Purpose |
 |---|---|
 | `config.toml` | providers, agents, routes, channels, web, knowledge |
 | `secrets.env` | API keys and tokens, mode `0600` |
 | `agents/<name>/` | each agent's persona and memory |
-| `lana.db` | the session database (created on first run) |
+| `panda.db` | the session database (created on first run) |
 
-`lana init` asks for the API key and saves it to `secrets.env`. You can instead export it in your
+`panda init` asks for the API key and saves it to `secrets.env`. You can instead export it in your
 shell, for example `export DEEPSEEK_API_KEY=...` in `~/.zshrc`. A shell variable wins over
 `secrets.env`.
 
 Check the result:
 
 ```sh
-lana config check
+panda config check
 ```
 
 ### 4. Try it
 
 ```sh
-lana chat                      # terminal chat (TUI)
-lana run "summarize README.md" # one prompt, then exit
+panda chat                      # terminal chat (TUI)
+panda run "summarize README.md" # one prompt, then exit
 ```
 
 ## Run the daemon
 
 The daemon serves Telegram and the web dashboard, and runs background work such as knowledge
-upkeep. Turn on at least one channel in `~/.lana/config.toml`:
+upkeep. Turn on at least one channel in `~/.panda/config.toml`:
 
 ```toml
 [web]
@@ -134,21 +134,21 @@ addr = "127.0.0.1:18300"
 Then start it:
 
 ```sh
-lana daemon
+panda daemon
 ```
 
 On the first start the log prints a sign-in link, `http://127.0.0.1:18300/#/welcome?code=...`.
-Open it to set the dashboard password. If you lose access, run `lana web reset-login`.
+Open it to set the dashboard password. If you lose access, run `panda web reset-login`.
 
 Telegram is connected from the dashboard (Channels page): it walks you through the bot token and
-your chat id. Set `LANA_LOG=debug` for more detailed logs.
+your chat id. Set `PANDA_LOG=debug` for more detailed logs.
 
 To keep the daemon running after you close the terminal, start it from a terminal multiplexer
-(`tmux`) or a launchd/systemd service that runs `lana daemon`.
+(`tmux`) or a launchd/systemd service that runs `panda daemon`.
 
 ## macOS menu bar
 
-On a Mac, a small menu bar app shows the lana mark next to the clock. Click it to see whether lana
+On a Mac, a small menu bar app shows the panda mark next to the clock. Click it to see whether panda
 runs, how much CPU and memory it uses on this Mac, and to open Chat, Workflows, Calendar, the
 dashboard, or the Router in your browser. It can also start and stop the daemon.
 
@@ -156,39 +156,39 @@ Build it with Xcode or the Command Line Tools (Swift 5.9 or newer, macOS 13 or n
 inside and outside `nix develop`: the target clears the Nix SDK variables for Swift.
 
 ```sh
-make macos-app          # builds dist/Lana.app (ad-hoc signed)
-open dist/Lana.app      # or drag it to /Applications first
+make macos-app          # builds dist/Panda.app (ad-hoc signed)
+open dist/Panda.app      # or drag it to /Applications first
 make macos-app-test     # Swift unit tests
 ```
 
-The app reads `~/.lana` (or `LANA_HOME` when you start it with one, e.g.
-`LANA_HOME=~/lana-test open -n dist/Lana.app`). In **Settings…** you can set `LANA_HOME`, the
-`lana` binary (by default `lana` on your login shell PATH, then `~/.local/bin`, `~/go/bin`,
-`/opt/homebrew/bin`, `/usr/local/bin`), and **Open lana Menu at login**. Launch at login remembers
-where the app is, so move `Lana.app` to its final place before you turn it on.
+The app reads `~/.panda` (or `PANDA_HOME` when you start it with one, e.g.
+`PANDA_HOME=~/panda-test open -n dist/Panda.app`). In **Settings…** you can set `PANDA_HOME`, the
+`panda` binary (by default `panda` on your login shell PATH, then `~/.local/bin`, `~/go/bin`,
+`/opt/homebrew/bin`, `/usr/local/bin`), and **Open panda Menu at login**. Launch at login remembers
+where the app is, so move `Panda.app` to its final place before you turn it on.
 
 What the menu shows:
 
 - **Running · v0.1.0 · up 2h 05m** — the version of the binary the daemon runs and how long it has
-  run. The app reads `daemon.lock` and `daemon.secret` in `LANA_HOME`; it needs no password.
+  run. The app reads `daemon.lock` and `daemon.secret` in `PANDA_HOME`; it needs no password.
 - **CPU** — CPU use of the daemon and every process it started (Claude Code, MCP servers, tool
   commands) over the last 2 seconds. 100% is one full core, as in Activity Monitor.
 - **RAM** — resident memory of the same processes (the RSS `ps` shows) and its share of this Mac's
-  memory. The line under it counts the child processes, e.g. "lana daemon + 1 Claude Code process".
+  memory. The line under it counts the child processes, e.g. "panda daemon + 1 Claude Code process".
   The numbers refresh every 2 seconds only while the menu is open; the small graphs show the last
   minute.
 - **Chat, Workflows, Calendar, Open Dashboard, Router** open that page at the `[web] addr`. If the
   browser is not signed in, the dashboard asks for your password.
-- **Sign In with One-Time Link…** opens a one-time link, like `lana web reset-login`: it lets you set
+- **Sign In with One-Time Link…** opens a one-time link, like `panda web reset-login`: it lets you set
   a new password. Hold ⌥ while you click a page to get a link that opens that page afterwards.
-- **Start lana** runs `lana daemon` in the background with your login shell PATH and writes its
-  output to `~/.lana/menubar-daemon.log`. **Stop lana…** asks first, then stops the daemon the way
+- **Start panda** runs `panda daemon` in the background with your login shell PATH and writes its
+  output to `~/.panda/menubar-daemon.log`. **Stop panda…** asks first, then stops the daemon the way
   Ctrl-C does.
 
 ### Notifications
 
-The menu bar app also shows macOS notifications while lana runs. On its first launch macOS asks
-whether lana may send notifications; if you said no, **Settings…** shows it with a button that opens
+The menu bar app also shows macOS notifications while panda runs. On its first launch macOS asks
+whether panda may send notifications; if you said no, **Settings…** shows it with a button that opens
 System Settings → Notifications.
 
 - **Replies** — "coder · Fix the login bug" with the start of the answer (markdown removed, code
@@ -205,28 +205,28 @@ System Settings → Notifications.
 instead of the text). The app reads the events from the daemon's local endpoint with the
 `daemon.secret` value, so it needs no password; the daemon itself never shows a notification.
 
-For debugging, `LanaMenu --watch-events` prints the events as they arrive,
-`LanaMenu --simulate-event '<event JSON>'` posts one notification without the daemon, and
+For debugging, `PandaMenu --watch-events` prints the events as they arrive,
+`PandaMenu --simulate-event '<event JSON>'` posts one notification without the daemon, and
 `--dump-status` includes the notification permission and the event connection.
 
-`dist/Lana.app/Contents/MacOS/LanaMenu --dump-status` prints the same status and usage as JSON.
+`dist/Panda.app/Contents/MacOS/PandaMenu --dump-status` prints the same status and usage as JSON.
 
-### Lana window and the bundled daemon
+### Panda window and the bundled daemon
 
-`Lana.app` also opens the dashboard in its own window: **Open lana** in the menu bar (⌘O), opening
-Lana.app from Finder or Spotlight, or clicking a notification. While the window is open lana has a
+`Panda.app` also opens the dashboard in its own window: **Open panda** in the menu bar (⌘O), opening
+Panda.app from Finder or Spotlight, or clicking a notification. While the window is open panda has a
 Dock icon and a menu bar with Edit, View (⌘R reload, zoom), and Go (⌘1–⌘5 for Chat, Workflows,
 Calendar, Dashboard, Router). The window signs itself in through the daemon, so you never type the
 password there and your browsers stay signed in. Links to other sites open in your browser. In
 **Settings…** you can send pages back to the browser.
 
-`make app` (same as `make macos-app`) puts the lana daemon binary inside the bundle, at
-`Lana.app/Contents/MacOS/lana`. To switch an existing install to it:
+`make app` (same as `make macos-app`) puts the panda daemon binary inside the bundle, at
+`Panda.app/Contents/MacOS/panda`. To switch an existing install to it:
 
 ```sh
-nix develop -c make app            # or: make app LANA_BIN=/path/to/the/lana/you/run
+nix develop -c make app            # or: make app PANDA_BIN=/path/to/the/panda/you/run
 apps/macos/install-app.sh          # dry run: prints each step
-apps/macos/install-app.sh --yes    # copies to /Applications, links ~/.local/bin/lana, updates launchd
+apps/macos/install-app.sh --yes    # copies to /Applications, links ~/.local/bin/panda, updates launchd
 ```
 
 The script never restarts the daemon; it prints how. Details and the undo steps are in
@@ -252,7 +252,7 @@ api_key_env = "ANTHROPIC_API_KEY"
 description = "Claude first, DeepSeek when it fails"
 models = ["claude/claude-sonnet-5-5", "ds/deepseek-flash"]
 
-[agents.lana]
+[agents.panda]
 model = "fast"                  # a combo, or one model: "ds/deepseek-flash"
 ```
 
@@ -278,11 +278,11 @@ so other apps get the same fallback:
 
 ```sh
 curl http://127.0.0.1:18300/router/v1/chat/completions \
-  -H "Authorization: Bearer $LANA_PROXY_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $PANDA_PROXY_KEY" -H "Content-Type: application/json" \
   -d '{"model": "fast", "stream": true, "messages": [{"role": "user", "content": "hi"}]}'
 ```
 
-The `X-Lana-Served-By` response header names the model that answered.
+The `X-Panda-Served-By` response header names the model that answered.
 
 ### Use the router from another Go service
 
@@ -290,9 +290,9 @@ The `router` package works without the daemon (see [examples/router](examples/ro
 
 ```go
 import (
-	"github.com/ridhomujizat/lana-harness/core"
-	_ "github.com/ridhomujizat/lana-harness/providers/openai" // openai, deepseek, openrouter, openai_compat
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/core"
+	_ "github.com/danielpanda/panda-ramen/providers/openai" // openai, deepseek, openrouter, openai_compat
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 type envSecrets struct{}
@@ -316,8 +316,8 @@ for event, err := range stream { /* core.ChatTextDelta, core.ChatUsage, ... */ }
 ## Claude Agent
 
 A Claude Agent runs your own [Claude Code](https://code.claude.com/docs) as the
-agent's engine, so lana can use your Claude subscription. Install `claude`, run it once, and log in
-with `/login`. lana starts `claude` as a child process and never reads, copies, or stores Claude
+agent's engine, so panda can use your Claude subscription. Install `claude`, run it once, and log in
+with `/login`. panda starts `claude` as a child process and never reads, copies, or stores Claude
 credentials.
 
 ```toml
@@ -332,9 +332,9 @@ permission = "ask"
 Create one from the dashboard (Agents → Create agent → Claude Agent) or in `config.toml`, then chat
 with it like any agent.
 
-- Claude Code's tool calls go through lana's approvals: `permission`, `rules.deny`, and the
+- Claude Code's tool calls go through panda's approvals: `permission`, `rules.deny`, and the
   approval cards in web chat and Telegram apply.
-- Claude Code brings its own tools; lana's tools, memory, and knowledge are not used inside it.
+- Claude Code brings its own tools; panda's tools, memory, and knowledge are not used inside it.
   At most two `claude` processes run at once.
 - The Router page shows a Claude Agent card: install and login state, version, and the 5-hour and
   weekly plan windows Claude Code reports. Turns are recorded with tokens and cost like other calls.
@@ -347,7 +347,7 @@ Agents get only the tools listed in their `tools` array. Add these to each agent
 remember and learn:
 
 ```toml
-[agents.lana]
+[agents.panda]
 tools = [
   "read_file", "write_file", "edit_file", "glob", "grep", "bash", "web_fetch",
   "memory_read", "memory_write",
@@ -356,18 +356,18 @@ tools = [
 ]
 
 [knowledge]
-agent = "lana"              # model used for inbox, journal promotion, and lint
-# path = "~/Documents/Knowledge"   # default: ~/.lana/knowledge
+agent = "panda"              # model used for inbox, journal promotion, and lint
+# path = "~/Documents/Knowledge"   # default: ~/.panda/knowledge
 # consolidate_at = "03:00"         # nightly run; "" turns it off
 # embedding_provider = "openai"    # optional hybrid search
 # embedding_model = "text-embedding-3-small"
 ```
 
-The vault in `~/.lana/knowledge` is a plain folder of markdown. Open it in Obsidian with "Open
+The vault in `~/.panda/knowledge` is a plain folder of markdown. Open it in Obsidian with "Open
 folder as vault". Add knowledge by:
 
 - asking an agent to save something (`knowledge_write`, `knowledge_ingest`),
-- dropping `.md`, `.txt`, `.pdf`, or `.html` files into `~/.lana/knowledge/inbox/`,
+- dropping `.md`, `.txt`, `.pdf`, or `.html` files into `~/.panda/knowledge/inbox/`,
 - `/save` in Telegram (reply to a message or document, or `/save <text or URL>`),
 - the Upload button on the dashboard's Knowledge page.
 
@@ -377,11 +377,11 @@ See [spec 30](docs/specs/30-knowledge/requirements.md) and
 ## Upgrade
 
 When a newer release is out, the web dashboard shows a card in the corner. Click **Update now**:
-lana downloads the new binary, checks its checksum, tries it on a copy of your data, waits for
+panda downloads the new binary, checks its checksum, tries it on a copy of your data, waits for
 running turns, backs up the databases, `config.toml`, and the old binary to
-`~/.lana/updates/backups/`, and restarts on the new version. If the new version fails to start,
-lana puts the old binary and the old data back by itself and the card says why. To go back by
-hand, stop the daemon and run `lana update rollback`.
+`~/.panda/updates/backups/`, and restarts on the new version. If the new version fails to start,
+panda puts the old binary and the old data back by itself and the card says why. To go back by
+hand, stop the daemon and run `panda update rollback`.
 
 The card offers stable releases. To get betas too, set it in Settings → Updates, or:
 
@@ -391,27 +391,27 @@ channel = "beta"   # default "stable"
 check = true       # check every 6 hours
 ```
 
-Self-update needs a binary lana can replace, such as `~/.local/bin/lana` from the install script.
+Self-update needs a binary panda can replace, such as `~/.local/bin/panda` from the install script.
 For a binary in the Nix store or Homebrew, the card shows the manual command.
 
 With the prebuilt binary, you can also run the install command again. From source:
 
 ```sh
-cd lana-harness
+cd panda-ramen
 git fetch --tags
 git pull origin main            # or: git checkout v<new-version>
 nix develop -c make install
 ```
 
-Then restart `lana daemon`. Read the "Upgrade notes" of the new version in
+Then restart `panda daemon`. Read the "Upgrade notes" of the new version in
 [`CHANGELOG.md`](CHANGELOG.md) first. When they mention a database migration, back up
-`~/.lana/lana.db`: older binaries refuse an upgraded database.
+`~/.panda/panda.db`: older binaries refuse an upgraded database.
 
 ## Uninstall
 
 ```sh
-rm ~/.local/bin/lana
-rm -rf ~/.lana    # deletes config, sessions, memory, and the knowledge vault
+rm ~/.local/bin/panda
+rm -rf ~/.panda    # deletes config, sessions, memory, and the knowledge vault
 ```
 
 ## Development

@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/panda/guard"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/panda/guard"
 )
 
-// panda-harness: the funnel's wiring into Engine.Handle (docs/specs/panda-harness-v1.md).
+// panda-ramen: the funnel's wiring into Engine.Handle (docs/specs/panda-ramen-v1.md).
 func TestPandaFunnelWiring(t *testing.T) {
 	judged := 0
 	funnel := &guard.Funnel{Judge: func(context.Context, guard.Request) (bool, string, error) {

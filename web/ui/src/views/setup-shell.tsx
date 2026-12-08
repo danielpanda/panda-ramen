@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LanaMark } from "../ui/icons";
+import { PandaMark } from "../ui/icons";
 import { cn } from "../ui/gr8r";
 
 /* The Gr8r onboarding shell shared by the setup wizard and the Unlock step
@@ -77,8 +77,8 @@ export function SetupShell({
     <div className="auth">
       <div className="auth-top">
         <span className="brand">
-          <LanaMark size={22} />
-          <span className="lana-word">LΛNΛ</span>
+          <PandaMark size={22} />
+          <span className="panda-word">LΛNΛ</span>
         </span>
       </div>
       <div className="auth-c">
@@ -96,7 +96,7 @@ export function SetupShell({
       <div className="auth-foot">
         <span className="faint">
           {door
-            ? "lana on this computer · only this computer can open this page."
+            ? "panda on this computer · only this computer can open this page."
             : "Local only · " + setupAddress()}
         </span>
       </div>

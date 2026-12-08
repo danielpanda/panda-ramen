@@ -9,7 +9,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/internal/workflow"
+	"github.com/danielpanda/panda-ramen/internal/workflow"
 )
 
 // rowScanner is the common Scan surface of *sql.Row and *sql.Rows.

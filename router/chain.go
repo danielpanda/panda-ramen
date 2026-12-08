@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Retry policy (REQ-RTR-005), ported from agent/retry.go.

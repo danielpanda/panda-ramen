@@ -46,7 +46,7 @@ sequenceDiagram
   buffer, idle timer, SIGTERM), `protocol.go` (message types for `system`, `stream_event`, `assistant`,
   `user`, `result`, `rate_limit_event`, `control_request`/`control_response`, `initialize`, `interrupt`),
   `runtime.go` (per-session process pool, global semaphore 2 with FIFO wait, `RunTurn`), `status.go`
-  (`--version` parse, `auth status` probe, 60 s cache), `toolclass.go` (Claude tool → lana risk class).
+  (`--version` parse, `auth status` probe, 60 s cache), `toolclass.go` (Claude tool → panda risk class).
   Hooks to report usage and limits are injected by the root package (`Options{Record func(...), Limits
   func(...)}`) so the package does not import `router`.
 - **agent** — `Runner.runTurn` branches to `runExternalTurn` when the resolved agent has a runtime. It
@@ -61,7 +61,7 @@ sequenceDiagram
 - **calendar / workflows** — check `allow_scheduled` before firing on a runtime agent.
 - **root package** — blank-imports `runtime/claudecode`, wires `Record` → router recorder (provider
   `claude-agent`) and `Limits` → `Router.UpdateLimits`.
-- **web + cmd/lana** — `GET /v1/router/claude-agent` through `RouterBackend`; agent endpoints carry the
+- **web + cmd/panda** — `GET /v1/router/claude-agent` through `RouterBackend`; agent endpoints carry the
   runtime keys; UI: agent form runtime switch, profile engine label, Router Overview Claude Agent card
   (plan windows with text labels and progress bars).
 - **archtest** — `runtime/*` → core, internal.

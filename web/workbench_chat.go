@@ -14,9 +14,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench"
-	"github.com/ridhomujizat/lana-harness/internal/workbench/claudechat"
-	"github.com/ridhomujizat/lana-harness/internal/workbench/gitinfo"
+	"github.com/danielpanda/panda-ramen/internal/workbench"
+	"github.com/danielpanda/panda-ramen/internal/workbench/claudechat"
+	"github.com/danielpanda/panda-ramen/internal/workbench/gitinfo"
 )
 
 // Spec 71: the Claude Code chat view of a Workbench pane. The conversation is

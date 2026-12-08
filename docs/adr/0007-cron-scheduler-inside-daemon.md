@@ -29,7 +29,7 @@ The daemon runs **one scheduler task** that reads `cron_jobs` from SQLite.
 Jobs are created through three paths:
 
 1. The agent, via the `cron_create`, `cron_list`, `cron_delete` tools (risk `Write`).
-2. The CLI: `lana cron add --agent ops --schedule "0 * * * *" --prompt "..." --to telegram:123`.
+2. The CLI: `panda cron add --agent ops --schedule "0 * * * *" --prompt "..." --to telegram:123`.
 3. The web dashboard.
 
 ## Consequences
@@ -39,7 +39,7 @@ Jobs are created through three paths:
 - Run history is stored in `cron_runs` and can be viewed in the dashboard.
 
 **Negative / tradeoffs**
-- Jobs only run while the daemon is alive. For reliability, the daemon is installed as a service (`lana service install`).
+- Jobs only run while the daemon is alive. For reliability, the daemon is installed as a service (`panda service install`).
 - Schedule accuracy is at the level of seconds, not real-time.
 
 **Neutral**

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // activityMaxBytes caps how much of log.md is read; a larger file is read from

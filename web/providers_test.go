@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/models"
+	"github.com/danielpanda/panda-ramen/internal/models"
 )
 
 // testProviderTesterBackend adds the provider port to the in-memory backend.

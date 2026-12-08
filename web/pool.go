@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/models"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/models"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // Account order and key pools (spec 75 REQ-PAF-006, design "HTTP"): the

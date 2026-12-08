@@ -10,7 +10,7 @@ function texts(line: string): string[] {
 
 describe("matchLinksInLine path rules", () => {
   it("matches an absolute path", () => {
-    expect(texts("/Users/me/code/lana/main.go")).toEqual(["/Users/me/code/lana/main.go"]);
+    expect(texts("/Users/me/code/panda/main.go")).toEqual(["/Users/me/code/panda/main.go"]);
   });
 
   it("matches ~/, ./ and ../", () => {
@@ -21,7 +21,7 @@ describe("matchLinksInLine path rules", () => {
 
   it("matches any path with a slash, with or without an extension", () => {
     expect(texts("src/views/workbench.tsx")).toEqual(["src/views/workbench.tsx"]);
-    expect(texts("cmd/lana")).toEqual(["cmd/lana"]);
+    expect(texts("cmd/panda")).toEqual(["cmd/panda"]);
   });
 
   it("matches a bare file name only when it has an extension", () => {

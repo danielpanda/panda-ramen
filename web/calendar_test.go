@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/calendar"
+	"github.com/danielpanda/panda-ramen/internal/calendar"
 )
 
 // *calendar.Service satisfies the CalendarBackend port the web handlers use

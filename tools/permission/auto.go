@@ -5,8 +5,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/pattern"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/pattern"
 )
 
 // The auto policy (owner decision 2026-11-11, Hermes-style): the standard
@@ -74,7 +74,7 @@ var dangerousFirst = map[string]bool{
 // DangerousCommand reports whether a shell command needs the owner under the
 // auto policy: privilege, disks, remote hosts, deleting or changing files
 // outside the workspace, force-pushing, publishing, piping a download into a
-// shell, and commands lana cannot analyze.
+// shell, and commands panda cannot analyze.
 func DangerousCommand(command, workspace string) bool {
 	if pipeToShell.MatchString(command) || devWrite.MatchString(command) || forkBomb.MatchString(command) {
 		return true

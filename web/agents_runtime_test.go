@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
 )
 
 // putAgentJSON sends PUT /v1/agents/{name} with fields and the file's current
@@ -105,7 +105,7 @@ func TestAgentsCreateClaudeAgentCoversACCCR010(t *testing.T) {
 }
 
 // The legacy body still gets its rules checked: a template with the legacy
-// body, a lana-only effort on it, a missing api_key_env, and an unknown
+// body, a panda-only effort on it, a missing api_key_env, and an unknown
 // runtime are rejected.
 func TestAgentsCreateClaudeAgentRejects(t *testing.T) {
 	s, _, cookie, csrf := newT016AgentsServer(t, t016AgentsConfig)
@@ -128,12 +128,12 @@ func TestAgentsCreateClaudeAgentRejects(t *testing.T) {
 	// ADR 0020: the Claude-only keys are accepted on any agent.
 	rr := serveAuth(s, settingsRequest(http.MethodPost, "/v1/agents", `{"name":"b","template":"coder","auth":"subscription","allow_scheduled":true}`, cookie, csrf))
 	if rr.Code != http.StatusCreated {
-		t.Fatalf("claude-only keys on a lana agent = %d %s", rr.Code, rr.Body.String())
+		t.Fatalf("claude-only keys on a panda agent = %d %s", rr.Code, rr.Body.String())
 	}
 }
 
 // AC-CCT-003: saving a legacy agent writes model = "claude-code/<M>" and no
-// runtime; lana's keys stay. A legacy "runtime" body is still accepted.
+// runtime; panda's keys stay. A legacy "runtime" body is still accepted.
 func TestAgentsSwitchRuntimeRoundTrip(t *testing.T) {
 	const config = `version = 1
 
@@ -194,10 +194,10 @@ agent = "coder"
 		t.Fatalf("claude table = %+v", table)
 	}
 	if table["tools"] == nil || table["max_steps"] == nil || table["permission"] != "ask" || table["title"] != "Builder" {
-		t.Fatalf("lana keys lost: %+v", table)
+		t.Fatalf("panda keys lost: %+v", table)
 	}
 
-	// Claude-only keys on the claude-code agent; then back to a lana model.
+	// Claude-only keys on the claude-code agent; then back to a panda model.
 	code, body = putAgentJSON(t, s, store, cookie, csrf, "coder", map[string]any{
 		"auth": "api_key", "api_key_env": "ANTHROPIC_API_KEY", "binary": "/opt/claude", "allow_scheduled": true,
 	})
@@ -206,11 +206,11 @@ agent = "coder"
 	}
 	code, body = putAgentJSON(t, s, store, cookie, csrf, "coder", map[string]any{"model": "mock/coder", "reasoning_effort": "off"})
 	if code != http.StatusOK {
-		t.Fatalf("switch to lana = %d %s", code, body)
+		t.Fatalf("switch to panda = %d %s", code, body)
 	}
 	table = t016ReadAgentTables(t, store.path)["coder"]
 	if table["model"] != "mock/coder" || table["auth"] != "api_key" {
-		t.Fatalf("lana table = %+v", table)
+		t.Fatalf("panda table = %+v", table)
 	}
 	row = t016FindAgentRow(t, t016AgentsList(t, s, cookie), "coder")
 	if row.Runtime != "" || row.ClaudeCode || row.Provider != "mock" {

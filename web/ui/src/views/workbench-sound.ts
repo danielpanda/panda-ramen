@@ -3,7 +3,7 @@
    start audio only after a user gesture, so the context is unlocked on the
    first pointer or key press. */
 
-const SOUND_KEY = "lana.workbench.sound";
+const SOUND_KEY = "panda.workbench.sound";
 
 let ctx: AudioContext | null = null;
 

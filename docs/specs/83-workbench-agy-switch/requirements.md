@@ -9,7 +9,7 @@
 
 Spec 82 lets a Claude Code pane continue its conversation on another account in place. Antigravity (`agy`)
 panes still only have Beside, and a restored agy pane comes back as a bare shell: the restore adapters of
-spec 60 know claude and omp only. An agy account is a HOME (`<LANA_HOME>/antigravity/<name>`, the built-in
+spec 60 know claude and omp only. An agy account is a HOME (`<PANDA_HOME>/antigravity/<name>`, the built-in
 `antigravity` uses the owner's HOME); its conversations and settings, `mcp_config.json` included, are links
 to the owner's (spec 77 REQ-WRA-010, REQ-WRA-011), so `agy --conversation <id>` finds a conversation under any
 account.
@@ -20,10 +20,10 @@ REQ-WRA-010: conversations hold `cascade_id`/`gen_metadata` blobs); this spec ne
 
 ### REQ-WAG-001: The Workbench learns an agy pane's conversation
 
-agy gives every hook its `conversationId` on stdin (REQ-WRA-009). Inside a Workbench pane, Lana's agy
-SessionStart and post-edit hooks record it for the pane: `<LANA_HOME>/workbench/agents/<pane id>.json`
+agy gives every hook its `conversationId` on stdin (REQ-WRA-009). Inside a Workbench pane, Panda's agy
+SessionStart and post-edit hooks record it for the pane: `<PANDA_HOME>/workbench/agents/<pane id>.json`
 (0600, atomic) holding `agent: "agy"`, the conversation id (`^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$`, anything else
-is not written), the hook's `HOME`, and the time. The core gives each pane `LANA_WORKBENCH_HOME` (its Lana
+is not written), the hook's `HOME`, and the time. The core gives each pane `PANDA_WORKBENCH_HOME` (its Panda
 home), so a hook running under an account HOME finds the right folder. The core's agy adapter reads the record
 of the pane, newer than the moment it first saw that agy process; the record's HOME is the pane's account
 (`""` when it is the owner's HOME). Recording never changes the hook's answer and never fails it.
@@ -49,7 +49,7 @@ then types the REQ-WAG-002 line for the new account with `--conversation <id>` a
 ### REQ-WAG-004: MCP servers stay shared
 
 `agy mcp add` may write `mcp_config.json` by replacing the account's link with a file. Before the daemon or
-the core starts agy for a named account (New tab, Switch here, restore), Lana relinks
+the core starts agy for a named account (New tab, Switch here, restore), Panda relinks
 `<home>/.gemini/config/mcp_config.json` to the owner's file the way REQ-WRA-011 does: an existing link is kept,
 a real file is renamed `mcp_config.json.before-share-<unix>` and linked, and nothing happens when the owner has
 no such file. Fail-open: a failure is logged and the launch goes on.

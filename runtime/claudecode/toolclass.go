@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
-// ToolRisk maps a Claude Code tool name to a lana risk class (ADR 0018).
+// ToolRisk maps a Claude Code tool name to a panda risk class (ADR 0018).
 // Unknown tools and MCP tools are exec, the strictest class that still allows
 // an approval.
 func ToolRisk(name string) core.Risk {
@@ -37,7 +37,7 @@ func RuleString(name string, input json.RawMessage) string {
 	return tool + "(" + arg + ")"
 }
 
-// PermCall returns the lana tool name and input that lana's permission engine
+// PermCall returns the panda tool name and input that panda's permission engine
 // should match for a Claude tool call, so rules written for native tools apply:
 // Bash → bash{command}, Read → read_file{path}, Write → write_file{path},
 // Edit/MultiEdit → edit_file{path}, Glob/LS → glob{path}, Grep → grep{path},

@@ -70,8 +70,8 @@ suite (`go test -race -count=1 ./...`, `golangci-lint run`) runs after each wave
 
 ### T-007 Runtime and web API
 
-- Status: Done 2026-11-10 (dd78d4b, 78f3439). Evidence: `go test . ./web/... ./cmd/...` ok; handler tests for API-DKN-003–008; `lana_review_test.go`.
-- Files: `lana.go`, `web/knowledge.go`, `web/overview.go`, `cmd/lana/daemon.go` (or the web
+- Status: Done 2026-11-10 (dd78d4b, 78f3439). Evidence: `go test . ./web/... ./cmd/...` ok; handler tests for API-DKN-003–008; `panda_review_test.go`.
+- Files: `panda.go`, `web/knowledge.go`, `web/overview.go`, `cmd/panda/daemon.go` (or the web
   bridge file) + tests.
 - Covers: REQ-DKN-060, -061, API-DKN-003–008. Design §9.
 - Acceptance: AC-DKN-008 (Go part).
@@ -89,11 +89,11 @@ suite (`go test -race -count=1 ./...`, `golangci-lint run`) runs after each wave
 ### T-009 Live smoke
 
 - Status: Done 2026-11-10. Evidence below.
-- Scratch `LANA_HOME`, real model, two agents with jobs; evidence recorded below.
+- Scratch `PANDA_HOME`, real model, two agents with jobs; evidence recorded below.
 
 ## Live smoke 2026-11-10
 
-Scratch `LANA_HOME`, real DeepSeek (`deepseek/deepseek-flash`), agents `dana` (payroll) and `rio`
+Scratch `PANDA_HOME`, real DeepSeek (`deepseek/deepseek-flash`), agents `dana` (payroll) and `rio`
 (tax), each with `JOB.md` and knowledge tools; daemon on port 18399; API over curl; Chrome
 headless screenshots through CDP.
 
@@ -133,11 +133,11 @@ headless screenshots through CDP.
   the text the passing ops wrote. Rerun: three entries kept and logged ("not found in written
   pages"), the pruned ones were present in `Kebijakan Penggajian`. The model's `update` op now maps
   to `append`.
-- Copy of the owner's real `~/.lana` (real sessions and vault; knowledge tools added to `lana`;
-  port 18399): index migrated v2 → v3 without vault changes; `lana` (combo `claude-code/sonnet`)
-  wrote `agents/lana/wiki/lana-harness.md`; a limited consolidation (3 newest sessions) journaled
-  into `agents/lana/journal/` and promoted one page; profile "What lana knows" and the Knowledge
+- Copy of the owner's real `~/.panda` (real sessions and vault; knowledge tools added to `panda`;
+  port 18399): index migrated v2 → v3 without vault changes; `panda` (combo `claude-code/sonnet`)
+  wrote `agents/panda/wiki/panda-ramen.md`; a limited consolidation (3 newest sessions) journaled
+  into `agents/panda/journal/` and promoted one page; profile "What panda knows" and the Knowledge
   scope filter rendered. Found and fixed a stale scope count after promotion (b781709).
-- Backlog note: adding knowledge tools to `lana` makes its 25 older sessions (~889k characters)
+- Backlog note: adding knowledge tools to `panda` makes its 25 older sessions (~889k characters)
   eligible for journaling; the first nightly run reads them 40,000 characters per session per run
   with the agent's own model.

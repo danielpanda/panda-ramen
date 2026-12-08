@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 // TestInterruptReasons covers AC-TFB-001: a turn cut by the shutdown interrupt
@@ -18,8 +18,8 @@ func TestInterruptReasons(t *testing.T) {
 		cause   error
 		message string
 	}{
-		{name: "restart", cause: core.ErrInterruptedRestart, message: "lana restarted while this turn was running"},
-		{name: "stop", cause: core.ErrInterruptedStop, message: "lana stopped while this turn was running"},
+		{name: "restart", cause: core.ErrInterruptedRestart, message: "panda restarted while this turn was running"},
+		{name: "stop", cause: core.ErrInterruptedStop, message: "panda stopped while this turn was running"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			h := newHarness(t, mock.Script{Responses: []mock.Response{

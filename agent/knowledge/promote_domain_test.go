@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
 )
 
 // setText replaces the scripted reply under the provider lock.
@@ -47,7 +47,7 @@ func newDomainPromoteEnv(t *testing.T, provider *fakeProvider) *vaultEnv {
 	return env
 }
 
-// writeHomeFile writes a file under $LANA_HOME (JOB.md, MEMORY.md, …).
+// writeHomeFile writes a file under $PANDA_HOME (JOB.md, MEMORY.md, …).
 func (e *vaultEnv) writeHomeFile(rel, content string) {
 	e.t.Helper()
 	abs := filepath.Join(filepath.Dir(e.vaultDir), filepath.FromSlash(rel))
@@ -69,7 +69,7 @@ func (e *vaultEnv) readVault(rel string) string {
 	return string(data)
 }
 
-// readHome reads a $LANA_HOME-relative file.
+// readHome reads a $PANDA_HOME-relative file.
 func (e *vaultEnv) readHome(rel string) string {
 	e.t.Helper()
 	data, err := os.ReadFile(filepath.Join(filepath.Dir(e.vaultDir), filepath.FromSlash(rel)))
@@ -518,7 +518,7 @@ func TestConsolidatePromotesDomainsAfterShared(t *testing.T) {
 		}
 		return core.AgentConfig{}, false
 	}
-	env.writeJournal("2026-11-01", "# 2026-11-01\n\n## 09:00 · lana\n- note\n")
+	env.writeJournal("2026-11-01", "# 2026-11-01\n\n## 09:00 · panda\n- note\n")
 
 	if err := env.svc.Consolidate(context.Background()); err != nil {
 		t.Fatal(err)

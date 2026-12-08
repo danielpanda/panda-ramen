@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/internal/attach"
+	"github.com/danielpanda/panda-ramen/internal/attach"
 )
 
 // workbenchDropBodyLimit bounds a drop body: at most MaxFiles files of

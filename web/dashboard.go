@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/ridhomujizat/lana-harness/internal/stats"
+	"github.com/danielpanda/panda-ramen/internal/stats"
 )
 
 // defaultDashboardRange is the range used when the query omits range

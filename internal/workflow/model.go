@@ -1,4 +1,4 @@
-// Package workflow implements lana workflows (spec #33): graph definitions,
+// Package workflow implements panda workflows (spec #33): graph definitions,
 // durable runs, the error ladder and the guardian assistant.
 package workflow
 

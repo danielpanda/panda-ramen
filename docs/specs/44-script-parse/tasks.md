@@ -1,6 +1,6 @@
 # Tasks: Script Parse node
 
-- **Status**: Completed 2026-11-09 · branch `feature/script-parse` (worktree `../lana-harness-script-parse`)
+- **Status**: Completed 2026-11-09 · branch `feature/script-parse` (worktree `../panda-ramen-script-parse`)
 - **Requirements**: [requirements.md](requirements.md) · **Design**: [design.md](design.md)
 
 Go slices went through `dsh-coder` (implementer Command Code), one per call; the UI was coded directly.

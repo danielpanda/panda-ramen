@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/store/memstore"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/store/memstore"
 )
 
 // fakeQuestionClock drives the 30-minute timeout without waiting.

@@ -20,14 +20,14 @@
 
 ## Goal
 
-lana has a long-term knowledge base that grows like a second brain: documents, links, and notes
+panda has a long-term knowledge base that grows like a second brain: documents, links, and notes
 the owner shares become linked wiki pages that any agent can search and update. The vault is a
 plain Obsidian-compatible folder the owner can open, read, and edit by hand.
 
 ## Definitions
 
-- **Vault**: the knowledge folder, one per lana install, shared by all agents.
-- **Source**: a raw file under `sources/` (markdown, text, PDF). lana writes a source once and never
+- **Vault**: the knowledge folder, one per panda install, shared by all agents.
+- **Source**: a raw file under `sources/` (markdown, text, PDF). panda writes a source once and never
   changes it.
 - **Page**: a markdown file under `wiki/` with frontmatter. Its title is its file name without `.md`.
 - **Compile pass**: a background LLM pass that turns one source into new or updated pages.
@@ -36,8 +36,8 @@ plain Obsidian-compatible folder the owner can open, read, and edit by hand.
 
 ### Vault
 
-- **REQ-KNW-001** The vault path is `knowledge.path`, default `$LANA_HOME/knowledge`. `~` expands.
-  lana creates the vault layout on first use and never deletes a vault file.
+- **REQ-KNW-001** The vault path is `knowledge.path`, default `$PANDA_HOME/knowledge`. `~` expands.
+  panda creates the vault layout on first use and never deletes a vault file.
 - **REQ-KNW-002** Layout: `KNOWLEDGE.md` (conventions, seeded once from a template, then owned by
   the owner), `index.md` (generated catalog), `log.md` (append-only change log), `sources/`, `wiki/`.
   Spec 31 adds `inbox/`, `journal/`, and `reports/`.
@@ -47,15 +47,15 @@ plain Obsidian-compatible folder the owner can open, read, and edit by hand.
   other pages with `[[Title]]`. Pages written by hand or by other tools with missing or extra
   frontmatter fields are still read and indexed.
 - **REQ-KNW-004** `index.md` lists every page as `- [[Title]] — description`, grouped by type, and is
-  regenerated after each lana write. `log.md` gets one dated entry per lana change: which pages were
+  regenerated after each panda write. `log.md` gets one dated entry per panda change: which pages were
   created or updated, by which agent or pass, and from which source.
 
 ### Writing
 
-- **REQ-KNW-010** lana changes a page only by: creating it, appending text (at the end or under a
+- **REQ-KNW-010** panda changes a page only by: creating it, appending text (at the end or under a
   heading), replacing a text that occurs exactly once in the body, or updating frontmatter fields.
   It never rewrites a whole existing page and never deletes a page. A page that changed on disk
-  between lana's read and write is re-read before the change is applied.
+  between panda's read and write is re-read before the change is applied.
 - **REQ-KNW-011** Creating a page whose title or an alias already names a page (case-insensitive)
   appends to that page instead.
 - **REQ-KNW-012** A page is at most 40,000 characters after a change; a change past that fails with
@@ -80,7 +80,7 @@ plain Obsidian-compatible folder the owner can open, read, and edit by hand.
   as REQ-KNW-010–013.
 - **REQ-KNW-023** Compile passes run one at a time per vault, in ingest order. A source's compile
   state (`pending`, `done`, `failed`) survives a restart; pending sources compile after start.
-- **REQ-KNW-024** When a compile pass started from a session ends, lana appends a
+- **REQ-KNW-024** When a compile pass started from a session ends, panda appends a
   `knowledge/compiled` event to that session with the source, the page operations, the usage, and
   an error if it failed. The event is not part of the model history.
 - **REQ-KNW-025** The compile pass uses the provider and model of the agent that ingested the
@@ -88,9 +88,9 @@ plain Obsidian-compatible folder the owner can open, read, and edit by hand.
 
 ### Search
 
-- **REQ-KNW-030** lana indexes the text of pages and sources (PDF text included) in chunks. The index
+- **REQ-KNW-030** panda indexes the text of pages and sources (PDF text included) in chunks. The index
   is derived data outside the vault and is rebuilt from the vault when missing. Files the owner adds,
-  edits, or deletes outside lana are picked up before the next search.
+  edits, or deletes outside panda are picked up before the next search.
 - **REQ-KNW-031** Without `knowledge.embedding_provider`, search is keyword-only (BM25, title words
   weigh more). With it, search is hybrid: keyword and vector results are fused. An embedding error
   falls back to keyword search for that call.
@@ -138,7 +138,7 @@ plain Obsidian-compatible folder the owner can open, read, and edit by hand.
 - **AC-KNW-004** (REQ-KNW-021, -022, -024, -025) A fake provider returning create/append ops
   produces pages with wikilinks and `sources`, a source page, and one `knowledge/compiled` event;
   invalid JSON marks the source failed and logs the error in the event. Evidence: service test.
-- **AC-KNW-005** (REQ-KNW-030–032) A file edited outside lana is found by its new words; a deleted
+- **AC-KNW-005** (REQ-KNW-030–032) A file edited outside panda is found by its new words; a deleted
   file is gone; with a fake embedder, a synonym-only query finds the page; an embedder error still
   returns keyword hits. Evidence: index test.
 - **AC-KNW-006** (REQ-KNW-040–044) Tool schemas, risks, catalog group, path escape refused, output
@@ -150,7 +150,7 @@ plain Obsidian-compatible folder the owner can open, read, and edit by hand.
 ## Out of scope (this spec)
 
 - Inbox folder, Telegram `/save`, journal, nightly consolidation and lint, web Knowledge page: spec 31.
-- Page deletion and merging by lana: the owner does it by hand; spec 31 lint reports duplicates.
+- Page deletion and merging by panda: the owner does it by hand; spec 31 lint reports duplicates.
 - Knowledge compile usage in the monitoring dashboard.
 - Images inside sources.
 
@@ -159,6 +159,6 @@ plain Obsidian-compatible folder the owner can open, read, and edit by hand.
 | Question | Resolution |
 |---|---|
 | One vault or one per agent? | Owner context: one owner. Rekomendasi agent: one shared vault. |
-| Where is the index? | Rekomendasi agent: `$LANA_HOME/knowledge.db`, outside the vault, so a synced vault never holds a live SQLite file. |
+| Where is the index? | Rekomendasi agent: `$PANDA_HOME/knowledge.db`, outside the vault, so a synced vault never holds a live SQLite file. |
 | Who compiles: the agent in its turn, or a background pass? | Rekomendasi agent: background pass with bounded JSON operations (evonic "sefton" style). It does not use the turn's context, and its writes go through the same safety rules. |
 | Embeddings default? | Off. Owner sets `embedding_provider` (an `openai_compat` provider, for example OpenAI or a local Ollama) when wanted. |

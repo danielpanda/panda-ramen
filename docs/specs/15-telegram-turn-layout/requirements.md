@@ -17,13 +17,13 @@
 
 ## Goal
 
-A Telegram turn reads cleanly: while lana works, the owner sees the streaming answer with one status
+A Telegram turn reads cleanly: while panda works, the owner sees the streaming answer with one status
 line and one permission bubble that updates in place; when it finishes, only a short approval summary
 and the answer with a one-line footer remain.
 
 ## Definitions
 
-- **Live message** — the message lana sends when a turn starts and edits while the turn runs.
+- **Live message** — the message panda sends when a turn starts and edits while the turn runs.
 - **Permission bubble** — one message per turn that shows the current approval request.
 - **Step** — one model call of the lead agent. Counted from frames: the first step starts with the turn; a new step starts at the first `text_delta` or `tool_call` of the lead session that follows a `tool_result`.
 - **Tool calls** — all `tool_call` frames of the turn, lead and child sessions.

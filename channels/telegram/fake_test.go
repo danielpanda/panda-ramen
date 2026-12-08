@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
 )
 
 type apiCall struct {
@@ -77,7 +77,7 @@ func (f *fakeAPI) handle(w http.ResponseWriter, r *http.Request) {
 	var result any = true
 	switch method {
 	case "getMe":
-		result = User{ID: 999, IsBot: true, FirstName: "Lana", Username: "lana_bot"}
+		result = User{ID: 999, IsBot: true, FirstName: "Panda", Username: "panda_bot"}
 	case "getFile":
 		fileID, _ := params["file_id"].(string)
 		f.mu.Lock()

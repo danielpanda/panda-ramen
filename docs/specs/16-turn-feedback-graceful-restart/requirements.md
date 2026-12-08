@@ -12,19 +12,19 @@
 | Source | Reference | Used for |
 |---|---|---|
 | Owner report 2026-10-30 | Session `06GRV62P13N2RKW0PJJRV79ZXG`: a turn ended `cancelled` with only a tool error shown; the owner had to send "hi" to get an answer | problem |
-| Session diagnosis 2026-10-30 | The cancel came from a daemon restart (SIGTERM). `dbx` was attached to `lana` from the web at 23:15:17, but the runtime did not load it until restart; `mcp_manage list` said `attached`, so the agent called the MCP server by hand through `bash` | problem |
+| Session diagnosis 2026-10-30 | The cancel came from a daemon restart (SIGTERM). `dbx` was attached to `panda` from the web at 23:15:17, but the runtime did not load it until restart; `mcp_manage list` said `attached`, so the agent called the MCP server by hand through `bash` | problem |
 | Owner answers 2026-10-30 | Status card with Continue for abnormal ends, showing the error; tool/MCP failures are explained by the agent as a normal message; restart waits up to 60 s then cuts, with "Restart now" and "Cancel"; web MCP/agent changes apply from the next turn; MCP status is not shown in detail in the UI — the agent tells the owner | `Q-001`–`Q-004` |
 | Spec #12 | `core.MCPAdmin`, registry MCP overlay, `mcp_manage` | reuse |
 
 ## Goal
 
-The owner always knows why a turn stopped and can continue it with one click; restarting lana does
+The owner always knows why a turn stopped and can continue it with one click; restarting panda does
 not silently cut running work; and agent or MCP changes saved in the web apply from the next message.
 
 ## Definitions
 
 - **Abnormal end** — a turn ending with reason `cancelled`, `interrupted`, `error`, or `max_steps`.
-- **Interrupted** — a turn stopped by lana shutting down or restarting, not by the owner.
+- **Interrupted** — a turn stopped by panda shutting down or restarting, not by the owner.
 - **Drain** — the shutdown phase that waits for running turns before stopping.
 
 ## Scope
@@ -49,7 +49,7 @@ not silently cut running work; and agent or MCP changes saved in the web apply f
 
 ### REQ-TFB-001: Interrupted reason
 
-When lana stops while turns run, each running turn shall end with reason `interrupted` and error message "lana restarted while this turn was running" (or "lana stopped …" for a plain stop), recorded in `turn/end`. A tool call cut by it gets status `error` with output `interrupted`.
+When panda stops while turns run, each running turn shall end with reason `interrupted` and error message "panda restarted while this turn was running" (or "panda stopped …" for a plain stop), recorded in `turn/end`. A tool call cut by it gets status `error` with output `interrupted`.
 
 #### Acceptance criteria
 
@@ -57,7 +57,7 @@ When lana stops while turns run, each running turn shall end with reason `interr
 
 ### REQ-TFB-002: Graceful drain
 
-On restart and on SIGTERM/SIGINT, lana shall stop accepting new turns (they get `503 daemon_draining` / a Telegram "lana is restarting, try again in a moment" reply), wait up to 60 s for running turns, then interrupt the rest and stop. A second SIGTERM/SIGINT skips the wait.
+On restart and on SIGTERM/SIGINT, panda shall stop accepting new turns (they get `503 daemon_draining` / a Telegram "panda is restarting, try again in a moment" reply), wait up to 60 s for running turns, then interrupt the rest and stop. A second SIGTERM/SIGINT skips the wait.
 
 #### Acceptance criteria
 
@@ -76,14 +76,14 @@ On restart and on SIGTERM/SIGINT, lana shall stop accepting new turns (they get 
 
 ### REQ-TFB-004: Status card on abnormal end
 
-After an abnormal end, the web session shall show a status card under the turn with a plain reason and the error text, the last step and tool if known, and buttons "Continue" and "Dismiss". Telegram shall end the final message with the reason line and an inline "Continue" button. Reasons: `cancelled` → "Stopped by you."; `interrupted` → "lana restarted while working."; `error` → "Stopped by an error: <message>"; `max_steps` → "Stopped after the step limit (<n> steps)." A tool or MCP failure inside a turn is not an abnormal end: the agent receives it and explains it in its normal answer.
+After an abnormal end, the web session shall show a status card under the turn with a plain reason and the error text, the last step and tool if known, and buttons "Continue" and "Dismiss". Telegram shall end the final message with the reason line and an inline "Continue" button. Reasons: `cancelled` → "Stopped by you."; `interrupted` → "panda restarted while working."; `error` → "Stopped by an error: <message>"; `max_steps` → "Stopped after the step limit (<n> steps)." A tool or MCP failure inside a turn is not an abnormal end: the agent receives it and explains it in its normal answer.
 
 #### Acceptance criteria
 
-- `AC-TFB-007`: Given a turn that ended `interrupted` after `dbx_list_tables` in step 4, when the session page loads, then the card reads "lana restarted while working." and "Last step: dbx_list_tables (step 4)" with Continue and Dismiss.
+- `AC-TFB-007`: Given a turn that ended `interrupted` after `dbx_list_tables` in step 4, when the session page loads, then the card reads "panda restarted while working." and "Last step: dbx_list_tables (step 4)" with Continue and Dismiss.
 - `AC-TFB-008`: Given a provider error, then the card shows "Stopped by an error:" with the provider message.
 - `AC-TFB-009`: Given a turn with a failed MCP tool call that ends `end_turn`, then no card is shown.
-- `AC-TFB-010`: Given Telegram, when a turn ends `interrupted`, then the final message ends with `⚠ lana restarted while working.` and a "Continue" button; pressing it (owner only) starts the continue turn.
+- `AC-TFB-010`: Given Telegram, when a turn ends `interrupted`, then the final message ends with `⚠ panda restarted while working.` and a "Continue" button; pressing it (owner only) starts the continue turn.
 
 ### REQ-TFB-005: Continue
 
@@ -100,8 +100,8 @@ Saving `[agents.*]`, `[teams.*]`, or `[mcp.*]` through the web shall apply to th
 
 #### Acceptance criteria
 
-- `AC-TFB-013`: Given `dbx` attached to `lana` through the web, when the next `lana` turn starts, then `mcp__dbx__*` tools are offered and no restart happened.
-- `AC-TFB-014`: Given a web change of `agents.lana.model`, then the next turn uses the new model.
+- `AC-TFB-013`: Given `dbx` attached to `panda` through the web, when the next `panda` turn starts, then `mcp__dbx__*` tools are offered and no restart happened.
+- `AC-TFB-014`: Given a web change of `agents.panda.model`, then the next turn uses the new model.
 - `AC-TFB-015`: Given a web save of a provider, then the response still has `restart_required: true`.
 
 ### REQ-TFB-007: Real MCP state for the agent
@@ -128,7 +128,7 @@ Like Claude Code, the agent shall tell the owner when it cannot reach a tool or 
 #### Acceptance criteria
 
 - `AC-TFB-018`: Given any agent, when its prompt is built, then it contains the "When something blocks you" section with the three rules.
-- `AC-TFB-019`: Given agent `lana` with `mcp = ["dbx"]` and `dbx` failing to start with `spawn ENOENT`, when a turn starts, then the prompt lists `dbx (spawn ENOENT)` as unavailable.
+- `AC-TFB-019`: Given agent `panda` with `mcp = ["dbx"]` and `dbx` failing to start with `spawn ENOENT`, when a turn starts, then the prompt lists `dbx (spawn ENOENT)` as unavailable.
 - `AC-TFB-020`: Given an MCP tool call whose server connection drops, then the tool result is `MCP server dbx is not reachable: <reason>` with status error.
 - `AC-TFB-021`: Given a fake provider whose last assistant message after tool calls has no text, when the turn ends, then exactly one extra step runs with the note, and the turn ends with that step's text.
 

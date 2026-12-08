@@ -137,7 +137,7 @@ reads images and PDFs.
 
 ### REQ-ATT-008: Library
 
-`lana.Request` gains `Attachments` (workspace-relative paths). Paths outside the session
+`panda.Request` gains `Attachments` (workspace-relative paths). Paths outside the session
 workspace's `attachments/` directory or that do not exist are rejected with an error before the
 turn starts.
 

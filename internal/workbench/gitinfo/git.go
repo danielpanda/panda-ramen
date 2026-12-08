@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench/preview"
+	"github.com/danielpanda/panda-ramen/internal/workbench/preview"
 )
 
 // defaultTimeout is how long one git command may run (REQ-WG-001).

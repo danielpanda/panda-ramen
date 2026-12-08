@@ -5,14 +5,14 @@ import { getAgentHook, setAgentHook, type AgentHookFolder, type AgentHookState }
 import { Button, Skeleton, Toggle } from "../ui/gr8r";
 import { WorkbenchCoreRow } from "./workbench-core";
 
-/* Spec 69 / spec 77 REQ-WRA-009: the Workbench hooks Lana adds to Claude Code
+/* Spec 69 / spec 77 REQ-WRA-009: the Workbench hooks Panda adds to Claude Code
    and Antigravity (SessionStart and the pre-edit hook), so an agent knows it
    runs in a Workbench pane and reports the worktree its edits land in. The
    switch lives in Settings > General; the Workbench keeps its install notice
    and the Accounts popup a one-line summary that links here. */
 
 export const AGENT_HOOK_TITLE = "Connect Claude Code and Antigravity to the Workbench";
-export const AGENT_HOOK_TEXT = "Lana's hooks in Claude Code and Antigravity, so the Workbench can follow what they work on.";
+export const AGENT_HOOK_TEXT = "Panda's hooks in Claude Code and Antigravity, so the Workbench can follow what they work on.";
 export const AGENT_HOOK_SETTINGS_HREF = "#/settings/general";
 
 /* Spec 77 REQ-WRA-009: "Installed in 3 of 3 folders (Claude 2, Antigravity 1)".

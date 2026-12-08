@@ -1,7 +1,7 @@
 package claudecode
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 
 	"bufio"
 	"bytes"
@@ -20,22 +20,22 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/panda/envguard"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/panda/envguard"
 )
 
 // maxLineBytes caps one stdout line. Longer lines are dropped.
 const maxLineBytes = 10 << 20
 
-// scrubbedEnv lists the variables lana never passes to Claude Code with
+// scrubbedEnv lists the variables panda never passes to Claude Code with
 // subscription auth, so Claude Code uses its own login (REQ-CCR-003).
 var scrubbedEnv = []string{"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_BASE_URL"}
 
-// isolatedEnv is the environment lana pins for the child, overriding any
+// isolatedEnv is the environment panda pins for the child, overriding any
 // inherited value (owner decision 2026-11-08, REQ-CCT-006): auto-memory and the
 // claude.ai connectors (Gmail, Drive, Calendar, Postman) are off, since a
 // headless run cannot complete their OAuth. An inherited value of the same name
-// is dropped first, like scrubbedEnv. MCP_TOOL_TIMEOUT (ms) lets a lana tool
+// is dropped first, like scrubbedEnv. MCP_TOOL_TIMEOUT (ms) lets a panda tool
 // call outlive Claude Code's 60 s MCP default: ask_user waits up to 30 minutes
 // for the owner and a workflow test up to 2 minutes (spec 51).
 var isolatedEnv = []string{
@@ -50,7 +50,7 @@ const configDirEnv = "CLAUDE_CONFIG_DIR"
 
 // secureStorageDirEnv scopes Claude Code's secure credential storage (the
 // macOS Keychain entry) to an account's folder, so each account keeps its own
-// login there too (REQ-CCT-012). Claude Code reads it; lana only sets it.
+// login there too (REQ-CCT-012). Claude Code reads it; panda only sets it.
 const secureStorageDirEnv = "CLAUDE_SECURESTORAGE_CONFIG_DIR"
 
 // buildEnv returns the child environment. It never reads Claude credentials:
@@ -107,7 +107,7 @@ func buildEnv(base []string, cfg core.RuntimeConfig, secrets core.Secrets) ([]st
 }
 
 // baseArgs are the flags of every Claude process (REQ-CCR-002). The last two
-// isolate lana's Claude Code runtime from the owner's own Claude Code setup
+// isolate panda's Claude Code runtime from the owner's own Claude Code setup
 // (owner decision 2026-11-08, REQ-CCT-006): --strict-mcp-config loads only the
 // servers of --mcp-config (none without it), and --setting-sources
 // project,local drops the user-level settings (hooks, enabled plugins, and the
@@ -127,7 +127,7 @@ var baseArgs = []string{
 // buildArgs returns the argv after the binary. resume selects --resume over
 // --session-id. mcpConfig, when set, is passed to --mcp-config. baseArgs always
 // passes --strict-mcp-config and --setting-sources project,local, so Claude
-// sees only lana's MCP server and the agent workspace's settings, never the
+// sees only panda's MCP server and the agent workspace's settings, never the
 // owner's own (owner decision 2026-11-08, REQ-CCT-006).
 func buildArgs(cfg core.RuntimeConfig, sessionID string, resume bool, mcpConfig string) ([]string, error) {
 	args := append([]string(nil), baseArgs...)
@@ -143,7 +143,7 @@ func buildArgs(cfg core.RuntimeConfig, sessionID string, resume bool, mcpConfig 
 		}
 		args = append(args, "--effort", cfg.Effort)
 	}
-	// REQ-CCT-005: lana's prompt head for the agent. The value is one argv
+	// REQ-CCT-005: panda's prompt head for the agent. The value is one argv
 	// element, so it is never read as a flag.
 	if cfg.AppendSystemPrompt != "" {
 		args = append(args, "--append-system-prompt", cfg.AppendSystemPrompt)
@@ -190,7 +190,7 @@ func workspaceDir(ws string) (string, error) {
 	return ws, nil
 }
 
-// process is one running `claude -p` child serving one lana session.
+// process is one running `claude -p` child serving one panda session.
 type process struct {
 	sessionID string
 	key       string // config key; a change starts a new process
@@ -361,7 +361,7 @@ func (p *process) nextID(prefix string) string {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.seq++
-	return "lana_" + prefix + "_" + strconv.Itoa(p.seq)
+	return "panda_" + prefix + "_" + strconv.Itoa(p.seq)
 }
 
 // request sends a control request and waits for its response.
@@ -459,7 +459,7 @@ var (
 )
 
 // redact removes credential-like values, e-mail addresses, and the home
-// directory from text that lana stores.
+// directory from text that panda stores.
 func redact(text, apiKey string) string {
 	if text == "" {
 		return ""

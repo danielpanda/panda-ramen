@@ -19,8 +19,8 @@ func TestRuntimeAgentRejectsProvider(t *testing.T) {
 }
 
 // API-CCT-002: the keys spec 38 rejected on a runtime agent are accepted;
-// lana-only keys simply do not apply to its Claude Code turns.
-func TestRuntimeAgentLanaKeysAccepted(t *testing.T) {
+// panda-only keys simply do not apply to its Claude Code turns.
+func TestRuntimeAgentPandaKeysAccepted(t *testing.T) {
 	values := map[string]string{
 		"tools":                "[\"bash\"]",
 		"disabled_tools":       "[\"bash\"]",
@@ -156,7 +156,7 @@ func TestClaudeCodeKeyRules(t *testing.T) {
 }
 
 // ADR 0020: a Claude Code agent may lead a team and run the knowledge passes;
-// both reach lana's tools and background chain.
+// both reach panda's tools and background chain.
 func TestRuntimeAgentTeamAndKnowledge(t *testing.T) {
 	_, err := loadAgentKeys(t, "[agents.a]\nruntime = \"claude-code\"\n\n[agents.b]\nmodel = \"x\"\nsubagents = [\"a\"]\n\n[teams.t]\nlead = \"a\"\nmembers = [\"b\"]\n\n[knowledge]\nagent = \"a\"\n")
 	if err != nil {

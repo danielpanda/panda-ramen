@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func callSkill(t *testing.T, tool core.Tool, tc core.ToolCtx, input string) core.ToolOutput {

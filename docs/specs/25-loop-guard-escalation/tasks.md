@@ -19,7 +19,7 @@ T-001 and T-003 run in parallel in the main tree (disjoint files). T-002 starts 
 ### T-003 `loop` end reason on every surface
 
 - Status: Done 2026-10-31. Evidence: go vet clean, go test ./... all ok, vitest 124/124, `make web-check` ok.
-- Files: `lana.go`, `web/ui/src/views/turn.tsx`, `web/ui/src/views/session.tsx`,
+- Files: `panda.go`, `web/ui/src/views/turn.tsx`, `web/ui/src/views/session.tsx`,
   `web/ui/src/views/team.tsx`, `web/ui/src/lib/format.ts`, `web/ui/src/views/turn.test.tsx`,
   `channels/telegram/chat.go`, `channels/cli/tui/model.go`, their tests.
 - Covers: REQ-LPG-010, API-LPG-002, -003. Design §4.

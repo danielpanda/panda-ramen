@@ -192,9 +192,9 @@ describe("RemoteControlBar", () => {
     expect(screen.getByTestId("mode").textContent).toBe("view");
     fireEvent.click(screen.getByRole("button", { name: "Unlock control" }));
     expect(screen.getByRole("button", { name: "Send code to Telegram" })).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Lana password"), { target: { value: "secret-pass" } });
+    fireEvent.change(screen.getByLabelText("Panda password"), { target: { value: "secret-pass" } });
     await act(async () => {
-      fireEvent.submit(screen.getByLabelText("Lana password").closest("form") as HTMLFormElement);
+      fireEvent.submit(screen.getByLabelText("Panda password").closest("form") as HTMLFormElement);
     });
     expect(remote.unlockControl).toHaveBeenCalledWith({ password: "secret-pass" });
     expect(await screen.findByText(/Control · 15 min left/)).toBeTruthy();

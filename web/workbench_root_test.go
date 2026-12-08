@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench"
-	"github.com/ridhomujizat/lana-harness/internal/workbench/gitinfo"
+	"github.com/danielpanda/panda-ramen/internal/workbench"
+	"github.com/danielpanda/panda-ramen/internal/workbench/gitinfo"
 )
 
 // rootFixture is a server whose path policy allows a temp tree holding a folder

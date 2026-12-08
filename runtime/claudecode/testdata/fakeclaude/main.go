@@ -44,7 +44,7 @@
 // CLAUDE_CONFIG_DIR, and a logout writes a logged-out one, so a later
 // `auth status` of that account sees the change.
 //
-// With CLAUDE_CONFIG_DIR set (a lana Claude Code account), the files
+// With CLAUDE_CONFIG_DIR set (a panda Claude Code account), the files
 // fakeclaude_auth.json and fakeclaude_fixture.jsonl in that folder, when
 // present, win over FAKECLAUDE_AUTH and FAKECLAUDE_FIXTURE, so two accounts
 // can answer differently in one test.
@@ -59,11 +59,11 @@
 //	{"fake":"hang"}                           wait for an interrupt
 //	{"fake":"gate"}                           wait until FAKECLAUDE_GATE exists
 //	{"fake":"exit","code":1,"stderr":"text"}  write stderr and exit
-//	{"fake":"mcp_call","server":"lana","tool":"memory_write","id":"toolu_1","args":{...}}
+//	{"fake":"mcp_call","server":"panda","tool":"memory_write","id":"toolu_1","args":{...}}
 //	    emit an assistant tool_use for mcp__<server>__<tool>, ask can_use_tool,
 //	    call the tool on the MCP server of --mcp-config (URL and bearer token
 //	    from the argv), log the result, and emit the user tool_result
-//	{"fake":"mcp_list","server":"lana"}       log the server's tool names
+//	{"fake":"mcp_list","server":"panda"}       log the server's tool names
 //
 // The fixture session ID 00000000-0000-4000-8000-000000000001 is replaced by
 // the --session-id or --resume value.

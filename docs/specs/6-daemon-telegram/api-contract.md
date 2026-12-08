@@ -5,17 +5,17 @@
 - **Requirements revision**: 3
 - **Requirements status**: Approved
 - **Contract revision**: 3 (revision 3: `enabled` key, token-missing rule with the web view on, pending chats, status snapshot; revision 2: web-only daemon; approval timeout outcome `unavailable`)
-- **Applies to**: `lana daemon`, `$LANA_HOME/daemon.lock`, `[channels.telegram]`, `[[routes]]` with `channel = "telegram"`, Telegram Bot API calls, bot messages, buttons, and commands
+- **Applies to**: `panda daemon`, `$PANDA_HOME/daemon.lock`, `[channels.telegram]`, `[[routes]]` with `channel = "telegram"`, Telegram Bot API calls, bot messages, buttons, and commands
 - **Status**: Approved
 
-Shared conventions (exit codes, stderr `error: ` prefix, `LANA_HOME`, `LANA_LOG`, secrets) follow the
+Shared conventions (exit codes, stderr `error: ` prefix, `PANDA_HOME`, `PANDA_LOG`, secrets) follow the
 [spec #1 contract](../1-cli-tui/api-contract.md#shared-conventions).
 
 ## Operation index
 
 | ID | Operation | Requirements |
 |---|---|---|
-| `API-DMN-001` | `lana daemon` | `REQ-DMN-001` through `REQ-DMN-004` |
+| `API-DMN-001` | `panda daemon` | `REQ-DMN-001` through `REQ-DMN-004` |
 | `API-TG-001` | `[channels.telegram]` and routes | `REQ-TG-001`, `REQ-TG-002`, `REQ-TG-011`, `REQ-DMN-005` |
 | `API-TG-002` | Chat sessions | `REQ-TG-003` through `REQ-TG-005` |
 | `API-TG-003` | Live message, formatting, splitting, tool lines | `REQ-TG-006` through `REQ-TG-010` |
@@ -24,17 +24,17 @@ Shared conventions (exit codes, stderr `error: ` prefix, `LANA_HOME`, `LANA_LOG`
 | `API-TG-006` | Bot API usage, retries, offsets | `REQ-TG-014`, `REQ-TG-015`, `REQ-TG-017` |
 | `API-TG-007` | Pending chats and channel status (in memory) | `REQ-TG-016`, `REQ-TG-018`, `REQ-TG-019`, `REQ-DMN-006` |
 
-## API-DMN-001: `lana daemon`
+## API-DMN-001: `panda daemon`
 
 ```text
-lana daemon [-v|-vv|-vvv]
+panda daemon [-v|-vv|-vvv]
 ```
 
 | Topic | Decision |
 |---|---|
 | Profile | Effective config of the default profile (no `--profile` flag in this spec) |
-| Lock | `$LANA_HOME/daemon.lock`, exclusive `flock`, file contains the PID. Released on exit |
-| Logs | `log/slog` text to stderr. Default level `info`; `LANA_LOG` and `-v` flags as in spec #1 |
+| Lock | `$PANDA_HOME/daemon.lock`, exclusive `flock`, file contains the PID. Released on exit |
+| Logs | `log/slog` text to stderr. Default level `info`; `PANDA_LOG` and `-v` flags as in spec #1 |
 | Start line | `telegram: polling as @<username>` on stderr at `info` |
 | Signals | SIGINT, SIGTERM: graceful shutdown, at most 10 seconds, then exit 0 |
 
@@ -50,7 +50,7 @@ lana daemon [-v|-vv|-vvv]
 | `enabled = false` | Telegram is not started; no token check, no route check, no Bot API call (`REQ-DMN-005`) | — |
 | Invalid `[channels.telegram]` key or type | `error: channels.telegram.<key>: <reason>` | 2 |
 | `getMe` returns 401 | `error: telegram: invalid bot token` | 2 |
-| Config invalid | config errors as in `lana config check` | 2 |
+| Config invalid | config errors as in `panda config check` | 2 |
 
 ## API-TG-001: Config
 
@@ -91,7 +91,7 @@ Owner rule: a user is an owner if their ID is in `owner_ids`, or if the update c
 | Session fields | `channel = "telegram"`, `address = "<chat_id>"`, `agent = <active agent>` |
 | Active agent | Agent of the most recently updated session with that channel and address; else the route's agent |
 | Lookup | Most recently updated session with that channel, address, and agent; created if none |
-| Workspace | Agent `workspace`, else `$LANA_HOME/workspaces/<agent>/` (mode `0700`, created on demand) |
+| Workspace | Agent `workspace`, else `$PANDA_HOME/workspaces/<agent>/` (mode `0700`, created on demand) |
 | Group text | `<first_name>: <text without the @mention>` |
 | Inbox | Messages during a turn are sent to the session inbox; the bot sets reaction `👀` on them (errors ignored) |
 
@@ -202,7 +202,7 @@ Pending chats and the status are kept in memory and are not written to disk. The
 ```json
 {
   "state": "connected",
-  "bot_username": "lana_orc_bot",
+  "bot_username": "panda_orc_bot",
   "chat_count": 2,
   "owner_count": 1,
   "polling_since": 1793000000000,
@@ -230,8 +230,8 @@ Pending chats log the same `info` line as before (`chat_id`, `user_id`, `usernam
 
 ## Compatibility
 
-- Existing configs without `[channels.telegram]` are unaffected; only `lana daemon` needs it.
-- `lana chat` and `lana daemon` may run together; a session used by one is refused by the other through the session lease.
+- Existing configs without `[channels.telegram]` are unaffected; only `panda daemon` needs it.
+- `panda chat` and `panda daemon` may run together; a session used by one is refused by the other through the session lease.
 - Revision 3: a config without `enabled` behaves as before (`true`). `enabled` must be a boolean.
 - Revision 3: with the token missing and the web view enabled, the daemon keeps running (`REQ-DMN-006`, `Q-010`). Earlier revisions exited 2 in that case.
 

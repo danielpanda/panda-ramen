@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/workflow"
+	"github.com/danielpanda/panda-ramen/internal/workflow"
 )
 
 // scriptRouteNode is a minimal script_parse node for the request bodies.

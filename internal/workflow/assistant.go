@@ -16,7 +16,7 @@ import (
 // any open candidate and how to work with the workflow_builder tool.
 func BuildAssistantGuide(w Workflow, g Graph, env AssistEnv, last *RunDetail, cand *Candidate) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "You are the guardian of workflow %q (%s). The owner is chatting with you in the workflow editor; this note is lana's context for that chat, not an owner message.\n", w.Name, w.ID)
+	fmt.Fprintf(&b, "You are the guardian of workflow %q (%s). The owner is chatting with you in the workflow editor; this note is panda's context for that chat, not an owner message.\n", w.Name, w.ID)
 	goal := w.Description
 	if goal == "" {
 		goal = w.Name
@@ -60,11 +60,11 @@ func BuildAssistantGuide(w Workflow, g Graph, env AssistEnv, last *RunDetail, ca
 	b.WriteString("- Do not use the workflow tool's edit action for this workflow: it would start a second turn in this same chat and fail as \"session is busy\".\n")
 	b.WriteString("- For every change: (1) workflow_builder save with the full new graph and a one-line summary, and fix any issues it returns; (2) workflow_builder test, with an input object when the trigger needs one, and read every node's status, output and error; (3) when a node failed or the output is not what the owner wants, fix the graph, save and test again; (4) publish only after a test passed, then tell the owner what changed and what the test produced.\n")
 	b.WriteString("- Never say it works unless a test in this chat passed. When you cannot test (a trigger needs real outside data you do not have), say so plainly.\n")
-	b.WriteString("- Before a test that does something real outside lana that the owner may not want (messages other people, posts publicly, buys, deletes, writes to an outside system), ask with ask_user first, for example: test now / publish without testing / change it first. Messages only to the owner are fine.\n")
+	b.WriteString("- Before a test that does something real outside panda that the owner may not want (messages other people, posts publicly, buys, deletes, writes to an outside system), ask with ask_user first, for example: test now / publish without testing / change it first. Messages only to the owner are fine.\n")
 	b.WriteString("- When the request is ambiguous and the answer changes the graph, ask with ask_user (up to 3 questions, each with options) instead of guessing. Never ask for an agent, MCP server, URL, tool name or secret name the environment lists; use it.\n")
 	b.WriteString("- When the workflow needs a credential (API key, token, password) that the environment's secrets do not list, call secret_request with the name, why it is needed and where to get it; the owner types it into a secure card. Never ask for a secret value in chat. Reuse a listed secret name instead of asking again.\n")
 	b.WriteString("- You may use your other tools to explore before building, for example call an MCP tool once or fetch a page to see the real data shape, then write templates and schemas against it.\n")
-	b.WriteString("- To call an API that has an MCP server, prefer a tool node with the MCP tool name and its input: no model per run, and lana adds the server's auth.\n")
+	b.WriteString("- To call an API that has an MCP server, prefer a tool node with the MCP tool name and its input: no model per run, and panda adds the server's auth.\n")
 	b.WriteString("- A test cannot start while another run of this workflow is running; wait for it or tell the owner.\n")
 	b.WriteString("- If publish reports a version conflict, the owner changed the canvas meanwhile: get the current graph, apply your change to it, save and test again.\n")
 	b.WriteString("- A question about the workflow needs no save: just answer it.\n")
@@ -281,7 +281,7 @@ func writeAssistEnv(b *strings.Builder, env AssistEnv) {
 		if env.BashSeesSecrets {
 			b.WriteString("Bash nodes get them as env vars.\n")
 		} else {
-			b.WriteString("Bash nodes do NOT get them as env vars; MCP servers and providers use them through lana's config.\n")
+			b.WriteString("Bash nodes do NOT get them as env vars; MCP servers and providers use them through panda's config.\n")
 		}
 	}
 	b.WriteString("\n")

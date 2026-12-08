@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func callTool(t *testing.T, tool core.Tool, workspace, input string) core.ToolOutput {

@@ -73,7 +73,7 @@ const (
 	googlePKCEMax      = 64
 	googleTokenSlack   = time.Minute
 	googleBodyLimit    = 8 << 20
-	googleLanaProp     = "lana_item"
+	googlePandaProp    = "panda_item"
 	googleReauthText   = "Google access was revoked or expired. Connect again."
 )
 
@@ -1135,11 +1135,11 @@ type googleEvent struct {
 	} `json:"extendedProperties"`
 }
 
-func (e googleEvent) lanaItem() string {
+func (e googleEvent) pandaItem() string {
 	if e.ExtendedProperties == nil {
 		return ""
 	}
-	return e.ExtendedProperties.Private[googleLanaProp]
+	return e.ExtendedProperties.Private[googlePandaProp]
 }
 
 func (e googleEvent) updatedMs() int64 {
@@ -1285,14 +1285,14 @@ func (g *Google) listCalendar(ctx context.Context, calendarID, syncToken string)
 	return g.setKV(ctx, kvGoogleSyncPfx+calendarID, next)
 }
 
-// applyPulled applies one listed event. Events of lana items (by the
-// lana_item property or the linked event id) update or delete the item;
-// instances of a lana repeating event are ignored except a cancelled one,
+// applyPulled applies one listed event. Events of panda items (by the
+// panda_item property or the linked event id) update or delete the item;
+// instances of a panda repeating event are ignored except a cancelled one,
 // which skips that occurrence. Other events are cached.
 func (g *Google) applyPulled(ctx context.Context, calendarID string, ev googleEvent, raw string, idx *pullIndex, loc *time.Location) error {
-	lanaID := ev.lanaItem()
-	it, found := idx.byID[lanaID]
-	if !found && lanaID == "" {
+	pandaID := ev.pandaItem()
+	it, found := idx.byID[pandaID]
+	if !found && pandaID == "" {
 		it, found = idx.byEvent[ev.ID]
 	}
 	if ev.RecurringEventID != "" {
@@ -1300,7 +1300,7 @@ func (g *Google) applyPulled(ctx context.Context, calendarID string, ev googleEv
 		if !ok {
 			master, ok = idx.byEvent[ev.RecurringEventID]
 		}
-		if ok || lanaID != "" {
+		if ok || pandaID != "" {
 			if err := g.store.DeleteGoogleEvent(ctx, calendarID, ev.ID); err != nil {
 				return err
 			}
@@ -1310,8 +1310,8 @@ func (g *Google) applyPulled(ctx context.Context, calendarID string, ev googleEv
 			return nil
 		}
 	}
-	if lanaID != "" && !found {
-		// An event of a lana item this calendar no longer has.
+	if pandaID != "" && !found {
+		// An event of a panda item this calendar no longer has.
 		return g.store.DeleteGoogleEvent(ctx, calendarID, ev.ID)
 	}
 	if found {
@@ -1346,7 +1346,7 @@ func (g *Google) applyPulled(ctx context.Context, calendarID string, ev googleEv
 	return nil
 }
 
-// skipInstance saves a skip override for a cancelled instance of a lana
+// skipInstance saves a skip override for a cancelled instance of a panda
 // repeating item.
 func (g *Google) skipInstance(ctx context.Context, it Item, ev googleEvent, loc *time.Location) error {
 	if ev.OriginalStartTime == nil {
@@ -1390,23 +1390,23 @@ func googleInstant(t googleTime, loc *time.Location) (time.Time, bool) {
 	return d.midnight(loc), true
 }
 
-// lanaChanged reports whether the item has a lana change not yet in Google.
-func lanaChanged(it Item) bool {
+// pandaChanged reports whether the item has a panda change not yet in Google.
+func pandaChanged(it Item) bool {
 	return it.Google != nil && (it.Google.Sync == SyncPending || it.Google.Sync == SyncError)
 }
 
 // googleChanged applies a changed Google event to its item (REQ-CAL-012).
 // An event with the item's etag is the item's own last write. When the item
-// also changed in lana, the later update wins and the loser is kept in the
+// also changed in panda, the later update wins and the loser is kept in the
 // item history; otherwise the Google side is applied.
 func (g *Google) googleChanged(ctx context.Context, it Item, calendarID string, ev googleEvent, raw string, loc *time.Location) error {
 	if it.Google != nil && ev.ETag != "" && ev.ETag == it.Google.ETag {
 		return nil
 	}
-	if lanaChanged(it) && ev.updatedMs() <= it.UpdatedAt {
-		// lana wins: keep the Google side in the history and push over it
+	if pandaChanged(it) && ev.updatedMs() <= it.UpdatedAt {
+		// panda wins: keep the Google side in the history and push over it
 		// with the new etag.
-		if err := g.snapshot(ctx, it.ID, "Google conflict: kept the lana version", raw); err != nil {
+		if err := g.snapshot(ctx, it.ID, "Google conflict: kept the panda version", raw); err != nil {
 			return err
 		}
 		_, err := g.writeRef(ctx, it, func(cur *Item) {
@@ -1416,7 +1416,7 @@ func (g *Google) googleChanged(ctx context.Context, it Item, calendarID string, 
 		})
 		return err
 	}
-	return g.applyGoogle(ctx, it, calendarID, ev, lanaChanged(it), loc)
+	return g.applyGoogle(ctx, it, calendarID, ev, pandaChanged(it), loc)
 }
 
 // applyGoogle writes the Google side of ev over the item, with a snapshot of
@@ -1479,13 +1479,13 @@ func (g *Google) snapshot(ctx context.Context, itemID, summary, snapshot string)
 }
 
 // googleDeleted handles a cancelled event of an item: the item is deleted,
-// unless it changed in lana after the Google delete, then it is written to
+// unless it changed in panda after the Google delete, then it is written to
 // Google again as a new event.
 func (g *Google) googleDeleted(ctx context.Context, it Item, calendarID string, ev googleEvent) error {
 	if it.Google == nil {
 		return nil // not linked: a Google delete never removes a local item
 	}
-	if lanaChanged(it) && it.UpdatedAt > ev.updatedMs() {
+	if pandaChanged(it) && it.UpdatedAt > ev.updatedMs() {
 		ok, err := g.writeRef(ctx, it, func(cur *Item) {
 			cur.Google.CalendarID = calendarID
 			cur.Google.EventID = ""
@@ -1494,7 +1494,7 @@ func (g *Google) googleDeleted(ctx context.Context, it Item, calendarID string, 
 		if err != nil || !ok {
 			return err
 		}
-		g.svc.history(ctx, it.ID, ByGoogle, "Deleted in Google; kept the lana version")
+		g.svc.history(ctx, it.ID, ByGoogle, "Deleted in Google; kept the panda version")
 		return nil
 	}
 	cur, err := g.store.GetItem(ctx, it.ID)
@@ -1603,7 +1603,7 @@ func (g *Google) push(ctx context.Context) error {
 	var errs []error
 	failed := 0
 	for _, it := range items {
-		if it.Google == nil || (it.Kind != KindEvent && it.Kind != KindReminder) || !lanaChanged(it) {
+		if it.Google == nil || (it.Kind != KindEvent && it.Kind != KindReminder) || !pandaChanged(it) {
 			continue
 		}
 		if !g.due(it) {
@@ -1742,7 +1742,7 @@ func (g *Google) conflict(ctx context.Context, it Item, calendarID string, body 
 	if ev.updatedMs() > it.UpdatedAt {
 		return g.applyGoogle(ctx, it, calendarID, ev, true, loc)
 	}
-	if err := g.snapshot(ctx, it.ID, "Google conflict: kept the lana version", string(data)); err != nil {
+	if err := g.snapshot(ctx, it.ID, "Google conflict: kept the panda version", string(data)); err != nil {
 		return err
 	}
 	var out googleEvent
@@ -1770,7 +1770,7 @@ func (g *Google) recordPush(ctx context.Context, it Item, calendarID string, ev 
 		return err
 	}
 	state := SyncSynced
-	if cur.UpdatedAt != it.UpdatedAt && lanaChanged(cur) {
+	if cur.UpdatedAt != it.UpdatedAt && pandaChanged(cur) {
 		state = SyncPending
 	}
 	cur.Google = &GoogleRef{CalendarID: calendarID, EventID: ev.ID, ETag: ev.ETag, Sync: state}
@@ -1811,7 +1811,7 @@ func googleZone(loc *time.Location) string {
 
 // eventBody is the Google event resource of an item: summary, description,
 // start and end (an all-day date span, a timed span, or a 30-minute span for
-// a reminder), the repeat rule and the lana_item property.
+// a reminder), the repeat rule and the panda_item property.
 func eventBody(it Item, loc *time.Location) map[string]any {
 	zone := googleZone(loc)
 	if zone == "UTC" {
@@ -1821,7 +1821,7 @@ func eventBody(it Item, loc *time.Location) map[string]any {
 		"summary":     it.Title,
 		"description": it.Notes,
 		"extendedProperties": map[string]any{
-			"private": map[string]string{googleLanaProp: it.ID},
+			"private": map[string]string{googlePandaProp: it.ID},
 		},
 	}
 	if it.Kind == KindEvent && it.AllDay {

@@ -16,7 +16,7 @@ Spec #9 conventions apply (owner session, CSRF, error envelope).
 | `API-ATT-003` | HTTP | `GET /v1/sessions/{id}/attachments/{path...}` | `REQ-ATT-006` |
 | `API-ATT-004` | Event | image block and tool result images | `REQ-ATT-002`, `REQ-ATT-004` |
 | `API-ATT-005` | Config | agent key `vision` | `REQ-ATT-003` |
-| `API-ATT-006` | Go library | `lana.Request.Attachments` | `REQ-ATT-008` |
+| `API-ATT-006` | Go library | `panda.Request.Attachments` | `REQ-ATT-008` |
 
 ## API-ATT-001: Upload
 
@@ -49,4 +49,4 @@ Image content block, stored in `user/message` and in `tool/result.images`:
 
 ## API-ATT-006: Go library
 
-`lana.Request{ Agent, Prompt, SessionID, Attachments []string }`, workspace-relative paths.
+`panda.Request{ Agent, Prompt, SessionID, Attachments []string }`, workspace-relative paths.

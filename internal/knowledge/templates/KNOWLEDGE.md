@@ -1,12 +1,12 @@
 # Knowledge conventions
 
-This vault is a wiki that lana and the owner keep together. lana reads this file before it changes
+This vault is a wiki that panda and the owner keep together. panda reads this file before it changes
 pages. Edit it to change how pages are written.
 
 ## Folders
 - `sources/`: raw material (documents, links, notes). Never edited after it is saved.
 - `wiki/`: one page per person, project, organization, place, topic, or source.
-- `index.md` and `log.md` are written by lana.
+- `index.md` and `log.md` are written by panda.
 
 ## Pages
 - File name = page title. Link other pages with [[Title]]; link sources with [[sources/<file>]].

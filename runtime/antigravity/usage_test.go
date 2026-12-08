@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // AC-AGY-012: the recorded /usage fixture becomes one window per group and
@@ -72,7 +72,7 @@ func TestUsageProbeTempDir(t *testing.T) {
 			cwd = e.Cwd
 		}
 	}
-	if cwd == "" || !strings.HasPrefix(filepath.Base(cwd), "lana-usage-") {
+	if cwd == "" || !strings.HasPrefix(filepath.Base(cwd), "panda-usage-") {
 		t.Fatalf("cwd = %q", cwd)
 	}
 	if _, err := os.Stat(cwd); !os.IsNotExist(err) {

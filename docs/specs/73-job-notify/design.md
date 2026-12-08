@@ -39,7 +39,7 @@
 - `agent/jobnotice.go` (new): `func JobNoticeText(n core.JobNotice, runtime string) string`
   building the REQ-JBN-002 text (command cut to 200 runes, tail to the last 2000 chars of
   rune-safe text).
-- `lana.go` near `jobs.New`: set `jobsRegistry.OnEnd` to a func that reads
+- `panda.go` near `jobs.New`: set `jobsRegistry.OnEnd` to a func that reads
   `jobsRegistry.Tail(job.SessionID, job.ID, 2000)`, builds the notice (status `exited`/`killed`,
   exit code, runtime label from `StartedAt`..`EndedAt`), and calls `registry.SendJobNotice`.
   Log and ignore errors. Set it before the registry is used.

@@ -8,7 +8,7 @@ Go goes through `dsh-coder`; the web UI is coded directly.
 ### T-001 Go: send_file tool, file/sent event, Telegram delivery
 
 - Files: `core` (event kind, payload, FileSender port on ToolCtx), `tools/send_file.go` + tests,
-  `tools/module.go`, `agent/tooloffers.go`, `agent/turn.go`, `lana.go`, `cmd/lana/daemon.go`,
+  `tools/module.go`, `agent/tooloffers.go`, `agent/turn.go`, `panda.go`, `cmd/panda/daemon.go`,
   `channels/telegram` (multipart, sendPhoto, sendDocument, SendFile) + tests,
   `internal/agenthome/templates.go`.
 - Status: Done 2026-11-11 (3cb3634). Evidence: `go test -race ./...` and golangci-lint clean; tests for the tool (copy, rejections, symlink escape, 20 MB), the service (API-AGF-001 JSON), Telegram multipart (sendPhoto/sendDocument, 429 retry, 2-minute upload timeout), FileRouter.
@@ -26,7 +26,7 @@ Go goes through `dsh-coder`; the web UI is coded directly.
 
 - Status: Done 2026-11-11 for the web; Telegram pending owner approval.
 - Scratch daemon (:18399), agent dana on `claude-code/sonnet`: asked to send two PNGs and one
-  Markdown file. Claude Code found `mcp__lana__send_file`, three `file/sent` events were written
+  Markdown file. Claude Code found `mcp__panda__send_file`, three `file/sent` events were written
   with the files copied to `attachments/2026-11-11/`, the reply showed the image grid and the card;
   the viewer (1440 × 1024, caption, thumbnails) and the Markdown preview (table) opened; 390 px
   checked. Fixed during the check: the image grid collapsed to 48 px (grid items with

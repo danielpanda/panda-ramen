@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
 	"github.com/pelletier/go-toml/v2"
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
 )
 
 // Options controls how config is read.
@@ -353,17 +353,17 @@ func applyUpdateDefaults(cfg *core.Config, value map[string]any) {
 	}
 }
 
-// HomeDir returns LANA_HOME or ~/.lana.
+// HomeDir returns PANDA_HOME or ~/.panda.
 func HomeDir(env func(name string) (string, bool)) (string, error) {
 	if env == nil {
 		env = os.LookupEnv
 	}
-	if v, ok := env("LANA_HOME"); ok && strings.TrimSpace(v) != "" {
+	if v, ok := env("PANDA_HOME"); ok && strings.TrimSpace(v) != "" {
 		return v, nil
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".lana"), nil
+	return filepath.Join(home, ".panda"), nil
 }

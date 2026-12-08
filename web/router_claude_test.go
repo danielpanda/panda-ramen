@@ -148,7 +148,7 @@ func TestRouterPutClaudeCodeModels(t *testing.T) {
 }
 
 // POST /v1/router/test passes a claude-code address to the backend, which
-// runs one Claude Code turn (cmd/lana covers the turn).
+// runs one Claude Code turn (cmd/panda covers the turn).
 func TestRouterTestClaudeCodeAddress(t *testing.T) {
 	s, _, fake, cookie, csrf := newClaudeRouterServer(t, true)
 	var got string

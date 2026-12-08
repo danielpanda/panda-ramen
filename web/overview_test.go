@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/internal/id"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/id"
 )
 
 func overviewForTest(t *testing.T, s *Server, cookie *http.Cookie, name string) overviewResponse {

@@ -124,7 +124,7 @@ func TestLocalSignInLinkNext(t *testing.T) {
 	}{
 		{"absent", "", ""},
 		{"calendar", "#/calendar", "%23%2Fcalendar"},
-		{"chats with query", "#/chats?agent=lana", "%23%2Fchats%3Fagent%3Dlana"},
+		{"chats with query", "#/chats?agent=panda", "%23%2Fchats%3Fagent%3Dpanda"},
 		{"no hash", "/chats", ""},
 		{"absolute url", "https://evil.example/#/chats", ""},
 		{"javascript", "javascript:alert(1)", ""},

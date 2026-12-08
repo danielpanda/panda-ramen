@@ -26,7 +26,7 @@ Headers: `ETag: "<fingerprint>"`. `If-None-Match` with the same value returns 30
 
 ```json
 {
-  "path": "design/lana-design-system.figcraft",
+  "path": "design/panda-design-system.figcraft",
   "source": "live",
   "live_port": 47810,
   "live_error": "",
@@ -96,7 +96,7 @@ The body is `image/png`. Headers:
 `POST /v1/workbench/figcraft/open`
 
 ```json
-{"worktree": "/Users/me/code/lana-harness", "path": "design/lana-design-system.figcraft"}
+{"worktree": "/Users/me/code/panda-ramen", "path": "design/panda-design-system.figcraft"}
 ```
 
 The answer is `204`. Off macOS it is 501 `unsupported`.

@@ -26,10 +26,10 @@ The owner wants one place to manage providers, keys, models, and fallback chains
    `router`. The first kinds are `openai`, `deepseek`, `openrouter`, `openai_compat`
    (`providers/openai`), and `anthropic` (`providers/anthropic`, native Messages API).
 3. **`core.LLMRouter`** is the interface the agent uses. The router owns retry and fallback; the agent's
-   retry hook is removed. Every lana LLM call goes through the router.
-4. **Persistence is pluggable.** The router reports through `Recorder` and `LimitStore`. lana stores
+   retry hook is removed. Every panda LLM call goes through the router.
+4. **Persistence is pluggable.** The router reports through `Recorder` and `LimitStore`. panda stores
    them in SQLite; another service can store them anywhere.
-5. **The proxy is a handler** (`router/openaiproxy`) that any service can mount. lana mounts it at
+5. **The proxy is a handler** (`router/openaiproxy`) that any service can mount. panda mounts it at
    `/router/v1/` on the web server, off by default, behind proxy keys.
 6. **Config stays in `[providers]`**, plus `[combos]` and `[router]`. The legacy agent form keeps working.
 

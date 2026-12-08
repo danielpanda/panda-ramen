@@ -16,11 +16,11 @@ import (
 
 	"github.com/pelletier/go-toml/v2"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/internal/avatar"
-	"github.com/ridhomujizat/lana-harness/internal/models"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/avatar"
+	"github.com/danielpanda/panda-ramen/internal/models"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // agentBodyLimit is the largest accepted POST/PUT agent body.
@@ -83,7 +83,7 @@ var putAgentKeys = func() map[string]bool {
 	return keys
 }()
 
-// createAgentKeys are the fields accepted by POST /v1/agents. A lana agent
+// createAgentKeys are the fields accepted by POST /v1/agents. A panda agent
 // starts from a template; a Claude Agent (runtime "claude-code") has none and
 // takes its runtime keys instead (API-CCR-004).
 var createAgentKeys = map[string]bool{
@@ -110,7 +110,7 @@ const claudeCodeRuntime = "claude-code"
 
 // Engine labels of the agent rows (API-CCR-004).
 const (
-	engineLabelLana   = "lana"
+	engineLabelPanda  = "panda"
 	engineLabelClaude = "Claude Agent"
 )
 
@@ -367,7 +367,7 @@ func (s *Server) handleAgents(w http.ResponseWriter, r *http.Request) {
 			DisabledTools: []string{},
 			MemoryCapture: true,
 			Color:         core.ResolveAgentColor(name, ""),
-			EngineLabel:   engineLabelLana,
+			EngineLabel:   engineLabelPanda,
 		}
 		model := ""
 		configTools := 0
@@ -585,7 +585,7 @@ func (s *Server) handleCreateAgent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// API-CCR-004: runtime "claude-code" creates a Claude Agent, which has no
-	// template, provider, or lana tools; "" or "lana" creates a lana agent
+	// template, provider, or panda tools; "" or "panda" creates a panda agent
 	// from a template.
 	var record agentRecord
 	if raw, ok := body["runtime"]; ok {
@@ -713,7 +713,7 @@ func (s *Server) handleCreateAgent(w http.ResponseWriter, r *http.Request) {
 			writeAPIError(w, http.StatusInternalServerError, "internal_error", "internal server error")
 			return
 		}
-		// A lana agent without a model starts on the first lana agent's
+		// A panda agent without a model starts on the first panda agent's
 		// model.
 		if record.Model == "" {
 			defaults := defaultAgentRecord(tables)
@@ -998,7 +998,7 @@ func (s *Server) writeAgentSaveError(w http.ResponseWriter, operation string, er
 	writeAPIError(w, http.StatusInternalServerError, "internal_error", "internal server error")
 }
 
-// agentHome returns the LANA_HOME used for agent folders.
+// agentHome returns the PANDA_HOME used for agent folders.
 func (s *Server) agentHome() string {
 	if store, ok := s.configStore.(interface{ SettingsHome() string }); ok {
 		if home := store.SettingsHome(); home != "" {
@@ -1038,14 +1038,14 @@ func agentStringField(body map[string]json.RawMessage, key string) (string, bool
 func applyAgentField(record *agentRecord, key string, raw json.RawMessage) error {
 	switch key {
 	case "runtime":
-		// "" or "lana" is lana's own loop; any other name is checked by the
+		// "" or "panda" is panda's own loop; any other name is checked by the
 		// config validation (API-CCR-001).
 		var value string
 		if err := json.Unmarshal(raw, &value); err != nil {
 			return err
 		}
 		value = strings.TrimSpace(value)
-		if value == engineLabelLana {
+		if value == engineLabelPanda {
 			value = ""
 		}
 		record.Runtime = value
@@ -1294,7 +1294,7 @@ func applyAgentField(record *agentRecord, key string, raw json.RawMessage) error
 func engineLabelFor(runtime string) string {
 	switch runtime {
 	case "":
-		return engineLabelLana
+		return engineLabelPanda
 	case claudeCodeRuntime:
 		return engineLabelClaude
 	default:
@@ -1303,10 +1303,10 @@ func engineLabelFor(runtime string) string {
 }
 
 // switchAgentRuntime handles a body that still sends the deprecated engine
-// key (API-CCT-002). Going from Claude Code back to lana ("" or "lana") on a
+// key (API-CCT-002). Going from Claude Code back to panda ("" or "panda") on a
 // legacy agent clears a model and reasoning effort the body does not set:
-// Claude Code's model names do not carry over to lana's router. The
-// Claude-only keys and lana's keys are kept on every agent (ADR 0020).
+// Claude Code's model names do not carry over to panda's router. The
+// Claude-only keys and panda's keys are kept on every agent (ADR 0020).
 func switchAgentRuntime(record *agentRecord, previous string, body map[string]json.RawMessage) {
 	if previous == "" || record.Runtime != "" {
 		return
@@ -1539,8 +1539,8 @@ func parseCLIRouteAgent(raw []byte) (string, bool, error) {
 	return "", false, nil
 }
 
-// defaultAgentRecord returns the record of the first lana agent by name; a
-// runtime agent's model is not a lana model and is skipped.
+// defaultAgentRecord returns the record of the first panda agent by name; a
+// runtime agent's model is not a panda model and is skipped.
 func defaultAgentRecord(tables map[string]map[string]any) agentRecord {
 	names := make([]string, 0, len(tables))
 	for name, table := range tables {

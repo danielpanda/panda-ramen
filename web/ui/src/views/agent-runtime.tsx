@@ -15,7 +15,7 @@ import type { ModelOption } from "./model-picker";
 
 /* The router model options of spec 37 (REQ-RTR-018) shared by the agent
    forms, and the Claude Code note of spec 39 (REQ-CCT-009). There is no
-   engine choice: every agent is a lana agent, and a Claude Code model runs
+   engine choice: every agent is a panda agent, and a Claude Code model runs
    its turns in Claude Code. */
 
 /* Router choices as model picker options: combos first, then the models of each

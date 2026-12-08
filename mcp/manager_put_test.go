@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // TestPutNewServerConnectsOnEnsure covers the add half of hot apply: Put stores

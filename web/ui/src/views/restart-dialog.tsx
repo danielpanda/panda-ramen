@@ -330,7 +330,7 @@ export function RestartDaemonDialog({
         <div className="settings-dialog-form">
           <p className="hint">
             {waiting
-              ? "lana is waiting for running turns to finish before it restarts."
+              ? "panda is waiting for running turns to finish before it restarts."
               : "Restarting. Waiting for the daemon to come back."}
           </p>
           <p

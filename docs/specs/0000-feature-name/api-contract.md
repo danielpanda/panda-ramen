@@ -37,7 +37,7 @@ the reason, and delete the operations section.
 
 | Operation ID | Type | Command/method | Path/flag/topic | Requirements | Acceptance criteria |
 |---|---|---|---|---|---|
-| `API-<CAPABILITY>-001` | CLI | `lana <subcommand>` | `--flag` | `REQ-...` | `AC-...` |
+| `API-<CAPABILITY>-001` | CLI | `panda <subcommand>` | `--flag` | `REQ-...` | `AC-...` |
 
 ## API-<CAPABILITY>-001: <Operation title>
 

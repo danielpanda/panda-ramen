@@ -3,7 +3,7 @@ package knowledge
 import (
 	"sort"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // knowledgeToolNames are the tool names that mark an agent as able to run the

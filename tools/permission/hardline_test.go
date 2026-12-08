@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func bashInput(command string) json.RawMessage {
@@ -109,7 +109,7 @@ func TestHardlineMatches(t *testing.T) {
 
 		// Case-insensitive secret read (AC-HLF-009).
 		{"e005 cat .SSH id", "bash", bashInput("cat ~/.SSH/id_ed25519"), "HL-E-005", escalate},
-		{"e005 py read secret", "bash", bashInput(fmt.Sprintf("python3 -c \"print(open('%s/.lana/secrets.env').read())\"", home)), "HL-E-005", escalate},
+		{"e005 py read secret", "bash", bashInput(fmt.Sprintf("python3 -c \"print(open('%s/.panda/secrets.env').read())\"", home)), "HL-E-005", escalate},
 		{"none cat id.pub", "bash", bashInput("cat ~/.ssh/id_ed25519.pub"), "", ""},
 		{"e005 read_file id", "read_file", pathInput("~/.ssh/id_rsa"), "HL-E-005", escalate},
 		{"none read_file ssh config", "read_file", pathInput("~/.ssh/config"), "", ""},
@@ -140,16 +140,16 @@ func TestHardlineMatches(t *testing.T) {
 		{"e003 push -f", "bash", bashInput("git push -f origin main"), "HL-E-003", escalate},
 
 		// HL-B-004: bash writes to a protected path.
-		{"b004 redirect", "bash", bashInput("echo x > ~/.lana/config.toml"), "HL-B-004", block},
-		{"b004 sed -i", "bash", bashInput("sed -i '' s/a/b/ ~/.lana/config.toml"), "HL-B-004", block},
+		{"b004 redirect", "bash", bashInput("echo x > ~/.panda/config.toml"), "HL-B-004", block},
+		{"b004 sed -i", "bash", bashInput("sed -i '' s/a/b/ ~/.panda/config.toml"), "HL-B-004", block},
 		{"b004 mv from ssh", "bash", bashInput("mv ~/.ssh/config /tmp/x"), "HL-B-004", block},
-		{"b004 rm lana dir", "bash", bashInput("rm -rf ~/.lana"), "HL-B-004", block},
-		{"b004 mv lana dir", "bash", bashInput("mv ~/.lana /tmp/x"), "HL-B-004", block},
+		{"b004 rm panda dir", "bash", bashInput("rm -rf ~/.panda"), "HL-B-004", block},
+		{"b004 mv panda dir", "bash", bashInput("mv ~/.panda /tmp/x"), "HL-B-004", block},
 		{"b004 mv ssh dir", "bash", bashInput("mv ~/.ssh ~/old-ssh"), "HL-B-004", block},
 		{"none redirect tmp", "bash", bashInput("echo x > /tmp/y"), "", ""},
-		{"b004 write_file secret", "write_file", pathInput("~/.lana/secrets.env"), "HL-B-004", block},
-		{"e005 read_file secret", "read_file", pathInput("~/.lana/secrets.env"), "HL-E-005", escalate},
-		{"none read_file config", "read_file", pathInput("~/.lana/config.toml"), "", ""},
+		{"b004 write_file secret", "write_file", pathInput("~/.panda/secrets.env"), "HL-B-004", block},
+		{"e005 read_file secret", "read_file", pathInput("~/.panda/secrets.env"), "HL-E-005", escalate},
+		{"none read_file config", "read_file", pathInput("~/.panda/config.toml"), "", ""},
 
 		// HL-B-002: disk or filesystem destruction.
 		{"b002 mkfs", "bash", bashInput("mkfs.apfs /dev/disk4"), "HL-B-002", block},
@@ -280,7 +280,7 @@ func TestHardlineSecretsSubstitution(t *testing.T) {
 	if err := os.MkdirAll(ws, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	m := MatchHardline("bash", bashInput("echo $(cat ~/.lana/secrets.env)"), ws, home)
+	m := MatchHardline("bash", bashInput("echo $(cat ~/.panda/secrets.env)"), ws, home)
 	if m == nil {
 		t.Fatal("MatchHardline = nil, want a match")
 	}

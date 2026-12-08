@@ -14,9 +14,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // Antigravity accounts on the Router page (spec 74 API-AGY-020..027). The
@@ -25,7 +25,7 @@ import (
 // state, the link while agy waits for the code, and a short, URL-stripped
 // error line. The code is written once to agy and never stored or logged.
 
-// AntigravityMinVersion is the oldest agy lana runs (REQ-AGY-002).
+// AntigravityMinVersion is the oldest agy panda runs (REQ-AGY-002).
 const AntigravityMinVersion = "1.5.17"
 
 // antigravityChoiceGroup is the picker group of Antigravity models
@@ -211,14 +211,14 @@ func (s *Server) antigravityHome(name string, record providerRecord) string {
 }
 
 // antigravityFolderRemovable reports whether home lies inside
-// $LANA_HOME/antigravity/, the only place lana deletes an account folder
+// $PANDA_HOME/antigravity/, the only place panda deletes an account folder
 // (API-AGY-025).
 func (s *Server) antigravityFolderRemovable(home string) bool {
-	lanaHome := s.providerHome()
-	if lanaHome == "" || home == "" || !filepath.IsAbs(home) {
+	pandaHome := s.providerHome()
+	if pandaHome == "" || home == "" || !filepath.IsAbs(home) {
 		return false
 	}
-	root := filepath.Clean(filepath.Join(lanaHome, "antigravity"))
+	root := filepath.Clean(filepath.Join(pandaHome, "antigravity"))
 	rel, err := filepath.Rel(root, filepath.Clean(home))
 	if err != nil || rel == "." || rel == ".." || filepath.IsAbs(rel) ||
 		strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
@@ -229,12 +229,12 @@ func (s *Server) antigravityFolderRemovable(home string) bool {
 
 func writeAntigravityFolderOutside(w http.ResponseWriter, home string) {
 	writeAPIError(w, http.StatusConflict, "folder_outside_home",
-		"the account folder "+home+" is outside lana's antigravity folder, so lana does not delete it; remove the account without deleting the folder, then delete the folder yourself")
+		"the account folder "+home+" is outside panda's antigravity folder, so panda does not delete it; remove the account without deleting the folder, then delete the folder yourself")
 }
 
 // checkAntigravityRemoval checks a DELETE with remove_folder of an
 // Antigravity account before anything changes (API-AGY-025): the account is
-// not in use and its home lies inside $LANA_HOME/antigravity/. ok false means
+// not in use and its home lies inside $PANDA_HOME/antigravity/. ok false means
 // the error answer was written. Other kinds pass unchanged.
 func (s *Server) checkAntigravityRemoval(w http.ResponseWriter, r *http.Request, store ConfigStore, name, expected string) bool {
 	file, err := store.ConfigFile(r.Context())

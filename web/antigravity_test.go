@@ -343,7 +343,7 @@ priority = 5
 
 // AC-AGY-014 at the HTTP level (API-AGY-025): DELETE …?remove_folder=1 cancels
 // the sign-in, deletes the home, then the table; a home outside
-// $LANA_HOME/antigravity/ answers 409 folder_outside_home and deletes
+// $PANDA_HOME/antigravity/ answers 409 folder_outside_home and deletes
 // nothing; in-use rules come first. Without the flag the home stays.
 func TestAntigravityAccountRemoveFolder(t *testing.T) {
 	s, store, agy, cookie, csrf := newAgyServer(t, routerTestConfig)
@@ -387,7 +387,7 @@ func TestAntigravityAccountRemoveFolder(t *testing.T) {
 	if err := os.MkdirAll(outside, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	for name, folder := range map[string]string{"agy-x": outside, "agy-y": "$LANA_HOME/antigravity/../escape"} {
+	for name, folder := range map[string]string{"agy-x": outside, "agy-y": "$PANDA_HOME/antigravity/../escape"} {
 		saved := serveMCP(t, s, http.MethodPut, "/v1/providers/"+name,
 			`{"kind":"antigravity","home":"`+folder+`","expected_version":"`+configVersion(t, store)+`"}`, cookie, csrf)
 		if saved.code != http.StatusOK {

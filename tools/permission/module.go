@@ -5,11 +5,11 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/panda/guard"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/panda/guard"
 )
 
-// PandaFunnel is the funnel every new Engine gets. cmd/lana sets it at
+// PandaFunnel is the funnel every new Engine gets. cmd/panda sets it at
 // startup; tests leave it nil and keep upstream behavior.
 var PandaFunnel *guard.Funnel
 

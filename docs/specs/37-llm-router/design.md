@@ -35,9 +35,9 @@ flowchart LR
   oa --> router
   an --> router
   agent["agent (turn, compaction, memcapture, knowledge)"] -- core.LLMRouter --> core
-  root["lana root package\nwires recorder, limit store, module"] --> router
+  root["panda root package\nwires recorder, limit store, module"] --> router
   root --> store["store/sqlite\nrouter_calls, router_keys, router_kv"]
-  cmd["cmd/lana\nRouterBackend for web"] --> root
+  cmd["cmd/panda\nRouterBackend for web"] --> root
   web["web\n/v1/router/*, mounts proxy handler"] -. interface .-> cmd
   oa --> P1["OpenAI / DeepSeek / OpenRouter"]
   an --> P2["Anthropic"]
@@ -79,7 +79,7 @@ sequenceDiagram
   also import `router`.
 - Persistence follows ADR 0005: new SQLite tables in `store/sqlite` (migration `0008_router.sql`). The
   root package adapts the store to `router.Recorder` and `router.LimitStore`.
-- `web` cannot import `router`; it calls a `RouterBackend` interface implemented in `cmd/lana`, like
+- `web` cannot import `router`; it calls a `RouterBackend` interface implemented in `cmd/panda`, like
   `ProviderTester` today.
 
 ## Proposed design
@@ -100,7 +100,7 @@ sequenceDiagram
   `rate_limit` or `auth`.
 - **router records** — the chain wraps the stream: it measures TTFT and duration, captures `usage`
   events, computes cost from `ModelInfo.Price`, and calls `Recorder.Record` once per attempt. The
-  recorder in lana is an async buffered writer (cap 1024, drops + counts when full).
+  recorder in panda is an async buffered writer (cap 1024, drops + counts when full).
 - **router limits** — adapters push `LimitUpdate` (from headers) through `Deps.Limits`; balance and
   credit fetchers implement `BalanceFetcher`; `Limits(refresh)` merges, rate-limits refresh to 5 min,
   persists through `LimitStore` (debounced 10 s). External sources (Claude Agent, spec 38) call
@@ -129,7 +129,7 @@ sequenceDiagram
   `GET /v1/models` for `ListModels`. Thinking blocks need the signature preserved: `core.ContentBlock`
   gains `Signature string` (json `signature,omitempty`), ignored by other adapters.
 - **router/openaiproxy** — OpenAI Chat Completions ⇄ `core.ChatRequest` translation, SSE writer,
-  non-stream aggregation, error mapping, `X-Lana-Served-By`. Auth through the injected func.
+  non-stream aggregation, error mapping, `X-Panda-Served-By`. Auth through the injected func.
 - **router/module.go** — module `llm`: builds `router.Config` from `core.Config` (`Providers`,
   `Combos`, `Router.Cooldown`), options from `cfg.Values` (`_providers` custom adapters kept for tests
   and embedders, `_recorder`, `_limit_store`), provides `core.ServiceLLM` (the router satisfies both
@@ -152,7 +152,7 @@ sequenceDiagram
 - **web** — `RouterBackend` interface; handlers for API-RTR-006..014; mounts the proxy handler on
   `s.mux` (no cookie auth) at `/router/v1/` when enabled, keeping `checkHost`; provider PUT/DELETE apply
   live through `ApplyLive`.
-- **cmd/lana** — implements `RouterBackend` over the runtime's router and store; `Runtime.ApplyConfig`
+- **cmd/panda** — implements `RouterBackend` over the runtime's router and store; `Runtime.ApplyConfig`
   calls `router.Apply`.
 - **web/ui** — `api/router.ts`; `views/router/` with tabs Overview (KPI tiles, tokens/cost chart,
   provider & model tables, limit cards incl. Claude Agent), Providers (moved `SettingsProvidersPage` +
@@ -196,7 +196,7 @@ sequenceDiagram
 | REQ-RTR-005 | API-RTR-005 | router chain, agent | unit + integration |
 | REQ-RTR-006 | API-RTR-004 | router cooldown | unit |
 | REQ-RTR-007 | — | agent consumers | integration |
-| REQ-RTR-008 | API-RTR-006 | router.Apply, cmd/lana | integration |
+| REQ-RTR-008 | API-RTR-006 | router.Apply, cmd/panda | integration |
 | REQ-RTR-009 | API-RTR-012 | records, store | unit + integration |
 | REQ-RTR-010 | API-RTR-011 | records, internal/models | unit |
 | REQ-RTR-011 | API-RTR-011 | store, web, UI | integration |

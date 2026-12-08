@@ -58,7 +58,7 @@
 
 - Go: `core` helper or existing text helpers skip `BlockThinking` (Telegram final answer, TUI,
   web session preview). Check every `BlockText` collector: `channels/telegram`, `channels/cli/tui`,
-  `web/sessions.go`, `cmd/lana/chat.go`, `cmd/lana/daemon.go` (result text).
+  `web/sessions.go`, `cmd/panda/chat.go`, `cmd/panda/daemon.go` (result text).
 - Web: `contentText` in `web/ui/src/lib/format.ts` already filters `type === "text"`; verify.
   `turn.tsx` renders a thinking block as a collapsed `<details>` "Thinking" above the answer.
   `session.tsx` handles `thinking_delta` by showing a muted "Thinking…" indicator (no text).
@@ -72,7 +72,7 @@
 - `web/ui/src/views/agent-detail.tsx`: model picker (catalog + "Other…" free text), Thinking
   select shown when the selected model thinks, legacy banner with one-click switch to the
   replacement.
-- `cmd/lana/main.go` presets and the web provider setup: DeepSeek default model `deepseek-flash`.
+- `cmd/panda/main.go` presets and the web provider setup: DeepSeek default model `deepseek-flash`.
 - Rebuild `web/dist`.
 
 ## 7. Verification

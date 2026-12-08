@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/id"
-	"github.com/ridhomujizat/lana-harness/internal/notify"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/id"
+	"github.com/danielpanda/panda-ramen/internal/notify"
 )
 
 // nextNotify waits for the next bus event of one of kinds.
@@ -339,7 +339,7 @@ func TestLocalApprovalBlockRefused(t *testing.T) {
 }
 
 // REQ-HLF-007: a Block-tier approval is published without an approval_id and
-// with the "Open Lana to confirm." suffix, so the macOS banner shows no Allow
+// with the "Open Panda to confirm." suffix, so the macOS banner shows no Allow
 // action; an Escalate-tier approval keeps its approval_id.
 func TestApprovalNotificationStepUp(t *testing.T) {
 	backend := newFakeWebBackend()
@@ -369,7 +369,7 @@ func TestApprovalNotificationStepUp(t *testing.T) {
 	if blocked.ApprovalID != "" {
 		t.Fatalf("block approval carries approval id %q", blocked.ApprovalID)
 	}
-	if !strings.HasSuffix(blocked.Body, " Open Lana to confirm.") {
+	if !strings.HasSuffix(blocked.Body, " Open Panda to confirm.") {
 		t.Fatalf("block approval body = %q", blocked.Body)
 	}
 	finish()
@@ -379,7 +379,7 @@ func TestApprovalNotificationStepUp(t *testing.T) {
 	if escalated.ApprovalID == "" {
 		t.Fatalf("escalate approval lost its approval id: %+v", escalated)
 	}
-	if strings.Contains(escalated.Body, "Open Lana to confirm.") {
+	if strings.Contains(escalated.Body, "Open Panda to confirm.") {
 		t.Fatalf("escalate approval body = %q", escalated.Body)
 	}
 	finish()

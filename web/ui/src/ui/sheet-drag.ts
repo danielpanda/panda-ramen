@@ -13,7 +13,7 @@ const CLOSE_PX = 70;
 const MIN_PX = 120;
 
 /* The room kept above a full sheet: the status bar on a phone, the traffic
-   lights in Lana.app. */
+   lights in Panda.app. */
 function topGap(): number {
   const root = document.documentElement;
   const app = root.dataset.shell === "macos-app" && !root.hasAttribute("data-shell-fullscreen");

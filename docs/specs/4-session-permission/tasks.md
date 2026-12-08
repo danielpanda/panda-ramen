@@ -550,14 +550,14 @@ flowchart LR
     - PR/commit: branch eval/deepseek-flash-20261029-spec-4
     - Deviation: None
 
-- [x] `T-021` Install library answerer `lana.ApproveWith`
+- [x] `T-021` Install library answerer `panda.ApproveWith`
   - Issue/PR: `#4`
-  - Depends on: `T-016`, spec #3 `T-018` (`lana.New` option)
+  - Depends on: `T-016`, spec #3 `T-018` (`panda.New` option)
   - Requirements: `REQ-APPR-007`
   - Acceptance criteria: `AC-APPR-017`
   - Contract operation: `API-APPR-005`
   - Scope:
-    - Function `ApproveWith(fn)` in package `lana` as an `Option`. The `approval.request` listener in module `approval` answers only `library` channel sessions. Sessions on other channels call `next`.
+    - Function `ApproveWith(fn)` in package `panda` as an `Option`. The `approval.request` listener in module `approval` answers only `library` channel sessions. Sessions on other channels call `next`.
     - `fn` nil, `fn` panics, or an outcome outside the closed set becomes `unavailable`.
   - Verification:
     - `nix develop -c go test -race . -run 'TestApproveWithLibraryChannel'`
@@ -582,7 +582,7 @@ flowchart LR
     - Smoke test SC-001 to SC-003 if spec #1 is available.
   - Verification:
     - `nix develop -c go test -race ./store/... ./tools/permission/... ./agent/compaction/...`
-    - `nix develop -c go list -deps ./store/ ./tools/permission/ ./agent/compaction/ | grep lana-harness`
+    - `nix develop -c go list -deps ./store/ ./tools/permission/ ./agent/compaction/ | grep panda-ramen`
     - Baseline verification commands.
   - Completion evidence:
     - Status: Completed

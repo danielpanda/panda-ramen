@@ -6,7 +6,7 @@
 
 ## Problem
 
-Workbench sessions live only in the memory of the core process (`lana workbench serve`). When the Mac restarts, or the core stops for any other reason, every session is gone. `layout.json` survives, so the Workbench page comes back with its spaces, tabs and splits, but every pane says "This terminal is gone." The owner then has to open each terminal again, `cd` to the right directory and find the right Claude Code or omp conversation by hand.
+Workbench sessions live only in the memory of the core process (`panda workbench serve`). When the Mac restarts, or the core stops for any other reason, every session is gone. `layout.json` survives, so the Workbench page comes back with its spaces, tabs and splits, but every pane says "This terminal is gone." The owner then has to open each terminal again, `cd` to the right directory and find the right Claude Code or omp conversation by hand.
 
 ## Decisions (owner, 2026-11-17)
 
@@ -18,7 +18,7 @@ Workbench sessions live only in the memory of the core process (`lana workbench 
 
 ## Persisted state
 
-- **REQ-WR-001** The core keeps `$LANA_HOME/workbench/sessions.json` (mode 0600, written atomically: temp file in the same directory, then rename). It is a JSON object `{version: 1, sessions: [...]}`, ordered by `created`. Each entry:
+- **REQ-WR-001** The core keeps `$PANDA_HOME/workbench/sessions.json` (mode 0600, written atomically: temp file in the same directory, then rename). It is a JSON object `{version: 1, sessions: [...]}`, ordered by `created`. Each entry:
 
   | field | meaning |
   |---|---|
@@ -40,7 +40,7 @@ Workbench sessions live only in the memory of the core process (`lana workbench 
 
 - **REQ-WR-002** The core writes the file after `create`, `kill` (removal), `restart`, exit of a program, and whenever `last_dir`, `agent`, `agent_session` or `agent_cwd` changes. Writes are coalesced: at most one write per second, and a pending write is flushed before the core exits.
 - **REQ-WR-003** `last_dir` comes from the same source as the session's `cwd` (spec 55 A4: OSC 7, else the foreground process directory). It is updated when that value changes and is a directory that exists.
-- **REQ-WR-004** An entry leaves the file only when the owner closes the session (`kill`, REQ-WB-014). A core shutdown — SIGTERM at logout or reboot, `lana workbench stop`, the core restart after a self-update — kills the processes but **keeps** the entries, marking running ones as interrupted (`exited: false` stays in the file; it is what tells the next core to restore them).
+- **REQ-WR-004** An entry leaves the file only when the owner closes the session (`kill`, REQ-WB-014). A core shutdown — SIGTERM at logout or reboot, `panda workbench stop`, the core restart after a self-update — kills the processes but **keeps** the entries, marking running ones as interrupted (`exited: false` stays in the file; it is what tells the next core to restore them).
 - **REQ-WR-005** When an agent leaves the foreground (the owner quits Claude Code and is back at the shell), `agent`, `agent_session` and `agent_cwd` stay set for 10 minutes after `agent_seen`, then clear. A reboot shortly after quitting an agent still offers it back; an hour-old agent is not resumed into a shell where the owner moved on.
 
 ## Agent conversation ids
@@ -70,7 +70,7 @@ Workbench sessions live only in the memory of the core process (`lana workbench 
 
 ## Starting the core at boot
 
-- **REQ-WR-030** When the Lana daemon starts and `$LANA_HOME/workbench/sessions.json` has at least one entry with `exited: false`, the daemon calls `workbench.Ensure` in the background (it does not delay daemon start; a failure is logged). Without such an entry the core still starts lazily, as today.
+- **REQ-WR-030** When the Panda daemon starts and `$PANDA_HOME/workbench/sessions.json` has at least one entry with `exited: false`, the daemon calls `workbench.Ensure` in the background (it does not delay daemon start; a failure is logged). Without such an entry the core still starts lazily, as today.
 
 ## Protocol and web UI
 
@@ -86,7 +86,7 @@ Workbench sessions live only in the memory of the core process (`lana workbench 
   - the claude adapter finds the id from a fake `<home>/.claude/sessions/<pid>.json`; the omp adapter finds it from a fake session dir by header `cwd`;
   - the resume command typed into a restored shell (fake shell script that echoes its stdin) is `claude --resume <uuid>`, and a bad id falls back to `claude --continue`;
   - `kill` removes the entry; the 10-minute agent expiry clears `agent`.
-- **REQ-WR-051** Manual check on the owner's Mac: open a shell, a Claude Code session and an omp session in Workbench, `lana workbench stop`, open Workbench again: three panes come back, the two agents with their conversations.
+- **REQ-WR-051** Manual check on the owner's Mac: open a shell, a Claude Code session and an omp session in Workbench, `panda workbench stop`, open Workbench again: three panes come back, the two agents with their conversations.
 
 ## Out of scope
 

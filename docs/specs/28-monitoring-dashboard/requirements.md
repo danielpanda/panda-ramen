@@ -12,13 +12,13 @@
 | Source | Reference | Used for |
 |---|---|---|
 | Owner request 2026-11-01 | "implement dashboard, munculkan penggunaan token, tool, log error dll yang penting untuk di monitoring (tidak gimik ramai saja)" | goal, tone |
-| Code review 2026-11-01 | `web/ui/src/views/home.tsx` is a "coming soon" placeholder at `#/home`; `step/end`, `compaction/summary`, `memory/captured` carry `core.Usage`; `turn/end` carries `reason` and `error`; `assistant/attempt` carries provider errors; `tool/result.status` is `success`, `error`, or `rejected`; index `idx_session_events_kind_created`; daemon logs go to stderr through `slog` (`cmd/lana/daemon.go:48`); the model catalog has no prices | data source, limits |
+| Code review 2026-11-01 | `web/ui/src/views/home.tsx` is a "coming soon" placeholder at `#/home`; `step/end`, `compaction/summary`, `memory/captured` carry `core.Usage`; `turn/end` carries `reason` and `error`; `assistant/attempt` carries provider errors; `tool/result.status` is `success`, `error`, or `rejected`; index `idx_session_events_kind_created`; daemon logs go to stderr through `slog` (`cmd/panda/daemon.go:48`); the model catalog has no prices | data source, limits |
 | Owner request 2026-11-01 (r2) | "dashboardnya ada filter by agent" | REQ-DSH-011 |
 | Reference | `deepseek-harness/packages/experimental/client-ui-stats/README.md` (per-turn context, cache hit rate, model and tool time) | metric vocabulary |
 
 ## Goal
 
-The owner opens **Dashboard** and sees, for a chosen time range, how many tokens lana used and
+The owner opens **Dashboard** and sees, for a chosen time range, how many tokens panda used and
 where, how tools behave, what failed, and what is running now. Every number comes from recorded
 data. The page is plain and dense: numbers, one chart, tables, and an error log.
 
@@ -113,7 +113,7 @@ Next to the range switch, an **Agent** select lists "All agents" (default), ever
 an agent removed from the config). Choosing an agent narrows every section to sessions of that agent: Right now,
 summary numbers, token chart and tables, tools, turn outcomes, and the error log. Daemon log rows
 have no agent, so they are hidden while an agent is selected, and the Daemon filter chip says so.
-The range and agent choices are kept in the URL (`#/home?range=7d&agent=lana`), so a reload keeps
+The range and agent choices are kept in the URL (`#/home?range=7d&agent=panda`), so a reload keeps
 them. An agent with no data in the range shows the empty states, not an error.
 
 ## Acceptance criteria

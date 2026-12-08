@@ -199,7 +199,7 @@ export interface ReviewDecision {
 }
 
 /* Sent on window after a decision so the sidebar badge refreshes. */
-export const REVIEW_CHANGED_EVENT = "lana:review-changed";
+export const REVIEW_CHANGED_EVENT = "panda:review-changed";
 
 export async function getReview(): Promise<ReviewItem[]> {
   const result = await request<{ items: ReviewItem[] | null }>(

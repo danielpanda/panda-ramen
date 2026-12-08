@@ -15,7 +15,7 @@
 | Owner interview | Chat, 2026-11-01 (memory `workflows-feature-decisions`) | Guardian bot, triggers, nodes, state, errors, data, permissions |
 | Owner decision | Chat, 2026-11-02 | Assistant chat column, error ladder screens, browser login plan |
 | Owner decision | Chat, 2026-11-05 | "implement workflow yang ada di figcraft, sesuaikan rekomendasi kamu, test dulu" |
-| Design | `design/lana-design-system.figcraft`, page "Workflows"; `design/export/workflows-1..8-*.png` | Layout, states and copy |
+| Design | `design/panda-design-system.figcraft`, page "Workflows"; `design/export/workflows-1..8-*.png` | Layout, states and copy |
 | Existing specs | [#9 web](../9-web-settings-chat/requirements.md), [#4 permission](../4-session-permission/requirements.md), [#30 knowledge](../30-knowledge/requirements.md), [#32 rooms](../32-agent-rooms/requirements.md) | Behavior this feature reuses |
 
 > **Gate lifted (2026-11-05).** The owner said to implement the figcraft design with the agent's
@@ -35,7 +35,7 @@ input, output and logs of every node.
 
 - Workflow definitions with versions, stored in the session database.
 - Triggers: manual (web Run button, optional JSON input), schedule (cron, time zone), interval,
-  webhook (`POST /hooks/{id}` with a secret), lana session events, and chat command (`/<command>`
+  webhook (`POST /hooks/{id}` with a secret), panda session events, and chat command (`/<command>`
   in web chat and in the Telegram owner chat).
 - Nodes: agent step (guardian), call another bot, worker agent, browser (Obscura), bash, web
   fetch, any registered tool (MCP included), send message (Telegram owner chat), save to
@@ -60,7 +60,7 @@ input, output and logs of every node.
 - Parallel execution inside one run. Nodes run one at a time in a fixed order, loop items too.
 - A JavaScript or code node.
 - Browser login flows with 2FA. The browser node reuses a storage dir per workflow; the first
-  login is done by the owner outside lana.
+  login is done by the owner outside panda.
 - Money cost. Runs show tokens.
 - Workflow posts into agent rooms.
 - Import from n8n.
@@ -68,8 +68,8 @@ input, output and logs of every node.
 ## Assumptions
 
 - `Runtime.Run` blocks for one turn and returns the final text and usage. — Source: code map,
-  `lana.go:678`.
-- Approvals route by session channel; unknown channels are rejected. — Source: `cmd/lana/daemon.go`
+  `panda.go:678`.
+- Approvals route by session channel; unknown channels are rejected. — Source: `cmd/panda/daemon.go`
   `ApprovalRouter`.
 - The `obscura` binary is on PATH where the browser node is used. — Source: owner machine.
 - The web server binds to loopback only; a webhook from outside needs a tunnel. — Source: spec #9.
@@ -107,8 +107,8 @@ schedule, interval, webhook, event and chat triggers. The manual trigger also ru
 - Schedule: 5-field cron (`m h dom mon dow`) in an IANA time zone, default the system zone.
 - Interval: every N minutes, N ≥ 1.
 - Webhook: `POST /hooks/{id}`; the request body (JSON or text) is the input. It is accepted only
-  with header `X-Lana-Token` equal to the workflow's webhook secret.
-- Event: a lana session event kind (`turn/end`, `session/created`, `approval/asked`, ...) with an
+  with header `X-Panda-Token` equal to the workflow's webhook secret.
+- Event: a panda session event kind (`turn/end`, `session/created`, `approval/asked`, ...) with an
   optional agent filter. Events from workflow sessions never fire event triggers.
 - Chat command: `/<command>` sent by the owner in web chat or the Telegram owner chat starts a run
   with `{"text": "<rest of the message>", "channel": "..."}` as input and replies `Run #N started`.
@@ -278,6 +278,6 @@ The web shall show the design screens:
 | How are loop bodies modelled? | Rekomendasi agent: body nodes carry `parent: <loop id>` (the dashed group in the design); the "next item" back edge is drawn, not stored. Keeps the graph a DAG. | Approved on behalf of the owner |
 | Worker budget? | Rekomendasi agent: a step budget (tool calls) enforced by the workflow permission hook, plus a token cap checked after the turn. Per-spawn model via the session model override. | Approved on behalf of the owner |
 | Guardian edits via Telegram? | Rekomendasi agent: deferred; v1 edits through the web assistant only. | Approved on behalf of the owner |
-| Webhook security? | Rekomendasi agent: per-workflow random secret in header `X-Lana-Token`; the route skips the session and CSRF checks and the Host check, nothing else. | Approved on behalf of the owner |
+| Webhook security? | Rekomendasi agent: per-workflow random secret in header `X-Panda-Token`; the route skips the session and CSRF checks and the Host check, nothing else. | Approved on behalf of the owner |
 | Canvas library? | Rekomendasi agent: custom SVG/HTML canvas in React (no new dependency), matching the Gr8r node card. | Approved on behalf of the owner |
-| Where do workflow sessions run? | Rekomendasi agent: channel `workflow`, address `<workflow id>`, workspace `$LANA_HOME/workspaces/<guardian>`; approvals for that channel go to the web approval broker and a Telegram notice. | Approved on behalf of the owner |
+| Where do workflow sessions run? | Rekomendasi agent: channel `workflow`, address `<workflow id>`, workspace `$PANDA_HOME/workspaces/<guardian>`; approvals for that channel go to the web approval broker and a Telegram notice. | Approved on behalf of the owner |

@@ -7,7 +7,7 @@ import (
 )
 
 func TestColor(t *testing.T) {
-	for _, path := range []string{"/a/b", "/Users/me/code/lana-harness", "/x"} {
+	for _, path := range []string{"/a/b", "/Users/me/code/panda-ramen", "/x"} {
 		c := Color(path)
 		if c != Color(path) {
 			t.Errorf("Color(%q) is not stable", path)
@@ -44,7 +44,7 @@ func TestShortBranch(t *testing.T) {
 }
 
 func TestWorktreeRoot(t *testing.T) {
-	if got, want := WorktreeRoot("/Users/me/code/lana-harness"), "/Users/me/code/lana-harness-worktree"; got != want {
+	if got, want := WorktreeRoot("/Users/me/code/panda-ramen"), "/Users/me/code/panda-ramen-worktree"; got != want {
 		t.Errorf("WorktreeRoot = %q, want %q", got, want)
 	}
 }

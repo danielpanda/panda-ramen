@@ -391,7 +391,7 @@ function RestartPanel({ phase, error, onRetry }: RestartPanelProps) {
         aria-atomic="true"
       >
         <span className="auth-spinner" aria-hidden="true"></span>
-        <h1 className="auth-restart-title">Restarting lana…</h1>
+        <h1 className="auth-restart-title">Restarting panda…</h1>
         <p className="auth-restart-text">
           Setup is saved. The daemon restarts in place and this page reconnects
           on its own.
@@ -407,7 +407,7 @@ function RestartPanel({ phase, error, onRetry }: RestartPanelProps) {
       <h1 className="auth-restart-title">The daemon did not answer</h1>
       <p className="auth-restart-text">{errorMessage(error)}</p>
       <p className="hint">
-        If lana is still starting, check again. You can also restart it from the
+        If panda is still starting, check again. You can also restart it from the
         terminal.
       </p>
       <Button variant="secondary" onClick={onRetry}>
@@ -703,7 +703,7 @@ function ReadyStep() {
   rows.push(
     { icon: "bot", label: "Agent", value: agentLabel + " · " + template },
     { icon: "shield-check", label: "Tool permission", value: permission },
-    { icon: "folder", label: "Workspace", value: summary.workspace || "~/lana/workspace" }
+    { icon: "folder", label: "Workspace", value: summary.workspace || "~/panda/workspace" }
   );
 
   return (
@@ -711,7 +711,7 @@ function ReadyStep() {
       <span className="ready-badge">
         <Ic name="circle-check" size={22} />
       </span>
-      <h1>lana is ready</h1>
+      <h1>panda is ready</h1>
       <p className="sub">
         Your agent is set up. Start a session here or from the CLI. Connect
         Telegram and other channels later in Channels.

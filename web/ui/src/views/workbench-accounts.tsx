@@ -145,7 +145,7 @@ export const AGY_MANAGE_HREF = "#/router/providers/antigravity";
 
 export type AccountGroup = "claude" | "agy";
 
-export const COLLAPSE_STORAGE_KEY = "lana.workbench.accounts.collapsed";
+export const COLLAPSE_STORAGE_KEY = "panda.workbench.accounts.collapsed";
 
 function readCollapsed(): Partial<Record<AccountGroup, boolean>> {
   try {
@@ -860,7 +860,7 @@ export function AccountsPanel({
 
 /* Spec 69: the notice the Workbench shows when it opens while the Claude Code
    hooks are not installed and the owner was never asked (state "unset").
-   Lana writes settings.json only on Install. "Not now" hides it until the
+   Panda writes settings.json only on Install. "Not now" hides it until the
    Workbench opens again; "Don't ask again" stores off, so it never returns
    (the switch in Accounts can still turn the hooks on). */
 export function AgentHookNotice() {
@@ -915,7 +915,7 @@ export function AgentHookNotice() {
       <Ic name="git-branch" size={16} className="wb-hook-notice-icon" />
       <div className="wb-hook-notice-body">
         <b>{AGENT_HOOK_TITLE}</b>
-        <small>Lana adds its hooks to Claude Code and Antigravity, so the Workbench can follow what they work on.</small>
+        <small>Panda adds its hooks to Claude Code and Antigravity, so the Workbench can follow what they work on.</small>
         {error ? <small className="wb-hook-notice-error">{error}</small> : null}
       </div>
       <div className="wb-hook-notice-actions">

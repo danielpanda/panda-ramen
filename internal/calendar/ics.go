@@ -16,7 +16,7 @@ const icsLineOctets = 75
 
 // WriteICS writes entries as an RFC 5545 calendar (API-CAL-011): one VEVENT
 // per item occurrence and per workflow slot; run and Google entries are left
-// out. UID is the entry key + "@lana". Timed entries use UTC instants (an
+// out. UID is the entry key + "@panda". Timed entries use UTC instants (an
 // entry without an end lasts 30 minutes); dated entries use VALUE=DATE with
 // an exclusive end day. Skipped entries are STATUS:CANCELLED. Lines end in
 // CRLF and fold at 75 octets.
@@ -28,16 +28,16 @@ func WriteICS(w io.Writer, entries []Entry, loc *time.Location, now time.Time) e
 	line := func(s string) { writeFolded(&b, s) }
 	line("BEGIN:VCALENDAR")
 	line("VERSION:2.0")
-	line("PRODID:-//lana//calendar//EN")
+	line("PRODID:-//panda//calendar//EN")
 	line("CALSCALE:GREGORIAN")
-	line("X-WR-CALNAME:Lana")
+	line("X-WR-CALNAME:Panda")
 	stamp := now.UTC().Format("20060102T150405Z")
 	for _, e := range entries {
 		if e.Source != SourceItem && e.Source != SourceWorkflowSlot {
 			continue
 		}
 		line("BEGIN:VEVENT")
-		line("UID:" + icsEscape(e.Key+"@lana"))
+		line("UID:" + icsEscape(e.Key+"@panda"))
 		line("DTSTAMP:" + stamp)
 		if entryTimed(e, loc) {
 			start := time.UnixMilli(e.Start)

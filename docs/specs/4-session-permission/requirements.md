@@ -1,6 +1,6 @@
 # Requirements: Session event log, permission, approval
 
-- **Issue**: [`#4`](https://github.com/ridhomujizat/lana-harness/issues/4)
+- **Issue**: [`#4`](https://github.com/danielpanda/panda-ramen/issues/4)
 - **Status**: Approved
 - **Revision**: 3 (revision 3: a session grant covers the whole tool, `Q-001` changed by the owner; revision 2: REQ-APPR-007 and AC-APPR-017 added; `Q-027` to `Q-032`; error names follow `core`)
 - **Owner**: Ridho
@@ -12,7 +12,7 @@
 
 | Source | Reference | Used for |
 |---|---|---|
-| Issue | [`#4`](https://github.com/ridhomujizat/lana-harness/issues/4) | scope of spec #4 |
+| Issue | [`#4`](https://github.com/danielpanda/panda-ramen/issues/4) | scope of spec #4 |
 | ADR 0004 | Permission and approval | evaluation order, policy, closed outcomes, audit, answerer chain |
 | ADR 0005 | SQLite | single file, WAL, single writer, migrations, secrets not in DB |
 | ADR 0009 | Event log | `session_events`, `sessions`, fork, resume, compaction, payload versions |
@@ -71,7 +71,7 @@ fail-closed permission rules and approval before it runs.
 
 ### Not included
 
-- Export of sessions to JSONL, `lana session`, and `lana db prune` (CLI). Only the `Prune` function in the store.
+- Export of sessions to JSONL, `panda session`, and `panda db prune` (CLI). Only the `Prune` function in the store.
 - Memory FTS5 and cron tables (M5).
 - CLI subcommands, TUI, and approval prompt (spec #1).
 - Agent loop, provider, built-in tools, and the `task` tool (spec #3 and the subagent spec, M4).
@@ -81,7 +81,7 @@ fail-closed permission rules and approval before it runs.
 
 ## Assumptions
 
-- A single `lana.db` file can be opened by more than one process. Leases in `session_leases` prevent two processes from using the same session. — Source: ADR 0005, spec #1 `REQ-SESS-002`.
+- A single `panda.db` file can be opened by more than one process. Leases in `session_leases` prevent two processes from using the same session. — Source: ADR 0005, spec #1 `REQ-SESS-002`.
 - Tools that touch files have a `path` argument. The `bash` tool has a `command` argument. — Source: spec #1 `API-CLI-003` (main argument per tool).
 - Time is stored in Unix milliseconds. — Source: spec #1 serialization convention.
 - The hooks `tools.pre_execute` and `approval.request` run as a waterfall. The hook `session.event` runs as observe. — Source: spec #2 `REQ-HOOK-001`, `REQ-HOOK-003`.
@@ -97,8 +97,8 @@ fail-closed permission rules and approval before it runs.
 The system shall store session state in a single SQLite file with WAL mode, `synchronous = NORMAL`,
 `foreign_keys = ON`, and `busy_timeout` of 5000 ms. The driver shall be pure Go without cgo.
 
-- `AC-STORE-001`: Given `LANA_HOME` does not yet contain `lana.db`, when the store is opened, then the file is created with mode `0600`, `journal_mode` is `wal`, `synchronous` is `1`, and `foreign_keys` is `1`.
-- `AC-STORE-002`: Given path `data/lana.db` in config and folder `data` exists in `LANA_HOME`, when the store is opened, then the file is located at `$LANA_HOME/data/lana.db`.
+- `AC-STORE-001`: Given `PANDA_HOME` does not yet contain `panda.db`, when the store is opened, then the file is created with mode `0600`, `journal_mode` is `wal`, `synchronous` is `1`, and `foreign_keys` is `1`.
+- `AC-STORE-002`: Given path `data/panda.db` in config and folder `data` exists in `PANDA_HOME`, when the store is opened, then the file is located at `$PANDA_HOME/data/panda.db`.
 
 #### REQ-STORE-002: Numbered migrations
 
@@ -227,9 +227,9 @@ The system shall send events to the `session.event` hook only after the transact
 #### REQ-STORE-016: Store module
 
 The `sqlite_store` module shall install the service `sessions` containing `core.SessionStore`. The database path
-is read from the `[[modules]]` row with `id = "store"` and key `config.path`. The default `lana.db` is relative to `LANA_HOME`.
+is read from the `[[modules]]` row with `id = "store"` and key `config.path`. The default `panda.db` is relative to `PANDA_HOME`.
 
-- `AC-STORE-038`: Given a `store` row without `config.path`, when boot, then service `sessions` is available and the database is at `$LANA_HOME/lana.db`.
+- `AC-STORE-038`: Given a `store` row without `config.path`, when boot, then service `sessions` is available and the database is at `$PANDA_HOME/panda.db`.
 
 ### Permission
 
@@ -359,11 +359,11 @@ A child's permission must not be looser than its parent's. Order from strictest 
 
 #### REQ-APPR-007: Library answerer
 
-A session with channel `library` can be answered by the function installed with `lana.ApproveWith`.
+A session with channel `library` can be answered by the function installed with `panda.ApproveWith`.
 This answerer uses the `approval.request` hook (REQ-APPR-003) and answers only sessions on channel
 `library`. Sessions on other channels are passed to the next answerer with `next`.
 
-- `AC-APPR-017`: Given `lana.ApproveWith(fn)` is installed and `fn` returns `allowed_once`, when a tool requests approval from a session on channel `library`, then outcome `allowed_once` is used. Given a session on channel `cli`, then `fn` is not called.
+- `AC-APPR-017`: Given `panda.ApproveWith(fn)` is installed and `fn` returns `allowed_once`, when a tool requests approval from a session on channel `library`, then outcome `allowed_once` is used. Given a session on channel `cli`, then `fn` is not called.
 
 ### Compaction
 
@@ -458,7 +458,7 @@ reason `error`.
 
 ## Authorization and Security
 
-- The store is opened only by the process that owns `LANA_HOME`. No additional authentication. The database file has mode `0600`.
+- The store is opened only by the process that owns `PANDA_HOME`. No additional authentication. The database file has mode `0600`.
 - The approval answerer answers only sessions it owns. Sessions from other channels must not be answered.
 - A session cannot raise policy above the agent's `permission` without a recorded `approval/policy` event.
 - `deny` rules apply under every policy, including `trust`.
@@ -524,7 +524,7 @@ decision picks the simplest option consistent with the ADRs. The owner can rever
 | `Q-016` | `approval/decided` fails to write after permission was granted | Agent recommendation: the tool does not run (fail-closed), consistent with ADR 0004. |
 | `Q-017` | Subagent permission bound for policy and rules | Agent recommendation: policy = the stricter value. `deny` = union of parent and child. The child's `allow` rules are still evaluated in the child session. |
 | `Q-018` | Where the workspace is stored | Agent recommendation: in `session/created` as a `workspace` field (absolute, already `EvalSymlinks`), and in the projection column `workspace`. |
-| `Q-019` | Database file mode | Agent recommendation: `lana.db` is created with `0600`. The `-wal` and `-shm` files are also chmod `0600` if they exist. |
+| `Q-019` | Database file mode | Agent recommendation: `panda.db` is created with `0600`. The `-wal` and `-shm` files are also chmod `0600` if they exist. |
 | `Q-020` | Multiple turns in one session | Agent recommendation: the store rejects a second `turn/start` with `ErrTurnActive`. |
 | `Q-021` | Status of `tool/result` for a rejection | Agent recommendation: `rejected` for policy, workspace, and approval rejections. `error` for tool runtime errors and resume repair. |
 | `Q-022` | Which `turn/end` is a valid fork boundary | Agent recommendation: all `turn/end` events are valid, including reasons `error`, `cancelled`, and `interrupted`. |
@@ -534,7 +534,7 @@ decision picks the simplest option consistent with the ADRs. The owner can rever
 | `Q-026` | Rejection message for the model | Agent recommendation: one sentence in English. The specific reason (pattern, outcome) is also stated. The exact text is owned by the contract. |
 | `Q-027` | Shape of `SessionStore` and `TryLease` | Agent recommendation (reconciliation): the signature of spec #2 wins (`CQ-022` of spec #2). `Create` and `Open` return `SessionInfo`. `TryLease` returns `release func() error`. Lease rejection uses `*core.LeaseHeldError`. Decision `Q-015` stands. |
 | `Q-028` | `system/message` in model history | Agent recommendation (reconciliation): `system/message` does not enter the `DeriveMessages` history. Its last message is used as `ChatRequest.System` (spec #3 `Q-028`). |
-| `Q-029` | Library approval option | Agent recommendation (reconciliation): `lana.ApproveWith` is provided by this spec (`REQ-APPR-007`, `API-APPR-005`). Installed as an option of `lana.New` (spec #3 `Q-030`). |
+| `Q-029` | Library approval option | Agent recommendation (reconciliation): `panda.ApproveWith` is provided by this spec (`REQ-APPR-007`, `API-APPR-005`). Installed as an option of `panda.New` (spec #3 `Q-030`). |
 | `Q-030` | Location of the `rules` pattern grammar | Agent recommendation (reconciliation): package `internal/pattern`, used by `config` (validation on load, `CQ-030` of spec #2) and `tools/permission`. The grammar does not change. |
 | `Q-031` | Contents of the base profile | Agent recommendation (reconciliation): `sqlite_store`, `permission`, `approval`, and `compaction` are in base (`API-CONF-009` of spec #2, `CQ-031`). `minimal` equals base. The decision of `Q-023` applies. |
 | `Q-032` | Owner of event payload fields | Agent recommendation (reconciliation): the field table in `API-CORE-008` (spec #2, `CQ-029`). `session/created.workspace` and `model/selection.agent` are approved (spec #3 `Q-017` and `Q-022`). |

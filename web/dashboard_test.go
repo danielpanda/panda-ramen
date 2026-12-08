@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/stats"
+	"github.com/danielpanda/panda-ramen/internal/stats"
 )
 
 // fakeDashboardBackend adds the dashboard port to the in-memory backend.
@@ -31,7 +31,7 @@ func (b *fakeDashboardBackend) Dashboard(_ context.Context, rangeName, agent str
 func sampleDashboard() stats.Dashboard {
 	return stats.Dashboard{
 		Range:           "7d",
-		Agents:          []string{"assistant", "lana"},
+		Agents:          []string{"assistant", "panda"},
 		From:            10,
 		To:              20,
 		BucketMS:        86_400_000,
@@ -69,7 +69,7 @@ func TestDashboardShapeCoversACDSH002(t *testing.T) {
 	if !reflect.DeepEqual(got, sampleDashboard()) {
 		t.Fatalf("dashboard = %+v, want %+v", got, sampleDashboard())
 	}
-	for _, key := range []string{`"agent":"`, `"agents":["assistant","lana"]`, `"series":[`, `"by_model":[`, `"by_agent":[`, `"by_source":[`, `"tools":[`, `"turn_reasons":[`, `"errors":[`} {
+	for _, key := range []string{`"agent":"`, `"agents":["assistant","panda"]`, `"series":[`, `"by_model":[`, `"by_agent":[`, `"by_source":[`, `"tools":[`, `"turn_reasons":[`, `"errors":[`} {
 		if !strings.Contains(rr.Body.String(), key) {
 			t.Fatalf("body has no %s: %s", key, rr.Body.String())
 		}
@@ -97,19 +97,19 @@ func TestDashboardPassesAgent(t *testing.T) {
 	backend := &fakeDashboardBackend{fakeWebBackend: newFakeWebBackend(), dashboard: sampleDashboard()}
 	s, cookie, _ := newLoggedInSessionServer(t, backend)
 
-	rr := serveAuth(s, sessionTestRequest(http.MethodGet, "/v1/dashboard?range=7d&agent=lana", "", cookie, ""))
+	rr := serveAuth(s, sessionTestRequest(http.MethodGet, "/v1/dashboard?range=7d&agent=panda", "", cookie, ""))
 	if rr.Code != http.StatusOK {
 		t.Fatalf("status = %d, body = %q", rr.Code, rr.Body.String())
 	}
-	if backend.gotAgent != "lana" {
-		t.Fatalf("backend agent = %q, want lana", backend.gotAgent)
+	if backend.gotAgent != "panda" {
+		t.Fatalf("backend agent = %q, want panda", backend.gotAgent)
 	}
 	var got stats.Dashboard
 	if err := json.Unmarshal(rr.Body.Bytes(), &got); err != nil {
 		t.Fatalf("body %q: %v", rr.Body.String(), err)
 	}
-	if got.Agent != "lana" {
-		t.Fatalf("agent = %q, want lana", got.Agent)
+	if got.Agent != "panda" {
+		t.Fatalf("agent = %q, want panda", got.Agent)
 	}
 
 	rr = serveAuth(s, sessionTestRequest(http.MethodGet, "/v1/dashboard?range=7d", "", cookie, ""))

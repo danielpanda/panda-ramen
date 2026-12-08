@@ -50,13 +50,13 @@ others send proposals. Agents also learn procedures as skills, which the owner a
 ### Vault scopes
 
 - **REQ-DKN-001** The vault gains `agents/<name>/wiki/` and `agents/<name>/journal/`, created on
-  first write for that agent. Names follow the agent name rule. lana never deletes a domain file.
+  first write for that agent. Names follow the agent name rule. panda never deletes a domain file.
   A folder under `agents/` whose name is not a configured agent stays readable and searchable as
   that scope.
 - **REQ-DKN-002** Domain pages follow the same page rules as shared pages (REQ-KNW-003, -010–013).
   A page title is unique within its scope: creating a page whose title or alias already names a
   page in the same scope appends to it (REQ-KNW-011). The same title may exist in two scopes.
-- **REQ-DKN-003** Each domain has its own `agents/<name>/index.md`, regenerated after each lana
+- **REQ-DKN-003** Each domain has its own `agents/<name>/index.md`, regenerated after each panda
   write to that domain. The vault `index.md` lists shared pages and one line per domain with its
   page count. `log.md` stays one vault-wide log; each entry names the actor and the scope.
 - **REQ-DKN-004** The index records the scope of every file. Existing indexes are migrated and
@@ -107,7 +107,7 @@ others send proposals. Agents also learn procedures as skills, which the owner a
 - **REQ-DKN-031** Domain promotion runs per domain agent, one agent at a time, with that agent's
   provider and model. It reads the agent's new journal text, its pending proposals, its `JOB.md`
   and title, and the catalog of its domain and the shared wiki. It returns page operations, each
-  with a target scope (`domain` or `shared`) and a confidence from 0 to 1. lana applies an
+  with a target scope (`domain` or `shared`) and a confidence from 0 to 1. panda applies an
   operation only when its confidence is at least 0.6, or at least 0.8 when it comes from a
   proposal the owner has not approved. Facts outside the agent's job go to the shared wiki or are
   left out. Skipped operations are counted in the log entry.
@@ -120,8 +120,8 @@ others send proposals. Agents also learn procedures as skills, which the owner a
   agent's marks and proposals unchanged; the next run retries. Proposals a promotion handled
   become `applied`, with the operations it made.
 - **REQ-DKN-034** While `MEMORY.md` of the agent is above 6,000 characters, domain promotion also
-  reads its entries and may return entry ids whose facts the same reply wrote into pages. lana
-  removes an entry only when most of its words appear in the text the reply wrote. lana removes
+  reads its entries and may return entry ids whose facts the same reply wrote into pages. panda
+  removes an entry only when most of its words appear in the text the reply wrote. panda removes
   those entries from `MEMORY.md` and writes their full text into the `log.md` entry, so nothing is
   lost. At most 10 entries are removed per run.
 
@@ -130,7 +130,7 @@ others send proposals. Agents also learn procedures as skills, which the owner a
 - **REQ-DKN-040** The `MEMORY.md` limit becomes 8,000 characters (was 32,000). A memory change
   that does not make the file larger is accepted even when the file is over the limit; a change
   that grows a file past the limit fails with the existing "remove or merge entries first" error.
-  lana never cuts an existing file. The same rule applies to memory capture and to the owner
+  panda never cuts an existing file. The same rule applies to memory capture and to the owner
   saving `MEMORY.md` from the web.
 
 ### Learned skills
@@ -222,7 +222,7 @@ others send proposals. Agents also learn procedures as skills, which the owner a
 | Memory flush before compaction? | Owner 2026-11-10: yes. Rekomendasi agent: the spec 31 journal pass already runs right after compaction and reads the full conversation text, which compaction does not delete, so routing it to the agent journal (REQ-DKN-030) is the flush; no second pass. |
 | UI? | Owner 2026-11-10: profile "What it knows", scope filter on Knowledge, one review queue. |
 | Index? | Owner 2026-11-10: one `knowledge.db` with a scope column, no sqlite-vec. |
-| How is "score-gated" promotion measured? | Rekomendasi agent: a model confidence per operation with fixed bars (0.6 own text, 0.8 proposals), plus the `JOB.md` filter. OpenClaw's recall-frequency score needs recall telemetry lana does not keep yet. |
-| Where do proposals live? | Rekomendasi agent: a table in `knowledge.db` next to the spec 31 marks; they are state, not knowledge. Skill proposals live as files under `agents/<name>/proposed-skills/` in `$LANA_HOME`, so skills keep working without a vault. |
+| How is "score-gated" promotion measured? | Rekomendasi agent: a model confidence per operation with fixed bars (0.6 own text, 0.8 proposals), plus the `JOB.md` filter. OpenClaw's recall-frequency score needs recall telemetry panda does not keep yet. |
+| Where do proposals live? | Rekomendasi agent: a table in `knowledge.db` next to the spec 31 marks; they are state, not knowledge. Skill proposals live as files under `agents/<name>/proposed-skills/` in `$PANDA_HOME`, so skills keep working without a vault. |
 | Default write scope? | Rekomendasi agent: by page type (people, organizations, places, sources are shared; projects and topics go to the domain). Most cross-team facts are about people and organizations. |
 | Team sessions? | Rekomendasi agent: a team session journals to the shared journal (its agent is a team, not a domain agent); recall uses the lead's domain. Spec 47 adds room memory. |

@@ -12,7 +12,7 @@
 
 | Topic | Decision or authority |
 |---|---|
-| Authentication | Web session cookie + CSRF header via `Server.Handle` (spec #9). Exception: `API-WF-020` webhook uses `X-Lana-Token`. |
+| Authentication | Web session cookie + CSRF header via `Server.Handle` (spec #9). Exception: `API-WF-020` webhook uses `X-Panda-Token`. |
 | Errors | `{"error":{"code","message","details"}}`. Graph problems: `details = [{"issues": [{node_id, code, message}]}]`. |
 | Serialization | JSON, snake_case. Times are Unix milliseconds. Ids are strings. |
 | Versioning | Paths under `/v1`; additions only. |
@@ -287,7 +287,7 @@ decision changes; `ping` comments every 15 s; `shutdown` on server stop. Clients
 
 ## API-WF-020: Webhook
 
-`POST /hooks/{id}` with header `X-Lana-Token: <token>` and any body up to 1 MiB → 202 `{"run_id", "number"}`.
+`POST /hooks/{id}` with header `X-Panda-Token: <token>` and any body up to 1 MiB → 202 `{"run_id", "number"}`.
 401 `bad_token`, 404 `workflow_not_found` (also when the webhook trigger is disabled or the workflow is not active).
 No session cookie, CSRF, Origin or Host check.
 

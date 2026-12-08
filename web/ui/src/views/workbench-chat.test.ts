@@ -147,8 +147,8 @@ describe("chat path links", () => {
 
 describe("splitImagePaths", () => {
   it("pulls image paths out of a message", () => {
-    const out = splitImagePaths("rapihin ini '/Users/r/.lana/workbench/drops/x/IMG_0740.png' '/Users/r/.lana/workbench/drops/x/IMG_0739.png'\nheader berantakan");
-    expect(out.images).toEqual(["/Users/r/.lana/workbench/drops/x/IMG_0740.png", "/Users/r/.lana/workbench/drops/x/IMG_0739.png"]);
+    const out = splitImagePaths("rapihin ini '/Users/r/.panda/workbench/drops/x/IMG_0740.png' '/Users/r/.panda/workbench/drops/x/IMG_0739.png'\nheader berantakan");
+    expect(out.images).toEqual(["/Users/r/.panda/workbench/drops/x/IMG_0740.png", "/Users/r/.panda/workbench/drops/x/IMG_0739.png"]);
     expect(out.text).toBe("rapihin ini\nheader berantakan");
   });
 

@@ -130,7 +130,7 @@ export function saveProvider(
 
 /* A provider in use answers 409 {"error":"in_use","message":"used by …"}.
    removeFolder (REQ-CCT-012) signs a Claude Code account out and deletes its
-   folder when it lies in lana's claude folder. */
+   folder when it lies in panda's claude folder. */
 export function deleteProvider(
   name: string,
   expectedVersion: string,
@@ -736,7 +736,7 @@ export async function getClaudeAgent(): Promise<ClaudeAgentStatus> {
 
 /* REQ-CCT-012: one-click sign-in. The daemon starts the official
    `claude auth login` for the account; Claude Code opens its own sign-in page
-   in the browser. lana never sees the password or tokens. */
+   in the browser. panda never sees the password or tokens. */
 export interface ClaudeAccountCreated {
   name: string;
   config_dir: string;
@@ -836,7 +836,7 @@ export const ANTIGRAVITY_PROVIDER = "antigravity";
 export const ANTIGRAVITY_MIN_VERSION = "1.5.17";
 
 /* A sign-in of one account (API-AGY-022): starting = agy started, no link
-   yet; waiting_code = the Google link is out, lana waits for the code;
+   yet; waiting_code = the Google link is out, panda waits for the code;
    running = the code went to agy, which has not exited yet. url is set at
    waiting_code only; error at failed only, without URLs. */
 export type AntigravitySignInState =

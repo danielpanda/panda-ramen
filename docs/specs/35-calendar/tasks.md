@@ -64,25 +64,25 @@ Built 2026-11-05 by Opus subagents (dsh paused), reviewed and gated in the main 
 - [x] `T-005` Web handlers, ICS feed, SSE — `web/calendar.go` (+ `web/server.go` registration)
   - Evidence: `go test -race ./web` (AC-CAL-004, AC-CAL-023, 404 without backend, OAuth state flow)
 - [x] `T-006` Agent tool `calendar` (auto-offered to every agent, `disabled_tools` removes it), runtime glue, Telegram
-  `/agenda` + notices — `tools/calendar.go`, `agent/tooloffers.go`, `lana_calendar.go`, `cmd/lana/calendar_notify.go`
+  `/agenda` + notices — `tools/calendar.go`, `agent/tooloffers.go`, `panda_calendar.go`, `cmd/panda/calendar_notify.go`
   - Evidence: AC-CAL-016 test, `TestTurnOffersCalendarTool`, `/agenda` routing test
 - [x] `T-007` Google OAuth (PKCE) + two-way sync — `internal/calendar/google.go`, secrets in `secrets.env`
   (`CALENDAR_GOOGLE_*`)
   - Evidence: AC-CAL-020/021/022 tests against a fake Google API (sync tokens, 410, If-Match, 412 LWW, invalid_grant)
   - Not exercised live: needs the owner's OAuth client.
-- [x] `T-008` Wiring `cmd/lana` + live smoke
-  - Evidence (2026-11-05, LANA_HOME copy, port 18399, Telegram off, real DeepSeek): every `/v1/calendar/*` route answered
+- [x] `T-008` Wiring `cmd/panda` + live smoke
+  - Evidence (2026-11-05, PANDA_HOME copy, port 18399, Telegram off, real DeepSeek): every `/v1/calendar/*` route answered
     as in the contract (range_too_large 400, invalid_item details, not_repeating 400, invalid_settings 400, delete → 404);
     ICS 200 `text/calendar` with 94 VEVENTs without a cookie and 404 for a wrong token; a schedule workflow showed three
     07:00 slots; a `send_message` reminder failed with "telegram is not connected" (Telegram off, as expected); an
-    `agent_prompt` reminder ran one lana turn that called the `calendar` tool and created "Smoke from agent" for tomorrow
-    with `created_by: agent:lana`; the real web UI showed all of it. `gofmt`, `go vet ./...`, `go test -race ./...`,
+    `agent_prompt` reminder ran one panda turn that called the `calendar` tool and created "Smoke from agent" for tomorrow
+    with `created_by: agent:panda`; the real web UI showed all of it. `gofmt`, `go vet ./...`, `go test -race ./...`,
     `golangci-lint run ./...` clean.
 - [ ] `T-009` Keep the web fallback for older daemons (no code change needed).
 
 ### Known gaps (follow-ups)
 
 - Moving or skipping one occurrence of a Google-synced repeating item is not written to Google as an instance exception.
-- A cached Google event edited in lana does not become a lana item yet (Google events stay read-only in the web UI).
+- A cached Google event edited in panda does not become a panda item yet (Google events stay read-only in the web UI).
 - `send_message` with target `web` falls back to Telegram; the web has no notice channel yet.
 - Not exercised live: Telegram delivery and `/agenda`, Google OAuth, the daily agenda at 07:00.

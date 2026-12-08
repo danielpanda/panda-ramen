@@ -665,14 +665,14 @@ export function WorkflowCanvas({
   }
 
   function onDragOver(event: ReactDragEvent<HTMLDivElement>) {
-    if (onDropType && event.dataTransfer.types.includes("application/x-lana-node")) {
+    if (onDropType && event.dataTransfer.types.includes("application/x-panda-node")) {
       event.preventDefault();
       event.dataTransfer.dropEffect = "copy";
     }
   }
 
   function onDrop(event: ReactDragEvent<HTMLDivElement>) {
-    const type = event.dataTransfer.getData("application/x-lana-node");
+    const type = event.dataTransfer.getData("application/x-panda-node");
     if (!type || !onDropType) {
       return;
     }

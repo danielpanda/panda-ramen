@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/stats"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/stats"
 )
 
 // recordingUsageStatsSource records the dashboard calls and returns canned data.
@@ -41,17 +41,17 @@ func invokeUsageStatsTool(t *testing.T, src UsageStatsSource, tc core.ToolCtx, i
 // The default range is 24h and the default agent is the caller.
 func TestUsageStatsToolDefaults(t *testing.T) {
 	src := &recordingUsageStatsSource{dashboard: stats.Dashboard{Summary: stats.Summary{Turns: 3}}}
-	out := invokeUsageStatsTool(t, src, core.ToolCtx{AgentName: "lana"}, `{}`)
+	out := invokeUsageStatsTool(t, src, core.ToolCtx{AgentName: "panda"}, `{}`)
 	if out.Status != core.ToolStatusSuccess {
 		t.Fatalf("out=%+v", out)
 	}
 	if len(src.calls) != 1 {
 		t.Fatalf("calls=%d want 1", len(src.calls))
 	}
-	if got := src.calls[0]; got.rangeName != "24h" || got.agent != "lana" {
-		t.Fatalf("call=%+v want range 24h and agent lana", got)
+	if got := src.calls[0]; got.rangeName != "24h" || got.agent != "panda" {
+		t.Fatalf("call=%+v want range 24h and agent panda", got)
 	}
-	for _, want := range []string{"range=24h", "agent=lana", "turns=3"} {
+	for _, want := range []string{"range=24h", "agent=panda", "turns=3"} {
 		if !strings.Contains(out.Output, want) {
 			t.Fatalf("output lacks %q:\n%s", want, out.Output)
 		}
@@ -61,7 +61,7 @@ func TestUsageStatsToolDefaults(t *testing.T) {
 // "all" asks the source for every agent, i.e. an empty filter.
 func TestUsageStatsToolAllAgents(t *testing.T) {
 	src := &recordingUsageStatsSource{}
-	out := invokeUsageStatsTool(t, src, core.ToolCtx{AgentName: "lana"}, `{"range":"7d","agent":"all"}`)
+	out := invokeUsageStatsTool(t, src, core.ToolCtx{AgentName: "panda"}, `{"range":"7d","agent":"all"}`)
 	if out.Status != core.ToolStatusSuccess {
 		t.Fatalf("out=%+v", out)
 	}
@@ -79,7 +79,7 @@ func TestUsageStatsToolAllAgents(t *testing.T) {
 // An explicit agent overrides the caller.
 func TestUsageStatsToolExplicitAgent(t *testing.T) {
 	src := &recordingUsageStatsSource{}
-	invokeUsageStatsTool(t, src, core.ToolCtx{AgentName: "lana"}, `{"agent":"coder"}`)
+	invokeUsageStatsTool(t, src, core.ToolCtx{AgentName: "panda"}, `{"agent":"coder"}`)
 	if len(src.calls) != 1 || src.calls[0].agent != "coder" {
 		t.Fatalf("calls=%+v want agent coder", src.calls)
 	}
@@ -88,7 +88,7 @@ func TestUsageStatsToolExplicitAgent(t *testing.T) {
 // An invalid range is rejected before the source is called.
 func TestUsageStatsToolInvalidRange(t *testing.T) {
 	src := &recordingUsageStatsSource{}
-	out := invokeUsageStatsTool(t, src, core.ToolCtx{AgentName: "lana"}, `{"range":"1h"}`)
+	out := invokeUsageStatsTool(t, src, core.ToolCtx{AgentName: "panda"}, `{"range":"1h"}`)
 	if out.Status != core.ToolStatusError {
 		t.Fatalf("out=%+v want an error", out)
 	}
@@ -130,7 +130,7 @@ func TestUsageStatsToolOutput(t *testing.T) {
 			At: at, Source: "tool", Level: "error", Tool: "bash", Message: long,
 		}},
 	}}
-	out := invokeUsageStatsTool(t, src, core.ToolCtx{AgentName: "lana"}, `{}`)
+	out := invokeUsageStatsTool(t, src, core.ToolCtx{AgentName: "panda"}, `{}`)
 	if out.Status != core.ToolStatusSuccess {
 		t.Fatalf("out=%+v", out)
 	}

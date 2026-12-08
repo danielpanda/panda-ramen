@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 // modelListTimeout bounds the provider model list fetches of GET /models.

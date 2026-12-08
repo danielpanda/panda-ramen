@@ -140,7 +140,7 @@ export interface RuntimeLike {
 }
 
 /* Spec 39 (API-CCT-006): whether the agent's first target runs in Claude
-   Code. Every agent is a lana agent; this only adds the Claude mark. */
+   Code. Every agent is a panda agent; this only adds the Claude mark. */
 export function usesClaudeCode(agent: RuntimeLike | null | undefined): boolean {
   return Boolean(agent && (agent.claude_code === true || agent.runtime === CLAUDE_RUNTIME));
 }

@@ -20,7 +20,7 @@
 
 Every agent in the owner's config uses `permission = 'trust'`. In `tools/permission/evaluator.go`, the
 trust policy allows every call that no deny rule matches. `DangerousCommand` (`auto.go`) applies only to
-the `auto` policy. Lana reads untrusted content (`web_fetch`, Telegram, remote web), so a prompt
+the `auto` policy. Panda reads untrusted content (`web_fetch`, Telegram, remote web), so a prompt
 injection can reach `bash` with nothing in between. The harness cannot tell an owner request from an
 injected one: both arrive as the same tool call from the model. The floor therefore keys on the target
 of the call, not on who asked for it.
@@ -37,10 +37,10 @@ is not affected.
   ID (`HL-B-*` or `HL-E-*`), a tier, and a one-line reason.
 - **Block tier** — calls that run only after a step-up confirmation.
 - **Escalate tier** — calls that run only after an ordinary approval, also under `trust`.
-- **Step-up confirmation** — an approval that needs proof beyond one tap: the Lana web password, a
+- **Step-up confirmation** — an approval that needs proof beyond one tap: the Panda web password, a
   Telegram code, or a typed challenge, as REQ-HLF-007 defines per surface.
-- **Protected path** — `~/.lana/secrets.env`, `~/.lana/daemon.secret`, `~/.lana/config.toml`,
-  `~/.lana/lana.db*`, `~/.lana/knowledge.db*`, and everything under `~/.ssh/`.
+- **Protected path** — `~/.panda/secrets.env`, `~/.panda/daemon.secret`, `~/.panda/config.toml`,
+  `~/.panda/panda.db*`, `~/.panda/knowledge.db*`, and everything under `~/.ssh/`.
 
 ## Scope
 
@@ -102,7 +102,7 @@ The following calls shall be in the Escalate tier:
 | `HL-E-002` | Privilege change: `sudo`, `su`, `doas`. |
 | `HL-E-003` | `git push` with `--force`, `-f`, `--force-with-lease`, `--delete`, or `--mirror`. |
 | `HL-E-004` | A recursive delete whose target is a direct child of the home directory (for example `~/coding` or `~/Documents`) (or a filtered find -delete of home, an ancestor, or a system directory). |
-| `HL-E-005` | Reading a secret: `read_file` on `~/.lana/secrets.env`, `~/.lana/daemon.secret`, or `~/.ssh/id_*` (not `*.pub`), or a `bash` command that names one of these files. |
+| `HL-E-005` | Reading a secret: `read_file` on `~/.panda/secrets.env`, `~/.panda/daemon.secret`, or `~/.ssh/id_*` (not `*.pub`), or a `bash` command that names one of these files. |
 | `HL-E-006` | Persistence: `crontab` (except `crontab -l`), `launchctl load`/`bootstrap`/`enable`, or a write under `~/Library/LaunchAgents/`. |
 
 #### Acceptance criteria
@@ -137,7 +137,7 @@ root; this is a heuristic, not a sandbox.
 #### Acceptance criteria
 
 - `AC-HLF-010`: `bash -c "rm -rf ~"` matches `HL-B-001`.
-- `AC-HLF-011`: `echo $(cat ~/.lana/secrets.env)` matches at least `HL-E-005`.
+- `AC-HLF-011`: `echo $(cat ~/.panda/secrets.env)` matches at least `HL-E-005`.
 
 ### REQ-HLF-006: The rules cannot be turned off
 
@@ -155,10 +155,10 @@ path, the rule ID, and its reason. It offers only "allow once" and "reject": no 
 
 | Surface | What the owner must do to allow |
 |---|---|
-| Web UI, local or remote | Enter the Lana web password, or, when `[web.remote] confirm_with = "password_or_telegram"`, a Telegram code. A wrong password counts toward the login lockout of REQ-RA-032. The code follows the rules of REQ-RA-032/033. |
+| Web UI, local or remote | Enter the Panda web password, or, when `[web.remote] confirm_with = "password_or_telegram"`, a Telegram code. A wrong password counts toward the login lockout of REQ-RA-032. The code follows the rules of REQ-RA-032/033. |
 | Telegram | Tap "Allow once…", then reply with the 4-digit challenge shown in that message within the approval timeout. |
 | CLI TUI | Type the 4-digit challenge shown in the prompt. |
-| macOS notification (`/v1/local/approvals`), workflow approvals (`wf:` ids) | Cannot allow. The notification says to open Lana to confirm. |
+| macOS notification (`/v1/local/approvals`), workflow approvals (`wf:` ids) | Cannot allow. The notification says to open Panda to confirm. |
 
 #### Acceptance criteria
 
@@ -205,7 +205,7 @@ Every hardline hit shall:
 ## Rollout
 
 Before release, replay the rules over the recorded `bash`, `write_file`, `edit_file`, and `read_file`
-calls in `~/.lana/lana.db`. Report every past call that would have matched, so false positives are
+calls in `~/.panda/panda.db`. Report every past call that would have matched, so false positives are
 fixed before they block real work.
 
 ## Decisions (owner, 2026-11-21)

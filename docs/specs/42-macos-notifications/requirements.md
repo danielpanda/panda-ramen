@@ -7,7 +7,7 @@
 - **Owner**: ridho
 - **Contract**: in this file ([Contract](#contract)) — two daemon-only local endpoints, one
   dashboard endpoint, the event shape, and the app's flags
-- **Related ADR**: [0013](../../adr/README.md) (the lana binary stays CGO-free)
+- **Related ADR**: [0013](../../adr/README.md) (the panda binary stays CGO-free)
 
 ## Sources
 
@@ -20,7 +20,7 @@
 
 ## Goal
 
-When lana needs the owner or has news, macOS says so: an agent reply with an excerpt of its text, a
+When panda needs the owner or has news, macOS says so: an agent reply with an excerpt of its text, a
 tool approval with Allow once and Reject buttons, an ask_user question, and workflow runs that start,
 finish, fail, or wait for approval. A click opens the right dashboard page.
 
@@ -82,7 +82,7 @@ while visible. The daemon keeps a visible report for 45 s.
 Settings shall show toggles Messages, Show message preview, Approvals, Questions, Workflow started,
 and Workflow finished or failed — all on by default (Workflow started banners are silent). Preview
 off shows "New message" instead of the reply or question text. Settings shows the permission state
-with **Open System Settings…** (Notifications → lana) and the daemon event connection state.
+with **Open System Settings…** (Notifications → panda) and the daemon event connection state.
 
 ### REQ-NTF-007: App subscription
 
@@ -96,7 +96,7 @@ banner.
 
 ### API-NTF-001: `GET /v1/local/events`
 
-Daemon-only, same checks as API-WLG-008: `X-Lana-Local-Secret` must equal `daemon.secret` (401
+Daemon-only, same checks as API-WLG-008: `X-Panda-Local-Secret` must equal `daemon.secret` (401
 `unauthorized`), the caller must be loopback (403 `forbidden_remote`), only GET (405). 503
 `unavailable` without a bus. Query `after` (or `Last-Event-ID`). The stream starts with
 `event: ready` `data: {"last_id": "<id or empty>"}`, then the replay, then live events, each as
@@ -132,7 +132,7 @@ Browser session and CSRF like every `/v1` route. Body `{"visible": true|false}` 
 | Flag | Effect |
 |---|---|
 | `--dump-status` | adds `notifications`: `permission`, `subscription` (a one-shot connect to API-NTF-001), `settings` |
-| `--simulate-event JSON` | prints the plan for one event JSON and posts it (needs Lana.app and permission; never prompts) |
+| `--simulate-event JSON` | prints the plan for one event JSON and posts it (needs Panda.app and permission; never prompts) |
 | `--watch-events [--seconds N] [--answer allowed_once\|rejected]` | follows API-NTF-001 and prints each event with its plan as JSON lines; `--answer` answers approvals like the buttons |
 
 ## Not included

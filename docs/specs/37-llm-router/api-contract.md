@@ -13,7 +13,7 @@
 | Topic | Decision or authority |
 |---|---|
 | Config format | `config.toml`, tables below; unknown keys are validation errors as today |
-| Authentication | Dashboard: session cookie + `X-Lana-CSRF` (ADR 0016). Proxy: `Authorization: Bearer <proxy key>` |
+| Authentication | Dashboard: session cookie + `X-Panda-CSRF` (ADR 0016). Proxy: `Authorization: Bearer <proxy key>` |
 | Serialization | JSON, RFC 3339 UTC times, money as float USD, token counts as integers |
 | Versioning | Config writes use `expected_version` like the existing provider endpoints |
 
@@ -85,7 +85,7 @@ Name: `[a-z0-9][a-z0-9_-]{0,63}`, not equal to a provider name. `models`: 1–10
 | `proxy` | bool | `false` | serves `/router/v1/*` when true and `[web] enabled` |
 | `cooldown` | duration string | `"5m"` | `0s` turns cooldown off; max `1h` |
 
-### API-RTR-005: Go package `github.com/ridhomujizat/lana-harness/router`
+### API-RTR-005: Go package `github.com/danielpanda/panda-ramen/router`
 
 ```go
 type Config struct {
@@ -171,8 +171,8 @@ server accepted it).
 ```json
 {
   "version": "…",
-  "providers": [{"name":"deepseek","kind":"deepseek","base_url":"https://api.deepseek.com/v1","key_state":"set","used_by":["lana"]}],
-  "combos": [{"name":"coding","description":"","models":["anthropic/claude-sonnet-5-5"],"used_by":["lana"]}],
+  "providers": [{"name":"deepseek","kind":"deepseek","base_url":"https://api.deepseek.com/v1","key_state":"set","used_by":["panda"]}],
+  "combos": [{"name":"coding","description":"","models":["anthropic/claude-sonnet-5-5"],"used_by":["panda"]}],
   "cooling": [{"target":"anthropic/claude-sonnet-5-5","until":"2026-11-08T10:05:00Z"}],
   "proxy": {"enabled": false, "base_url": "http://127.0.0.1:18300/router/v1"},
   "choices": [{"value":"coding","label":"coding","group":"Combos"},{"value":"deepseek/deepseek-flash","label":"DeepSeek Flash","group":"deepseek"}]
@@ -186,7 +186,7 @@ server accepted it).
   {"id":"claude-sonnet-5-5","address":"anthropic/claude-sonnet-5-5","name":"Claude Sonnet 5.5",
    "context_window":200000,"max_output":64000,"vision":true,"thinking":true,
    "price":{"input":3,"cached_input":0.3,"output":15},"source":"catalog|provider|both",
-   "used_by":{"agents":["lana"],"combos":["coding"]}}]}
+   "used_by":{"agents":["panda"],"combos":["coding"]}}]}
 ```
 
 `price` is `null` when unknown. Without `provider`, all providers are returned as `{"providers":[…]}`.
@@ -213,7 +213,7 @@ Series buckets: 1 hour for 24h, 1 day otherwise.
 ### API-RTR-012: `GET /v1/router/calls?limit=50&before=<id>&provider=&status=ok|error&source=`
 
 ```json
-{"calls":[{"id":123,"at":"…","source":"turn","agent":"lana","session_id":"…","requested":"coding",
+{"calls":[{"id":123,"at":"…","source":"turn","agent":"panda","session_id":"…","requested":"coding",
   "provider":"deepseek","model":"deepseek-flash","attempt":1,"outcome":"ok","input_tokens":1,
   "output_tokens":1,"cached_tokens":1,"cost_usd":0.001,"ttft_ms":900,"duration_ms":3000,"error":""}],
  "next_before":122}
@@ -253,7 +253,7 @@ string or content parts `text|image_url` data URLs), `tools` (function), `tool_c
 - Streaming: `chat.completion.chunk` SSE with `delta.content`, `delta.reasoning_content`,
   `delta.tool_calls`, final chunk with `finish_reason` and `usage`, then `data: [DONE]`.
 - Non-streaming: one `chat.completion` object.
-- Response header `X-Lana-Served-By: <provider>/<model>`.
+- Response header `X-Panda-Served-By: <provider>/<model>`.
 - Errors: `{"error":{"message","type","code"}}`; 401 `invalid_api_key`, 404 `model_not_found`,
   400 `invalid_request_error`, upstream classes map to 429/502/504 with the class in `code`.
 

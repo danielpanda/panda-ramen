@@ -131,7 +131,7 @@ describe("CalendarPage", () => {
     renderPage();
     expect(await screen.findByText("Dentist")).toBeTruthy();
     expect(screen.getAllByText("Riset harian").length).toBeGreaterThan(0);
-    expect(screen.getByText(/missed while lana was off/)).toBeTruthy();
+    expect(screen.getByText(/missed while panda was off/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /^Filter/ }));
     fireEvent.click(await screen.findByRole("menuitemcheckbox", { name: "Workflows" }));
     await waitFor(() => expect(screen.queryAllByText("Riset harian")).toHaveLength(0));

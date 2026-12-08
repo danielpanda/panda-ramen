@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // domainEnv builds a vault env whose config has two domain agents, dana and

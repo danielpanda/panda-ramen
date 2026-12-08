@@ -1,18 +1,18 @@
 # Releasing
 
-lana uses [Semantic Versioning](https://semver.org/). Until the first stable release, every
+panda uses [Semantic Versioning](https://semver.org/). Until the first stable release, every
 version is a beta: `MAJOR.MINOR.PATCH-beta.N`, for example `0.1.0-beta.1`. The git tag is the
 version with a `v` prefix: `v0.1.0-beta.1`.
 
 The file `VERSION` holds the version that the next build carries. `make build` and
 `make release` embed it, along with the short commit (with `-dirty` for uncommitted changes) and
-the UTC build date. `lana --version` prints them:
+the UTC build date. `panda --version` prints them:
 
 ```text
-lana 0.1.0-beta.1 (ba69c93, 2026-11-02T01:00:00Z)
+panda 0.1.0-beta.1 (ba69c93, 2026-11-02T01:00:00Z)
 ```
 
-A plain `go build` without `make` reports `lana dev`.
+A plain `go build` without `make` reports `panda dev`.
 
 ## Which number to bump
 
@@ -53,10 +53,10 @@ renamed config key, or a removed tool, goes under "Upgrade notes" in `CHANGELOG.
 5. Merge `development` into `main` and push `main`. The release workflow tags and publishes it;
    dashboards on the matching channel show the update card within 6 hours, or at once with
    **Check now**.
-6. Locally, `make build` gives the daily binary `./lana` and `make release` the cross-platform
+6. Locally, `make build` gives the daily binary `./panda` and `make release` the cross-platform
    binaries in `dist/`. Do not run `make tag` for a release; the workflow creates the tag.
 
 ## Daily use
 
 Restart the daemon after `make build` so it runs the new binary. Before an upgrade whose notes
-mention a schema migration, copy `$LANA_HOME/lana.db` to keep a rollback point.
+mention a schema migration, copy `$PANDA_HOME/panda.db` to keep a rollback point.

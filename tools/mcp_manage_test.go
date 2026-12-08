@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/mcpconfig"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/mcpconfig"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // mcpTestModule is a placeholder for the built-in modules the config base
@@ -99,7 +99,7 @@ func writeMCPManageConfig(t *testing.T, home, content string) {
 func newMCPManageHome(t *testing.T, content string) string {
 	t.Helper()
 	home := t.TempDir()
-	t.Setenv("LANA_HOME", home)
+	t.Setenv("PANDA_HOME", home)
 	writeMCPManageConfig(t, home, content)
 	return home
 }
@@ -144,9 +144,9 @@ const mcpManageBaseConfig = `[providers.mock]
 kind = "openai_compat"
 base_url = "mock://local"
 
-[agents.lana]
+[agents.panda]
 provider = "mock"
-model = "lana-model"
+model = "panda-model"
 
 [agents.other]
 provider = "mock"
@@ -169,13 +169,13 @@ env = { GITHUB_TOKEN = "${AMCP_GITHUB_TOKEN}" }
 url = "https://example.com/mcp"
 headers = { Authorization = "Bearer header-secret" }
 
-[agents.lana]
+[agents.panda]
 provider = "mock"
-model = "lana-model"
+model = "panda-model"
 mcp = ["github"]
 `)
 	tool := NewMCPManage()
-	out := callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "lana"}, `{"action":"list"}`)
+	out := callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "panda"}, `{"action":"list"}`)
 	if out.Status != core.ToolStatusSuccess {
 		t.Fatalf("list = %+v", out)
 	}
@@ -208,9 +208,9 @@ command = "broken"
 [mcp.detached]
 command = "detached"
 
-[agents.lana]
+[agents.panda]
 provider = "mock"
-model = "lana-model"
+model = "panda-model"
 mcp = ["dbx", "broken"]
 `)
 	admin := &fakeMCPAdmin{status: map[string]core.MCPServerStatus{
@@ -219,7 +219,7 @@ mcp = ["dbx", "broken"]
 		"detached": {Name: "detached", State: "running", Tools: 3},
 	}}
 	tool := NewMCPManage()
-	out := callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}, `{"action":"list"}`)
+	out := callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}, `{"action":"list"}`)
 	if out.Status != core.ToolStatusSuccess {
 		t.Fatalf("list = %+v", out)
 	}
@@ -252,9 +252,9 @@ base_url = "mock://local"
 [mcp.dbx]
 command = "dbx"
 
-[agents.lana]
+[agents.panda]
 provider = "mock"
-model = "lana-model"
+model = "panda-model"
 mcp = ["dbx"]
 `)
 	status := func(name string) (string, int, string, bool) {
@@ -264,7 +264,7 @@ mcp = ["dbx"]
 		return "running", 25, "", true
 	}
 	tool := NewMCPManage()
-	out := callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "lana", MCPStatus: status}, `{"action":"list"}`)
+	out := callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "panda", MCPStatus: status}, `{"action":"list"}`)
 	if out.Status != core.ToolStatusSuccess || !strings.Contains(out.Output, "running (25 tools)") {
 		t.Fatalf("list = %+v", out)
 	}
@@ -279,12 +279,12 @@ base_url = "mock://local"
 [mcp.dbx]
 command = "dbx"
 
-[agents.lana]
+[agents.panda]
 provider = "mock"
-model = "lana-model"
+model = "panda-model"
 `)
 	tool := NewMCPManage()
-	out := callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: &fakeMCPAdmin{}}, `{"action":"list"}`)
+	out := callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: &fakeMCPAdmin{}}, `{"action":"list"}`)
 	if out.Status != core.ToolStatusSuccess || !strings.Contains(out.Output, "not loaded") {
 		t.Fatalf("list = %+v", out)
 	}
@@ -294,14 +294,14 @@ model = "lana-model"
 func TestMCPManageAddNewServer(t *testing.T) {
 	home := newMCPManageHome(t, mcpManageBaseConfig)
 	admin := &fakeMCPAdmin{tools: 3}
-	tc := core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}
+	tc := core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}
 	tool := NewMCPManage()
 
 	out := callMCPManage(t, tool, tc, `{"action":"add","name":"fs","command":"npx","args":["-y","server-fs","/notes"]}`)
 	if out.Status != core.ToolStatusSuccess {
 		t.Fatalf("add = %+v", out)
 	}
-	want := "added mcp server fs for agent lana (3 tools). Its tools are available from the next turn."
+	want := "added mcp server fs for agent panda (3 tools). Its tools are available from the next turn."
 	if out.Output != want {
 		t.Fatalf("add output = %q, want %q", out.Output, want)
 	}
@@ -311,8 +311,8 @@ func TestMCPManageAddNewServer(t *testing.T) {
 	if def.Command != "npx" || strings.Join(def.Args, ",") != "-y,server-fs,/notes" {
 		t.Fatalf("mcp.fs = %+v", def)
 	}
-	if got := strings.Join(mcpconfig.AgentList(doc, "lana"), ","); got != "fs" {
-		t.Fatalf("lana mcp = %q", got)
+	if got := strings.Join(mcpconfig.AgentList(doc, "panda"), ","); got != "fs" {
+		t.Fatalf("panda mcp = %q", got)
 	}
 	if len(admin.tested) != 1 {
 		t.Fatalf("TestServer calls = %d, want 1", len(admin.tested))
@@ -320,7 +320,7 @@ func TestMCPManageAddNewServer(t *testing.T) {
 	if len(admin.puts) != 1 || admin.puts[0].name != "fs" {
 		t.Fatalf("PutServer calls = %+v", admin.puts)
 	}
-	if len(admin.agentSet) != 1 || admin.agentSet[0].agent != "lana" || strings.Join(admin.agentSet[0].servers, ",") != "fs" {
+	if len(admin.agentSet) != 1 || admin.agentSet[0].agent != "panda" || strings.Join(admin.agentSet[0].servers, ",") != "fs" {
 		t.Fatalf("SetAgentServers calls = %+v", admin.agentSet)
 	}
 
@@ -340,7 +340,7 @@ func TestMCPManageTestFailureLeavesConfig(t *testing.T) {
 	home := newMCPManageHome(t, mcpManageBaseConfig)
 	before := readMCPManageConfig(t, home)
 	admin := &fakeMCPAdmin{testErr: errors.New("server did not start")}
-	tc := core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}
+	tc := core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}
 	tool := NewMCPManage()
 
 	out := callMCPManage(t, tool, tc, `{"action":"add","name":"fs","command":"npx"}`)
@@ -361,7 +361,7 @@ func TestMCPManageRedactsResolvedValues(t *testing.T) {
 	t.Setenv("AMCP_RESOLVED_SECRET", "resolved-secret-value")
 	home := newMCPManageHome(t, mcpManageBaseConfig)
 	admin := &fakeMCPAdmin{testErr: errors.New("connect with resolved-secret-value failed")}
-	tc := core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}
+	tc := core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}
 	tool := NewMCPManage()
 
 	out := callMCPManage(t, tool, tc, `{"action":"add","name":"gh","command":"gh-mcp","env":{"TOKEN":"${AMCP_RESOLVED_SECRET}"}}`)
@@ -382,9 +382,9 @@ base_url = "mock://local"
 [mcp.db]
 command = "old-db"
 
-[agents.lana]
+[agents.panda]
 provider = "mock"
-model = "lana-model"
+model = "panda-model"
 mcp = ["db"]
 
 [agents.other]
@@ -394,7 +394,7 @@ mcp = ["db"]
 `)
 	before := readMCPManageConfig(t, home)
 	admin := &fakeMCPAdmin{tools: 1}
-	tc := core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}
+	tc := core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}
 	tool := NewMCPManage()
 
 	out := callMCPManage(t, tool, tc, `{"action":"add","name":"db","command":"new-db"}`)
@@ -418,9 +418,9 @@ base_url = "mock://local"
 [mcp.db]
 command = "db-server"
 
-[agents.lana]
+[agents.panda]
 provider = "mock"
-model = "lana-model"
+model = "panda-model"
 mcp = []
 
 [agents.other]
@@ -429,17 +429,17 @@ model = "other-model"
 mcp = ["db"]
 `)
 	admin := &fakeMCPAdmin{tools: 9}
-	tc := core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}
+	tc := core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}
 	tool := NewMCPManage()
 
 	out := callMCPManage(t, tool, tc, `{"action":"add","name":"db"}`)
-	want := "attached mcp server db to agent lana. Its tools are available from the next turn."
+	want := "attached mcp server db to agent panda. Its tools are available from the next turn."
 	if out.Status != core.ToolStatusSuccess || out.Output != want {
 		t.Fatalf("add = %+v, want %q", out, want)
 	}
 	doc := mcpManageDocument(t, home)
-	if got := strings.Join(mcpconfig.AgentList(doc, "lana"), ","); got != "db" {
-		t.Fatalf("lana mcp = %q", got)
+	if got := strings.Join(mcpconfig.AgentList(doc, "panda"), ","); got != "db" {
+		t.Fatalf("panda mcp = %q", got)
 	}
 	if got := mcpconfig.FromMap(doc.MCP["db"]).Command; got != "db-server" {
 		t.Fatalf("mcp.db command = %q", got)
@@ -471,17 +471,17 @@ base_url = "mock://local"
 command = "db-server"
 args = ["--port", "0"]
 
-[agents.lana]
+[agents.panda]
 provider = "mock"
-model = "lana-model"
+model = "panda-model"
 mcp = []
 `)
 	admin := &fakeMCPAdmin{tools: 4}
-	tc := core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}
+	tc := core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}
 	tool := NewMCPManage()
 
 	out := callMCPManage(t, tool, tc, `{"action":"add","name":"db","command":"db-server","args":["--port","0"]}`)
-	want := "attached mcp server db to agent lana. Its tools are available from the next turn."
+	want := "attached mcp server db to agent panda. Its tools are available from the next turn."
 	if out.Status != core.ToolStatusSuccess || out.Output != want {
 		t.Fatalf("add = %+v, want %q", out, want)
 	}
@@ -494,7 +494,7 @@ mcp = []
 
 	before := readMCPManageConfig(t, home)
 	out = callMCPManage(t, tool, tc, `{"action":"add","name":"db","command":"db-server","args":["--port","0"]}`)
-	if out.Status != core.ToolStatusSuccess || out.Output != "mcp server db is already attached to agent lana" {
+	if out.Status != core.ToolStatusSuccess || out.Output != "mcp server db is already attached to agent panda" {
 		t.Fatalf("already attached = %+v", out)
 	}
 	if got := readMCPManageConfig(t, home); string(got) != string(before) {
@@ -514,9 +514,9 @@ base_url = "mock://local"
 [mcp.fs]
 command = "fs-server"
 
-[agents.lana]
+[agents.panda]
 provider = "mock"
-model = "lana-model"
+model = "panda-model"
 mcp = ["fs"]
 
 [agents.other]
@@ -525,11 +525,11 @@ model = "other-model"
 mcp = []
 `)
 	admin := &fakeMCPAdmin{}
-	tc := core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}
+	tc := core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}
 	tool := NewMCPManage()
 
 	out := callMCPManage(t, tool, tc, `{"action":"remove","name":"fs"}`)
-	want := "removed mcp server fs from agent lana; deleted [mcp.fs]"
+	want := "removed mcp server fs from agent panda; deleted [mcp.fs]"
 	if out.Status != core.ToolStatusSuccess || out.Output != want {
 		t.Fatalf("remove = %+v, want %q", out, want)
 	}
@@ -537,8 +537,8 @@ mcp = []
 	if _, ok := doc.MCP["fs"]; ok {
 		t.Fatal("mcp.fs table still exists")
 	}
-	if got := strings.Join(mcpconfig.AgentList(doc, "lana"), ","); got != "" {
-		t.Fatalf("lana mcp = %q", got)
+	if got := strings.Join(mcpconfig.AgentList(doc, "panda"), ","); got != "" {
+		t.Fatalf("panda mcp = %q", got)
 	}
 	if len(admin.removes) != 1 || admin.removes[0] != "fs" {
 		t.Fatalf("RemoveServer calls = %+v", admin.removes)
@@ -566,9 +566,9 @@ base_url = "mock://local"
 [mcp.fs]
 command = "fs-server"
 
-[agents.lana]
+[agents.panda]
 provider = "mock"
-model = "lana-model"
+model = "panda-model"
 mcp = ["fs"]
 
 [agents.other]
@@ -577,19 +577,19 @@ model = "other-model"
 mcp = ["fs"]
 `)
 	admin := &fakeMCPAdmin{}
-	tc := core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}
+	tc := core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}
 	tool := NewMCPManage()
 
 	out := callMCPManage(t, tool, tc, `{"action":"remove","name":"fs"}`)
-	if out.Status != core.ToolStatusSuccess || out.Output != "removed mcp server fs from agent lana" {
+	if out.Status != core.ToolStatusSuccess || out.Output != "removed mcp server fs from agent panda" {
 		t.Fatalf("remove = %+v", out)
 	}
 	doc := mcpManageDocument(t, home)
 	if _, ok := doc.MCP["fs"]; !ok {
 		t.Fatal("mcp.fs table was deleted while another agent uses it")
 	}
-	if got := strings.Join(mcpconfig.AgentList(doc, "lana"), ","); got != "" {
-		t.Fatalf("lana mcp = %q", got)
+	if got := strings.Join(mcpconfig.AgentList(doc, "panda"), ","); got != "" {
+		t.Fatalf("panda mcp = %q", got)
 	}
 	if got := strings.Join(mcpconfig.AgentList(doc, "other"), ","); got != "fs" {
 		t.Fatalf("other mcp = %q", got)
@@ -610,7 +610,7 @@ func TestMCPManageMissingSecret(t *testing.T) {
 	home := newMCPManageHome(t, mcpManageBaseConfig)
 	before := readMCPManageConfig(t, home)
 	admin := &fakeMCPAdmin{tools: 1}
-	tc := core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}
+	tc := core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}
 	tool := NewMCPManage()
 
 	out := callMCPManage(t, tool, tc, `{"action":"add","name":"gh","command":"gh-mcp","env":{"TOKEN":"${AMCP_MISSING_SECRET}"}}`)
@@ -632,13 +632,13 @@ func TestMCPManageInvalidCandidateLeavesFile(t *testing.T) {
 kind = "openai_compat"
 base_url = "mock://local"
 
-[agents.lana]
+[agents.panda]
 provider = "missing"
-model = "lana-model"
+model = "panda-model"
 `)
 	before := readMCPManageConfig(t, home)
 	admin := &fakeMCPAdmin{tools: 1}
-	tc := core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}
+	tc := core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}
 	tool := NewMCPManage()
 
 	out := callMCPManage(t, tool, tc, `{"action":"add","name":"fs","command":"npx"}`)
@@ -676,7 +676,7 @@ func TestMCPManageRisk(t *testing.T) {
 func TestMCPManageInputValidation(t *testing.T) {
 	home := newMCPManageHome(t, mcpManageBaseConfig)
 	admin := &fakeMCPAdmin{tools: 1}
-	tc := core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}
+	tc := core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}
 	tool := NewMCPManage()
 
 	longCommand := strings.Repeat("a", mcpCommandMax+1)
@@ -739,31 +739,31 @@ func TestMCPManageInputValidation(t *testing.T) {
 func TestMCPManageGuards(t *testing.T) {
 	tool := NewMCPManage()
 
-	out := callMCPManage(t, tool, core.ToolCtx{AgentName: "lana"}, `{"action":"list"}`)
+	out := callMCPManage(t, tool, core.ToolCtx{AgentName: "panda"}, `{"action":"list"}`)
 	if out.Status != core.ToolStatusError || out.Output != "mcp_manage is not available: no home folder" {
 		t.Fatalf("no home = %+v", out)
 	}
 
 	home := newMCPManageHome(t, mcpManageBaseConfig)
-	out = callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "lana"}, `{"action":"add","name":"fs","command":"npx"}`)
+	out = callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "panda"}, `{"action":"add","name":"fs","command":"npx"}`)
 	if out.Status != core.ToolStatusError || out.Output != "mcp_manage is not available in this runtime" {
 		t.Fatalf("nil admin add = %+v", out)
 	}
-	out = callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "lana"}, `{"action":"remove","name":"fs"}`)
+	out = callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "panda"}, `{"action":"remove","name":"fs"}`)
 	if out.Status != core.ToolStatusError || out.Output != "mcp_manage is not available in this runtime" {
 		t.Fatalf("nil admin remove = %+v", out)
 	}
-	out = callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "lana"}, `{"action":"list"}`)
+	out = callMCPManage(t, tool, core.ToolCtx{Home: home, AgentName: "panda"}, `{"action":"list"}`)
 	if out.Status != core.ToolStatusSuccess || out.Output != "no MCP servers configured" {
 		t.Fatalf("nil admin list = %+v", out)
 	}
 
 	missing := t.TempDir()
-	out = callMCPManage(t, tool, core.ToolCtx{Home: missing, AgentName: "lana"}, `{"action":"list"}`)
+	out = callMCPManage(t, tool, core.ToolCtx{Home: missing, AgentName: "panda"}, `{"action":"list"}`)
 	if out.Status != core.ToolStatusError || out.Output != "config.toml does not exist" {
 		t.Fatalf("missing config list = %+v", out)
 	}
-	out = callMCPManage(t, tool, core.ToolCtx{Home: missing, AgentName: "lana", MCPAdmin: &fakeMCPAdmin{}}, `{"action":"add","name":"fs","command":"npx"}`)
+	out = callMCPManage(t, tool, core.ToolCtx{Home: missing, AgentName: "panda", MCPAdmin: &fakeMCPAdmin{}}, `{"action":"add","name":"fs","command":"npx"}`)
 	if out.Status != core.ToolStatusError || out.Output != "config.toml does not exist" {
 		t.Fatalf("missing config add = %+v", out)
 	}
@@ -777,13 +777,13 @@ base_url = "mock://local"
 [mcp.db]
 command = "db-server"
 
-[agents.lana]
+[agents.panda]
 provider = "mock"
-model = "lana-model"
+model = "panda-model"
 mcp = ["db"]
 `)
 	admin := &fakeMCPAdmin{tools: 2}
-	tc := core.ToolCtx{Home: home, AgentName: "lana", MCPAdmin: admin}
+	tc := core.ToolCtx{Home: home, AgentName: "panda", MCPAdmin: admin}
 	tool := NewMCPManage()
 	before := readMCPManageConfig(t, home)
 
@@ -792,7 +792,7 @@ mcp = ["db"]
 		t.Fatalf("unknown attach = %+v", out)
 	}
 	out = callMCPManage(t, tool, tc, `{"action":"add","name":"db"}`)
-	if out.Status != core.ToolStatusSuccess || out.Output != "mcp server db is already attached to agent lana" {
+	if out.Status != core.ToolStatusSuccess || out.Output != "mcp server db is already attached to agent panda" {
 		t.Fatalf("already attached = %+v", out)
 	}
 	if got := readMCPManageConfig(t, home); string(got) != string(before) {
@@ -803,7 +803,7 @@ mcp = ["db"]
 	}
 
 	out = callMCPManage(t, tool, tc, `{"action":"remove","name":"nope"}`)
-	if out.Status != core.ToolStatusError || out.Output != "mcp server nope is not attached to agent lana" {
+	if out.Status != core.ToolStatusError || out.Output != "mcp server nope is not attached to agent panda" {
 		t.Fatalf("not attached = %+v", out)
 	}
 }

@@ -8,12 +8,12 @@
 | Component | Location | Responsibility |
 |---|---|---|
 | `selfupdate` | `internal/selfupdate/` (new) | semver compare, GitHub release client, channel filter, download with progress, checksum, eligibility, backup and restore, `pending.json` and `state.json` |
-| Update service | `cmd/lana/update.go` (new) | the job state machine, the periodic checker, the trial-boot guard, `lana update rollback`, `lana update-probe` |
+| Update service | `cmd/panda/update.go` (new) | the job state machine, the periodic checker, the trial-boot guard, `panda update rollback`, `panda update-probe` |
 | Web port | `web/update.go` (new) | `UpdateStore` interface, the API-UPD-003..009 handlers, `Server.SetUpdateStore` |
 | Config | `config/` | `[update]` section with defaults and validation (API-UPD-001) |
 | Card + Settings | `web/ui/src/api/update.ts`, `web/ui/src/views/update-card.tsx`, Settings section | REQ-UPD-002, REQ-UPD-007 |
 
-`internal/selfupdate` has no dependency on `web`, `lana`, or `cmd`. It takes an `*http.Client`, a clock,
+`internal/selfupdate` has no dependency on `web`, `panda`, or `cmd`. It takes an `*http.Client`, a clock,
 paths, and the running version, so tests drive it with `httptest` and temp dirs.
 
 ## Version compare
@@ -25,7 +25,7 @@ ignored. The running version `dev` (or any unparsable version) means `supported 
 ## Check
 
 `GET {api}/repos/{repo}/releases?per_page=30`. Skip `draft`. On `stable`, skip `prerelease`. Keep
-releases with an asset named `lana-<GOOS>-<GOARCH>` and an asset named `SHA256SUMS`; take the highest
+releases with an asset named `panda-<GOOS>-<GOARCH>` and an asset named `SHA256SUMS`; take the highest
 version above the running one. The asset `browser_download_url` values are used for downloads, so a
 fake server in tests can serve them. HTTP timeout 15 s. The result and `checked_at` live in memory;
 `skipped` and `last_result` live in `state.json`.
@@ -35,7 +35,7 @@ fake server in tests can serve them. HTTP timeout 15 s. The result and `checked_
 1. `os.Executable()` then `filepath.EvalSymlinks`. This resolved path is `exe_path`.
 2. Not supported: `GOOS` not darwin or linux; path under `/nix/store/`; path containing `/Cellar/`.
 3. The directory of `exe_path` must accept a new file: create and remove
-   `.lana-update-write-test-<pid>` there.
+   `.panda-update-write-test-<pid>` there.
 
 ## Job state machine
 
@@ -47,25 +47,25 @@ downloading → verifying → probing → waiting → installing → restarting
      └────────────┴──────────┴─────────┴→ failed / cancelled (daemon keeps running the old binary)
 ```
 
-- **downloading**: stream the asset to `updates/lana-<v>.download` with a size cap of 200 MiB and
+- **downloading**: stream the asset to `updates/panda-<v>.download` with a size cap of 200 MiB and
   progress counters. Also fetch `SHA256SUMS`.
-- **verifying**: SHA-256 must equal the entry for `lana-<os>-<arch>` (`<hex>  <name>` or `<hex> *<name>`).
+- **verifying**: SHA-256 must equal the entry for `panda-<os>-<arch>` (`<hex>  <name>` or `<hex> *<name>`).
   `chmod 0755`. On darwin remove `com.apple.quarantine` (best effort). Run `<file> --version`
   (timeout 10 s); its output must contain the target version.
 - **probing**: make a temp home `updates/probe-<v>/` holding `config.toml`, the secrets and env files
   the config loader reads, the agent folders needed by config load (copy only what the loader
   needs; symlinks are fine for read-only folders), and `VACUUM INTO` copies of every `*.db` directly
-  in `$LANA_HOME`. Run `<file> update-probe --home <temp>` with `LANA_HOME=<temp>` (timeout 60 s).
+  in `$PANDA_HOME`. Run `<file> update-probe --home <temp>` with `PANDA_HOME=<temp>` (timeout 60 s).
   Nonzero exit → failed with the last 20 lines of stderr. Remove the temp home afterwards.
 - **waiting**: call the existing restart path with a hook instead of a plain restart: no running
   turns or `force` → go on at once (force interrupts with `core.ErrInterruptedRestart`); otherwise begin the
   spec 16 drain with reason restart and report `running_turns` and `deadline`. Cancel in this state
   cancels the drain.
 - **installing**: runs after the drain completes, before exec, on the daemon goroutine that would
-  exec. Create the backup folder: `VACUUM INTO` every `*.db` in `$LANA_HOME` (the store is idle now),
+  exec. Create the backup folder: `VACUUM INTO` every `*.db` in `$PANDA_HOME` (the store is idle now),
   copy `config.toml` and the current binary, write `manifest.json`. Write `pending.json` with
   `boots = 0`. Rename the verified download over `exe_path` (same filesystem: download lives in
-  `$LANA_HOME/updates/`; when that is a different filesystem, copy to `<exe_dir>/.lana-new-<pid>` first,
+  `$PANDA_HOME/updates/`; when that is a different filesystem, copy to `<exe_dir>/.panda-new-<pid>` first,
   then rename). Prune backups to the newest 2.
   If any part fails: put the old binary back if it was replaced, delete `pending.json`, record
   `last_result = failed`, and restart in place into the old binary.
@@ -98,14 +98,14 @@ write `last_result = {rolled_back, from, to, reason}`, delete the claim file, an
 with the same args, keeping the lock FD as `restartInPlace` does. The rolled-back old binary starts
 normally (step 2).
 
-Every rollback (this one, the watchdog's, and `lana update rollback`) also sets `skipped` to the
+Every rollback (this one, the watchdog's, and `panda update rollback`) also sets `skipped` to the
 failed version, so the dashboard offers only a newer release.
 
 **Watchdog.** The trial boot runs inside the new binary, so it cannot catch a binary that dies before
 `main`, has the wrong architecture, is killed, or hangs. Right before the install hook execs the new
-binary, the old binary starts `<backup_dir>/lana update-watch --home <home> --pid <daemon pid> --
+binary, the old binary starts `<backup_dir>/panda update-watch --home <home> --pid <daemon pid> --
 <daemon args>` in its own session (stdin `/dev/null`, the daemon's stdout and stderr, every other
-descriptor close-on-exec, no `LANA_RESTART_LOCK_FD`). That command starts a detached copy of itself
+descriptor close-on-exec, no `PANDA_RESTART_LOCK_FD`). That command starts a detached copy of itself
 and exits, so the daemon reaps it before the exec. The watchdog polls every 250 ms until
 `pending.json` and every claim file are gone (the trial boot recorded `updated`, `rolled_back` or
 `failed`: exit). When the daemon pid is gone (`kill(pid, 0)` fails or it is a zombie), or 90 s pass
@@ -123,7 +123,7 @@ both restore or record `updated` after a rollback started. The watchdog also tak
 the dead daemon pid. At daemon start, a claim of another live process stops the start ("an update
 rollback is in progress"); a claim of a dead process turns back into `pending.json` with `boots = 1`.
 
-`lana update rollback` runs the same restore from the newest backup without exec, after taking the
+`panda update rollback` runs the same restore from the newest backup without exec, after taking the
 daemon lock (exit 3 when it is held).
 
 ## Web
@@ -167,10 +167,10 @@ existing settings endpoints use.
 
 - `internal/selfupdate`: table tests for semver, channel filter, asset selection, checksum parse,
   eligibility, backup/restore with temp dirs, a fake GitHub with `httptest`.
-- `cmd/lana`: job state machine with a fake runner; trial-boot decisions; rollback restore; the
+- `cmd/panda`: job state machine with a fake runner; trial-boot decisions; rollback restore; the
   pre-exec hook runs only for update restarts.
 - `web`: handler tests like `web/daemon_test.go`.
 - UI: vitest for the card states.
 - End to end: build `0.1.0-beta.1` and `0.1.0` binaries, serve them from a fake GitHub
-  (`LANA_UPDATE_API`), click **Update now** in the dashboard, confirm the new version runs and the
+  (`PANDA_UPDATE_API`), click **Update now** in the dashboard, confirm the new version runs and the
   sessions are still there; repeat with a broken new binary and confirm the rollback.

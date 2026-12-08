@@ -29,7 +29,7 @@ locally from its name, so no agent ever shows a letter.
 
 - **Avatar** — an SVG with `viewBox="0 0 100 100"`, one or more body shapes filled `currentColor`,
   and exactly two eye shapes filled `#ffffff`. The color comes from the agent's `color` key.
-- **Saved avatar** — `<LANA_HOME>/agents/<name>/avatar.svg`, written by the owner.
+- **Saved avatar** — `<PANDA_HOME>/agents/<name>/avatar.svg`, written by the owner.
 - **Default avatar** — the local generator's avatar for the seed `fnv64a(name) % (2^31-1) + 1`.
 - **Canonical form** — the output of the sanitizer: allowed elements and attributes only, explicit
   fills, numbers rounded to two decimals.
@@ -56,7 +56,7 @@ locally from its name, so no agent ever shows a letter.
 | API-AVT-001 | `POST /v1/agents/{name}/avatar/generate` | `{"model"?: string, "seed"?: 1..2^31-1}` | 200 `{"svg", "model", "seed", "source": "model"\|"local"}`; `model` is the served address, `""` for local. 400 `invalid_model`, 400 `invalid_request` (bad seed or body), 404 `not_found` (unknown or team). Nothing is stored. |
 | API-AVT-002 | `PUT /v1/agents/{name}/avatar` | `{"svg": string, "color"?: token or "#RRGGBB" or ""}` | 200 `{"name", "avatar_svg", "avatar_source": "saved", "color", "restart_required"}`; 422 `invalid_avatar`; 422 `validation_failed` (key `agents.<name>.color`); 404. Without `color` the key is kept; `""` removes it. |
 | API-AVT-003 | `DELETE /v1/agents/{name}/avatar` | — | 200 `{"name", "avatar_svg": <default>, "avatar_source": "default", "color"}`; idempotent; 404. |
-| API-AVT-004 | Config `[agents.<name>] color` | token or `#RRGGBB` | `lana config check` and the agent PUT report other values. |
+| API-AVT-004 | Config `[agents.<name>] color` | token or `#RRGGBB` | `panda config check` and the agent PUT report other values. |
 | API-AVT-005 | `GET /v1/agents`, `GET /v1/rooms`, `GET /v1/agents/{name}/overview` | — | rows gain `avatar_svg` (never empty) and `avatar_source` (`saved` or `default`); `color` stays. |
 | API-AVT-006 | `GET /v1/agents/{name}/avatar.svg?theme=light\|dark` | session cookie | `image/svg+xml` with the body color baked in (tokens resolve to the dashboard theme hex), `ETag`, `Cache-Control: private, max-age=60`, `Content-Security-Policy: default-src 'none'`, 304 on `If-None-Match`; 404 for an unknown name. |
 | API-AVT-007 | Router call records | — | source `avatar`, agent = the agent name, requested = the model or the background value. |

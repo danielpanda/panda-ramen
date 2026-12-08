@@ -3,8 +3,8 @@ package permission
 import (
 	"encoding/json"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/pattern"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/pattern"
 )
 
 // EffectivePolicy returns the latest approval/policy, or the default.

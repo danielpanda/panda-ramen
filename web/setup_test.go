@@ -13,7 +13,7 @@ import (
 
 	"github.com/pelletier/go-toml/v2"
 
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
 )
 
 // setupTestConfig is the part of a saved config.toml the setup tests assert.
@@ -100,7 +100,7 @@ func newSetupBody() map[string]any {
 		"agent": map[string]any{
 			"name":       "coder",
 			"template":   "coder",
-			"workspace":  "~/lana/workspace",
+			"workspace":  "~/panda/workspace",
 			"permission": "ask",
 		},
 		"persona": map[string]any{
@@ -342,7 +342,7 @@ func TestSetupSaveWritesFiles(t *testing.T) {
 		t.Fatalf("agents = %+v, want coder", config.Agents)
 	}
 	// The legacy body is saved in router form: a model address, no provider.
-	if agent.Provider != "" || agent.Model != "openai/gpt-5-mini" || agent.Workspace != "~/lana/workspace" || agent.Permission != "ask" {
+	if agent.Provider != "" || agent.Model != "openai/gpt-5-mini" || agent.Workspace != "~/panda/workspace" || agent.Permission != "ask" {
 		t.Fatalf("agent = %+v", agent)
 	}
 	if !containsString(agent.Tools, "bash") {

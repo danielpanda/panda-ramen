@@ -91,7 +91,7 @@ func canonicalArgs(raw json.RawMessage) string // unmarshal to any, json.Marshal
 
 ## 5. Eval runner (REQ-TRL-020–025)
 
-New `cmd/lana-eval/` (package `main`), not imported by `cmd/lana`:
+New `cmd/panda-eval/` (package `main`), not imported by `cmd/panda`:
 
 - `main.go`: flags, task loop, report writing, table printing, exit code.
 - `tasks.go`: `type evalTask struct { Name, Prompt string; Files map[string]string; Setup, Check string; Agent map[string]any; Timeout time.Duration }` and the 8 tasks. Setup and check
@@ -102,7 +102,7 @@ New `cmd/lana-eval/` (package `main`), not imported by `cmd/lana`:
   `[providers.eval]` (`kind = "openai_compat"`, `base_url`, `api_key` from the env var named by
   `-key-env`, `timeout = "300s"`), `[agents.eval]` (`provider = "eval"`, `model`, `workspace`, tools
   `read_file write_file edit_file glob grep bash web_fetch`, `permission = "trust"`, task overrides).
-  `lana.New(ctx, lana.Options{Home: home})`, `rt.Run(ctx, lana.Request{Agent: "eval", Prompt: …})`
+  `panda.New(ctx, panda.Options{Home: home})`, `rt.Run(ctx, panda.Request{Agent: "eval", Prompt: …})`
   with the task timeout, run the check, then read the session events through the runtime's
   existing session event API (the one the web package uses) and compute metrics, then `rt.Close()`
   (kills jobs), then remove temp dirs unless `-keep`.
@@ -123,5 +123,5 @@ New `cmd/lana-eval/` (package `main`), not imported by `cmd/lana`:
   failing call 4 times: the 3rd step's request ends with the runtime-note user message after the
   tool result, events contain it with `runtime: true`; owner message in inbox drops the reminder.
 - Prefix: existing cache-stability tests still pass (descriptions are constants).
-- Eval: `go vet ./...`; `go run ./cmd/lana-eval -h`; a dry test with a fake provider is optional;
+- Eval: `go vet ./...`; `go run ./cmd/panda-eval -h`; a dry test with a fake provider is optional;
   one real run of `-run edit-small` by the orchestrator.

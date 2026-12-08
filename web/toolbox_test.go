@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/toolbox"
-	"github.com/ridhomujizat/lana-harness/internal/workflow"
+	"github.com/danielpanda/panda-ramen/internal/toolbox"
+	"github.com/danielpanda/panda-ramen/internal/workflow"
 )
 
 // fakeToolboxBackend is an in-memory ToolboxBackend for the handler tests.
@@ -700,7 +700,7 @@ func TestToolboxSyncMCPUpdatesAndRemovesManaged(t *testing.T) {
 	}
 }
 
-// REQ-TB-011: an MCP server lana did not create is never touched, and the sync
+// REQ-TB-011: an MCP server panda did not create is never touched, and the sync
 // does not add one of its own for an installed package.
 func TestToolboxSyncMCPKeepsUnmanaged(t *testing.T) {
 	store := newTestConfigStore(t, toolboxSyncMCPUnmanagedConfig, 0o600, ConfigSettings{})

@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/internal/id"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/id"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 const t016AgentsConfig = `version = 1

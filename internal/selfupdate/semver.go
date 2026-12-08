@@ -1,9 +1,9 @@
 // Package selfupdate holds the parts of the self-update pipeline that do not
 // need the daemon: semantic version compare, the GitHub release client, the
 // channel filter, the download with checksum, the eligibility check, the
-// update backups, and the state files under $LANA_HOME/updates (spec 36).
+// update backups, and the state files under $PANDA_HOME/updates (spec 36).
 //
-// It has no dependency on web, lana, or cmd. Callers pass an *http.Client,
+// It has no dependency on web, panda, or cmd. Callers pass an *http.Client,
 // paths, and the running version, so tests drive it with httptest and temp
 // dirs.
 package selfupdate

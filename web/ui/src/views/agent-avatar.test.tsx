@@ -94,8 +94,8 @@ describe("agent colors", () => {
 
 describe("AgentAvatar", () => {
   it("renders the stored sprite in a tile of the agent color", () => {
-    setAgentAvatar("lana", sampleAvatar(), "success");
-    const { container } = render(<AgentAvatar name="lana" color="var(--violet)" size="lg" />);
+    setAgentAvatar("panda", sampleAvatar(), "success");
+    const { container } = render(<AgentAvatar name="panda" color="var(--violet)" size="lg" />);
     const avatar = container.querySelector(".av") as HTMLElement;
     expect(avatar.classList.contains("has-pixel")).toBe(true);
     expect(avatar.style.getPropertyValue("--pxc")).toBe("var(--green)");
@@ -104,13 +104,13 @@ describe("AgentAvatar", () => {
     expect(svg.getAttribute("shape-rendering")).toBe("crispEdges");
     expect(svg.querySelectorAll("g.px-f")).toHaveLength(1);
     expect(svg.querySelector("rect")).not.toBeNull();
-    expect(avatar.getAttribute("aria-label")).toBe("lana");
+    expect(avatar.getAttribute("aria-label")).toBe("panda");
     expect(avatar.textContent).toBe("");
   });
 
   it("animates a working mood with four frames and a bubble on large avatars", () => {
-    setAgentAvatar("lana", sampleAvatar(), "brand");
-    const { container } = render(<AgentAvatar name="lana" size="xl" mood="thinking" />);
+    setAgentAvatar("panda", sampleAvatar(), "brand");
+    const { container } = render(<AgentAvatar name="panda" size="xl" mood="thinking" />);
     const avatar = container.querySelector(".av") as HTMLElement;
     expect(avatar.classList.contains("is-working")).toBe(true);
     expect(avatar.querySelector("svg.px-sprite.is-animated")).not.toBeNull();
@@ -119,11 +119,11 @@ describe("AgentAvatar", () => {
   });
 
   it("keeps a resting or asking avatar still", () => {
-    setAgentAvatar("lana", sampleAvatar(), "brand");
+    setAgentAvatar("panda", sampleAvatar(), "brand");
     const { container } = render(
       <>
-        <AgentAvatar name="lana" size="md" mood="ask" />
-        <AgentAvatar name="lana" size="md" mood="thinking" />
+        <AgentAvatar name="panda" size="md" mood="ask" />
+        <AgentAvatar name="panda" size="md" mood="thinking" />
       </>
     );
     const [ask, thinking] = Array.from(container.querySelectorAll(".av"));
@@ -134,8 +134,8 @@ describe("AgentAvatar", () => {
   });
 
   it("shows the whole character in the full view", () => {
-    setAgentAvatar("lana", sampleDrawn(), "#13b5c8");
-    const { container } = render(<AgentAvatar name="lana" size="xl" view="full" />);
+    setAgentAvatar("panda", sampleDrawn(), "#13b5c8");
+    const { container } = render(<AgentAvatar name="panda" size="xl" view="full" />);
     const avatar = container.querySelector(".av") as HTMLElement;
     expect(avatar.classList.contains("is-full")).toBe(true);
     expect(avatar.querySelector("svg")?.getAttribute("viewBox")).toBe("-1 -1 18 21");
@@ -177,11 +177,11 @@ describe("AgentAvatar", () => {
   });
 
   it("follows the store without a reload", () => {
-    const { container } = render(<AgentAvatar name="lana" size="md" />);
+    const { container } = render(<AgentAvatar name="panda" size="md" />);
     expect(container.querySelector("svg")).toBeNull();
-    act(() => setAgentAvatar("lana", sampleAvatar(), "blue"));
+    act(() => setAgentAvatar("panda", sampleAvatar(), "blue"));
     expect(container.querySelector(".av.has-pixel svg.px-sprite")).not.toBeNull();
-    act(() => setAgentAvatar("lana", sampleDrawn(), "#ff6a00", "default"));
+    act(() => setAgentAvatar("panda", sampleDrawn(), "#ff6a00", "default"));
     expect((container.querySelector(".av") as HTMLElement).style.getPropertyValue("--pxc")).toBe(
       "#ff6a00"
     );
@@ -189,16 +189,16 @@ describe("AgentAvatar", () => {
 
   it("uses an explicit avatar prop with its tile color", () => {
     const { container } = render(
-      <AgentAvatar name="lana" avatar={sampleAvatar()} bodyColor="#9b5cff" size="xl" />
+      <AgentAvatar name="panda" avatar={sampleAvatar()} bodyColor="#9b5cff" size="xl" />
     );
     const avatar = container.querySelector(".av") as HTMLElement;
     expect(avatar.style.getPropertyValue("--pxc")).toBe("#9b5cff");
   });
 
   it("keeps the presence dot class", () => {
-    setAgentAvatar("lana", sampleAvatar(), "brand");
+    setAgentAvatar("panda", sampleAvatar(), "brand");
     const { container } = render(
-      <AgentAvatar name="lana" size="lg" presence className="state-working" />
+      <AgentAvatar name="panda" size="lg" presence className="state-working" />
     );
     const avatar = container.querySelector(".av");
     expect(avatar?.classList.contains("presence")).toBe(true);
@@ -206,8 +206,8 @@ describe("AgentAvatar", () => {
   });
 
   it("renders the sprite in the legacy pixel sizes", () => {
-    setAgentAvatar("lana", sampleAvatar(), "#12b5a6");
-    const { container } = render(<AgentAvatar name="lana" size="24" />);
+    setAgentAvatar("panda", sampleAvatar(), "#12b5a6");
+    const { container } = render(<AgentAvatar name="panda" size="24" />);
     const avatar = container.querySelector(".agent-avatar") as HTMLElement;
     expect(avatar.classList.contains("avatar-24")).toBe(true);
     expect(avatar.classList.contains("has-pixel")).toBe(true);
@@ -216,20 +216,20 @@ describe("AgentAvatar", () => {
   });
 
   it("keeps the legacy box with the image, then the letter", () => {
-    const { container } = render(<AgentAvatar name="lana" size="20" />);
+    const { container } = render(<AgentAvatar name="panda" size="20" />);
     const avatar = container.querySelector(".agent-avatar") as HTMLElement;
     expect(avatar.classList.contains("avatar-20")).toBe(true);
     fireEvent.error(avatar.querySelector("img") as HTMLImageElement);
     expect(avatar.className).toMatch(/avatar-20 tone-/);
-    expect(avatar.textContent).toBe("L");
+    expect(avatar.textContent).toBe("P");
   });
 });
 
 describe("AgentAvatarStack and AgentFace", () => {
   it("stacks stored sprites next to server images", () => {
-    setAgentAvatar("lana", sampleAvatar(), "brand");
+    setAgentAvatar("panda", sampleAvatar(), "brand");
     const { container } = render(
-      <AgentAvatarStack items={[{ name: "lana" }, { name: "rasya" }, { name: "cody" }]} max={2} />
+      <AgentAvatarStack items={[{ name: "panda" }, { name: "rasya" }, { name: "cody" }]} max={2} />
     );
     const avatars = container.querySelectorAll(".avs > .av");
     expect(avatars[0]?.querySelector("svg.px-sprite")).not.toBeNull();
@@ -238,10 +238,10 @@ describe("AgentAvatarStack and AgentFace", () => {
   });
 
   it("shows the sprite in the presence face and animates it while working", () => {
-    setAgentAvatar("lana", sampleAvatar(), "#ff3d9a");
+    setAgentAvatar("panda", sampleAvatar(), "#ff3d9a");
     const { container } = render(
       <AgentFace
-        name="lana"
+        name="panda"
         color="brand"
         size={44}
         mood="tool"
@@ -254,6 +254,6 @@ describe("AgentAvatarStack and AgentFace", () => {
     expect(face.querySelectorAll("g.px-f")).toHaveLength(4);
     expect(face.querySelector(".px-bubble")).not.toBeNull();
     expect(face.querySelector(".agent-face-dot")).not.toBeNull();
-    expect(face.getAttribute("aria-label")).toBe("lana, working");
+    expect(face.getAttribute("aria-label")).toBe("panda, working");
   });
 });

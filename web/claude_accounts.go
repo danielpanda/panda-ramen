@@ -8,13 +8,13 @@ import (
 	"os"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // Claude Code accounts as provider connections (REQ-CCT-010, API-CCT-010):
-// [providers.<name>] kind = "claude-code". lana never reads the account
+// [providers.<name>] kind = "claude-code". panda never reads the account
 // folder; it creates the folder, and signs the account in and out only by
 // starting the official `claude auth login` / `claude auth logout`
 // (REQ-CCT-012, claude_signin.go).

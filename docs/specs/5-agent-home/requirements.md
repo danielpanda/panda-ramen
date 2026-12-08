@@ -2,9 +2,9 @@
 
 - **Issue**: —
 - **Status**: Approved
-- **Revision**: 4 (revision 2: onboarding interview removed, owner decision 2026-10-30; revision 3: all templates get every built-in tool and differ only by persona, owner decision 2026-10-30; revision 4: `USER.md` is shared at `$LANA_HOME/USER.md` with a migration rule, owner decision 2026-10-30, spec #9 rev 2 decision 9)
+- **Revision**: 4 (revision 2: onboarding interview removed, owner decision 2026-10-30; revision 3: all templates get every built-in tool and differ only by persona, owner decision 2026-10-30; revision 4: `USER.md` is shared at `$PANDA_HOME/USER.md` with a migration rule, owner decision 2026-10-30, spec #9 rev 2 decision 9)
 - **Owner**: Ridho
-- **Contract**: [api-contract.md](api-contract.md) — Required (subcommands `lana agent`, files in `$LANA_HOME`, tools `memory_read` and `memory_write`, slash command `/memory`)
+- **Contract**: [api-contract.md](api-contract.md) — Required (subcommands `panda agent`, files in `$PANDA_HOME`, tools `memory_read` and `memory_write`, slash command `/memory`)
 - **Related ADR**: [ADR Index](../../adr/README.md) — [0003](../../adr/0003-multi-agent-with-channel-routing.md), [0004](../../adr/0004-permission-mode-per-agent.md), [0010](../../adr/0010-profile-and-config-patch.md)
 - **Related diagram**: [Diagram Index](../../diagram/README.md) — [0002](../../diagram/0002-agent-loop-and-approval.md)
 
@@ -12,7 +12,7 @@
 
 | Source | Reference | Used for |
 |---|---|---|
-| Owner request 2026-10-29 | "lana as a worker and assistant agent, like Hermes or OpenClaw; start with agent profile setup" | goal, scope |
+| Owner request 2026-10-29 | "panda as a worker and assistant agent, like Hermes or OpenClaw; start with agent profile setup" | goal, scope |
 | Owner decision 2026-10-29 | memory tools are part of this spec | `REQ-MEM-*` |
 | Owner decision 2026-10-29 | creating an agent uses a CLI wizard plus an onboarding chat | `REQ-AGCLI-001`, `REQ-ONB-*` |
 | Interview 2026-10-29 | Owner answers for `Q-001` through `Q-007` | Resolution column |
@@ -32,14 +32,14 @@ first chat, so the owner does not have to write prompt files by hand.
 
 ## Actors
 
-- **Owner** — the only user. Creates, edits, and chats with agents. Owns every file in `$LANA_HOME`.
+- **Owner** — the only user. Creates, edits, and chats with agents. Owns every file in `$PANDA_HOME`.
 - **Agent** — the model acting through the runtime. May read and change only its own memory files, through the memory tools.
 
 ## Definitions
 
-- **Agent home** — the folder `$LANA_HOME/agents/<name>/` that holds the persona and memory files of one agent.
+- **Agent home** — the folder `$PANDA_HOME/agents/<name>/` that holds the persona and memory files of one agent.
 - **Persona file** — `AGENT.md` in the agent home. Role, tone, and rules written by the owner. The agent cannot change it.
-- **User file** — `USER.md` in `$LANA_HOME`, shared by every agent. Facts about the owner (name, form of address, language, timezone, work, preferences). Since revision 4 it is not in the agent home (`REQ-HOME-003`). Revisions 1 to 3 kept one per agent (`Q-001`).
+- **User file** — `USER.md` in `$PANDA_HOME`, shared by every agent. Facts about the owner (name, form of address, language, timezone, work, preferences). Since revision 4 it is not in the agent home (`REQ-HOME-003`). Revisions 1 to 3 kept one per agent (`Q-001`).
 - **Memory file** — `MEMORY.md` in the agent home. Durable notes the agent keeps for itself (environment facts, conventions, lessons learned).
 - **Memory entry** — one item in the user file or memory file. Entries are separated by a line containing only `§`.
 - **Template** — a built-in starting point for a new agent: `assistant`, `worker`, or `coder`.
@@ -50,9 +50,9 @@ first chat, so the owner does not have to write prompt files by hand.
 
 ### Included
 
-- Agent home layout and the files `AGENT.md` and `MEMORY.md`; the shared user file `$LANA_HOME/USER.md` and its migration (revision 4).
+- Agent home layout and the files `AGENT.md` and `MEMORY.md`; the shared user file `$PANDA_HOME/USER.md` and its migration (revision 4).
 - System prompt assembly from those files plus runtime context, with size limits.
-- `lana agent new`, `lana agent list`, `lana agent edit`, `lana agent show`.
+- `panda agent new`, `panda agent list`, `panda agent edit`, `panda agent show`.
 - Built-in templates `assistant`, `worker`, `coder`.
 - Tools `memory_read` and `memory_write` with actions `add`, `replace`, `remove`.
 - No onboarding interview (revision 2): agents learn facts when the owner mentions them.
@@ -70,7 +70,7 @@ first chat, so the owner does not have to write prompt files by hand.
 
 ## Assumptions
 
-- `$LANA_HOME` defaults to `~/.lana` and is overridden by the env `LANA_HOME`. — Source: spec #1 contract.
+- `$PANDA_HOME` defaults to `~/.panda` and is overridden by the env `PANDA_HOME`. — Source: spec #1 contract.
 - Agents are defined in `[agents.<name>]` in `config.toml`. — Source: ADR 0003.
 - Tools run under the permission engine and every tool call is recorded in the session event log. — Source: ADR 0004, ADR 0009.
 
@@ -80,10 +80,10 @@ first chat, so the owner does not have to write prompt files by hand.
 
 #### REQ-HOME-001: Agent home location
 
-The system shall use `$LANA_HOME/agents/<name>/` as the agent home of agent `<name>`. A missing folder or
+The system shall use `$PANDA_HOME/agents/<name>/` as the agent home of agent `<name>`. A missing folder or
 missing file is treated as an empty file, not as an error.
 
-- `AC-HOME-001`: Given agent `assistant` with no folder `agents/assistant/` and no `$LANA_HOME/USER.md`, when a turn starts, then the turn runs and the system prompt contains only runtime context.
+- `AC-HOME-001`: Given agent `assistant` with no folder `agents/assistant/` and no `$PANDA_HOME/USER.md`, when a turn starts, then the turn runs and the system prompt contains only runtime context.
 
 #### REQ-HOME-002: Persona source and `prompt_file` compatibility
 
@@ -95,20 +95,20 @@ system shall use that file as the persona instead, following `Q-004`.
 
 #### REQ-HOME-003: Shared user file (rev 4)
 
-The system shall read the user file from `$LANA_HOME/USER.md`. Every agent reads the same file. The system shall not read `agents/<name>/USER.md` after the migration of `REQ-HOME-004`.
+The system shall read the user file from `$PANDA_HOME/USER.md`. Every agent reads the same file. The system shall not read `agents/<name>/USER.md` after the migration of `REQ-HOME-004`.
 
 - `AC-HOME-004`: Given agents `helper` and `worker` and a `USER.md` with the entry `Name: Ridho`, when each agent builds its system prompt, then both prompts contain `Name: Ridho` under the user heading.
-- `AC-HOME-005`: Given `agents/helper/USER.md` holds `Name: Old` and `$LANA_HOME/USER.md` holds `Name: Ridho`, when a turn of `helper` starts, then the prompt contains `Name: Ridho` and does not contain `Name: Old`.
+- `AC-HOME-005`: Given `agents/helper/USER.md` holds `Name: Old` and `$PANDA_HOME/USER.md` holds `Name: Ridho`, when a turn of `helper` starts, then the prompt contains `Name: Ridho` and does not contain `Name: Old`.
 
 #### REQ-HOME-004: Migration of per-agent user files (rev 4)
 
-The system shall run a migration each time a runtime opens (`lana chat`, `lana daemon`, `lana agent`, and the Go library). When `$LANA_HOME/USER.md` does not exist, the migration shall look at the agents in the effective config whose `agents/<name>/USER.md` has at least one entry. If exactly one agent is a candidate, it shall copy that file. If several agents are candidates and the default agent (`Q-009`) is one of them, it shall copy the default agent's file. Otherwise it shall copy nothing and log a warning. The migration shall never delete or change a per-agent file, and it shall do nothing once `$LANA_HOME/USER.md` exists.
+The system shall run a migration each time a runtime opens (`panda chat`, `panda daemon`, `panda agent`, and the Go library). When `$PANDA_HOME/USER.md` does not exist, the migration shall look at the agents in the effective config whose `agents/<name>/USER.md` has at least one entry. If exactly one agent is a candidate, it shall copy that file. If several agents are candidates and the default agent (`Q-009`) is one of them, it shall copy the default agent's file. Otherwise it shall copy nothing and log a warning. The migration shall never delete or change a per-agent file, and it shall do nothing once `$PANDA_HOME/USER.md` exists.
 
-- `AC-HOME-006`: Given `agents/helper/USER.md` with two entries and no `$LANA_HOME/USER.md`, when the owner runs `lana agent show helper`, then `$LANA_HOME/USER.md` exists with the same bytes and `agents/helper/USER.md` is unchanged.
+- `AC-HOME-006`: Given `agents/helper/USER.md` with two entries and no `$PANDA_HOME/USER.md`, when the owner runs `panda agent show helper`, then `$PANDA_HOME/USER.md` exists with the same bytes and `agents/helper/USER.md` is unchanged.
 - `AC-HOME-007`: Given candidates `helper` (the default agent) and `worker` and no shared file, when a runtime opens, then the default agent's `USER.md` is copied and the `worker` file is not.
 - `AC-HOME-008`: Given candidates `helper` and `worker`, neither of them the default agent, and no shared file, when a runtime opens, then no file is created, a warning names both files, and the prompt has no user section.
-- `AC-HOME-009`: Given `$LANA_HOME/USER.md` already exists, when a runtime opens twice, then the file is unchanged after both runs.
-- `AC-HOME-010`: Given `agents/worker/USER.md` exists after the migration, when the owner runs `lana config check`, then a warning says that the file is not read and names `$LANA_HOME/USER.md`.
+- `AC-HOME-009`: Given `$PANDA_HOME/USER.md` already exists, when a runtime opens twice, then the file is unchanged after both runs.
+- `AC-HOME-010`: Given `agents/worker/USER.md` exists after the migration, when the owner runs `panda config check`, then a warning says that the file is not read and names `$PANDA_HOME/USER.md`.
 
 ### System prompt
 
@@ -117,19 +117,19 @@ The system shall run a migration each time a runtime opens (`lana chat`, `lana d
 The system shall build the system prompt from these sections, in this order, skipping empty sections:
 persona, user file, memory file, runtime context.
 
-- `AC-PROMPT-001`: Given all three files have content, when `lana agent show <name> --prompt` runs, then the sections appear in the order persona, user, memory, runtime context, each under its own heading.
+- `AC-PROMPT-001`: Given all three files have content, when `panda agent show <name> --prompt` runs, then the sections appear in the order persona, user, memory, runtime context, each under its own heading.
 
 #### REQ-PROMPT-002: Files are read at the start of every turn
 
 The system shall read the agent home files at the start of every turn, so changes by the owner or by the
-memory tools apply from the next turn without restarting `lana`.
+memory tools apply from the next turn without restarting `panda`.
 
 - `AC-PROMPT-002`: Given a running chat, when the owner edits `AGENT.md` and sends a new message, then the next turn uses the new persona.
 
 #### REQ-PROMPT-003: Size limits
 
 The system shall limit the user file to 2,000 characters and the memory file to 4,000 characters (`Q-003`). A file over its limit is
-truncated in the prompt to the limit, with a marker line, and `lana config check` reports a warning.
+truncated in the prompt to the limit, with a marker line, and `panda config check` reports a warning.
 
 - `AC-PROMPT-003`: Given `MEMORY.md` is larger than its limit after a manual edit, when a turn starts, then the prompt contains the memory file cut at the limit followed by the marker, and the turn runs.
 
@@ -169,7 +169,7 @@ the error shall state the current size and the limit so the agent can consolidat
 #### REQ-MEM-004: Write scope
 
 The memory tools shall only read and write the shared user file and the memory file of the calling agent (`REQ-MEM-006`). They
-shall never write the persona file or any file outside `$LANA_HOME`.
+shall never write the persona file or any file outside `$PANDA_HOME`.
 
 - `AC-MEM-006`: Given agent `worker`, when it calls `memory_write` with target `memory`, then only `agents/worker/MEMORY.md` changes.
 
@@ -182,42 +182,42 @@ The memory tools shall run under the permission engine without an approval reque
 
 #### REQ-MEM-006: Target `user` uses the shared file (rev 4)
 
-The memory tools shall use `$LANA_HOME/USER.md` for target `user`, for every agent. They shall use the calling agent's `MEMORY.md` for target `memory`.
+The memory tools shall use `$PANDA_HOME/USER.md` for target `user`, for every agent. They shall use the calling agent's `MEMORY.md` for target `memory`.
 
-- `AC-MEM-009`: Given agent `worker` with no `agents/worker/USER.md`, when it calls `memory_write` with target `user` and action `add`, then `$LANA_HOME/USER.md` contains the entry, `agents/worker/USER.md` is not created, and the result is success.
+- `AC-MEM-009`: Given agent `worker` with no `agents/worker/USER.md`, when it calls `memory_write` with target `user` and action `add`, then `$PANDA_HOME/USER.md` contains the entry, `agents/worker/USER.md` is not created, and the result is success.
 
 ### CLI
 
-#### REQ-AGCLI-001: `lana agent new <name>`
+#### REQ-AGCLI-001: `panda agent new <name>`
 
 The system shall create a new agent: validate the name, ask for the template, model, and permission
 (defaults from the template), create the agent home from the template, and add `[agents.<name>]` to
 `config.toml`. With `--yes` it shall use the template defaults without asking.
 
-- `AC-AGCLI-001`: Given no agent `helper`, when the owner runs `lana agent new helper --template assistant --yes`, then `agents/helper/AGENT.md` exists, `config.toml` has `[agents.helper]` with the template tools, and the exit code is 0.
-- `AC-AGCLI-002`: Given agent `helper` already exists, when the owner runs `lana agent new helper`, then nothing changes and the exit code is 2.
-- `AC-AGCLI-003`: Given the name `Helper Bot`, when the owner runs `lana agent new "Helper Bot"`, then nothing changes and the exit code is 2 with a message that names the allowed characters.
+- `AC-AGCLI-001`: Given no agent `helper`, when the owner runs `panda agent new helper --template assistant --yes`, then `agents/helper/AGENT.md` exists, `config.toml` has `[agents.helper]` with the template tools, and the exit code is 0.
+- `AC-AGCLI-002`: Given agent `helper` already exists, when the owner runs `panda agent new helper`, then nothing changes and the exit code is 2.
+- `AC-AGCLI-003`: Given the name `Helper Bot`, when the owner runs `panda agent new "Helper Bot"`, then nothing changes and the exit code is 2 with a message that names the allowed characters.
 
-#### REQ-AGCLI-002: `lana agent list`
+#### REQ-AGCLI-002: `panda agent list`
 
 The system shall list every agent in the effective config with its model, permission, persona source, and
 the size of the shared user file and its memory file against the limits.
 
-- `AC-AGCLI-004`: Given agents `default` and `helper`, when the owner runs `lana agent list`, then both appear, and `default` shows its `prompt_file` as the persona source.
+- `AC-AGCLI-004`: Given agents `default` and `helper`, when the owner runs `panda agent list`, then both appear, and `default` shows its `prompt_file` as the persona source.
 
-#### REQ-AGCLI-003: `lana agent edit <name> [persona|user|memory]`
+#### REQ-AGCLI-003: `panda agent edit <name> [persona|user|memory]`
 
 The system shall open the chosen file (default `persona`) in `$VISUAL`, then `$EDITOR`, then `vi`,
-creating the agent home and the file if needed. The `user` choice opens `$LANA_HOME/USER.md` (rev 4).
+creating the agent home and the file if needed. The `user` choice opens `$PANDA_HOME/USER.md` (rev 4).
 
-- `AC-AGCLI-005`: Given `EDITOR=true`, when the owner runs `lana agent edit helper memory`, then `agents/helper/MEMORY.md` exists and the exit code is 0.
+- `AC-AGCLI-005`: Given `EDITOR=true`, when the owner runs `panda agent edit helper memory`, then `agents/helper/MEMORY.md` exists and the exit code is 0.
 
-#### REQ-AGCLI-004: `lana agent show <name> [--prompt]`
+#### REQ-AGCLI-004: `panda agent show <name> [--prompt]`
 
 The system shall print the agent configuration and file paths, and with `--prompt` the full system prompt
 that the next turn would use.
 
-- `AC-AGCLI-006`: Given agent `helper`, when the owner runs `lana agent show helper --prompt`, then stdout contains the assembled prompt from `REQ-PROMPT-001` and the exit code is 0.
+- `AC-AGCLI-006`: Given agent `helper`, when the owner runs `panda agent show helper --prompt`, then stdout contains the assembled prompt from `REQ-PROMPT-001` and the exit code is 0.
 
 ### Templates
 
@@ -227,7 +227,7 @@ The system shall provide the templates `assistant`, `worker`, and `coder`, each 
 a tool list, and a permission, as listed in `Q-005`. All templates get every built-in tool and permission `ask`;
 they differ only by persona text (revision 3).
 
-- `AC-TPL-001`: Given `--template worker --yes`, when `lana agent new w1` runs, then `[agents.w1]` has the tools and permission of the `worker` template.
+- `AC-TPL-001`: Given `--template worker --yes`, when `panda agent new w1` runs, then `[agents.w1]` has the tools and permission of the `worker` template.
 
 ### Onboarding
 
@@ -236,15 +236,15 @@ they differ only by persona text (revision 3).
 The system shall not add onboarding instructions to the prompt. Agents answer normally from the first
 message and save facts about the owner only when the owner mentions them.
 
-- `AC-ONB-001`: Given an empty `USER.md`, when `lana agent show helper --prompt` runs, then the prompt contains no onboarding or interview instructions.
+- `AC-ONB-001`: Given an empty `USER.md`, when `panda agent show helper --prompt` runs, then the prompt contains no onboarding or interview instructions.
 - `AC-ONB-002`: Withdrawn in revision 2.
 
 #### REQ-ONB-002: Wizard hands over to chat
 
-After `lana agent new` succeeds in a TTY, the system shall offer to start `lana chat --agent <name>`
+After `panda agent new` succeeds in a TTY, the system shall offer to start `panda chat --agent <name>`
 right away. With `--yes` or without a TTY it shall only print the command.
 
-- `AC-ONB-003`: Given `--yes`, when `lana agent new helper --yes` finishes, then stdout contains `lana chat --agent helper` and no chat starts.
+- `AC-ONB-003`: Given `--yes`, when `panda agent new helper --yes` finishes, then stdout contains `panda chat --agent helper` and no chat starts.
 
 ### TUI
 
@@ -265,15 +265,15 @@ active agent with their sizes against the limits.
 | `config.toml` cannot be written | No folder is left half-created | exit 1 |
 | Memory file unreadable at turn start | Turn runs without that section; warning in the log | — |
 | `memory_write` over limit, ambiguous or missing `old_text` | File unchanged; tool result `error` | — |
-| Migration cannot copy `USER.md` to `$LANA_HOME` | Nothing copied; `slog.Warn`; runtime starts | — |
+| Migration cannot copy `USER.md` to `$PANDA_HOME` | Nothing copied; `slog.Warn`; runtime starts | — |
 | Several candidate `USER.md` files and no default agent among them | Nothing copied; warning names the files; no user section in the prompt | — |
 
 ## Authorization and security
 
-- Only the owner's OS user runs `lana`; files are created with mode `0600` and folders `0700`.
+- Only the owner's OS user runs `panda`; files are created with mode `0600` and folders `0700`.
 - The memory tools resolve paths from the agent name in the tool context, never from model input.
 - The persona file is never writable through tools.
-- Memory content is part of the system prompt; the owner can inspect it with `/memory`, `lana agent show`, or the files.
+- Memory content is part of the system prompt; the owner can inspect it with `/memory`, `panda agent show`, or the files.
 
 ## Data integrity and concurrency
 
@@ -292,7 +292,7 @@ active agent with their sizes against the limits.
 ### SC-001: Create a personal assistant
 
 **Given** a configured provider
-**When** the owner runs `lana agent new lana --template assistant`, accepts the defaults, and starts the chat
+**When** the owner runs `panda agent new panda --template assistant`, accepts the defaults, and starts the chat
 **Then** the agent answers the first message normally; when the owner mentions their name, the agent saves it to the shared `USER.md`, and the next session already knows it.
 
 ### SC-002: The agent remembers a fact
@@ -305,13 +305,13 @@ active agent with their sizes against the limits.
 
 | ID | Question | Controls | Agent recommendation | Owner | Status | Resolution |
 |---|---|---|---|---|---|---|
-| `Q-001` | Is `USER.md` shared by all agents or one per agent? | `REQ-HOME-001`, `REQ-MEM-004` | Shared `$LANA_HOME/USER.md`, one `MEMORY.md` per agent | Ridho | Superseded by `Q-008` (rev 4) | Revisions 1 to 3: one `USER.md` per agent, in the agent home. Revision 4 makes it shared (`REQ-HOME-003`) |
+| `Q-001` | Is `USER.md` shared by all agents or one per agent? | `REQ-HOME-001`, `REQ-MEM-004` | Shared `$PANDA_HOME/USER.md`, one `MEMORY.md` per agent | Ridho | Superseded by `Q-008` (rev 4) | Revisions 1 to 3: one `USER.md` per agent, in the agent home. Revision 4 makes it shared (`REQ-HOME-003`) |
 | `Q-002` | Do memory tools need approval under policy `ask`? | `REQ-MEM-005` | No approval under `ask` and `trust`; rejected under `never` | Ridho | Resolved | Agent recommendation accepted: no approval under `ask` and `trust`; rejected under `never` |
 | `Q-003` | Size limits for the user file and the memory file | `REQ-PROMPT-003`, `REQ-MEM-003` | `USER.md` 2,000 characters, `MEMORY.md` 4,000 characters | Ridho | Resolved | Agent recommendation accepted: `USER.md` 2,000 and `MEMORY.md` 4,000 characters (Unicode code points) |
-| `Q-004` | If both `prompt_file` and `AGENT.md` exist, which wins? | `REQ-HOME-002` | `prompt_file` wins (explicit config); `lana agent list` shows the source | Ridho | Resolved | Agent recommendation accepted |
+| `Q-004` | If both `prompt_file` and `AGENT.md` exist, which wins? | `REQ-HOME-002` | `prompt_file` wins (explicit config); `panda agent list` shows the source | Ridho | Resolved | Agent recommendation accepted |
 | `Q-005` | Tools and permission per template | `REQ-TPL-001` | All templates: every built-in tool (`read_file`, `write_file`, `edit_file`, `glob`, `grep`, `bash`, `web_fetch`, `memory_read`, `memory_write`, `skill_write`), `ask`. Behavior differs only by persona | Ridho | Resolved | Revision 3, owner decision 2026-10-30 (was: per-template subsets) |
 | `Q-006` | Timezone source for runtime context | `REQ-PROMPT-004` | The system local timezone; `USER.md` may state another, which the model reads as text | Ridho | Resolved | Agent recommendation accepted |
-| `Q-007` | Should `lana agent new` offer to make the new agent the default for `lana chat` (the `cli` route)? | `REQ-AGCLI-001` | Yes, ask in the wizard, default No; `--yes` never changes the route | Ridho | Resolved | Agent recommendation accepted |
+| `Q-007` | Should `panda agent new` offer to make the new agent the default for `panda chat` (the `cli` route)? | `REQ-AGCLI-001` | Yes, ask in the wizard, default No; `--yes` never changes the route | Ridho | Resolved | Agent recommendation accepted |
 | `Q-008` | Which per-agent `USER.md` is copied to the shared file when the migration runs? | `REQ-HOME-004` | If exactly one agent has entries in its `USER.md`, copy it. If several do and the default agent is one of them, copy the default agent's file. Otherwise copy nothing and warn; the owner merges by hand. Originals are kept | Ridho | Resolved | Rekomendasi agent: accepted under the gate lifted 2026-10-30 (spec #9 rev 2, decision 9) |
 | `Q-009` | When does the migration run, and which agent is the default? | `REQ-HOME-004`, `REQ-MEM-006` | Each time a runtime opens; it is idempotent. The default agent is the agent of the first `[[routes]]` entry with `channel = "cli"` (`Q-007`). With no such route there is no default, and `Q-008` applies without the default rule | Ridho | Resolved | Rekomendasi agent: accepted under the gate lifted 2026-10-30 |
 
@@ -351,7 +351,7 @@ All questions are resolved. Blocking Open Questions: None.
 | 1 | 2026-10-29 | First approved version (interview answers `Q-001` to `Q-007`) |
 | 2 | 2026-10-30 | Onboarding interview removed (`REQ-ONB-001`) |
 | 3 | 2026-10-30 | All templates get every built-in tool and differ only by persona (`REQ-TPL-001`, `Q-005`) |
-| 4 | 2026-10-30 | `USER.md` shared at `$LANA_HOME/USER.md`. Added `REQ-HOME-003`, `REQ-HOME-004`, `REQ-MEM-006`, `Q-008`, `Q-009`. Changed `AC-HOME-001`, `REQ-MEM-004`, `REQ-AGCLI-002`, `REQ-AGCLI-003`. `Q-001` superseded |
+| 4 | 2026-10-30 | `USER.md` shared at `$PANDA_HOME/USER.md`. Added `REQ-HOME-003`, `REQ-HOME-004`, `REQ-MEM-006`, `Q-008`, `Q-009`. Changed `AC-HOME-001`, `REQ-MEM-004`, `REQ-AGCLI-002`, `REQ-AGCLI-003`. `Q-001` superseded |
 
 ## Approval
 

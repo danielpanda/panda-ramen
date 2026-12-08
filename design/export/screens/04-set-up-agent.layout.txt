@@ -84,10 +84,10 @@ frame "04 Set up agent" row gap=0 f1440xf960 bg=--bg-primary
                 frame "Radio" f16xf16 bg=--bg-primary border=--border-primary radius=8
               text "Runs tasks, checks results." 12/18 Regular color=--text-tertiary
           text "A starting point. You can rewrite the whole persona on the next screen." 14/20 Regular color=--text-tertiary
-        <Input field/State=Default> {"Hint": "File and bash tools work inside this folder.", "Label": "Workspace", "Value": "~/lana/workspace"} col gap=6 f480xh98
+        <Input field/State=Default> {"Hint": "File and bash tools work inside this folder.", "Label": "Workspace", "Value": "~/panda/workspace"} col gap=6 f480xh98
           text "Workspace" 14/20 Medium color=--text-secondary
           frame "Input" row gap=8 pad=10,14,10,14 cross=center f480xh46 bg=--bg-primary border=--border-primary radius=8 shadow
-            text "~/lana/workspace" 16/24 Regular color=--text-primary
+            text "~/panda/workspace" 16/24 Regular color=--text-primary
           text "File and bash tools work inside this folder." 14/20 Regular color=--text-tertiary
         frame "Tool permission" col gap=8 f480xh146
           text "Tool permission" 14/20 Medium color=--text-secondary

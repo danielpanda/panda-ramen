@@ -119,8 +119,8 @@ if (!window.location.hash || window.location.hash === "#") {
   }
 }
 
-/* Spec 72 ?fa= pins the floating agent: "lana" (pill on that agent),
-   "lana:open" (panel in its room), "list" (panel on the chat list),
+/* Spec 72 ?fa= pins the floating agent: "panda" (pill on that agent),
+   "panda:open" (panel in its room), "list" (panel on the chat list),
    "tucked" / "untucked" (Workbench edge); &notif=name[:waiting] raises a
    notification card; &bubble=left:0.3 places the phone bubble. */
 const requestedFa = params.get("fa");

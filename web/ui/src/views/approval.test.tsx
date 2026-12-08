@@ -56,7 +56,7 @@ describe("ApprovalCard hardline", () => {
     /* The full argument shows, not a shortened one. */
     expect(screen.getByText("$ " + LONG_ARGUMENT)).toBeTruthy();
 
-    const password = screen.getByLabelText("Lana password") as HTMLInputElement;
+    const password = screen.getByLabelText("Panda password") as HTMLInputElement;
     expect(password.type).toBe("password");
     expect(password.autocomplete).toBe("current-password");
 
@@ -96,7 +96,7 @@ describe("ApprovalCard hardline", () => {
       />
     );
 
-    const password = screen.getByLabelText("Lana password") as HTMLInputElement;
+    const password = screen.getByLabelText("Panda password") as HTMLInputElement;
     fireEvent.change(password, { target: { value: "nope" } });
     fireEvent.click(screen.getByRole("button", { name: "Allow once" }));
 
@@ -106,7 +106,7 @@ describe("ApprovalCard hardline", () => {
     expect(password.value).toBe("");
     /* The card stays open. */
     expect(screen.getByRole("button", { name: "Allow once" })).toBeTruthy();
-    expect(screen.getByLabelText("Lana password")).toBeTruthy();
+    expect(screen.getByLabelText("Panda password")).toBeTruthy();
   });
 
   it("password_or_telegram sends a Telegram code and submits the code", async () => {
@@ -168,7 +168,7 @@ describe("ApprovalCard hardline", () => {
       />
     );
 
-    fireEvent.change(screen.getByLabelText("Lana password"), {
+    fireEvent.change(screen.getByLabelText("Panda password"), {
       target: { value: "hunter2" },
     });
     fireEvent.change(screen.getByLabelText("Telegram code"), {
@@ -200,7 +200,7 @@ describe("ApprovalCard hardline", () => {
       />
     );
 
-    expect(screen.queryByLabelText("Lana password")).toBeNull();
+    expect(screen.queryByLabelText("Panda password")).toBeNull();
     expect(screen.queryByLabelText("Telegram code")).toBeNull();
     expect(
       screen.queryByRole("button", { name: "Allow for this session" })
@@ -218,7 +218,7 @@ describe("ApprovalCard hardline", () => {
     expect(
       screen.getByRole("button", { name: "Allow for this session" })
     ).toBeTruthy();
-    expect(screen.queryByLabelText("Lana password")).toBeNull();
+    expect(screen.queryByLabelText("Panda password")).toBeNull();
     expect(screen.getByText("$ rm -rf ~")).toBeTruthy();
   });
 
@@ -237,7 +237,7 @@ describe("ApprovalCard hardline", () => {
       />
     );
 
-    const password = screen.getByLabelText("Lana password");
+    const password = screen.getByLabelText("Panda password");
     const allow = screen.getByRole("button", { name: "Allow once" });
     const deny = screen.getByRole("button", { name: "Deny" });
 
@@ -268,7 +268,7 @@ describe("ApprovalCard hardline", () => {
     );
 
     expect(
-      screen.getByText("This command needs your Lana password to run.")
+      screen.getByText("This command needs your Panda password to run.")
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Send code" })).toBeNull();
     expect(screen.queryByLabelText("Telegram code")).toBeNull();
@@ -293,7 +293,7 @@ describe("ApprovalCard hardline", () => {
 
     expect(
       screen.getByText(
-        "This command needs your Lana password or a Telegram code to run."
+        "This command needs your Panda password or a Telegram code to run."
       )
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: "Send code" })).toBeTruthy();

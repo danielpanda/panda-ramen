@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 // DefaultMaxBodyBytes is the largest request body accepted when
@@ -17,7 +17,7 @@ import (
 const DefaultMaxBodyBytes int64 = 32 << 20
 
 // HeaderServedBy names the provider and model that served a call.
-const HeaderServedBy = "X-Lana-Served-By"
+const HeaderServedBy = "X-Panda-Served-By"
 
 // Option configures NewHandler.
 type Option func(*config)

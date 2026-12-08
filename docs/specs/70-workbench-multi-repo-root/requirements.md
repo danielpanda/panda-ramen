@@ -1,6 +1,6 @@
 # Spec 70: Workbench panel for a folder of several repos
 
-Status: Draft r1, 2026-11-22. Not approved yet. Implementation comes later. Extends spec 66 (Workbench files, git changes and worktrees) and works with spec 69 (agents report their worktree). Design: FigCraft page "Workbench · Multi-repo root" in `design/lana-design-system.figcraft` (drawn 2026-11-22, awaiting owner approval), PNGs `design/export/multi-repo-1..5-*.png`.
+Status: Draft r1, 2026-11-22. Not approved yet. Implementation comes later. Extends spec 66 (Workbench files, git changes and worktrees) and works with spec 69 (agents report their worktree). Design: FigCraft page "Workbench · Multi-repo root" in `design/panda-design-system.figcraft` (drawn 2026-11-22, awaiting owner approval), PNGs `design/export/multi-repo-1..5-*.png`.
 
 ## Problem
 
@@ -73,7 +73,7 @@ Spec 66 resolves such a folder to `{repo: null}`. The pane gets no chip, and the
 
 ### Performance (no lag)
 
-Measured on 2026-11-22 on the owner's Mac (git 2.55): `git status --porcelain=v2 --untracked-files=all` takes 14–20 ms per repo; all 27 sxored repos take 265 ms in sequence and 79 ms with 4 in parallel; `git diff --numstat HEAD` on all 27 takes 219 ms. Git itself is cheap. The lag risks are polling all repos all the time from every client, many clients asking for the same thing, untracked folders with many files, and rendering long lists. Lana builds with `CGO_ENABLED=0`, so FSEvents is not available to the daemon, and kqueue needs one descriptor per file, so the daemon does not watch the file system.
+Measured on 2026-11-22 on the owner's Mac (git 2.55): `git status --porcelain=v2 --untracked-files=all` takes 14–20 ms per repo; all 27 sxored repos take 265 ms in sequence and 79 ms with 4 in parallel; `git diff --numstat HEAD` on all 27 takes 219 ms. Git itself is cheap. The lag risks are polling all repos all the time from every client, many clients asking for the same thing, untracked folders with many files, and rendering long lists. Panda builds with `CGO_ENABLED=0`, so FSEvents is not available to the daemon, and kqueue needs one descriptor per file, so the daemon does not watch the file system.
 
 - **REQ-WM-080** **One root watcher per root, shared.** The daemon keeps one watcher per root that has at least one subscriber (an open panel on that root in any client, or a pane on that root with the Changes badge). Requests and events read its cache. Concurrent requests for the same root wait on one scan (singleflight). The watcher stops 30 s after its last subscriber leaves, and its cache is dropped.
 - **REQ-WM-081** **Activity-driven schedule.** The watcher scans a repo only when it may have changed:

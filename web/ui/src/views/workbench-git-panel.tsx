@@ -17,7 +17,7 @@ import type { GitRootInfo, GitRootSummary } from "../api/workbench-git";
 export type GitTab = "files" | "changes" | "worktrees";
 export const GIT_TABS = ["files", "changes", "worktrees"] as const;
 
-const WIDTH_KEY = "lana.workbench.previewWidth";
+const WIDTH_KEY = "panda.workbench.previewWidth";
 const MIN_WIDTH = 360;
 const MAX_FRACTION = 0.9;
 
@@ -100,7 +100,7 @@ export function GitPanel(props: GitPanelProps) {
     []
   );
 
-  /* In Lana.app the tab strip is the window's title row: it runs on over the
+  /* In Panda.app the tab strip is the window's title row: it runs on over the
      panel. The page learns how far through --wbg-panel-space (0 when the
      panel floats over the terminals or is maximized). */
   useEffect(() => {

@@ -11,10 +11,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/internal/models"
-	"github.com/ridhomujizat/lana-harness/internal/pattern"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/models"
+	"github.com/danielpanda/panda-ramen/internal/pattern"
 )
 
 var topKeys = []string{"agents", "channels", "combos", "knowledge", "mcp", "modules", "providers", "router", "routes", "teams", "update", "version", "web"}
@@ -591,8 +591,8 @@ func validateClaudeAccount(v map[string]any, path string, add func(string, strin
 		case strings.ContainsAny(dir, "\x00\r\n"):
 			add(path+".config_dir", "must be one line")
 		case !strings.HasPrefix(dir, "/") && dir != "~" && !strings.HasPrefix(dir, "~/") &&
-			!strings.HasPrefix(dir, "$LANA_HOME") && !strings.HasPrefix(dir, "${LANA_HOME}"):
-			add(path+".config_dir", "must be an absolute path, or start with ~/ or $LANA_HOME")
+			!strings.HasPrefix(dir, "$PANDA_HOME") && !strings.HasPrefix(dir, "${PANDA_HOME}"):
+			add(path+".config_dir", "must be an absolute path, or start with ~/ or $PANDA_HOME")
 		}
 	}
 	if bin, ok := v["binary"].(string); ok && strings.HasPrefix(bin, "-") {
@@ -632,8 +632,8 @@ func validateAntigravityAccount(v map[string]any, path string, add func(string, 
 		case strings.ContainsAny(home, "\x00\r\n"):
 			add(path+".home", "must be one line")
 		case !strings.HasPrefix(home, "/") && home != "~" && !strings.HasPrefix(home, "~/") &&
-			!strings.HasPrefix(home, "$LANA_HOME") && !strings.HasPrefix(home, "${LANA_HOME}"):
-			add(path+".home", "must be an absolute path, or start with ~/ or $LANA_HOME")
+			!strings.HasPrefix(home, "$PANDA_HOME") && !strings.HasPrefix(home, "${PANDA_HOME}"):
+			add(path+".home", "must be an absolute path, or start with ~/ or $PANDA_HOME")
 		}
 	}
 	if bin, ok := v["binary"].(string); ok && strings.HasPrefix(bin, "-") {

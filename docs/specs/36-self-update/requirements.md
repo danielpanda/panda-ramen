@@ -19,21 +19,21 @@
 
 ## Goal
 
-When a newer lana release is published, the owner sees a small floating card in the web dashboard. One
+When a newer panda release is published, the owner sees a small floating card in the web dashboard. One
 click installs it: the daemon downloads and verifies the new binary, backs up the data, waits for
-running turns, and restarts on the new version. The update never leaves lana broken: when the new
-version cannot start, lana goes back to the old binary and the old data on its own and says why.
+running turns, and restarts on the new version. The update never leaves panda broken: when the new
+version cannot start, panda goes back to the old binary and the old data on its own and says why.
 
 ## Actors
 
 - **Owner** — the signed-in dashboard user. Only the owner can check for, start, cancel, or skip an
   update.
-- **Daemon** — `lana daemon`, which checks GitHub Releases, runs the update, and restarts itself.
+- **Daemon** — `panda daemon`, which checks GitHub Releases, runs the update, and restarts itself.
 
 ## Definitions
 
-- **Release** — a published GitHub Release of `ridhomujizat/lana-harness` with the assets
-  `lana-<os>-<arch>` and `SHA256SUMS`.
+- **Release** — a published GitHub Release of `danielpanda/panda-ramen` with the assets
+  `panda-<os>-<arch>` and `SHA256SUMS`.
 - **Channel** — which releases are offered. `stable` offers releases that GitHub does not mark as
   prerelease. `beta` offers every release, prereleases included.
 - **Update job** — one run of the update pipeline for one target version.
@@ -49,7 +49,7 @@ version cannot start, lana goes back to the old binary and the old data on its o
 - One-click update: download, checksum check, a probe run of the new binary, drain, backup, swap,
   restart in place.
 - Automatic rollback when the new binary fails its trial boot.
-- `lana update rollback` to restore the previous version by hand while the daemon is stopped.
+- `panda update rollback` to restore the previous version by hand while the daemon is stopped.
 - `install.sh` works without GitHub auth now that the repository is public.
 
 ### Not included
@@ -69,7 +69,7 @@ The daemon shall check GitHub Releases 60 seconds after start and then every 6 h
 the channel that is newer than the running version and has both the platform asset and `SHA256SUMS`.
 Drafts are ignored. A build whose version is `dev` shall not check and reports updates as unsupported.
 
-- `AC-UPD-001`: Given lana `0.1.0-beta.1` on channel `stable` and releases `v0.1.0-beta.2`
+- `AC-UPD-001`: Given panda `0.1.0-beta.1` on channel `stable` and releases `v0.1.0-beta.2`
   (prerelease) and `v0.1.0` (stable), when the daemon checks, then `0.1.0` is available.
 - `AC-UPD-002`: Given channel `beta` and the same releases plus `v0.2.0-beta.1`, then `0.2.0-beta.1`
   is available.
@@ -97,7 +97,7 @@ notes contain "Upgrade notes".
 verifying, checking the new version, waiting for running turns, installing, restarting. The job
 shall:
 
-1. download the asset into `$LANA_HOME/updates/`,
+1. download the asset into `$PANDA_HOME/updates/`,
 2. verify its SHA-256 against `SHA256SUMS`, and run `<new> --version`, which must print the target
    version,
 3. run the new binary in probe mode against a copy of the data, which loads the config and opens and
@@ -113,13 +113,13 @@ The owner can cancel during steps 1–4.
 - `AC-UPD-007`: Given a corrupted download, then the job fails at verifying and the daemon keeps
   running the old version.
 - `AC-UPD-008`: Given a new binary whose probe exits nonzero, then the job fails at checking with
-  the last lines of its stderr, and nothing in `$LANA_HOME` except `updates/` changed.
+  the last lines of its stderr, and nothing in `$PANDA_HOME` except `updates/` changed.
 - `AC-UPD-009`: Given two running turns, when the owner clicks **Update now**, then the card shows
   that it waits for 2 turns, and the restart happens after they finish or at the drain deadline.
 - `AC-UPD-010`: Given a successful update, then after the restart the dashboard reconnects by
   itself and the card says "Updated to <version>".
 
-### REQ-UPD-004: Never leave lana broken
+### REQ-UPD-004: Never leave panda broken
 
 The new binary shall treat its first start after an update as a trial boot. If it fails to start
 before the web server serves and channels run, or a previous trial boot of the same version never
@@ -140,8 +140,8 @@ of **Update now**.
 
 ### REQ-UPD-006: Backups and rollback by hand
 
-The daemon shall keep the newest 2 update backups in `$LANA_HOME/updates/backups/`.
-`lana update rollback` shall restore the newest backup (binary, databases, config) while the daemon is
+The daemon shall keep the newest 2 update backups in `$PANDA_HOME/updates/backups/`.
+`panda update rollback` shall restore the newest backup (binary, databases, config) while the daemon is
 stopped, and refuse while it runs.
 
 ### REQ-UPD-007: Settings

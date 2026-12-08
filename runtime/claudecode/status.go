@@ -1,7 +1,7 @@
 package claudecode
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 
 	"bytes"
 	"context"
@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // MinVersion is the oldest Claude Code with the stream-json control protocol
@@ -102,7 +102,7 @@ func (r *Runtime) probeVersion(ctx context.Context, bin string) (string, error) 
 	return version, nil
 }
 
-// authStatus is the part of `claude auth status --json` lana reads: the login
+// authStatus is the part of `claude auth status --json` panda reads: the login
 // state, the auth method, and, for the account rows of the Router
 // (API-CCT-011), the e-mail and plan. Nothing else of the output is decoded,
 // and none of it is stored.

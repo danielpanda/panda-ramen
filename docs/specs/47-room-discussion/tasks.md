@@ -23,8 +23,8 @@ sementara"), Go and web.
 ### T-003 Go: after a discussion, room memory, routes
 
 - Files: `internal/roommemory`, `agent/knowledge/discussion.go` (journal + PromoteSoon),
-  `lana_discussion.go`, `lana.go` (DiscussionPostWith, StopDiscussion, RoomMemory),
-  `cmd/lana/daemon.go`, `cmd/lana/web.go`, `channels/telegram/discussion.go`, `web/discussion.go`,
+  `panda_discussion.go`, `panda.go` (DiscussionPostWith, StopDiscussion, RoomMemory),
+  `cmd/panda/daemon.go`, `cmd/panda/web.go`, `channels/telegram/discussion.go`, `web/discussion.go`,
   `web/rooms.go` (discuss flag), tests.
 - Status: Done (9fedf44). Covers REQ-RDS-020, REQ-RDS-022 (existing queue), REQ-RDS-030..033,
   REQ-RDS-040, REQ-RDS-041, API-RDS-011..013.
@@ -42,12 +42,12 @@ sementara"), Go and web.
 ### T-005 Live check
 
 - Status: Done 2026-11-11 for the web; Telegram posting pending (the scratch home has no Telegram).
-- Scratch daemon (:18399): team `career-plan` ("Career plan", lead `lana` on `claude-code/sonnet`,
+- Scratch daemon (:18399): team `career-plan` ("Career plan", lead `panda` on `claude-code/sonnet`,
   members `karin` and `dana` on `deepseek/deepseek-flash`) created with `POST /v1/teams` and applied
   live without a restart.
 - First run: a plain decision question was answered by the lead alone. Fix: the lead prompt now
   says a decision touching more than one member's area must open a discussion, and names the
-  `mcp__lana__` prefix Claude Code shows.
+  `mcp__panda__` prefix Claude Code shows.
 - Second run (same question, new topic): Claude Code loaded the tools with ToolSearch, opened the
   discussion, asked Karin and Dana (sequentially over MCP), ended with reason `agreed` after one
   round, saved 3 room memory notes (decision, fact, open), shared the summary into both member

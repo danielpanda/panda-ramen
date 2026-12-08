@@ -3,8 +3,8 @@ package permission
 import (
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/pattern"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/pattern"
 )
 
 func TestAutoPolicy(t *testing.T) {

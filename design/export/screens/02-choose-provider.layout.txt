@@ -57,7 +57,7 @@ frame "02 Choose provider" row gap=0 f1440xf960 bg=--bg-primary
       frame "Heading" col gap=12 f440xh130
         text "Step 2 of 5" 14/20 Semibold color=--text-brand-secondary
         text "Choose a model provider" 30/38 Semibold color=--text-primary
-        text "Pick where lana sends model requests. Each provider has a default base URL that you can change in the next step." 16/24 Regular color=--text-tertiary
+        text "Pick where panda sends model requests. Each provider has a default base URL that you can change in the next step." 16/24 Regular color=--text-tertiary
       frame "Providers" col gap=12 f440xh254
         <Provider card/State=Selected> {"Description": "GPT models through api.openai.com.", "Initials": "AI", "Name": "OpenAI"} row gap=12 pad=16,16,16,16 f440xh78 bg=--bg-primary border=--border-brand-solid radius=12
           frame "Logo" row gap=0 main=center cross=center f40xf40 bg=--bg-brand-primary border=--border-secondary radius=8

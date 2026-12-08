@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/attach"
+	"github.com/danielpanda/panda-ramen/internal/attach"
 )
 
 // ErrUnauthorized means Telegram rejected the bot token (HTTP 401).
@@ -202,7 +202,7 @@ type File struct {
 	FileSize int64  `json:"file_size"`
 }
 
-// Message is a Telegram message. Only the fields lana uses are decoded.
+// Message is a Telegram message. Only the fields panda uses are decoded.
 type Message struct {
 	MessageID int64    `json:"message_id"`
 	Date      int64    `json:"date"`
@@ -229,13 +229,13 @@ func (m *Message) HasMedia() bool {
 		m.Document != nil || m.Sticker != nil || m.Animation != nil
 }
 
-// isFileMessage reports whether the message carries media lana saves as an
+// isFileMessage reports whether the message carries media panda saves as an
 // attachment: a photo or a document (REQ-ATT-005).
 func (m *Message) isFileMessage() bool {
 	return len(m.Photo) > 0 || m.Document != nil
 }
 
-// hasUnsupportedMedia reports whether the message carries media lana cannot
+// hasUnsupportedMedia reports whether the message carries media panda cannot
 // read (REQ-ATT-005).
 func (m *Message) hasUnsupportedMedia() bool {
 	return m.Voice != nil || m.Audio != nil || m.Video != nil || m.VideoNote != nil ||

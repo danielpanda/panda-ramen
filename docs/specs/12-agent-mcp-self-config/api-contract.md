@@ -12,7 +12,7 @@
 
 | Topic | Decision or authority |
 |---|---|
-| Config format | `$LANA_HOME/config.toml`, spec #7 `[mcp.<name>]`, spec #9 write rules |
+| Config format | `$PANDA_HOME/config.toml`, spec #7 `[mcp.<name>]`, spec #9 write rules |
 | Secret references | `${NAME}`, resolved by `config` from the environment and `secrets.env` |
 | Tool output | plain text; `ToolStatusError` for failures, `ToolStatusRejected` from the permission engine |
 | Audit | `webfiles.AppendAudit`, kinds as in spec #9 |

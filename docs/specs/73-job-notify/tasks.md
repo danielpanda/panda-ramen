@@ -9,7 +9,7 @@ task also `cd web/ui && env -u NODE_ENV npx vitest run && npm run build`.
 
 - Status: Done 2026-11-25. Evidence: go vet + go test all ok; vitest 866/867 (message-files preview test fails on development too); live-tested on scratch daemon :18488 (idle wake, mid-turn notice, web Stop, job_kill silent).
 - Files: `internal/jobs/jobs.go` (+ test), `core/event.go`, `agent/toolrunner.go`,
-  `agent/turn.go`, `agent/registry.go`, new `agent/jobnotice.go` (+ tests), `lana.go`.
+  `agent/turn.go`, `agent/registry.go`, new `agent/jobnotice.go` (+ tests), `panda.go`.
 - Covers: REQ-JBN-001..005. Design §1–§2.
 
 ### T-002 Web pill, notice line, background tag

@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/logring"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/logring"
 )
 
 func event(t *testing.T, kind, session, agent, turnID string, at int64, payload any) core.ScannedEvent {
@@ -174,13 +174,13 @@ func TestAggregateAgentFilterCoversACDSH007(t *testing.T) {
 		event(t, core.KindToolCall, "s1", "assistant", "t1", from+20*min, core.ToolCallPayload{V: 1, CallID: "c1", Name: "read_file"}),
 		event(t, core.KindToolResult, "s1", "assistant", "t1", toolErrorAt, core.ToolResultPayload{V: 1, CallID: "c1", Status: core.ToolStatusError, Output: "boom"}),
 		event(t, core.KindTurnEnd, "s1", "assistant", "t1", from+30*min, core.TurnEnd{V: 1, TurnID: "t1", Reason: "end_turn"}),
-		event(t, core.KindStepEnd, "s2", "lana", "t2", from+70*min, core.StepEnd{V: 1, Provider: "openai", Model: "gpt-5", Usage: core.Usage{InputTokens: 50, OutputTokens: 5}}),
-		event(t, core.KindToolCall, "s2", "lana", "t2", from+80*min, core.ToolCallPayload{V: 1, CallID: "c2", Name: "bash"}),
-		event(t, core.KindToolResult, "s2", "lana", "t2", from+80*min+100, core.ToolResultPayload{V: 1, CallID: "c2", Status: core.ToolStatusSuccess, Output: "ok"}),
-		event(t, core.KindTurnEnd, "s2", "lana", "t2", from+90*min, core.TurnEnd{V: 1, TurnID: "t2", Reason: "max_steps"}),
+		event(t, core.KindStepEnd, "s2", "panda", "t2", from+70*min, core.StepEnd{V: 1, Provider: "openai", Model: "gpt-5", Usage: core.Usage{InputTokens: 50, OutputTokens: 5}}),
+		event(t, core.KindToolCall, "s2", "panda", "t2", from+80*min, core.ToolCallPayload{V: 1, CallID: "c2", Name: "bash"}),
+		event(t, core.KindToolResult, "s2", "panda", "t2", from+80*min+100, core.ToolResultPayload{V: 1, CallID: "c2", Status: core.ToolStatusSuccess, Output: "ok"}),
+		event(t, core.KindTurnEnd, "s2", "panda", "t2", from+90*min, core.TurnEnd{V: 1, TurnID: "t2", Reason: "max_steps"}),
 	}
 	logs := []logring.Record{{At: from + 2*int64(time.Hour/time.Millisecond), Level: slog.LevelWarn, Message: "mcp server exited"}}
-	wantAgents := []string{"assistant", "lana"}
+	wantAgents := []string{"assistant", "panda"}
 
 	all := Aggregate(r, "", events, logs)
 	if all.Agent != "" {
@@ -239,15 +239,15 @@ func TestAggregateAgentFilterCoversACDSH007(t *testing.T) {
 		t.Fatalf("filtered errors[0] = %+v", got)
 	}
 
-	lana := Aggregate(r, "lana", events, logs)
-	if lana.Summary.Turns != 1 || lana.Summary.InputTokens != 50 || lana.Summary.OutputTokens != 5 || lana.Summary.ToolErrors != 0 {
-		t.Fatalf("lana summary = %+v", lana.Summary)
+	panda := Aggregate(r, "panda", events, logs)
+	if panda.Summary.Turns != 1 || panda.Summary.InputTokens != 50 || panda.Summary.OutputTokens != 5 || panda.Summary.ToolErrors != 0 {
+		t.Fatalf("panda summary = %+v", panda.Summary)
 	}
-	if got := lana.Series[1]; got.InputTokens != 50 || got.OutputTokens != 5 {
-		t.Fatalf("lana series[1] = %+v", got)
+	if got := panda.Series[1]; got.InputTokens != 50 || got.OutputTokens != 5 {
+		t.Fatalf("panda series[1] = %+v", got)
 	}
-	if len(lana.Errors) != 1 || lana.Errors[0].Source != "turn" || lana.Errors[0].Message != "max_steps" {
-		t.Fatalf("lana errors = %+v", lana.Errors)
+	if len(panda.Errors) != 1 || panda.Errors[0].Source != "turn" || panda.Errors[0].Message != "max_steps" {
+		t.Fatalf("panda errors = %+v", panda.Errors)
 	}
 
 	none := Aggregate(r, "ghost", events, logs)

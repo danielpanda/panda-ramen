@@ -1,10 +1,10 @@
 # Requirements: Agent loop, provider, tools, Go library
 
-- **Issue**: [`#3`](https://github.com/ridhomujizat/lana-harness/issues/3)
+- **Issue**: [`#3`](https://github.com/danielpanda/panda-ramen/issues/3)
 - **Status**: Approved
 - **Revision**: 2 (cross-spec reconciliation: context error type, derive in `core`, base profile, `ApproveWith` in spec #4, see Q-027 through Q-032)
 - **Owner**: Ridho
-- **Contract**: [api-contract.md](api-contract.md) — Required (Go API `lana` and `agent`, config key `[providers.<name>]`, tool input schemas, MockLlm format, `rt.Stream` event types)
+- **Contract**: [api-contract.md](api-contract.md) — Required (Go API `panda` and `agent`, config key `[providers.<name>]`, tool input schemas, MockLlm format, `rt.Stream` event types)
 - **Related ADRs**: [ADR index](../../adr/README.md) — [0002](../../adr/0002-core-from-modules-services-and-hooks.md), [0003](../../adr/0003-multi-agent-with-channel-routing.md), [0004](../../adr/0004-permission-mode-per-agent.md), [0006](../../adr/0006-extend-via-mcp-client-and-skills.md), [0009](../../adr/0009-session-as-append-only-event-log.md), [0010](../../adr/0010-profile-and-config-patch.md), [0013](../../adr/0013-use-go-as-single-binary.md), [0014](../../adr/0014-integration-as-agentic-tool.md)
 - **Related diagrams**: [Diagram index](../../diagram/README.md) — [0002](../../diagram/0002-agent-loop-and-approval.md), [0005](../../diagram/0005-agentic-tool-integration.md)
 
@@ -12,14 +12,14 @@
 
 | Source | Reference | Used for |
 |---|---|---|
-| Issue | [`#3`](https://github.com/ridhomujizat/lana-harness/issues/3) | story and scope of this spec |
+| Issue | [`#3`](https://github.com/danielpanda/panda-ramen/issues/3) | story and scope of this spec |
 | ADR 0002 | Turn, step, hook, `tool/call` and `tool/result` invariants | `REQ-LOOP-001` through `REQ-LOOP-006` |
 | ADR 0003 | Inbox per session, claim one message per step, routing | `REQ-LOOP-002`, `REQ-LIB-007` |
 | ADR 0004 | Policy `never`, default fail-closed, outcome `unavailable` | `REQ-TOOL-009`, `REQ-LIB-006` |
 | ADR 0006 | Risk per tool (`Read`, `Exec`, `Network`) | `REQ-TOOL-009` |
 | ADR 0009 | Event log, `assistant/attempt`, `model/selection`, live frames | `REQ-LOOP-003`, `REQ-LOOP-009`, `REQ-LOOP-010`, `REQ-MEM-001` |
 | ADR 0010 | Profiles `minimal` and `headless`, `[[modules]]` rows | `REQ-LIB-008` |
-| ADR 0013 | Package layout `agent/`, `providers/openai/`, `tools/`, `lana.go` | entire spec |
+| ADR 0013 | Package layout `agent/`, `providers/openai/`, `tools/`, `panda.go` | entire spec |
 | ADR 0014 | Go library, `Options`, `Run`, `Stream`, `Close`, `library` channel session | `REQ-LIB-*` |
 | Diagram 0002 | Turn and step order, failure handling (retry 3 times then fallback) | `REQ-LOOP-001`, `REQ-LOOP-008` |
 | Diagram 0005 | Embedding the Go library and the service-owned tool flow | `REQ-LIB-005` |
@@ -32,14 +32,14 @@
 
 The owner and Go services can run one agent turn from message to final answer. The turn
 uses an OpenAI-compatible provider, built-in tools, and an in-memory session. The same loop
-is used by the CLI (spec #1) and by the `lana` library. This spec does not add full
+is used by the CLI (spec #1) and by the `panda` library. This spec does not add full
 permissions, approval, SQLite storage, compaction, or fork.
 
 ## Actors
 
-- **Owner** — runs `lana` through the CLI (spec #1). Selects the agent and model. Cannot yet
+- **Owner** — runs `panda` through the CLI (spec #1). Selects the agent and model. Cannot yet
   allow tools other than `Read` without a `PolicyTrust` listener (default fail-closed).
-- **Go service** — imports the `lana` package. Registers its own tools and selects approval
+- **Go service** — imports the `panda` package. Registers its own tools and selects approval
   options.
 - **LLM model** — sends text and tool calls. A tool call runs only if it passes the gate and the schema.
 - **Developer** — runs tests with `MockLlm` and a fake HTTP server.
@@ -70,7 +70,7 @@ permissions, approval, SQLite storage, compaction, or fork.
 - Built-in tools: `read_file`, `write_file`, `edit_file`, `glob`, `grep`, `bash`, `web_fetch`.
 - Workspace boundary helper and the default `tools.pre_execute` gate.
 - In-memory store `memstore` (implementation of `core.SessionStore`) for tests and the library.
-- `lana` package: `New`, `Run`, `Stream`, `Close`, custom tools, approval options `PolicyNever` and `PolicyTrust`.
+- `panda` package: `New`, `Run`, `Stream`, `Close`, custom tools, approval options `PolicyNever` and `PolicyTrust`.
 - Built-in profiles `minimal` and `headless` as module rows.
 
 ### Not included
@@ -78,7 +78,7 @@ permissions, approval, SQLite storage, compaction, or fork.
 - Compaction and the `compaction/summary` event (ADR 0009). Spec #4.
 - SQLite store, resume after crash, fork, cross-process lease, and full `derive_messages`. Spec #4.
 - Permission engine: `allow` and `deny` rules, session policy, approval service, `approval.request` hook,
-  and `lana.ApproveWith`. Spec #4.
+  and `panda.ApproveWith`. Spec #4.
 - Subagent tools `task` and `task_continue` (ADR 0011). M4.
 - Native Anthropic adapter (ADR 0013, `providers/anthropic/`). M4.
 - MCP client, skills, and the `skill_load` tool (ADR 0006). M4.
@@ -330,13 +330,13 @@ lives only while the process runs.
 
 ### Go library
 
-#### REQ-LIB-001: `lana.New` library boot
+#### REQ-LIB-001: `panda.New` library boot
 
 The system shall build the runtime from `Options` with a profile, an in-memory config layer, custom tools, and an optional store.
 
-- `AC-LIB-001`: Given `lana.New` with profile `minimal`, an in-memory config layer, and an empty `Home`, when called, then the runtime is ready, no config file is read from disk, and modules `store`, `llm`, `tools`, and `agent` are installed.
-- `AC-LIB-002`: Given `Options.Tools` contains a tool named `read_file`, when `lana.New` is called, then the error names `read_file` as the conflicting name.
-- `AC-LIB-003`: Given an agent in the config uses a tool that is not registered, when `lana.New` is called, then boot fails and the error names the agent and the tool.
+- `AC-LIB-001`: Given `panda.New` with profile `minimal`, an in-memory config layer, and an empty `Home`, when called, then the runtime is ready, no config file is read from disk, and modules `store`, `llm`, `tools`, and `agent` are installed.
+- `AC-LIB-002`: Given `Options.Tools` contains a tool named `read_file`, when `panda.New` is called, then the error names `read_file` as the conflicting name.
+- `AC-LIB-003`: Given an agent in the config uses a tool that is not registered, when `panda.New` is called, then boot fails and the error names the agent and the tool.
 
 #### REQ-LIB-002: `rt.Run`
 
@@ -345,7 +345,7 @@ The system shall run one turn and return the final result.
 - `AC-LIB-004`: Given agent `assistant` and prompt `hello`, when `rt.Run` finishes with an answer, then `Result` contains the final answer `Text`, `SessionID`, `StopReason` `end_turn`, and `Usage`, and the error is nil.
 - `AC-LIB-005`: Given a session is running a turn, when `rt.Run` or `Start` is called for that session, then error `ErrSessionBusy` is returned and the message does not enter the inbox.
 - `AC-LIB-006`: Given a turn ends with reason `max_steps` or `cancelled`, when `rt.Run` finishes, then `StopReason` matches that reason and the error is nil.
-- `AC-LIB-007`: Given the provider fails after retries and fallbacks are exhausted, when `rt.Run` finishes, then `StopReason` is `error` and the error is of type `*lana.ProviderError` carrying the error class.
+- `AC-LIB-007`: Given the provider fails after retries and fallbacks are exhausted, when `rt.Run` finishes, then `StopReason` is `error` and the error is of type `*panda.ProviderError` carrying the error class.
 - `AC-LIB-008`: Given `Request.Prompt` is empty, when `rt.Run` is called, then error `ErrEmptyPrompt` is returned and no session is created.
 
 #### REQ-LIB-003: `rt.Stream`
@@ -418,7 +418,7 @@ The system shall provide the built-in profiles `minimal` and `headless` as lists
 | `SetModel` to an unregistered provider | Error with provider name, model unchanged | Go error |
 | Provider kind `anthropic` in this build | Boot fails | Boot error |
 | Env `api_key_env` empty for a provider in use | Boot fails | Error class `missing_secret` |
-| Custom tool name conflicts with a built-in tool | `lana.New` fails | Boot error |
+| Custom tool name conflicts with a built-in tool | `panda.New` fails | Boot error |
 | `web_fetch` body larger than 5 MiB | Status `error` | `tool/result` status `error` |
 
 ## Authorization and security
@@ -427,7 +427,7 @@ The system shall provide the built-in profiles `minimal` and `headless` as lists
   `tools.pre_execute` listener allows them (`REQ-TOOL-009`). This spec only provides
   `PolicyTrust` as a full-permission listener.
 - File tools cannot read or write outside the workspace after symlink resolution (`REQ-TOOL-008`).
-- `bash` does not use a sandbox. Commands run as the user who runs `lana` (ADR 0004).
+- `bash` does not use a sandbox. Commands run as the user who runs `panda` (ADR 0004).
 - `web_fetch` accepts only `http` and `https`. Response content is treated as data, not instructions (ADR 0006).
 - Secrets (`core.Secret`) are not printed to events, logs, tool output, or errors (spec #2 `REQ-CONF-005`).
 
@@ -483,7 +483,7 @@ simplest recommended option and records it here.
 
 | ID | Question | Controls | Requested reference | Owner | Status | Resolution |
 |---|---|---|---|---|---|---|
-| `Q-001` | Library approval option: whether `ApproveWith` is part of this spec | `API-LIB-001`, `REQ-LIB-006` | Not requested (gate released) | Ridho | Resolved | Agent recommendation: only `PolicyNever` (default) and `PolicyTrust`. `lana.ApproveWith` is assigned to spec #4 (`REQ-APPR-007`, `AC-APPR-017`, `API-APPR-005`) because it needs `approval.request`. Revised: see `Q-030`. |
+| `Q-001` | Library approval option: whether `ApproveWith` is part of this spec | `API-LIB-001`, `REQ-LIB-006` | Not requested (gate released) | Ridho | Resolved | Agent recommendation: only `PolicyNever` (default) and `PolicyTrust`. `panda.ApproveWith` is assigned to spec #4 (`REQ-APPR-007`, `AC-APPR-017`, `API-APPR-005`) because it needs `approval.request`. Revised: see `Q-030`. |
 | `Q-002` | Step limit per agent and config name | `REQ-LOOP-005`, `API-AGENT-007` | Not requested | Ridho | Resolved | Agent recommendation: optional key `agents.<name>.max_steps`, integer 1 to 200, default 25. |
 | `Q-003` | Retry and backoff rules | `REQ-LOOP-008` | Not requested | Ridho | Resolved | Agent recommendation: 3 retries per target with delays of 1 s, 2 s, 4 s. Each target (primary and each fallback) uses the same rules. |
 | `Q-004` | Network errors (dropped connection, timeout) | `REQ-PROV-004`, `REQ-LOOP-008` | Not requested | Ridho | Resolved | Agent recommendation: class `network` is treated like `server` (retry, then fallback). The owner's request mentions 429 and 5xx; the agent adds `network` as it is the same kind of transient failure. |
@@ -498,12 +498,12 @@ simplest recommended option and records it here.
 | `Q-013` | `.gitignore` rules for `glob` and `grep` | `REQ-TOOL-004`, `REQ-TOOL-005` | Not requested | Ridho | Resolved | Agent recommendation: only the `.gitignore` at the workspace root is used, and the `.git` directory is always skipped. |
 | `Q-014` | `web_fetch` limits | `REQ-TOOL-007` | Not requested | Ridho | Resolved | Agent recommendation: timeout 30 seconds, body maximum 5 MiB (larger is an error), maximum 5 redirects, only `http` and `https`, HTML converted to markdown, types other than text or JSON rejected. |
 | `Q-015` | Contents of `Result.Text` and the `rt.Run` error | `REQ-LIB-002` | Not requested | Ridho | Resolved | Agent recommendation: `Text` is the `text` block content of the last `assistant/message` in the turn. An error is returned only if `StopReason` is `error`. `max_steps` and `cancelled` do not produce an error. |
-| `Q-016` | Default profile and meaning of an empty `Home` in the library | `REQ-LIB-001` | Not requested | Ridho | Resolved | Agent recommendation: default profile `minimal`. An empty `Home` means no config file is read and there is no fallback to `~/.lana`. |
+| `Q-016` | Default profile and meaning of an empty `Home` in the library | `REQ-LIB-001` | Not requested | Ridho | Resolved | Agent recommendation: default profile `minimal`. An empty `Home` means no config file is read and there is no fallback to `~/.panda`. |
 | `Q-017` | Workspace source | `REQ-LOOP-010`, `REQ-TOOL-008` | Not requested | Ridho | Resolved | Agent recommendation: `session/created.workspace`, then `agents.<name>.workspace`, then the cwd at `New`. Each path is normalized with `filepath.EvalSymlinks`. |
 | `Q-018` | Library calls a session that is already running | `REQ-LIB-002` | Not requested | Ridho | Resolved | Agent recommendation: `Run` and `Stream` reject with `ErrSessionBusy`. Queued sending is only available through `Send` (CLI path). |
 | `Q-019` | Slow live frame subscriber | `REQ-LOOP-009` | Not requested | Ridho | Resolved | Agent recommendation: buffer of 1024 frames per subscriber. Frames that do not fit are dropped with a warning in the log. The final answer stays in the log. |
 | `Q-020` | Provider used by an agent without an env key | `REQ-PROV-004`, `REQ-PROV-001` | Not requested | Ridho | Resolved | Agent recommendation: checked at boot for the primary and fallback providers used by the agent. Fails with class `missing_secret`. Providers not used by any agent are not checked. |
-| `Q-021` | Kind `anthropic` in this build | `REQ-PROV-001` | Not requested | Ridho | Resolved | Agent recommendation: rejected at boot until M4. The conflict with spec #1 (`lana init` offers Anthropic, `SC-003` of spec #1) must be resolved in spec #1. |
+| `Q-021` | Kind `anthropic` in this build | `REQ-PROV-001` | Not requested | Ridho | Resolved | Agent recommendation: rejected at boot until M4. The conflict with spec #1 (`panda init` offers Anthropic, `SC-003` of spec #1) must be resolved in spec #1. |
 | `Q-022` | Content of `model/selection` on `SetAgent` | `REQ-LOOP-010` | Not requested | Ridho | Resolved | Agent recommendation: the `model/selection` payload gets an extra field `agent`. The field is present only on `SetAgent`. Approved by spec #4 and included in `API-CORE-008` (`Q-032`). |
 | `Q-023` | Image blocks in history | `REQ-PROV-003` | Not requested | Ridho | Resolved | Agent recommendation: not supported in this spec. Conversion fails with `ErrUnsupported`. `Send` input is text only. |
 | `Q-024` | Who builds the history (`derive`) | `REQ-LOOP-003` | Not requested | Ridho | Resolved | Agent recommendation: this spec builds a minimal derive (user, assistant, tool result) as a subset of `core.DeriveMessages`. Compaction and `inherited_seq` for fork are included in spec #4. Revised: see `Q-028`. |
@@ -513,7 +513,7 @@ simplest recommended option and records it here.
 | `Q-028` | Location of the history derive function | `REQ-LOOP-003`, `REQ-STORE-011` | Not requested | Ridho | Resolved | Agent recommendation (reconciliation): `core.DeriveMessages` in `core` (`CQ-028` of spec #2). This spec implements the non-compaction subset. `system/message` is not part of the history. That message is used as `ChatRequest.System`. |
 | `Q-029` | Profiles and library before specs #4 and #1 | `REQ-LIB-008`, `REQ-LIB-001` | Not requested | Ridho | Resolved | Agent recommendation (reconciliation): built-in profiles come from spec #2. `minimal` = base. `headless` = base plus `cli_runner`. A library without `Home` uses `memstore`. Before specs #4 and #1 are done, tests use `Layers` without built-in profiles (`DQ-011`). |
 | `Q-030` | Library approval option `ApproveWith` | `REQ-LIB-006` | Not requested | Ridho | Resolved | Agent recommendation (reconciliation): `ApproveWith` is assigned to spec #4 (`REQ-APPR-007`, `AC-APPR-017`). This spec provides the `Option` type and `PolicyNever`/`PolicyTrust`. Revision of `Q-001`. |
-| `Q-031` | Kind `anthropic` and conflict with spec #1 | `REQ-PROV-001` | Not requested | Ridho | Resolved | Agent recommendation (reconciliation): conflict `Q-021` resolved in spec #1 (`REQ-INIT-001` revision 6). `lana init` offers only kinds supported by the build. `anthropic` stays rejected at boot until M4. |
+| `Q-031` | Kind `anthropic` and conflict with spec #1 | `REQ-PROV-001` | Not requested | Ridho | Resolved | Agent recommendation (reconciliation): conflict `Q-021` resolved in spec #1 (`REQ-INIT-001` revision 6). `panda init` offers only kinds supported by the build. `anthropic` stays rejected at boot until M4. |
 | `Q-032` | Payload of `session/created.workspace` and `model/selection.agent` | `REQ-LOOP-010` | Not requested | Ridho | Resolved | Agent recommendation (reconciliation): approved by spec #4. Both fields are included in `API-CORE-008` (spec #2, `CQ-029`). |
 
 ## Requirement coverage
@@ -575,7 +575,7 @@ None.
 | `REQ-PROV-002`, `REQ-PROV-003` | OpenAI wire format | `API-PROV-002` |
 | `REQ-MOCK-001` | MockLlm script format | `API-PROV-004` |
 | `REQ-TOOL-001` through `REQ-TOOL-008` | Name, input, and output of each tool | `API-TOOL-001` through `API-TOOL-007` |
-| `REQ-LIB-001` through `REQ-LIB-008` | Go API `lana`, errors, event stream, profiles | `API-LIB-001` through `API-LIB-005` |
+| `REQ-LIB-001` through `REQ-LIB-008` | Go API `panda`, errors, event stream, profiles | `API-LIB-001` through `API-LIB-005` |
 
 ## Approval
 

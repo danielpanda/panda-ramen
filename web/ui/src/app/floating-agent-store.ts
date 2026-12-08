@@ -34,8 +34,8 @@ export interface FaState {
   focusTick: number;
 }
 
-export const FA_STORAGE_KEY = "lana.floatingAgent.v1";
-const OLD_DOCK_KEY = "lana.chatDock.v1";
+export const FA_STORAGE_KEY = "panda.floatingAgent.v1";
+const OLD_DOCK_KEY = "panda.chatDock.v1";
 export const REPLY_NOTIF_MS = 8000;
 
 const DEFAULT_BUBBLE: BubblePos = { side: "right", pct: 0.62 };

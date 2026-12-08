@@ -34,7 +34,7 @@ import "../styles/trajectory.css";
 
 /* The read-only Trajectory tab of a session (spec 27). It projects the durable
    event log into a turn/step ledger, a timing overview, and a record inspector.
-   Nothing on this surface writes: it is an inspection view of what lana did. */
+   Nothing on this surface writes: it is an inspection view of what panda did. */
 
 export interface TrajectoryViewProps {
   sessionId: string;

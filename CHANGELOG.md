@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to lana are listed here. The format follows
+All notable changes to panda are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). Releases marked `beta` are used daily by the owner,
 but their config keys, events, and tools may still change between betas.
@@ -11,7 +11,7 @@ but their config keys, events, and tools may still change between betas.
 
 ### Added
 
-- Workbench: Restart Workbench, so an update's Workbench features work without restarting the laptop. Settings → General → Workbench shows the Workbench core's version, marked Outdated when it is older than Lana, with a Restart Workbench button; the Workbench shows a slim notice with Restart while its core is outdated, and the Accounts popup's Switch here says to restart and offers it. All panes close and reopen; Claude Code and Antigravity conversations resume, and a running turn stops. The daemon serves it as `GET /v1/workbench/core` and `POST /v1/workbench/core/restart`.
+- Workbench: Restart Workbench, so an update's Workbench features work without restarting the laptop. Settings → General → Workbench shows the Workbench core's version, marked Outdated when it is older than Panda, with a Restart Workbench button; the Workbench shows a slim notice with Restart while its core is outdated, and the Accounts popup's Switch here says to restart and offers it. All panes close and reopen; Claude Code and Antigravity conversations resume, and a running turn stops. The daemon serves it as `GET /v1/workbench/core` and `POST /v1/workbench/core/restart`.
 
 ### Fixed
 
@@ -23,11 +23,11 @@ but their config keys, events, and tools may still change between betas.
 
 - Router: Command Code providers report their plan usage on the Limits page: the plan and its renewal date, the credit left of the month's pool, and the 5-hour and weekly windows, read the way the official CLI's `/usage` reads them.
 - Router: the connections of an API key provider (for example `commandcode` and `commandcode-2`) with the same kind and base URL form one ordered pool, like Claude Code and Antigravity accounts. Drag them on the provider page; the top connection is used first and the next one answers when a connection runs out of credit, hits its rate limit, or its key is rejected. `priority` and `pool = false` work on API connections.
-- Workbench: MCP servers of the built-in account (`~/.claude.json`, user scope) are mirrored into every Claude Code account at launch, like claude-swap: a New tab, Beside, Sign in, or restored pane of an account gets the servers you added with `claude mcp add`, and adds, edits, and removals follow. The account's own previous entries are saved once to `.lana-mcp-displaced.json` in its folder. `lana claude mcp-sync --account <name>` runs the mirror by hand.
+- Workbench: MCP servers of the built-in account (`~/.claude.json`, user scope) are mirrored into every Claude Code account at launch, like claude-swap: a New tab, Beside, Sign in, or restored pane of an account gets the servers you added with `claude mcp add`, and adds, edits, and removals follow. The account's own previous entries are saved once to `.panda-mcp-displaced.json` in its folder. `panda claude mcp-sync --account <name>` runs the mirror by hand.
 
 ### Changed
 
-- Workbench: the Accounts popup's Beside is now Switch here for Claude Code accounts: the focused pane's conversation continues in the same pane on the chosen account, like switching with claude-swap. Lana stops Claude with Ctrl+C (asking first when a turn is running) and resumes the conversation with `claude --resume` on the new login; a later restore resumes it on that account too. Panes opened before this change, or a Workbench core started by an older Lana, still offer New tab. Antigravity accounts keep Beside.
+- Workbench: the Accounts popup's Beside is now Switch here for Claude Code accounts: the focused pane's conversation continues in the same pane on the chosen account, like switching with claude-swap. Panda stops Claude with Ctrl+C (asking first when a turn is running) and resumes the conversation with `claude --resume` on the new login; a later restore resumes it on that account too. Panes opened before this change, or a Workbench core started by an older Panda, still offer New tab. Antigravity accounts keep Beside.
 - Workbench: Antigravity panes get the same scheme: Switch here (instead of Beside) continues the focused pane's agy conversation on another Antigravity account with `agy --conversation`, a pane restored after a reboot resumes its conversation on the same account, and an account whose `mcp_config.json` was replaced by `agy mcp add` is linked back to the shared file before agy starts.
 - Workbench: the "Connect Claude Code and Antigravity to the Workbench" hook switch moved from the Accounts popup to Settings → General → Workbench, with an Install button while a folder lacks the hooks; the popup shows a one-line "Hooks: N/M folders" link instead.
 
@@ -41,13 +41,13 @@ but their config keys, events, and tools may still change between betas.
 
 ### Added
 
-- Antigravity: Google's Antigravity CLI (`agy`) runs agent turns like Claude Code, with several signed-in Google accounts, sign-in with a code from the Router, usage windows per model group, and lana's tools over MCP.
+- Antigravity: Google's Antigravity CLI (`agy`) runs agent turns like Claude Code, with several signed-in Google accounts, sign-in with a code from the Router, usage windows per model group, and panda's tools over MCP.
 - Router: accounts of one provider form a failover pool. When an account hits its limit or cools down, the next account in the order answers; API keys of a provider pool the same way.
-- Router: the OpenAI-compatible endpoint (`/router/v1/chat/completions`, `/router/v1/models`) serves Claude Code and Antigravity accounts as `<account>/<model>`, text only. Each call runs the official CLI headless; lana never reads their logins.
+- Router: the OpenAI-compatible endpoint (`/router/v1/chat/completions`, `/router/v1/models`) serves Claude Code and Antigravity accounts as `<account>/<model>`, text only. Each call runs the official CLI headless; panda never reads their logins.
 - Avatars, chat titles, and knowledge passes can run on Claude Code or Antigravity when that is the agent's model, and a workflow guardian's background turns run in its own runtime.
 - Agents: the model picker lists each Claude Code and Antigravity model once; an Account choice under it picks the account when more than one offers the model, and every model has its own effort levels beside the picker.
 - Workbench: the Accounts popup lists the Router's Claude Code and Antigravity accounts, grouped by provider, searchable, with usage per window, and opens a pane on the picked account. Claude Code accounts share history, settings, skills, agents, and commands with `~/.claude` (so `/resume` lists every conversation); Antigravity accounts share conversations and settings with `~/.gemini` and skip onboarding.
-- Workbench: the Lana hooks install for Antigravity too.
+- Workbench: the Panda hooks install for Antigravity too.
 
 ### Changed
 
@@ -81,12 +81,12 @@ but their config keys, events, and tools may still change between betas.
 ### Added
 
 - Workbench: Files and Changes now follow Claude Code into another worktree of the same repo as soon as it edits a file there, and come back when it edits the pane's own folder again. Edits outside git, in other repos, or by subagents leave the pane where it is.
-- Workbench: a notice asks once before Lana adds its hooks to Claude Code's settings (Install / Not now / Don't ask again). The hooks are no longer installed without asking; the switch stays in Claude accounts.
+- Workbench: a notice asks once before Panda adds its hooks to Claude Code's settings (Install / Not now / Don't ask again). The hooks are no longer installed without asking; the switch stays in Claude accounts.
 - Chat: text the agent writes between tool calls shows as chat messages instead of being folded into the process timeline, and a quiet line under the live process head shows the thought in progress.
 
 ### Fixed
 
-- Workbench: Claude Code never learned it ran in a Workbench pane and `lana workbench use` always said "not in a Lana Workbench pane" (Claude Code runs its hooks and shell without a terminal).
+- Workbench: Claude Code never learned it ran in a Workbench pane and `panda workbench use` always said "not in a Panda Workbench pane" (Claude Code runs its hooks and shell without a terminal).
 - Workbench: Claude account tabs opened with `cswap run` follow the session title (a `/rename` name or the task) instead of a fixed "claude · N".
 - Workbench chat: long permission options and terminal text stay inside their cards instead of scrolling the thread sideways.
 
@@ -178,19 +178,19 @@ but their config keys, events, and tools may still change between betas.
 
 - FigCraft viewer text is sharp when zoomed in, also for titles and notes next to frames, and no longer shows twice. Only frames, sections and components get a name label on the canvas; a text layer's label repeated its own text over the render.
 
-- macOS stops asking again for Documents, Music and other privacy access after every update. `make app CODESIGN_IDENTITY="<keychain identity>"` signs Lana.app and its daemon binary (identifier `<bundle id>.daemon`) with a real certificate instead of ad-hoc, so macOS keeps the grants for that identity. Self-update signs the new binary with the identity it finds on the installed bundle and falls back to ad-hoc when that identity cannot sign. The default stays ad-hoc; a one-time build with an identity is needed.
+- macOS stops asking again for Documents, Music and other privacy access after every update. `make app CODESIGN_IDENTITY="<keychain identity>"` signs Panda.app and its daemon binary (identifier `<bundle id>.daemon`) with a real certificate instead of ad-hoc, so macOS keeps the grants for that identity. Self-update signs the new binary with the identity it finds on the installed bundle and falls back to ad-hoc when that identity cannot sign. The default stays ad-hoc; a one-time build with an identity is needed.
 - Workbench on a phone: the tab sheet keeps two equal card columns, so a long tab title is cut short instead of pushing the second card off the sheet; the card close button is a small circle on the preview strip; the tab count in the strip is one flat box; and the tab chips share one height.
 
 ## [0.6.0-beta.3] - 2026-11-22
 
 ### Added
 
-- Agents report the worktree they work in (spec 69). A Claude Code session that works in another git worktree runs `lana workbench use <path>`, and its pane chip, the Files and Changes panel and the badge follow that worktree, with a "Following …" notice. `lana workbench use .` (or `--clear`) goes back to the pane's own folder, and `lana workbench use --new <branch>` creates a worktree in `../<repo>-worktree/<name>` and reports it. A reported chip has a ring mark; the panel's worktree picker can clear a report. A report ends when the agent exits.
-- Lana tells Claude Code about this itself: the daemon installs a `SessionStart` hook into `~/.claude/settings.json` and into the folder of each Claude Code account (other settings are kept; the first change writes `settings.json.lana-bak`). The hook adds the instruction only inside a Lana Workbench pane, also for a hand-typed `claude`; Ghostty, herdr, VS Code and a tmux or herdr started inside a pane do not get it. A switch in the Workbench Accounts menu turns it off. Only the daemon on the default `~/.lana` home touches Claude settings. Claude Code sessions that were already running need `/clear` or a restart.
+- Agents report the worktree they work in (spec 69). A Claude Code session that works in another git worktree runs `panda workbench use <path>`, and its pane chip, the Files and Changes panel and the badge follow that worktree, with a "Following …" notice. `panda workbench use .` (or `--clear`) goes back to the pane's own folder, and `panda workbench use --new <branch>` creates a worktree in `../<repo>-worktree/<name>` and reports it. A reported chip has a ring mark; the panel's worktree picker can clear a report. A report ends when the agent exits.
+- Panda tells Claude Code about this itself: the daemon installs a `SessionStart` hook into `~/.claude/settings.json` and into the folder of each Claude Code account (other settings are kept; the first change writes `settings.json.panda-bak`). The hook adds the instruction only inside a Panda Workbench pane, also for a hand-typed `claude`; Ghostty, herdr, VS Code and a tmux or herdr started inside a pane do not get it. A switch in the Workbench Accounts menu turns it off. Only the daemon on the default `~/.panda` home touches Claude settings. Claude Code sessions that were already running need `/clear` or a restart.
 - Folders of several repos (spec 70). A pane in a folder that is not a repo but holds repos, such as a project root with a backend and a frontend, gets a root chip (`sxored · 4`: four repos changed). The panel then shows Changes grouped by repo (clean repos fold into one row; up to 3 changed repos open by default), Files over the whole folder including folders outside git such as `docs/` (opened as plain files, without a diff), and a picker with "All repos" and each repo to narrow to the usual single-repo view. A repo an agent reported moves to the top with an "agent here" mark, and the chip reads `root › repo`. Repo names drop the folder's name as a prefix.
 - The root view stays light: one shared watcher per folder scans repos with changes every 3 s and the rest every 10 s while an agent works (every 120 s when idle), right away after a commit or checkout, and not at all when no panel shows the folder. All Workbench git runs share a limit of 4 at a time, and pages get a push event instead of polling.
 - Read-only FigCraft viewer in Workbench Files (spec 67): a `.figcraft` file opens with its canvas (pan, zoom, pinch), a page dropdown, Pages and Layers (a sheet on a phone), selection and sharp detail renders; it refreshes when the file changes, and a live mode follows the open FigCraft app.
-- Lana as a phone app over Tailscale (spec 68): the remote page has a web app manifest and iOS meta tags, so the phone can add Lana to its home screen and open it full screen. Settings › Remote access shows how. There is no service worker, so an upgrade is never hidden behind a cache.
+- Panda as a phone app over Tailscale (spec 68): the remote page has a web app manifest and iOS meta tags, so the phone can add Panda to its home screen and open it full screen. Settings › Remote access shows how. There is no service worker, so an upgrade is never hidden behind a cache.
 - Images in Workbench Files and the chat image viewer zoom and pan: pinch or ⌘/Ctrl + scroll zooms at the pointer, drag pans, double-click switches fit and 100%, and a toolbar has zoom, fit, 1:1 and full screen (+ − 0 1 keys).
 
 ### Changed
@@ -201,18 +201,18 @@ but their config keys, events, and tools may still change between betas.
 
 ### Added
 
-- Mermaid diagrams in the Workbench Markdown preview: ```` ```mermaid ```` blocks render as diagrams. Each has − / % / + zoom (% fits the width), ⌘/Ctrl + scroll and pinch zoom around the pointer (25–400%), and scrolls once it is larger than its box; its text can be selected and copied. A diagram that fails to parse shows the error and its source. Mermaid 11 is served from Lana's own assets and loads only when a page has a diagram.
+- Mermaid diagrams in the Workbench Markdown preview: ```` ```mermaid ```` blocks render as diagrams. Each has − / % / + zoom (% fits the width), ⌘/Ctrl + scroll and pinch zoom around the pointer (25–400%), and scrolls once it is larger than its box; its text can be selected and copied. A diagram that fails to parse shows the error and its source. Mermaid 11 is served from Panda's own assets and loads only when a page has a diagram.
 - Bottom sheets with a grip (Workbench All tabs, Claude accounts, the phone Files/Changes/Worktrees sheet, the Knowledge page panel on a phone) can be dragged: up for the full height, down to bring it back or close it. A tap on the grip toggles the full height.
 
 ### Changed
 
 - The Workbench file preview (Markdown, text and image pages) follows the app's light or dark theme; it was always dark.
-- Moving a Workbench pane by drag no longer selects header text (Lana.app), keeps the drag when the pointer passes over a terminal or preview, and the drop area says what a release does (Swap, Move left, right, above, below).
+- Moving a Workbench pane by drag no longer selects header text (Panda.app), keeps the drag when the pointer passes over a terminal or preview, and the drop area says what a release does (Swap, Move left, right, above, below).
 
 ### Fixed
 
 - The phone Workbench All tabs sheet: tab cards were squeezed to one clipped line; they now show the program strip, the title and the status. The active tab has the accent border. "1 tab" instead of "1 tabs".
-- In a narrow Lana.app window, the phone Workbench header leaves room for the window buttons.
+- In a narrow Panda.app window, the phone Workbench header leaves room for the window buttons.
 
 ## [0.6.0-beta.1] - 2026-11-22
 
@@ -229,7 +229,7 @@ but their config keys, events, and tools may still change between betas.
 
 ### Changed
 
-- Lana.app: the Workbench tab strip spans the full window width, also over the open panel, and keeps Accounts and Attached in full.
+- Panda.app: the Workbench tab strip spans the full window width, also over the open panel, and keeps Accounts and Attached in full.
 - The collapsed sidebar rail shows its items as evenly spaced tiles, with Settings and the avatar centred at the bottom; the expanded sidebar aligns the avatar with the icons and the name with the labels.
 
 ### Performance
@@ -248,7 +248,7 @@ but their config keys, events, and tools may still change between betas.
 
 ### Changed
 
-- Lana.app window chrome: the sidebar and the top bar share one colour with no dividing lines, and each page sits in a card with rounded corners. The collapsed sidebar stays a 52px icon rail. In the Workbench the tab strip moves into the title row next to the window buttons, and Spaces and the terminals sit in the card below it; a divider separates the sidebar button from the "show panel" button when both are shown.
+- Panda.app window chrome: the sidebar and the top bar share one colour with no dividing lines, and each page sits in a card with rounded corners. The collapsed sidebar stays a 52px icon rail. In the Workbench the tab strip moves into the title row next to the window buttons, and Spaces and the terminals sit in the card below it; a divider separates the sidebar button from the "show panel" button when both are shown.
 - The sidebar slides between full width and the icon rail, and the Workbench Spaces panel grows and shrinks when shown or hidden. Terminals keep their size during the slide and fit once it ends. Reduced motion turns the animation off.
 
 ### Fixed
@@ -260,8 +260,8 @@ but their config keys, events, and tools may still change between betas.
 
 ### Added
 
-- Hardline floor: a short built-in list of destructive commands is checked in every permission mode, `trust` included, and agents or prompts cannot turn it off. Block-tier calls (`rm -rf ~` or `/`, disk wipes, writes to `~/.ssh`, `~/.lana/secrets.env`, `daemon.secret`, or `config.toml`, also inside `bash -c`, `$(...)`, and heredoc code) run only after a stronger confirmation: your Lana password on the web card (or a Telegram code when Telegram is connected), the 4-digit code in Telegram, or the typed code in the TUI. The macOS banner has no Allow button for them. Escalate-tier calls (`sudo`, `git push --force`, `curl … | sh`, reading secret files, `crontab`, `launchctl`) ask for a normal approval even in `trust` mode and never offer "allow for session". Without an approval channel (scheduled or workflow runs) both are refused. `lana-eval hardline-replay -db <lana.db>` replays the rules over recorded tool calls.
-- Project context files: agents read `AGENTS.md` or `CLAUDE.md` from the workspace and its parent folders (up to, not including, your home folder) into the system prompt. When a tool first touches another repository, that repository's file is added once to the tool result, with a line saying Lana added it. Files show again after a compaction. Per-agent setting `context_files` (default `["AGENTS.md", "CLAUDE.md"]`, `[]` turns it off). Files are capped at 16 KiB each, 32 KiB per injection.
+- Hardline floor: a short built-in list of destructive commands is checked in every permission mode, `trust` included, and agents or prompts cannot turn it off. Block-tier calls (`rm -rf ~` or `/`, disk wipes, writes to `~/.ssh`, `~/.panda/secrets.env`, `daemon.secret`, or `config.toml`, also inside `bash -c`, `$(...)`, and heredoc code) run only after a stronger confirmation: your Panda password on the web card (or a Telegram code when Telegram is connected), the 4-digit code in Telegram, or the typed code in the TUI. The macOS banner has no Allow button for them. Escalate-tier calls (`sudo`, `git push --force`, `curl … | sh`, reading secret files, `crontab`, `launchctl`) ask for a normal approval even in `trust` mode and never offer "allow for session". Without an approval channel (scheduled or workflow runs) both are refused. `panda-eval hardline-replay -db <panda.db>` replays the rules over recorded tool calls.
+- Project context files: agents read `AGENTS.md` or `CLAUDE.md` from the workspace and its parent folders (up to, not including, your home folder) into the system prompt. When a tool first touches another repository, that repository's file is added once to the tool result, with a line saying Panda added it. Files show again after a compaction. Per-agent setting `context_files` (default `["AGENTS.md", "CLAUDE.md"]`, `[]` turns it off). Files are capped at 16 KiB each, 32 KiB per injection.
 - Deferred tool loading: an agent with more than 15 MCP tools sends only their names, grouped by server, and gets a `tool_search` tool that returns a tool's description and parameters and loads it. A deferred tool can also be called directly by name, and invalid input returns its schema. Loaded tools are appended at the end of the tool list and kept across turns and restarts until the next compaction, so the prompt cache stays valid. With the `sxored-hub`, `kerjan`, and `dbx` servers the first request of a turn drops from about 37k to 11k input tokens. Settings: `defer_tools = true|false` per agent, `defer = false` per `[mcp.<name>]` to always send a server's tools. Claude Code turns are unchanged.
 
 ## [0.5.0-beta.15] - 2026-11-21
@@ -324,7 +324,7 @@ but their config keys, events, and tools may still change between betas.
 - Workbench: lines no longer vanish after switching between the phone and the Mac, or after
   a reload. The core marks each size change in the replayed output and the pane replays every
   part at the size it was drawn for.
-- Workbench: clicking a link in a terminal opens it. In Lana.app it failed with "The
+- Workbench: clicking a link in a terminal opens it. In Panda.app it failed with "The
   application can't be opened. -50", and links from Claude Code first asked "Do you want to
   navigate…". Only http and https links open.
 - Phone: the page no longer zooms in when a field is focused, the topbar stays below the
@@ -334,7 +334,7 @@ but their config keys, events, and tools may still change between betas.
 
 ### Added
 - Workbench sessions survive a restart of the Mac (spec 60). The core keeps its sessions in
-  `~/.lana/workbench/sessions.json` and brings them back under the same ids, so every pane
+  `~/.panda/workbench/sessions.json` and brings them back under the same ids, so every pane
   of the layout comes back. Shells reopen in their last directory. A session that ran
   Claude Code or omp comes back as a shell with `claude --resume <id>` / `omp --resume <id>`
   typed in (`--continue` when the conversation id is unknown). Other commands come back
@@ -349,9 +349,9 @@ but their config keys, events, and tools may still change between betas.
 
 ### Added
 - Workbench: drag files onto a terminal, as in Ghostty or Terminal. The path is typed,
-  escaped with backslashes, so Claude Code can attach a dropped screenshot. In Lana.app the
+  escaped with backslashes, so Claude Code can attach a dropped screenshot. In Panda.app the
   real path is used (Finder, the screenshot thumbnail); in a browser the file is uploaded to
-  `~/.lana/workbench/drops/` (new `POST /v1/workbench/drops`, 10 files of 20 MB) and that path
+  `~/.panda/workbench/drops/` (new `POST /v1/workbench/drops`, 10 files of 20 MB) and that path
   is typed. Dropped text is typed as is.
 - Workbench shortcuts, as in GoRex: ⌘T new tab, ⇧⌘T new space, ⌘D / ⇧⌘D split right / down,
   ⌘W / ⇧⌘W close pane / tab, ⇧⌘↩ zoom, ⌥⌘ arrows move focus, ⌘1…⌘9, ⇧⌘[ ⇧⌘] and ⌃Tab
@@ -370,7 +370,7 @@ but their config keys, events, and tools may still change between betas.
 ## [0.5.0-beta.8] - 2026-11-17
 
 ### Added
-- **Remote access over Tailscale** (spec 57): open Lana, including Workbench, from your phone
+- **Remote access over Tailscale** (spec 57): open Panda, including Workbench, from your phone
   at `https://<mac>.<tailnet>.ts.net`. The daemon keeps listening on 127.0.0.1 only;
   Tailscale Serve proxies to it over HTTPS inside your tailnet (never Funnel).
 - Settings > Remote access: a setup checklist (Tailscale installed, running, HTTPS
@@ -378,7 +378,7 @@ but their config keys, events, and tools may still change between betas.
   a QR code, the allowed Tailscale accounts, the remote terminal policy, remote session
   limits, and every signed-in device with its own Sign out.
 - Remote requests must come from the configured ts.net host and an allowed Tailscale login
-  (`Tailscale-User-Login`), then the Lana password. Remote sessions get a Secure cookie, are
+  (`Tailscale-User-Login`), then the Panda password. Remote sessions get a Secure cookie, are
   bound to that login, and end after 1 hour idle or 7 days (configurable).
 - Workbench from a remote browser is view-only by default until you unlock control with the
   password or a code sent to Telegram (15 minutes by default); it then locks again. The
@@ -402,7 +402,7 @@ but their config keys, events, and tools may still change between betas.
 
 ### Added
 - **Workbench** (spec 55): terminals for coding agents that stay alive. A separate core
-  process (`lana workbench serve`, started on first use) owns every terminal, so sessions
+  process (`panda workbench serve`, started on first use) owns every terminal, so sessions
   survive daemon restarts and upgrades. The Workbench page has a Spaces and Agents panel in
   the herdr layout, tabs and split panes rendered with xterm.js, and a phone view with a tab
   strip, an all-tabs sheet, a key bar above the keyboard and touch scrolling.
@@ -528,15 +528,15 @@ but their config keys, events, and tools may still change between betas.
   - patch the candidate when they learn a Script Parse script.
 
   The guardian asks with `ask_user` before a test that would reach other people or outside systems, and when a request is ambiguous.
-- Lana.app opens the dashboard in its own window (spec #52): **Open lana** in the menu bar (⌘O),
-  a start of Lana.app, or a notification click shows it, with a Dock icon and a main menu while it
+- Panda.app opens the dashboard in its own window (spec #52): **Open panda** in the menu bar (⌘O),
+  a start of Panda.app, or a notification click shows it, with a Dock icon and a main menu while it
   is open. The window signs in with a one-time app link from the daemon
   (`POST /v1/local/app-link`, `GET /v1/auth/app`), so no password is typed or changed. Settings can
   send pages back to the browser.
-- `make app` bundles the lana daemon binary as `Lana.app/Contents/MacOS/lana`, and
-  `apps/macos/install-app.sh` (`make install-app`) installs the app, points `~/.local/bin/lana` and
-  the `dev.lana.daemon` launchd agent at it, and ties the agent to Lana.app with
-  `AssociatedBundleIdentifiers`, so Login Items shows lana with its icon instead of an executable.
+- `make app` bundles the panda daemon binary as `Panda.app/Contents/MacOS/panda`, and
+  `apps/macos/install-app.sh` (`make install-app`) installs the app, points `~/.local/bin/panda` and
+  the `dev.panda.daemon` launchd agent at it, and ties the agent to Panda.app with
+  `AssociatedBundleIdentifiers`, so Login Items shows panda with its icon instead of an executable.
 - Agents add secrets through a secure input card (spec 53). The new standard tool
   `secret_request` (name, why it is needed, optional link) opens a card in the web chat, the room
   and the workflow guardian chat with a masked field, a show/hide toggle, Save and Cancel. Save
@@ -547,16 +547,16 @@ but their config keys, events, and tools may still change between betas.
   `secret_request`, and `POST /v1/secret-requests/{request_id}`.
 
 ### Changed
-- Agents run on `trust` by default: an agent that sets no permission runs every tool without asking (it was `auto`). The agent templates and the `lana init` seed also use `trust`.
+- Agents run on `trust` by default: an agent that sets no permission runs every tool without asking (it was `auto`). The agent templates and the `panda init` seed also use `trust`.
 - The standard toolset now holds every built-in tool that works without context. Newly added: `send_file`, `web_search`, `session_search`, `knowledge_ingest`, `skill_write`, `usage_stats` and `secret_request`. Tools that need context are still offered only where they apply: `skill_load`, `mcp_manage`, `task`, `discuss_*` and `workflow_builder`.
 - The workflow assistant answers in a chat turn on the guardian's own model chain, Claude Code included. It no longer makes a structured call on the background model. Failure diagnosis still uses the background chain (spec 39 revision 5).
-- In the Lana.app window, the topbar uses the sidebar colour, and only one expand toggle shows with the sidebar collapsed.
-- Self-update signs Lana.app again (ad-hoc) after it replaces or restores the bundled binary.
+- In the Panda.app window, the topbar uses the sidebar colour, and only one expand toggle shows with the sidebar collapsed.
+- Self-update signs Panda.app again (ad-hoc) after it replaces or restores the bundled binary.
 
-- The database moves to schema version 11 on first start. It adds workflow candidates, `candidate_id` on runs, `assistant_session` on workflows, and session/turn ids on workflow chat messages. Back up `$LANA_HOME/lana.db` first if you may need to roll back to 0.4.
+- The database moves to schema version 11 on first start. It adds workflow candidates, `candidate_id` on runs, `assistant_session` on workflows, and session/turn ids on workflow chat messages. Back up `$PANDA_HOME/panda.db` first if you may need to roll back to 0.4.
 
 ### Fixed
-- A Claude Code agent's `ask_user`, and any other lana tool call longer than 60 s, no longer fails with "The operation timed out". lana sets `MCP_TOOL_TIMEOUT` to 31 minutes for Claude Code.
+- A Claude Code agent's `ask_user`, and any other panda tool call longer than 60 s, no longer fails with "The operation timed out". panda sets `MCP_TOOL_TIMEOUT` to 31 minutes for Claude Code.
 - Hovering an online agent's avatar no longer squeezes its name tooltip into the presence dot.
 - The workflow composer has one focus ring, and long Proposed fix values wrap in a scrollable code block instead of overflowing the run panel.
 - A question from a workflow session is recorded as answered on the web.
@@ -681,7 +681,7 @@ but their config keys, events, and tools may still change between betas.
 - The Vite dev proxy rewrites `Origin`, so POSTs from the dev server are no longer rejected.
 
 ### Upgrade notes
-- The knowledge index (`$LANA_HOME/knowledge.db`) moves to schema version 3 on first start and is
+- The knowledge index (`$PANDA_HOME/knowledge.db`) moves to schema version 3 on first start and is
   rebuilt from the vault; vault files are not changed. It now also holds proposals.
 - Agents need `knowledge_search` / `knowledge_read` / `knowledge_write` in `tools` to get a domain.
   After adding them, the next nightly run journals the agent's older sessions (40,000 characters
@@ -741,14 +741,14 @@ but their config keys, events, and tools may still change between betas.
 - **Reply** on a workflow message: workflow messages stay out of the agent's context until you reply
   to one; the reply carries the quoted message, so the agent knows what you mean.
 - `GET /v1/workflows/channels` lists the Message node channels and whether each is available.
-- Lana favicon for the dashboard tab.
+- Panda favicon for the dashboard tab.
 
 ### Changed
 - Workflow notifications show the run's last message instead of "N nodes ok", and a reply
   notification opens the agent's chat page.
 - Generated avatars draw the body about 15% larger.
 - Agents on Claude Code run isolated from your own Claude Code setup: no personal hooks, plugins,
-  claude.ai connectors, auto-memory, or global CLAUDE.md. The lana tools note lists only the tools
+  claude.ai connectors, auto-memory, or global CLAUDE.md. The panda tools note lists only the tools
   the agent has.
 - Workflow edges are deleted from a button on the hovered edge; code blocks have an icon-only copy
   button.
@@ -802,13 +802,13 @@ but their config keys, events, and tools may still change between betas.
   for titles, memory, and knowledge. The ready page sums it all up with links to the Router and the agent.
   `POST /v1/setup` takes several providers, `model`, `fallback`, and `background_model` (the one-provider body still
   works) and always writes the router form.
-- `lana init --provider claude-code` writes an agent on `claude-code/sonnet` with no provider table, and
+- `panda init --provider claude-code` writes an agent on `claude-code/sonnet` with no provider table, and
   `--fallback <provider>/<model>` adds the combo `default`. Every preset now writes `model = "<provider>/<model>"`.
-- macOS menu bar app (spec #41): `make macos-app` builds `dist/Lana.app`, a native SwiftUI menu bar
-  item with the lana mark. It shows whether lana runs (version, uptime), the CPU and RAM that lana
+- macOS menu bar app (spec #41): `make macos-app` builds `dist/Panda.app`, a native SwiftUI menu bar
+  item with the panda mark. It shows whether panda runs (version, uptime), the CPU and RAM that panda
   and its child processes (Claude Code included) use on this Mac, opens Chat, Workflows, Calendar,
-  the dashboard, and the Router, starts and stops the daemon, and can open at login. The lana binary
-  stays CGO-free; the app is a separate Swift package in `apps/macos/LanaMenu`.
+  the dashboard, and the Router, starts and stops the daemon, and can open at login. The panda binary
+  stays CGO-free; the app is a separate Swift package in `apps/macos/PandaMenu`.
 - macOS notifications (spec #42): the menu bar app posts a notification when an agent replies (with an excerpt of
   the reply), when a tool needs approval (**Allow once** and **Reject** right on the banner), when an agent asks a
   question, and when a workflow run starts, finishes, fails, or waits for an approval. A click opens the chat or
@@ -819,24 +819,24 @@ but their config keys, events, and tools may still change between betas.
 - The local sign-in link endpoint accepts `next=#/…`, and the dashboard opens that page after the
   sign-in (used by the menu bar app's ⌥-click).
 
-- Session titles (spec #40): after the first turn lana names a session in the background with the
+- Session titles (spec #40): after the first turn panda names a session in the background with the
   agent's background model (never Claude Code; the first message when no model is free), so History
   no longer fills with "Untitled session". Rename a session from the History row (pencil or the row
   menu) or by clicking the title in the session header; an empty title goes back to an automatic
   one, and **Regenerate title** makes a new one. Workflow and calendar sessions are named
   "Workflow · <name>" and "Calendar · <item>". Titles update live in open pages.
-- Claude Code is a model like any other: pick `claude-code/<model>` (aliases, every model your plan reports, or custom IDs) in an agent, combo, workflow, or the calendar. The turn runs in your own logged-in `claude` with the agent's persona, memory, and knowledge, and lana's own tools reach it over a local MCP server. If Claude Code cannot run, the turn falls back to the next model in the combo.
+- Claude Code is a model like any other: pick `claude-code/<model>` (aliases, every model your plan reports, or custom IDs) in an agent, combo, workflow, or the calendar. The turn runs in your own logged-in `claude` with the agent's persona, memory, and knowledge, and panda's own tools reach it over a local MCP server. If Claude Code cannot run, the turn falls back to the next model in the combo.
 - Several Claude Code accounts, each with its own login folder, shown with email, plan, plan windows, and usage on the Router's Claude Code page.
 
 - Self-update (spec #36): the dashboard shows a floating card when a newer release is out, and
   one click installs it. The daemon verifies the checksum, probes the new binary on a copy of the
   data, waits for running turns, backs up the databases, config, and binary, and restarts in place.
   A new version that fails to start is rolled back on its own. `[update] channel` (`stable` by
-  default, or `beta`), Settings → Updates, and `lana update rollback`.
+  default, or `beta`), Settings → Updates, and `panda update rollback`.
 - `install.sh` works without GitHub auth, now that the repository is public.
 
 - Workflows (spec #33): n8n-style automation graphs guarded by one bot. Triggers (run button,
-  schedule, interval, webhook, lana events, `/command` in web chat and Telegram), AI, tool, flow
+  schedule, interval, webhook, panda events, `/command` in web chat and Telegram), AI, tool, flow
   and state nodes, `{{ }}` templates, durable runs, per-workflow state, the error ladder with
   guardian decisions, the permission lock, and the guardian assistant in the editor. Web pages:
   list, editor canvas, executions and settings.
@@ -852,14 +852,14 @@ but their config keys, events, and tools may still change between betas.
   source, limits and balances), Providers, Models (with a connection test), Combos, Logs, and
   Proxy.
 - OpenAI-compatible proxy at `/router/v1` (`chat/completions` with streaming, `models`) behind
-  named proxy keys, so other apps can use lana's providers and combos (`[router] proxy`).
+  named proxy keys, so other apps can use panda's providers and combos (`[router] proxy`).
 - The `router` package can be embedded in other Go services (`examples/router`).
 - Claude Agent runtime (spec #38, ADR 0018): an agent with `runtime = "claude-code"` runs the
-  owner's own installed and logged-in Claude Code. Tool calls go through lana's approvals and deny
+  owner's own installed and logged-in Claude Code. Tool calls go through panda's approvals and deny
   rules, cancel stops the turn, sessions resume, usage and cost are recorded, and the Router page
   shows its install, login, and plan-window state. `allow_scheduled` lets calendar items and
-  workflows use it. lana never reads or stores Claude credentials.
-- `lana init --provider anthropic`, and DeepSeek in the dashboard setup wizard.
+  workflows use it. panda never reads or stores Claude credentials.
+- `panda init --provider anthropic`, and DeepSeek in the dashboard setup wizard.
 
 ### Changed
 - The agent Engine choice is gone; `runtime = "claude-code"` still works and is read as `model = "claude-code/<model>"`. Background passes for Claude Code agents use the first non-Claude model of the combo or `[router] background_model`.
@@ -871,8 +871,8 @@ but their config keys, events, and tools may still change between betas.
 - Changes to providers, combos, `[router]`, and keys in `secrets.env` apply without a restart.
 - A missing API key for a provider in use now logs a warning at boot instead of stopping the
   daemon; calls to that provider fail (or fall back) until the key is set.
-- `lana run --output json` reports as `model` the target that answered, which may be a fallback.
-- `lana init` and the setup wizard write the preset kinds (`kind = "deepseek"` and so on) without
+- `panda run --output json` reports as `model` the target that answered, which may be a fallback.
+- `panda init` and the setup wizard write the preset kinds (`kind = "deepseek"` and so on) without
   `base_url`. Existing `openai_compat` providers keep working.
 
 ### Fixed
@@ -894,10 +894,10 @@ but their config keys, events, and tools may still change between betas.
 ### Upgrade notes
 
 - The session database moves to schema version 9 on first start (router call records, proxy keys,
-  and session titles). Older binaries refuse the upgraded database. Back up `$LANA_HOME/lana.db`
+  and session titles). Older binaries refuse the upgraded database. Back up `$PANDA_HOME/panda.db`
   first if you may need to roll back.
 - Agents can now use `model = "<provider>/<model>"` or a combo name. The old `provider` + `model` +
-  `fallback` form still works; the dashboard and `lana init` write the new form.
+  `fallback` form still works; the dashboard and `panda init` write the new form.
 - `runtime = "claude-code"` is deprecated and read as `model = "claude-code/<model>"`. Saving the
   agent in the dashboard rewrites it.
 - `kind = "openai_compat"` providers now need `base_url`. New kinds: `openai`, `deepseek`,
@@ -926,19 +926,19 @@ First tagged build, for daily use.
 - Agent home with persona, user, and memory files; memory capture after each turn, and
   relevant memory for each turn.
 - Attachments: images for vision models, PDFs, and files from Telegram and the web.
-- CLI: `lana init`, `lana run`, the `lana chat` TUI with slash commands, and `lana daemon`.
+- CLI: `panda init`, `panda run`, the `panda chat` TUI with slash commands, and `panda daemon`.
 - Telegram channel with a three-step connect wizard and graceful restart.
 - Web dashboard in React: chat with attachments, sessions with a Trajectory tab, agents,
   skills, MCP, channels, settings, password login, and a monitoring Home with token, tool,
   and error stats.
 - `session_search`: full-text search over earlier conversations (spec 29).
-- Knowledge vault in `$LANA_HOME/knowledge`, compatible with Obsidian: `knowledge_search`,
+- Knowledge vault in `$PANDA_HOME/knowledge`, compatible with Obsidian: `knowledge_search`,
   `knowledge_read`, `knowledge_write`, and `knowledge_ingest`; background compile of sources
   into linked wiki pages; keyword search with optional embeddings; relevant pages in each
   turn's context (spec 30).
 - Knowledge upkeep: a journal pass after compaction, an `inbox/` folder, Telegram `/save`,
   nightly consolidation with a lint report, and a web Knowledge page (spec 31).
-- `lana --version` shows the version, commit, and build date; `make build`, `make install`,
+- `panda --version` shows the version, commit, and build date; `make build`, `make install`,
   `make tag`, and `make release checksums`.
 - `install.sh` installs a prebuilt binary from GitHub Releases with checksum verification;
   a release workflow publishes binaries for macOS (arm64, amd64) and Linux (amd64, arm64)
@@ -949,12 +949,12 @@ First tagged build, for daily use.
 
 - The session database moves to schema version 4 on first start, and old messages are indexed
   for `session_search`. Older binaries refuse the upgraded database. Back up
-  `$LANA_HOME/lana.db` first if you may need to roll back.
+  `$PANDA_HOME/panda.db` first if you may need to roll back.
 - Knowledge tools are offered only to agents that list them in `tools`.
 
-[Unreleased]: https://github.com/ridhomujizat/lana-harness/compare/v0.3.0-beta.3...HEAD
-[0.3.0-beta.3]: https://github.com/ridhomujizat/lana-harness/compare/v0.3.0-beta.2...v0.3.0-beta.3
-[0.3.0-beta.2]: https://github.com/ridhomujizat/lana-harness/compare/v0.3.0-beta.1...v0.3.0-beta.2
-[0.3.0-beta.1]: https://github.com/ridhomujizat/lana-harness/compare/v0.2.0-beta.1...v0.3.0-beta.1
-[0.2.0-beta.1]: https://github.com/ridhomujizat/lana-harness/compare/v0.1.0-beta.1...v0.2.0-beta.1
-[0.1.0-beta.1]: https://github.com/ridhomujizat/lana-harness/releases/tag/v0.1.0-beta.1
+[Unreleased]: https://github.com/danielpanda/panda-ramen/compare/v0.3.0-beta.3...HEAD
+[0.3.0-beta.3]: https://github.com/danielpanda/panda-ramen/compare/v0.3.0-beta.2...v0.3.0-beta.3
+[0.3.0-beta.2]: https://github.com/danielpanda/panda-ramen/compare/v0.3.0-beta.1...v0.3.0-beta.2
+[0.3.0-beta.1]: https://github.com/danielpanda/panda-ramen/compare/v0.2.0-beta.1...v0.3.0-beta.1
+[0.2.0-beta.1]: https://github.com/danielpanda/panda-ramen/compare/v0.1.0-beta.1...v0.2.0-beta.1
+[0.1.0-beta.1]: https://github.com/danielpanda/panda-ramen/releases/tag/v0.1.0-beta.1

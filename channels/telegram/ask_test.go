@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // startQuestionChannel starts a channel and binds a session to a chat worker.

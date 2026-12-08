@@ -1,6 +1,6 @@
 # Design: Agent loop, provider, tools, Go library
 
-- **Issue**: [`#3`](https://github.com/ridhomujizat/lana-harness/issues/3)
+- **Issue**: [`#3`](https://github.com/danielpanda/panda-ramen/issues/3)
 - **Requirements**: [requirements.md](requirements.md)
 - **Contract**: [api-contract.md](api-contract.md) — Required
 - **Requirements revision**: 2
@@ -32,7 +32,7 @@ Do not create a design against requirements or a contract that has not been appr
 | Retry and fallback | Diagram 0002 (`llm.stream`) | diagram | Reuse. Implemented as a listener |
 | Profile and module rows | ADR 0010, spec #2 | ADR | Reuse. Row data in contract `API-LIB-005` |
 | Package layout and dependencies | ADR 0013 | ADR | Reuse |
-| Library embedding | ADR 0014 | ADR | Reuse for `lana.go`. `ApproveWith` in spec #4 (`API-APPR-005`) |
+| Library embedding | ADR 0014 | ADR | Reuse for `panda.go`. `ApproveWith` in spec #4 (`API-APPR-005`) |
 | Core types and history | Spec #2 `API-CORE-015` | spec #2 | Reuse. `core.DeriveMessages` in `core` |
 | Concurrency per session | ADR 0003 (one turn, one inbox) | ADR | Local: goroutine per session with a lock (see [Concurrency](#concurrency)) |
 | Tool library | Spec #2 `core.Tool` | spec #2 | Reuse |
@@ -52,12 +52,12 @@ Do not create a design against requirements or a contract that has not been appr
 
 ## Repository fit
 
-- Packages follow ADR 0013: `agent/`, `providers/openai/`, `providers/mock/`, `tools/`, `store/memstore/`, and `lana.go` in the root module.
+- Packages follow ADR 0013: `agent/`, `providers/openai/`, `providers/mock/`, `tools/`, `store/memstore/`, and `panda.go` in the root module.
 - `agent` imports only `core`. The provider is used through `core.LLMRegistry` and `core.Provider`. `agent` does not import `providers/openai`.
 - `tools` imports only `core`. `tools` does not import `agent`.
 - `providers/openai` and `providers/mock` import only `core`.
 - `store/memstore` imports only `core`.
-- `lana` (root) imports all packages above and `config`. Only `lana` and `cmd/lana` assemble everything (ADR 0013).
+- `panda` (root) imports all packages above and `config`. Only `panda` and `cmd/panda` assemble everything (ADR 0013).
 - This rule is tested by the import test from spec #2 (`AC-BUILD-002`).
 - Installed modules: `store` (memstore or `provided_store`), `llm` (`providers/openai`), `tools`, `agent`. Row IDs match the profile IDs (`API-LIB-005`). Other base rows from spec #4 (`sqlite_store`, `permission`, `approval`, `compaction`) exist only when their modules are installed.
 
@@ -65,7 +65,7 @@ Do not create a design against requirements or a contract that has not been appr
 
 ```mermaid
 flowchart TD
-  subgraph Facade["package lana"]
+  subgraph Facade["package panda"]
     Rt["Runtime: New Run Stream Close"]
   end
   subgraph AgentPkg["package agent"]
@@ -130,7 +130,7 @@ flowchart TD
 - **`llm` module** (`providers/openai/module.go`) — builds the `LLMRegistry` (map from name to adapter) from the `providers` config. Checks the env `api_key_env` for providers used by agents (`missing_secret`) and rejects kinds other than `openai_compat`.
 - **MockLlm** (`providers/mock`) — implementation of `core.Provider` that plays a `Script`. No network.
 - **memstore** (`store/memstore`) — implementation of `core.SessionStore` with a mutex and a slice per session. Implements `Info`, `ChainEvents` (truncated at `inherited_seq`), and `DeriveMessages` (calls `core.DeriveMessages`) in the same way as spec #4. `Fork` returns `ErrNotSupported`.
-- **Runtime** (`lana.Runtime`, `lana.go`) — builds the config (`config.Load`), creates `core.Builder`, installs the profile modules (`store`, `llm`, `tools`, `agent`, and spec #4 modules when present) and custom tools, then provides `Run`, `Stream`, `Close`. `ApproveWith` is handled by spec #4.
+- **Runtime** (`panda.Runtime`, `panda.go`) — builds the config (`config.Load`), creates `core.Builder`, installs the profile modules (`store`, `llm`, `tools`, `agent`, and spec #4 modules when present) and custom tools, then provides `Run`, `Stream`, `Close`. `ApproveWith` is handled by spec #4.
 
 ### Contract mapping
 
@@ -425,9 +425,9 @@ Each AC has one primary method. Test names are used as evidence in `tasks.md`.
 ## Verification strategy
 
 - **Unit**: SSE parser, wire conversion, error classification, each tool, guard, gitignore, memstore, mock, derive, hub.
-- **Integration**: loop with `providers/mock`. `lana.New` with in-memory layers and memstore. Tools with a temporary directory (`t.TempDir()`). Provider with an `httptest.Server` that plays SSE fixtures from `testdata/`.
+- **Integration**: loop with `providers/mock`. `panda.New` with in-memory layers and memstore. Tools with a temporary directory (`t.TempDir()`). Provider with an `httptest.Server` that plays SSE fixtures from `testdata/`.
 - **Golden**: event payloads and OpenAI request shapes are stored in `testdata/*.golden`. The `-update` flag replaces the golden files (used across the repo, `ADR 0013`).
-- **Race**: all packages `agent`, `lana`, and `memstore` are run with `go test -race`.
+- **Race**: all packages `agent`, `panda`, and `memstore` are run with `go test -race`.
 - **Non-optional verification**: `gofmt -l .`, `golangci-lint run ./...`, `go test -race ./...`, release build (spec #2).
 - **Runtime**: smoke test with a real OpenAI provider is recorded in `tasks.md` (optional, outside CI).
 
@@ -471,9 +471,9 @@ Versions are pinned in `go.mod` at `T-004` and `T-008`. Module paths and version
 | `DQ-007` | Location of the `tools.Registry` and `core.LLMRegistry` implementations | `REQ-TOOL-009`, `REQ-PROV-001` | Ridho | Resolved | Agent recommendation: `tools.Registry` in `tools/`. `LLMRegistry` in `providers/openai/module.go` because there is only one adapter kind. Tests use a registry created directly. |
 | `DQ-008` | Host restriction for `web_fetch` | `REQ-TOOL-007`, `API-TOOL-007` | Ridho | Resolved | Agent recommendation: no host restriction in this spec. Risk recorded. Restriction is reviewed when daemon mode is designed (another spec). |
 | `DQ-009` | Location of `Derive` and `system/message` | `REQ-LOOP-003`, `Q-024`, `CQ-013` | Ridho | Resolved | Agent recommendation (reconciliation): `core.DeriveMessages` in `core` (`API-CORE-015`, `CQ-028` of spec #2). This spec implements the subset without compaction (`T-012`). The store wraps it with `ChainEvents`. Memstore uses the same pattern. Spec #4 adds compaction without changing results for logs without compaction. `system/message` is not part of `DeriveMessages`. That message is used as `ChatRequest.System` (spec #4 `CQ-029` follows this rule). |
-| `DQ-010` | `ProviderError` type and `ErrContextTooLong` | `API-PROV-003`, `CQ-014`, `CQ-026` of spec #2 | Ridho | Resolved | Agent recommendation (reconciliation): `core.ProviderError` (`API-CORE-015`). The adapter creates it. `agent.Retry` reads `Class`. `lana.ProviderError` becomes an alias. `Is(core.ErrContextTooLong)` is true for class `context_length`. |
+| `DQ-010` | `ProviderError` type and `ErrContextTooLong` | `API-PROV-003`, `CQ-014`, `CQ-026` of spec #2 | Ridho | Resolved | Agent recommendation (reconciliation): `core.ProviderError` (`API-CORE-015`). The adapter creates it. `agent.Retry` reads `Class`. `panda.ProviderError` becomes an alias. `Is(core.ErrContextTooLong)` is true for class `context_length`. |
 | `DQ-011` | Built-in profile and tests before specs #4 and #1 | `API-LIB-005`, `REQ-LIB-008`, `CQ-032` of spec #2 | Ridho | Resolved | Agent recommendation (reconciliation): profile from spec #2. Until spec #4 and `cli_runner` are done, tests in this spec use `Layers` without built-in profiles and `memstore` through `Options.Store`. Without a permission module, the default fail-closed behavior (`ToolDecision` rejected, `Risk` other than `Read`) still applies. |
-| `DQ-012` | `ApproveWith` option in the library API | `REQ-LIB-006`, `Q-001`, `CQ-016` | Ridho | Resolved | Agent recommendation (reconciliation): `lana.New(ctx, opts, ...Option)`. `ApproveWith(fn)` is an `Option` and its implementation is in spec #4 (`API-APPR-005`). This spec only provides `PolicyNever` and `PolicyTrust`. |
+| `DQ-012` | `ApproveWith` option in the library API | `REQ-LIB-006`, `Q-001`, `CQ-016` | Ridho | Resolved | Agent recommendation (reconciliation): `panda.New(ctx, opts, ...Option)`. `ApproveWith(fn)` is an `Option` and its implementation is in spec #4 (`API-APPR-005`). This spec only provides `PolicyNever` and `PolicyTrust`. |
 | `DQ-013` | Shape of the live frame hub | `REQ-LOOP-009`, `API-AGENT-006` | Ridho | Resolved | Agent recommendation (reconciliation): the hub uses `core.Observe[core.LiveFrame]` and `core.Subscription` (spec #2 `API-CORE-004`). Buffer `core.ObserveBuffer`. Custom channels are not used. |
 | `DQ-014` | `AgentRegistry` signature | `API-AGENT-003`, `API-AGENT-005`, `API-AGENT-006`, `CQ-012` | Ridho | Resolved | Agent recommendation (reconciliation): signatures from spec #2 (`API-CORE-010`). `Cancel(ctx, sessionID)`, `SetModel(ctx, sessionID, model)`, `SubscribeLive` returns `*core.Subscription`. |
 

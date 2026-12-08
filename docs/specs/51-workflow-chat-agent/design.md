@@ -3,7 +3,7 @@
 The work has three parts with fixed contracts between them:
 
 - **Part A**: storage and engine. Covers `store/`, `internal/workflow` (model, store, memstore, engine, candidate service).
-- **Part B**: runtime glue, the `workflow_builder` tool, the assistant flow and the HTTP API. Covers `lana_*.go`, `tools/`, `web/`, `cmd/lana/`, `internal/workflow/assistant*.go`.
+- **Part B**: runtime glue, the `workflow_builder` tool, the assistant flow and the HTTP API. Covers `panda_*.go`, `tools/`, `web/`, `cmd/panda/`, `internal/workflow/assistant*.go`.
 - **Part C**: the web UI. Covers `web/ui`.
 
 ## Part A: model and store

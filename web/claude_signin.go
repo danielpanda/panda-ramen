@@ -15,9 +15,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // One-click sign-in, sign-out, and removal of Claude Code accounts
@@ -528,8 +528,8 @@ func (s *Server) handlePutClaudeLabel(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// claudeFolderRemovable reports whether dir lies inside $LANA_HOME/claude/,
-// the only place lana deletes an account folder (REQ-CCT-012). A folder the
+// claudeFolderRemovable reports whether dir lies inside $PANDA_HOME/claude/,
+// the only place panda deletes an account folder (REQ-CCT-012). A folder the
 // owner configured elsewhere is never deleted.
 func (s *Server) claudeFolderRemovable(dir string) bool {
 	home := s.providerHome()
@@ -547,7 +547,7 @@ func (s *Server) claudeFolderRemovable(dir string) bool {
 
 func writeClaudeFolderOutside(w http.ResponseWriter, dir string) {
 	writeAPIError(w, http.StatusConflict, "folder_outside_home",
-		"the account folder "+dir+" is outside lana's claude folder, so lana does not delete it; remove the account without deleting the folder, then delete the folder yourself")
+		"the account folder "+dir+" is outside panda's claude folder, so panda does not delete it; remove the account without deleting the folder, then delete the folder yourself")
 }
 
 // signOutClaudeAccountForRemoval checks a DELETE with remove_folder of a

@@ -104,7 +104,7 @@ export function ComboDialog({
 
   const available = addresses.filter((entry) => !models.includes(entry.value));
   const full = models.length >= MAX_MODELS;
-  /* REQ-CCT-010: lana never rotates accounts; a combo of several Claude
+  /* REQ-CCT-010: panda never rotates accounts; a combo of several Claude
      Code accounts gets the terms note. */
   const claudeInCombo = new Set(
     models.map((address) => addressProvider(address)).filter((name) => claudeAccounts.includes(name))

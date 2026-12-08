@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // DefaultTimeout is the time an open request may wait for an answer.

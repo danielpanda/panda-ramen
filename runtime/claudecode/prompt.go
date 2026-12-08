@@ -1,7 +1,7 @@
 package claudecode
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 
 	"bufio"
 	"bytes"
@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Router prompt runs (spec 78, REQ-RPR-002): one `claude -p` process per

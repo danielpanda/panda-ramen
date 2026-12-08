@@ -6,8 +6,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 // applyMCPManager records the hot-apply calls of ApplyConfig and serves Status

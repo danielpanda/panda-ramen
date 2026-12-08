@@ -11,13 +11,13 @@
 
 | Source | Reference | Used for |
 |---|---|---|
-| Owner request 2026-11-01 | "di tampilan session munculkan tampilan seperti di deepseek harness … agar saya bisa check dan mempelajari apa yang dilakukan lana harness", then "point satu yg saya maksud trajectory /Users/ridho/coding/project/rnd/deepseek-harness" | goal |
+| Owner request 2026-11-01 | "di tampilan session munculkan tampilan seperti di deepseek harness … agar saya bisa check dan mempelajari apa yang dilakukan panda harness", then "point satu yg saya maksud trajectory /Users/ridho/coding/project/rnd/deepseek-harness" | goal |
 | Reference implementation | `deepseek-harness/packages/client/ui-trajectory` (README, `locales.ts` en dictionary, `TrajectoryToolbar.tsx`), test snapshot `apps/web/tests/expected/retained-steering/trajectory.expected.md` | layout, record kinds, columns, inspector tabs |
 | Code review 2026-11-01 | `core/event.go` event kinds and payloads; `GET /v1/sessions/{id}/events` returns every event with `created_at` in ms; `web/ui/src/views/session.tsx` `SessionPage` already holds the live `events` state and lazy child events | data source |
 
 ## Goal
 
-The owner opens a **Trajectory** tab on any session and sees exactly what lana did, in log order:
+The owner opens a **Trajectory** tab on any session and sees exactly what panda did, in log order:
 the system prompt, injected context, every model request with its tokens, time and model, every
 tool call with its input, output, status and duration, approvals, questions, retries, compaction,
 pruning, and memory capture. Selecting a row opens an inspector with the raw data. The view is

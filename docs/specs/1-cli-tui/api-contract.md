@@ -1,10 +1,10 @@
 # Contract: CLI and TUI chat
 
-- **Issue**: [`#1`](https://github.com/ridhomujizat/lana-harness/issues/1)
+- **Issue**: [`#1`](https://github.com/danielpanda/panda-ramen/issues/1)
 - **Requirements**: [requirements.md](requirements.md)
 - **Requirements revision**: 6
 - **Requirements status**: Approved
-- **Contract revision**: 5 (revision 5: `deepseek` provider and API key prompt in `lana init`)
+- **Contract revision**: 5 (revision 5: `deepseek` provider and API key prompt in `panda init`)
 - **Applies to**: CLI (subcommands, flags, env, exit codes, stdout/stderr, JSON format, keys, slash commands, files created)
 - **Status**: Approved
 
@@ -14,14 +14,14 @@ This file defines the exact form of the terminal interface. Behavior is owned by
 
 | Topic | Decision |
 |---|---|
-| Binary name | `lana` |
+| Binary name | `panda` |
 | Exit codes | `0` success, `1` general/runtime error, `2` incorrect usage or invalid config, `3` provider failure, `4` `max_steps`, `130` cancelled (`REQ-EXIT-001`) |
 | stdout | Only the requested result (answer, JSON, `config` output). Never contains logs or approval prompts |
 | stderr | Error messages and logs for `run` and `config`. Error messages start with `error: ` |
-| Logs during `chat` | File `$LANA_HOME/logs/lana.log`. No logs to stderr while the TUI is active |
-| Log level | Env `LANA_LOG` is `debug`, `info`, `warn`, or `error` (`log/slog`). Flag `-v` = `info`, `-vv` = `debug`, `-vvv` = `debug` with source location. Default `warn`. The flag wins over the env. Other values: exit 2 |
-| `LANA_HOME` | Default `~/.lana`. The env `LANA_HOME` overrides the location |
-| Secret | Read from the process env first, then from `$LANA_HOME/secrets.env`. The process env wins. Never printed; shown as `"***"` |
+| Logs during `chat` | File `$PANDA_HOME/logs/panda.log`. No logs to stderr while the TUI is active |
+| Log level | Env `PANDA_LOG` is `debug`, `info`, `warn`, or `error` (`log/slog`). Flag `-v` = `info`, `-vv` = `debug`, `-vvv` = `debug` with source location. Default `warn`. The flag wins over the env. Other values: exit 2 |
+| `PANDA_HOME` | Default `~/.panda`. The env `PANDA_HOME` overrides the location |
+| Secret | Read from the process env first, then from `$PANDA_HOME/secrets.env`. The process env wins. Never printed; shown as `"***"` |
 | Color | Off if the env `NO_COLOR` is set or the output is not a TTY |
 | Session ID | 26-character ULID (Crockford base32, uppercase). Input accepts a unique prefix of at least 6 characters, case-insensitive |
 | Model format | `<provider>:<model>`, same as `fallback` in config. Example `openai:gpt-5-mini` |
@@ -32,16 +32,16 @@ This file defines the exact form of the terminal interface. Behavior is owned by
 | Operation ID | Type | Command | Requirements | Acceptance criteria |
 |---|---|---|---|---|
 | `API-CLI-001` | CLI | Global flags | `REQ-CONF-001`, `REQ-EXIT-001` | `AC-CONF-003`, `AC-EXIT-001` |
-| `API-CLI-002` | CLI | `lana chat` | `REQ-CHAT-001`, `REQ-CHAT-002`, `REQ-CHAT-010`, `REQ-CHAT-011`, `REQ-SESS-001`, `REQ-SESS-002`, `REQ-APPR-002` | `AC-CHAT-001` through `AC-CHAT-005`, `AC-CHAT-022`, `AC-CHAT-023`, `AC-SESS-001` through `AC-SESS-007`, `AC-APPR-006` |
+| `API-CLI-002` | CLI | `panda chat` | `REQ-CHAT-001`, `REQ-CHAT-002`, `REQ-CHAT-010`, `REQ-CHAT-011`, `REQ-SESS-001`, `REQ-SESS-002`, `REQ-APPR-002` | `AC-CHAT-001` through `AC-CHAT-005`, `AC-CHAT-022`, `AC-CHAT-023`, `AC-SESS-001` through `AC-SESS-007`, `AC-APPR-006` |
 | `API-CLI-003` | TUI | Layout and status bar | `REQ-CHAT-003`, `REQ-CHAT-004`, `REQ-CHAT-005` | `AC-CHAT-006` through `AC-CHAT-011`, `AC-CHAT-024` |
 | `API-CLI-004` | TUI | Keys | `REQ-CHAT-006`, `REQ-CHAT-007`, `REQ-CHAT-008`, `REQ-CHAT-009` | `AC-CHAT-012` through `AC-CHAT-021` |
 | `API-CLI-005` | TUI | Approval prompt | `REQ-APPR-001` | `AC-APPR-001` through `AC-APPR-005` |
 | `API-CLI-006` | TUI | Slash commands | `REQ-CMD-001`, `REQ-APPR-002` | `AC-CMD-001` through `AC-CMD-014`, `AC-APPR-007` |
-| `API-CLI-007` | CLI | `lana run` | `REQ-RUN-001`, `REQ-RUN-002`, `REQ-RUN-003` | `AC-RUN-001` through `AC-RUN-010`, `AC-EXIT-002`, `AC-EXIT-003` |
-| `API-CLI-008` | CLI | `lana init` | `REQ-INIT-001` | `AC-INIT-001` through `AC-INIT-004` |
-| `API-CLI-009` | CLI | `lana config check` | `REQ-CONF-001` | `AC-CONF-001`, `AC-CONF-002` |
-| `API-CLI-010` | CLI | `lana config path` | `REQ-CONF-001` | `AC-CONF-004` |
-| `API-CLI-011` | CLI | `lana config edit` | `REQ-CONF-001` | `AC-CONF-005`, `AC-CONF-006` |
+| `API-CLI-007` | CLI | `panda run` | `REQ-RUN-001`, `REQ-RUN-002`, `REQ-RUN-003` | `AC-RUN-001` through `AC-RUN-010`, `AC-EXIT-002`, `AC-EXIT-003` |
+| `API-CLI-008` | CLI | `panda init` | `REQ-INIT-001` | `AC-INIT-001` through `AC-INIT-004` |
+| `API-CLI-009` | CLI | `panda config check` | `REQ-CONF-001` | `AC-CONF-001`, `AC-CONF-002` |
+| `API-CLI-010` | CLI | `panda config path` | `REQ-CONF-001` | `AC-CONF-004` |
+| `API-CLI-011` | CLI | `panda config edit` | `REQ-CONF-001` | `AC-CONF-005`, `AC-CONF-006` |
 
 ## API-CLI-001: Global flags
 
@@ -60,10 +60,10 @@ This file defines the exact form of the terminal interface. Behavior is owned by
 Format of `--dump-config=toml`:
 
 ```toml
-# effective lana config · profile: minimal
-# layers: base, profile:minimal, ~/.lana/profiles/minimal.toml (not present), ~/.lana/config.toml
+# effective panda config · profile: minimal
+# layers: base, profile:minimal, ~/.panda/profiles/minimal.toml (not present), ~/.panda/config.toml
 
-# from: ~/.lana/config.toml
+# from: ~/.panda/config.toml
 [providers.openai]
 kind = "openai_compat"
 base_url = "https://api.openai.com/v1"
@@ -73,7 +73,7 @@ api_key_env = "OPENAI_API_KEY"
 [[modules]]
 id = "store"
 module = "sqlite_store"
-config = { path = "lana.db" }
+config = { path = "panda.db" }
 ```
 
 - Every table and every `[[modules]]` row is annotated with a `# from: <layer>` comment.
@@ -86,10 +86,10 @@ config = { path = "lana.db" }
 | `--patch` file does not exist | 2 | `error: patch file not found: <path>` |
 | Unknown profile | 2 | `error: unknown profile: <name> (available: ...)` |
 
-## API-CLI-002: `lana chat`
+## API-CLI-002: `panda chat`
 
 ```text
-lana chat [--agent <name>] [--continue | --resume <id>] [--yolo]
+panda chat [--agent <name>] [--continue | --resume <id>] [--yolo]
 ```
 
 | Flag | Type | Required | Meaning |
@@ -109,8 +109,8 @@ Rules:
 | Condition | Exit | stderr message |
 |---|---:|---|
 | Normal exit (`/exit`, `Ctrl+D`, `Ctrl+C` twice) | 0 | — |
-| stdin or stdout is not a TTY | 2 | `error: lana chat requires an interactive terminal; use 'lana run' for scripts` |
-| `LANA_HOME` does not exist | 2 | `error: configuration not found at <path>; run 'lana init'` |
+| stdin or stdout is not a TTY | 2 | `error: panda chat requires an interactive terminal; use 'panda run' for scripts` |
+| `PANDA_HOME` does not exist | 2 | `error: configuration not found at <path>; run 'panda init'` |
 | Agent not registered | 2 | `error: unknown agent: <name> (available: ...)` |
 | No `cli` route and no `--agent` | 2 | `error: no default agent for CLI; use --agent <name> or add [[routes]] channel = "cli"` |
 | `--continue` and `--resume` together | 2 | `error: --continue and --resume cannot be used together` |
@@ -128,7 +128,7 @@ A provider error during chat does not stop the process. The message is shown in 
 Inline TUI (Bubble Tea without alt screen). History is written to the scrollback above the redrawn area (viewport).
 
 ```text
-lana · default · embedded · ask · openai:gpt-5-mini         ← header, printed once when the session opens
+panda · default · embedded · ask · openai:gpt-5-mini         ← header, printed once when the session opens
 session 01JBX7Q3KM · ~/coding/x
 
 > run the tests
@@ -271,10 +271,10 @@ Sessions in ~/coding/x (↑↓ select · enter open · esc cancel)
 | Rejected while a turn is running | `✗ wait for the turn to finish or press ctrl+c first` |
 | `/fork` without a completed turn | `✗ no completed turn to fork yet` |
 
-## API-CLI-007: `lana run`
+## API-CLI-007: `panda run`
 
 ```text
-lana run [--agent <name>] [--output text|json|stream-json] [--ask] [prompt...]
+panda run [--agent <name>] [--output text|json|stream-json] [--ask] [prompt...]
 ```
 
 | Input | Type | Required | Meaning |
@@ -339,10 +339,10 @@ New types may be added in later versions. Consumers must ignore `type` values th
 
 The approval prompt with `--ask` uses the `API-CLI-005` format in line mode (without the TUI) on `/dev/tty`.
 
-## API-CLI-008: `lana init`
+## API-CLI-008: `panda init`
 
 ```text
-lana init [--force] [--yes] [--provider openai|openrouter|deepseek]
+panda init [--force] [--yes] [--provider openai|openrouter|deepseek]
 ```
 
 Wizard questions (in order):
@@ -356,7 +356,7 @@ Wizard questions (in order):
 
 `--yes` uses all defaults without asking (the provider comes from `--provider`, and the API key is not asked). Files created with the defaults:
 
-`$LANA_HOME/config.toml`
+`$PANDA_HOME/config.toml`
 
 ```toml
 [providers.openai]
@@ -378,9 +378,9 @@ agent = "default"
 
 For `openrouter`: `base_url = "https://openrouter.ai/api/v1"`. For `deepseek`: `base_url = "https://api.deepseek.com/v1"`. For `anthropic` (after M4): `kind = "anthropic"` without `base_url`. In M3 this kind is not offered (`CQ-009`).
 
-`$LANA_HOME/agents/default.md`: general system prompt for a coding and personal assistant (content defined in the design).
+`$PANDA_HOME/agents/default.md`: general system prompt for a coding and personal assistant (content defined in the design).
 
-`$LANA_HOME/secrets.env` (permission `0600`):
+`$PANDA_HOME/secrets.env` (permission `0600`):
 
 If an API key is entered in the wizard:
 
@@ -399,27 +399,27 @@ If it is skipped:
 Success output (stdout):
 
 ```text
-✓ created ~/.lana/config.toml
-✓ created ~/.lana/agents/default.md
-✓ created ~/.lana/secrets.env (0600, API key saved)
-· run: lana chat
+✓ created ~/.panda/config.toml
+✓ created ~/.panda/agents/default.md
+✓ created ~/.panda/secrets.env (0600, API key saved)
+· run: panda chat
 ```
 
 If the API key is skipped, the last line becomes
-`· set OPENAI_API_KEY in ~/.lana/secrets.env or as a shell env var, then run: lana chat`.
+`· set OPENAI_API_KEY in ~/.panda/secrets.env or as a shell env var, then run: panda chat`.
 
 | Condition | Exit | Output |
 |---|---:|---|
 | Success | 0 | As above |
 | File exists, without `--force` | 2 | stderr `error: file already exists: <path>; use --force to overwrite`. No file is changed |
 | With `--force` | 0 | Line `✓ overwritten <path>` for each existing file |
-| No TTY and no `--yes` | 2 | stderr `error: lana init requires a terminal; use --yes for default values` |
+| No TTY and no `--yes` | 2 | stderr `error: panda init requires a terminal; use --yes for default values` |
 | `Ctrl+C` during the wizard | 130 | No files created |
 
-## API-CLI-009: `lana config check`
+## API-CLI-009: `panda config check`
 
 ```text
-lana config check
+panda config check
 ```
 
 | Condition | Exit | Output |
@@ -430,44 +430,44 @@ lana config check
 Example:
 
 ```text
-error: ~/.lana/config.toml:12: agents.coder.provider: provider 'anthropik' not registered (available: openai)
+error: ~/.panda/config.toml:12: agents.coder.provider: provider 'anthropik' not registered (available: openai)
 ```
 
 All errors are reported at once; the check does not stop at the first error.
 
-## API-CLI-010: `lana config path`
+## API-CLI-010: `panda config path`
 
 ```text
-lana config path
+panda config path
 ```
 
 Output on stdout, exit `0`:
 
 ```text
-LANA_HOME  /Users/ridho/.lana
-✓ /Users/ridho/.lana/config.toml
-· /Users/ridho/.lana/profiles/minimal.toml (not present)
-✓ /Users/ridho/.lana/secrets.env
-✓ /Users/ridho/.lana/lana.db
-✓ /Users/ridho/.lana/logs/lana.log
+PANDA_HOME  /Users/ridho/.panda
+✓ /Users/ridho/.panda/config.toml
+· /Users/ridho/.panda/profiles/minimal.toml (not present)
+✓ /Users/ridho/.panda/secrets.env
+✓ /Users/ridho/.panda/panda.db
+✓ /Users/ridho/.panda/logs/panda.log
 ```
 
 The profile shown follows `--profile` (default `minimal`).
 
-## API-CLI-011: `lana config edit`
+## API-CLI-011: `panda config edit`
 
 ```text
-lana config edit
+panda config edit
 ```
 
-- Runs `$VISUAL`, or `$EDITOR` if `$VISUAL` is empty, with the argument `$LANA_HOME/config.toml`. The env value is split the way a shell would split it (`code --wait` is supported).
+- Runs `$VISUAL`, or `$EDITOR` if `$VISUAL` is empty, with the argument `$PANDA_HOME/config.toml`. The env value is split the way a shell would split it (`code --wait` is supported).
 - After the editor exits, runs `API-CLI-009` and uses its exit code.
 
 | Condition | Exit | Output |
 |---|---:|---|
-| `$VISUAL` and `$EDITOR` are empty | 2 | `error: set $EDITOR to use lana config edit` |
+| `$VISUAL` and `$EDITOR` are empty | 2 | `error: set $EDITOR to use panda config edit` |
 | Editor exits with a non-zero code | 1 | `error: editor exited with code <n>`; check is not run |
-| `config.toml` does not exist | 2 | `error: configuration not found at <path>; run 'lana init'` |
+| `config.toml` does not exist | 2 | `error: configuration not found at <path>; run 'panda init'` |
 
 ## Contract traceability
 
@@ -480,7 +480,7 @@ lana config edit
 | `API-CLI-005` | `REQ-APPR-001` | Defined in design | Approval answerer test |
 | `API-CLI-006` | `REQ-CMD-001`, `REQ-APPR-002` | Defined in design | Command parser and dispatcher test |
 | `API-CLI-007` | `REQ-RUN-001` through `REQ-RUN-003`, `REQ-EXIT-001` | Defined in design | CLI test with `MockLlm` |
-| `API-CLI-008` | `REQ-INIT-001` | Defined in design | CLI test in a temporary `LANA_HOME` |
+| `API-CLI-008` | `REQ-INIT-001` | Defined in design | CLI test in a temporary `PANDA_HOME` |
 | `API-CLI-009` | `REQ-CONF-001` | Defined in design | CLI test with invalid config |
 | `API-CLI-010` | `REQ-CONF-001` | Defined in design | CLI test |
 | `API-CLI-011` | `REQ-CONF-001` | Defined in design | CLI test with a fake `EDITOR` |
@@ -490,14 +490,14 @@ lana config edit
 | ID | Question | Controls | Owner | Status | Resolution |
 |---|---|---|---|---|---|
 | `CQ-001` | How to open tool call details in the inline TUI | `API-CLI-003`, `API-CLI-004` | Ridho | Resolved | Verbose mode with `Ctrl+O` |
-| `CQ-002` | Agent for `lana run` without `--agent` | `API-CLI-007` | Ridho | Resolved | Same as chat |
+| `CQ-002` | Agent for `panda run` without `--agent` | `API-CLI-007` | Ridho | Resolved | Same as chat |
 | `CQ-003` | Format of `json` and `stream-json` | `API-CLI-007` | Ridho | Resolved | `result` object and a `type` per line for events |
 | `CQ-004` | Format of session IDs | Shared conventions | Ridho | Resolved | ULID, unique prefix of at least 6 characters |
-| `CQ-005` | Defaults for `lana init --yes` | `API-CLI-008` | Ridho | Resolved | `openai`, `OPENAI_API_KEY`, `gpt-5-mini` |
-| `CQ-006` | Logging during chat | Shared conventions | Ridho | Resolved | Log file, `LANA_LOG`, `-v` |
+| `CQ-005` | Defaults for `panda init --yes` | `API-CLI-008` | Ridho | Resolved | `openai`, `OPENAI_API_KEY`, `gpt-5-mini` |
+| `CQ-006` | Logging during chat | Shared conventions | Ridho | Resolved | Log file, `PANDA_LOG`, `-v` |
 | `CQ-007` | Format of `--dump-config` | `API-CLI-001` | Ridho | Resolved | TOML with origin comments, JSON option |
 | `CQ-008` | Display of `/sessions` | `API-CLI-006` | Ridho | Resolved | Picker in the viewport |
-| `CQ-009` | Providers offered by `lana init` | `API-CLI-008` | Ridho | Resolved | Agent recommendation (reconciliation): only kinds supported by the build. M3: `openai`, `openrouter`. `anthropic` after M4 (`CQ-018` in spec #3). Resolves the conflict with `SC-003` and `Q-021` in spec #3. |
+| `CQ-009` | Providers offered by `panda init` | `API-CLI-008` | Ridho | Resolved | Agent recommendation (reconciliation): only kinds supported by the build. M3: `openai`, `openrouter`. `anthropic` after M4 (`CQ-018` in spec #3). Resolves the conflict with `SC-003` and `Q-021` in spec #3. |
 | `CQ-010` | Service behind `/compact` | `API-CLI-006` | Ridho | Resolved | Agent recommendation (reconciliation): `/compact` uses `core.Compactor.CompactNow` (`API-COMP-001` in spec #4). Spec #3 has no `CompactNow`. |
 | `CQ-011` | `/model` while a turn is running | `API-CLI-006` | Ridho | Resolved | Agent recommendation (reconciliation): the CLI rejects `/model` while a turn is running. This is a UI choice, not a contract constraint. Spec #3 `SetModel` allows it during a turn and it applies from the next step. No contract change. |
 
@@ -517,6 +517,6 @@ cancelling the turn first.
 - [x] No behavior exists only in this file.
 - [x] Blocking Contract Questions is `None`.
 - **Approved by**: Ridho (revisions 2 and 3)
-- **Approved on**: 2026-10-29 (revision 1; revision 2 adds the session lock error from `DQ-002`). Revision 3 (move to Go, ADR 0013; `LANA_LOG` format changed to `slog` levels) approved 2026-10-29.
+- **Approved on**: 2026-10-29 (revision 1; revision 2 adds the session lock error from `DQ-002`). Revision 3 (move to Go, ADR 0013; `PANDA_LOG` format changed to `slog` levels) approved 2026-10-29.
 
-Revision 4 (reconciliation by the agent on behalf of the owner, gate lifted 2026-10-29): `CQ-009` through `CQ-011`, `lana init` providers limited to kinds supported by the build, `/compact` via spec #4.
+Revision 4 (reconciliation by the agent on behalf of the owner, gate lifted 2026-10-29): `CQ-009` through `CQ-011`, `panda init` providers limited to kinds supported by the build, `/compact` via spec #4.

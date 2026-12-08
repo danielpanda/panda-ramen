@@ -19,18 +19,18 @@
 
 ## Goal
 
-The owner manages every LLM provider, API key, model, and fallback chain in one place, the Router. lana's
+The owner manages every LLM provider, API key, model, and fallback chain in one place, the Router. panda's
 agents pick their model from the Router, and calls fail over to the next model when a provider is down
 or rate limited. The Router page shows how many tokens each provider and model used, what it cost, how
 fast it answered, recent requests, and the limits the provider reports. The same router is a Go package
-that another Go service can import, and the lana daemon can also expose it as an OpenAI-compatible
+that another Go service can import, and the panda daemon can also expose it as an OpenAI-compatible
 endpoint for other tools.
 
 ## Actors
 
 - **Owner** — the signed-in dashboard user and the author of `config.toml`. Manages providers, combos,
   proxy keys.
-- **Agent** — a lana agent whose turns call the router.
+- **Agent** — a panda agent whose turns call the router.
 - **Proxy client** — any program that calls the daemon's OpenAI-compatible endpoint with a proxy key.
 - **Go service** — another Go program that imports the router package.
 
@@ -61,7 +61,7 @@ endpoint for other tools.
   `openai_compat`.
 - Agents set `model = "<provider>/<model>"` or `model = "<combo>"`. The existing `provider` +
   `model` + `fallback` form keeps working.
-- Every LLM call in lana (turns, compaction, memory capture, knowledge passes, embeddings) goes through
+- Every LLM call in panda (turns, compaction, memory capture, knowledge passes, embeddings) goes through
   the router.
 - Provider and combo changes apply without a daemon restart.
 - An OpenAI-compatible proxy endpoint (`chat/completions`, `models`) on the daemon, off by default,
@@ -82,7 +82,7 @@ endpoint for other tools.
 ## Assumptions
 
 - The four first providers authenticate with one API key each. — Source: owner request.
-- The lana daemon is a personal, single-owner process. — Source: ADR 0016.
+- The panda daemon is a personal, single-owner process. — Source: ADR 0016.
 
 ## Behavior rules
 
@@ -108,7 +108,7 @@ kinds.
 #### Acceptance criteria
 
 - `AC-RTR-002`: Given a recorded Anthropic SSE stream with thinking, text, and a tool call, when the
-  adapter replays it, then lana receives thinking deltas, text deltas, one tool_use block, usage with
+  adapter replays it, then panda receives thinking deltas, text deltas, one tool_use block, usage with
   cached input tokens, and stop reason `tool_use`.
 - `AC-RTR-003`: Given an Anthropic 429 with `retry-after: 7` and a 529 overloaded answer, when the
   adapter classifies them, then the classes are `rate_limit` (RetryAfter 7s) and `server`.
@@ -149,7 +149,7 @@ The router shall try the chain's targets in order, only before the first stream 
 - `auth`, `missing_secret`, and HTTP 404 (`not_found`): move to the next target at once.
 - `client` and `context_length`: stop and return the error; no fallback.
 
-Each attempt is reported to the caller (lana writes `assistant/attempt`) and recorded.
+Each attempt is reported to the caller (panda writes `assistant/attempt`) and recorded.
 
 #### Acceptance criteria
 
@@ -169,7 +169,7 @@ cooling down, the router tries the full chain in order. Cooldown state lives in 
 - `AC-RTR-009`: Given `a/x` hit a 429 at 10:00 with cooldown 5m, when a call on `[a/x, b/y]` starts at
   10:02, then `a` is not called and `b/y` answers; at 10:06 `a/x` is tried first again.
 
-### REQ-RTR-007: All lana LLM calls go through the router
+### REQ-RTR-007: All panda LLM calls go through the router
 
 Turns, compaction, memory capture, knowledge compile/journal/lint, and knowledge embeddings shall call
 the router, so all of them get fallback, cooldown, and call records. Embeddings use providers whose kind
@@ -269,8 +269,8 @@ to `secrets.env` and never returned.
 
 #### Acceptance criteria
 
-- `AC-RTR-019`: Given combo `coding` used by agent `lana`, when the owner deletes it, then the delete is
-  refused with "used by agents: lana".
+- `AC-RTR-019`: Given combo `coding` used by agent `panda`, when the owner deletes it, then the delete is
+  refused with "used by agents: panda".
 
 ### REQ-RTR-015: OpenAI-compatible proxy
 
@@ -297,7 +297,7 @@ time, and revoke them. Keys are stored only as a hash.
 
 ### REQ-RTR-017: Router as a Go library
 
-The router package shall be usable from another Go module without lana's config loader, web, channels,
+The router package shall be usable from another Go module without panda's config loader, web, channels,
 store, or agent packages: construct it from a Go struct, stream by address, plug a recorder and a
 limit store, and mount the proxy as an `http.Handler`.
 
@@ -352,7 +352,7 @@ session model switch accepts the same values.
 
 ### SC-001: Provider down, combo saves the turn
 
-**Given** agent `lana` uses combo `coding = [anthropic/claude-sonnet-5-5, deepseek/deepseek-flash]` and
+**Given** agent `panda` uses combo `coding = [anthropic/claude-sonnet-5-5, deepseek/deepseek-flash]` and
 Anthropic returns 529 three times
 **When** the owner sends a message
 **Then** the reply comes from DeepSeek, the Logs tab shows three failed Anthropic attempts and one ok

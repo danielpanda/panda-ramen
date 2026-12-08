@@ -41,10 +41,10 @@ type agentQuery struct {
 	PID     int       // agent pid from agentdetect.Identify
 	Cwd     string    // the agent's working directory as the core knows it ("" when unknown)
 	Started time.Time // when the core first saw this agent pid; zero = unknown
-	// SessionID is the Workbench pane and LanaHome the core's Lana home, where
+	// SessionID is the Workbench pane and PandaHome the core's Panda home, where
 	// the agy hooks record a pane's conversation (spec 83 REQ-WAG-001).
 	SessionID string
-	LanaHome  string
+	PandaHome string
 }
 
 // agentAdapters is the adapter table (spec 60 REQ-WR-012). A later agent is one

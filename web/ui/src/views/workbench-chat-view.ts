@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 
 export type PaneView = "terminal" | "chat";
 
-const KEY = "lana.workbench.view.";
+const KEY = "panda.workbench.view.";
 const listeners = new Set<() => void>();
 const memory = new Map<string, PaneView>();
 

@@ -17,9 +17,9 @@ import (
 	"github.com/charmbracelet/bubbles/textarea"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/internal/attach"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/attach"
 )
 
 // Options is the input to Run.
@@ -1760,7 +1760,7 @@ func (m *Model) restoreLines() []string {
 			if json.Unmarshal(event.Payload, &payload) != nil {
 				continue
 			}
-			// A runtime note is lana's own text, not an owner message
+			// A runtime note is panda's own text, not an owner message
 			// (REQ-MEM-021).
 			if payload.Runtime {
 				continue

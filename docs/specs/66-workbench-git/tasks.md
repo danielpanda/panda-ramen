@@ -2,9 +2,9 @@
 
 - **Requirements**: [requirements.md](requirements.md) (revision 1)
 - **Contract**: [api-contract.md](api-contract.md) (revision 1)
-- **Design**: FigCraft pages "Workbench · Files & Changes" and "Workbench · Worktrees" in `design/lana-design-system.figcraft`; PNGs `design/export/workbench-files-*.png`, `design/export/worktrees-*.png`
+- **Design**: FigCraft pages "Workbench · Files & Changes" and "Workbench · Worktrees" in `design/panda-design-system.figcraft`; PNGs `design/export/workbench-files-*.png`, `design/export/worktrees-*.png`
 - **Status**: In progress
-- **Branch**: `feature/workbench-files`, worktree `../lana-harness-worktree/workbench-files`
+- **Branch**: `feature/workbench-files`, worktree `../panda-ramen-worktree/workbench-files`
 
 Go code goes through the `dsh-coder` implementer, one task per run. Web code (`web/ui`) is written in the main session.
 
@@ -77,7 +77,7 @@ Go code goes through the `dsh-coder` implementer, one task per run. Web code (`w
   - Depends on: T-008
   - Requirements: REQ-WG-080…085
   - Scope: `web/ui/src/views/workbench-worktrees.tsx`, `workbench-worktree-dialogs.tsx`
-  - Evidence: adaed0b, 5014fb8; live: Worktrees tab (banners, groups, chips), New worktree dialog (folder under lana-harness-worktree/).
+  - Evidence: adaed0b, 5014fb8; live: Worktrees tab (banners, groups, chips), New worktree dialog (folder under panda-ramen-worktree/).
 
 - [x] `T-010` Web: phone
   - Depends on: T-007, T-009
@@ -92,7 +92,7 @@ Go code goes through the `dsh-coder` implementer, one task per run. Web code (`w
 
 2026-11-21: `go build ./...`, `go vet ./...`, `go test ./...` pass; `golangci-lint run ./internal/workbench/... ./web/` 0 issues;
 `npx tsc`, `npx eslint src`, `npx vitest run` (771 tests) and `npm run build` pass; web dist rebuilt (8eeedfa).
-Live check on a scratch daemon (`~/.lana-wg`, 127.0.0.1:18466) with Vite at :5174: Changes, Files, Worktrees, picker,
+Live check on a scratch daemon (`~/.panda-wg`, 127.0.0.1:18466) with Vite at :5174: Changes, Files, Worktrees, picker,
 + menu, tab hover card, New worktree dialog and the phone sheet compared with the FigCraft frames. Status polls every
 3 s with the panel open and every 15 s closed. No worktree action (create, remove, move, prune) was run against the
 real repo.

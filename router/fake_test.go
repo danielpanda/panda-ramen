@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // The fake kind looks up its behavior by base URL, so each test controls its

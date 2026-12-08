@@ -117,7 +117,7 @@ DecidedProposals(ctx, limit int) ([]KnowledgeProposal, error)
   (`appendUpkeepLog` titles, `Apply` actors, proposal decisions): `consolidation` → `run`,
   `promotion` → `promotion`, `lint` → `lint`, proposal or review decisions → `review`, agent and
   owner writes → `write`, anything else → `other`. A `run` with an `error:` line becomes `error`.
-- Actor: the agent name when the heading names one (`promotion lana` → `lana`).
+- Actor: the agent name when the heading names one (`promotion panda` → `panda`).
 - Newest first; `before` filters strictly older; `kind=writes` matches `promotion` and `write`.
 
 ### Health
@@ -133,13 +133,13 @@ DecidedProposals(ctx, limit int) ([]KnowledgeProposal, error)
 
 ## 3. Runtime and web
 
-- `lana.go`: `KnowledgeGraph`, `KnowledgeActivity`, `KnowledgeHealth` (adds `memory` for each
+- `panda.go`: `KnowledgeGraph`, `KnowledgeActivity`, `KnowledgeHealth` (adds `memory` for each
   agent with a domain: rune count of `MEMORY.md`, limit `agenthome.MemoryLimit`),
   `ReviewItems(status)`; decided items map proposals and set `Status`, `Result`, `DecidedAt`.
   Pending knowledge items set `OldText` from the op.
 - `web/knowledge.go`: routes `GET /v1/knowledge/graph`, `/activity`, `/health`; `/v1/review`
   reads `status`. Validation as in the contract; `KnowledgeDomainBackend` gains the methods.
-- Bridges in `cmd/lana/web.go` and `cmd/lana/daemon.go`.
+- Bridges in `cmd/panda/web.go` and `cmd/panda/daemon.go`.
 
 ## 4. Web UI (`web/ui`)
 

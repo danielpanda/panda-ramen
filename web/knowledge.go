@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Knowledge page-list bounds (API-DKN-004).

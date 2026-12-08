@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
 )
 
 func init() {
@@ -69,7 +69,7 @@ func (m *Module) Install(b *core.Builder, cfg core.ModuleConfig) error {
 	return b.Provide(core.ServiceLLM, r)
 }
 
-// ConfigFromCore builds a router Config from lana's config: [providers],
+// ConfigFromCore builds a router Config from panda's config: [providers],
 // [combos], and [router] cooldown ("" means the default, "0s" turns
 // cooldown off).
 func ConfigFromCore(config core.Config) (Config, error) {

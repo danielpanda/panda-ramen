@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 // reportLimits pushes the rate limits of a response to the router

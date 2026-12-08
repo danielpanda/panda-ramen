@@ -1,4 +1,4 @@
-// Package knowledge runs lana's knowledge-vault service: it opens the vault and
+// Package knowledge runs panda's knowledge-vault service: it opens the vault and
 // the derived index lazily, serves search, read, write, and ingest, and runs the
 // background compile pass that turns one source into wiki pages
 // (REQ-KNW-020–025, design §5).
@@ -20,11 +20,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/attach"
-	"github.com/ridhomujizat/lana-harness/internal/id"
-	kv "github.com/ridhomujizat/lana-harness/internal/knowledge"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/attach"
+	"github.com/danielpanda/panda-ramen/internal/id"
+	kv "github.com/danielpanda/panda-ramen/internal/knowledge"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
 )
 
 // queueSize is the depth of the per-service compile queue (design §5).
@@ -792,7 +792,7 @@ const graphNodeMax = 2000
 // Graph returns the knowledge graph of the vault: page nodes (plus journals and
 // sources when asked), resolved page-to-page edges, one hub per scope, and the
 // page, link, and broken counts (API-KGR-001, REQ-KGR-010–012). It runs Sync
-// first, like Pages, so files added outside lana are seen.
+// first, like Pages, so files added outside panda are seen.
 func (s *Service) Graph(ctx context.Context, scope string, journals, sources bool) (core.KnowledgeGraph, error) {
 	graph := core.KnowledgeGraph{
 		Nodes: []core.KnowledgeGraphNode{},

@@ -625,7 +625,7 @@ function createEntry(init: TermCacheInit): TermCacheEntry {
   const clearHandler = (e: Event) => {
     if ((e as CustomEvent<string>).detail === sessionId) term.clear();
   };
-  window.addEventListener("lana:wb-clear", clearHandler);
+  window.addEventListener("panda:wb-clear", clearHandler);
 
   const setDropping = (value: boolean) => {
     if (dropping === value) return;
@@ -670,7 +670,7 @@ function createEntry(init: TermCacheInit): TermCacheEntry {
     if (!acceptsDrop(dt)) return;
     e.preventDefault();
     e.stopPropagation();
-    const holder = window as unknown as { lanaNativeDrag?: NativeDrag | null };
+    const holder = window as unknown as { pandaNativeDrag?: NativeDrag | null };
     if (dragHasFiles(dt)) {
       const native = takeNativeDragPaths(holder, Date.now());
       if (native) {
@@ -686,7 +686,7 @@ function createEntry(init: TermCacheInit): TermCacheEntry {
         });
       return;
     }
-    holder.lanaNativeDrag = null;
+    holder.pandaNativeDrag = null;
     typeDrop(dt!.getData("text/plain"));
   };
   host.addEventListener("dragenter", dragEnter);
@@ -775,7 +775,7 @@ function createEntry(init: TermCacheInit): TermCacheEntry {
     host.removeEventListener("touchstart", focusHandler);
     window.removeEventListener("focus", windowFocus);
     document.removeEventListener("visibilitychange", visibility);
-    window.removeEventListener("lana:wb-clear", clearHandler);
+    window.removeEventListener("panda:wb-clear", clearHandler);
     host.removeEventListener("dragenter", dragEnter);
     host.removeEventListener("dragover", dragOver);
     host.removeEventListener("dragleave", dragLeave);

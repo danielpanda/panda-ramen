@@ -23,7 +23,7 @@ Request: `{ "token": "<bot token>" }`. `token` is trimmed; it must match `^[0-9]
 
 | Condition | Status | Body |
 |---|---:|---|
-| Valid, stored | `200` | `{ "bot_username": "lana_bot", "bot_url": "https://t.me/lana_bot", "token_env": "TELEGRAM_BOT_TOKEN", "version": "<config sha256>", "restart_required": true }` |
+| Valid, stored | `200` | `{ "bot_username": "panda_bot", "bot_url": "https://t.me/panda_bot", "token_env": "TELEGRAM_BOT_TOKEN", "version": "<config sha256>", "restart_required": true }` |
 | Bad shape or body | `400` | `invalid_request` |
 | `getMe` 401 | `422` | `telegram_token_invalid`, message "This token was not accepted by Telegram. Copy it again from @BotFather." |
 | Network error | `502` | `telegram_unreachable` |
@@ -36,7 +36,7 @@ Request: empty body.
 
 | Condition | Status | Body |
 |---|---:|---|
-| OK | `200` | `{ "bot_username": "lana_bot", "bot_url": "https://t.me/lana_bot", "chats": [ { "chat_id": 42, "type": "private", "name": "Ridho", "sender_id": 42, "sender_name": "Ridho", "last_message_at": 1793370000000 } ] }` newest first, routed chats excluded, at most 20 |
+| OK | `200` | `{ "bot_username": "panda_bot", "bot_url": "https://t.me/panda_bot", "chats": [ { "chat_id": 42, "type": "private", "name": "Ridho", "sender_id": 42, "sender_name": "Ridho", "last_message_at": 1793370000000 } ] }` newest first, routed chats excluded, at most 20 |
 | No token | `409` | `telegram_token_missing` |
 | `getUpdates` 409 | `409` | `telegram_conflict` |
 | Network error | `502` | `telegram_unreachable` |
@@ -45,7 +45,7 @@ Source: when the channel is polling, the pending list (sender fields from the pe
 
 ## API-TGC-003: Connect a chat
 
-Request: `{ "version": "<config sha256>", "chat_id": 42, "sender_id": 42, "agent": "lana" }`. `agent` must exist. `sender_id` must be a positive integer.
+Request: `{ "version": "<config sha256>", "chat_id": 42, "sender_id": 42, "agent": "panda" }`. `agent` must exist. `sender_id` must be a positive integer.
 
 | Condition | Status | Body |
 |---|---:|---|

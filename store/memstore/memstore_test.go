@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func newSession(t *testing.T) (*Store, core.SessionInfo) {
@@ -394,7 +394,7 @@ func TestMemstoreListExcludeChannels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wf, err := s.Create(ctx, core.NewSession{Agent: "lana", Channel: "workflow", Address: "wf1", Workspace: t.TempDir()})
+	wf, err := s.Create(ctx, core.NewSession{Agent: "panda", Channel: "workflow", Address: "wf1", Workspace: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
 	}

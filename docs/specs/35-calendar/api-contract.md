@@ -250,7 +250,7 @@ for `missed` and `failed`.
 ### `API-CAL-011` ICS feed
 
 `GET /cal/{token}.ics` → `200 text/calendar; charset=utf-8`. RFC 5545. One `VEVENT` per item occurrence
-and per workflow slot, from 30 days back to 90 days ahead. `UID` = entry `key` + `@lana`. Run entries and
+and per workflow slot, from 30 days back to 90 days ahead. `UID` = entry `key` + `@panda`. Run entries and
 Google events are not included. Wrong token → `404` with an empty body.
 
 ### `API-CAL-012` Google link state
@@ -281,7 +281,7 @@ Google events are not included. Wrong token → `404` with an empty body.
 ### `API-CAL-014` Google sync and disconnect
 
 - `POST /v1/calendar/google/sync` → `202`. Pull then push now.
-- `POST /v1/calendar/google/disconnect` → `204`. Revokes the token. Linked lana items stay, without
+- `POST /v1/calendar/google/disconnect` → `204`. Revokes the token. Linked panda items stay, without
   `google`.
 
 ### `API-CAL-015` Stream

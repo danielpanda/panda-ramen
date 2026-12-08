@@ -56,18 +56,18 @@ frame "01 Unlock dashboard" row gap=0 f1440xf960 bg=--bg-primary
     frame "Content" col gap=32 f440xh462
       frame "Heading" col gap=12 f440xh130
         text "Step 1 of 5" 14/20 Semibold color=--text-brand-secondary
-        text "Welcome to lana" 30/38 Semibold color=--text-primary
+        text "Welcome to panda" 30/38 Semibold color=--text-primary
         text "The daemon is running. Paste the owner token it printed in the terminal to unlock this dashboard." 16/24 Regular color=--text-tertiary
       frame "Form" col gap=20 f440xh224
-        <Input field/State=Focused> {"Hint": "The token stays in this browser as a session cookie.", "Label": "Owner token", "Value": "lana_tok_7Q2k…"} col gap=6 f440xh98
+        <Input field/State=Focused> {"Hint": "The token stays in this browser as a session cookie.", "Label": "Owner token", "Value": "panda_tok_7Q2k…"} col gap=6 f440xh98
           text "Owner token" 14/20 Medium color=--text-secondary
           frame "Input" row gap=8 pad=10,14,10,14 cross=center f440xh46 bg=--bg-primary border=--border-brand radius=8 shadow
-            text "lana_tok_7Q2k…" 16/24 Regular color=--text-primary
+            text "panda_tok_7Q2k…" 16/24 Regular color=--text-primary
           text "The token stays in this browser as a session cookie." 14/20 Regular color=--text-tertiary
         frame "Where to find it" col gap=6 pad=16,16,16,16 f440xh106 bg=--bg-secondary border=--border-secondary radius=10
           text "Where is the token?" 14/20 Semibold color=--text-secondary
-          text "Run lana daemon. The first lines of the log show:" 14/20 Regular color=--text-tertiary
-          text "owner token: lana_tok_7Q2k…" 14/20 Medium color=--text-brand-secondary
+          text "Run panda daemon. The first lines of the log show:" 14/20 Regular color=--text-tertiary
+          text "owner token: panda_tok_7Q2k…" 14/20 Medium color=--text-brand-secondary
       frame "Actions" row gap=12 f440xh44
         <Button/Hierarchy=Primary, Size=lg> {"Label": "Unlock dashboard"} row gap=6 pad=10,16,10,16 main=center cross=center f440xh44 bg=--bg-brand-solid radius=8 shadow
           text "Unlock dashboard" 16/24 Semibold color=--text-white

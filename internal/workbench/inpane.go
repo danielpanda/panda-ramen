@@ -10,7 +10,7 @@ var envLookup = os.LookupEnv
 // ancestors.
 const maxPaneAncestors = 16
 
-// InPane reports whether the process runs in a Lana Workbench pane, with the
+// InPane reports whether the process runs in a Panda Workbench pane, with the
 // pane's session id (REQ-WA-002). Both markers must be set, and the controlling
 // terminal of the process — or of its nearest ancestor that has one — must be
 // the pty the pane named.
@@ -32,11 +32,11 @@ func InPane() (sessionID string, ok bool) {
 // is InPane for a fixed pid, so tests can drive the ancestor walk without a
 // real process tree.
 func inPaneFrom(pid int) (string, bool) {
-	id, ok := envLookup("LANA_WORKBENCH_SESSION")
+	id, ok := envLookup("PANDA_WORKBENCH_SESSION")
 	if !ok || id == "" {
 		return "", false
 	}
-	tty, ok := envLookup("LANA_WORKBENCH_TTY")
+	tty, ok := envLookup("PANDA_WORKBENCH_TTY")
 	if !ok || tty == "" {
 		return "", false
 	}

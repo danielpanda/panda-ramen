@@ -1,6 +1,6 @@
-# lana-harness Architecture
+# panda-ramen Architecture
 
-This document describes the target architecture of `lana-harness`: modules, services, and hooks; profiles;
+This document describes the target architecture of `panda-ramen`: modules, services, and hooks; profiles;
 turns and steps; the session event log; multi-agent and subagents; permissions; storage; extensions;
 the scheduler; and all entry points (channels, HTTP, ACP, SDK).
 
@@ -11,7 +11,7 @@ Architectural decisions are recorded in [`docs/adr/`](adr/). Detailed diagrams a
 
 ## 1. Overview
 
-`lana-harness` is a lightweight personal agent harness for three roles:
+`panda-ramen` is a lightweight personal agent harness for three roles:
 
 - **Coding assistant**: read and edit files, run shell commands, git.
 - **Personal assistant**: notes, memory, web research, reminders.
@@ -46,11 +46,11 @@ Technology summary:
 
 ```mermaid
 flowchart LR
-  Doors["Terminal, Telegram, WhatsApp, Browser, Editor ACP, SDK, Webhook"] --> Lana["lana process"]
-  Lana --> LLM["Anthropic, OpenAI, OpenRouter"]
-  Lana --> MCPS["MCP servers"]
-  Lana --> DB[("~/.lana/lana.db")]
-  Lana --> FS[("Agent workspace")]
+  Doors["Terminal, Telegram, WhatsApp, Browser, Editor ACP, SDK, Webhook"] --> Panda["panda process"]
+  Panda --> LLM["Anthropic, OpenAI, OpenRouter"]
+  Panda --> MCPS["MCP servers"]
+  Panda --> DB[("~/.panda/panda.db")]
+  Panda --> FS[("Agent workspace")]
 ```
 
 Full diagram: [0001. System Context and Roadmap](diagram/0001-system-context-and-roadmap.md).
@@ -58,7 +58,7 @@ Full diagram: [0001. System Context and Roadmap](diagram/0001-system-context-and
 ## 2. Modules, services, and hooks
 
 Principle from `dsh`: **there is no privileged core that needs patching**. The agent loop, model adapter,
-tool registry, and session log are all modules. The difference is that in `lana` all modules are compiled into the
+tool registry, and session log are all modules. The difference is that in `panda` all modules are compiled into the
 binary. Runtime plugins (dynamic library, WASM, external processes) are not part of v1.
 
 - A **module** implements `Module`: it has an `id`, a list of required services, and `install()`.
@@ -106,42 +106,42 @@ Where new behavior goes:
 ## 3. Profiles and subcommands
 
 One binary, many roles. A profile selects which modules are active. The contents of the base and module names are in `API-CONF-009` (spec #2). The effective configuration is built from
-ordered layers: base, built-in profile, `~/.lana/profiles/<profile>.toml`, `~/.lana/config.toml`,
+ordered layers: base, built-in profile, `~/.panda/profiles/<profile>.toml`, `~/.panda/config.toml`,
 then `--patch`. `[[modules]]` rows are merged by `id`, and a row with the same `id` replaces its entire `config`.
 
 | Profile | Subcommand | Contents |
 |---|---|---|
-| `daemon` | `lana daemon` | base + HTTP, web, Telegram, WhatsApp, scheduler, router |
-| `headless` | `lana run --agent X "prompt"` | base + one-shot runner (`cli_runner`, spec #1). Policy `never` unless `--ask` |
-| `acp` | `lana acp --agent X` | base + ACP server over stdio |
-| `sdk` | `lana sdk` | base + JSON-RPC server over stdio or unix socket |
-| `mcp` | `lana mcp [--http <addr>]` | base + lana as an MCP server (stdio or streamable HTTP) |
-| `minimal` | `lana --profile minimal` | base: provider (`llm`), tools, store, agent loop, permission, approval, compaction. Same as base |
+| `daemon` | `panda daemon` | base + HTTP, web, Telegram, WhatsApp, scheduler, router |
+| `headless` | `panda run --agent X "prompt"` | base + one-shot runner (`cli_runner`, spec #1). Policy `never` unless `--ask` |
+| `acp` | `panda acp --agent X` | base + ACP server over stdio |
+| `sdk` | `panda sdk` | base + JSON-RPC server over stdio or unix socket |
+| `mcp` | `panda mcp [--http <addr>]` | base + panda as an MCP server (stdio or streamable HTTP) |
+| `minimal` | `panda --profile minimal` | base: provider (`llm`), tools, store, agent loop, permission, approval, compaction. Same as base |
 
 Other subcommands:
 
 | Subcommand | Function |
 |---|---|
-| `lana init` | Create `~/.lana/`, sample config, dashboard token |
-| `lana chat [--agent X] [--yolo]` | Terminal chat. Attaches to the daemon, or runs with `minimal` + CLI |
-| `lana --profile <p> --dump-config` | Print the effective configuration and the origin of each row |
-| `lana config check` | Validate all layers |
-| `lana session list/export/fork` | Manage sessions from the terminal |
-| `lana cron add/list/rm` | Manage scheduled jobs |
-| `lana db prune --older-than 90d` | Delete old sessions as whole units |
-| `lana service install` | Install a LaunchAgent (macOS) or systemd user unit (Linux) |
+| `panda init` | Create `~/.panda/`, sample config, dashboard token |
+| `panda chat [--agent X] [--yolo]` | Terminal chat. Attaches to the daemon, or runs with `minimal` + CLI |
+| `panda --profile <p> --dump-config` | Print the effective configuration and the origin of each row |
+| `panda config check` | Validate all layers |
+| `panda session list/export/fork` | Manage sessions from the terminal |
+| `panda cron add/list/rm` | Manage scheduled jobs |
+| `panda db prune --older-than 90d` | Delete old sessions as whole units |
+| `panda service install` | Install a LaunchAgent (macOS) or systemd user unit (Linux) |
 
 Diagram: [0004. Profile, Fork, Subagent, and Protocols](diagram/0004-profile-fork-subagent-and-protocols.md).
 
 ## 4. Module structure
 
-One Go module `github.com/ridhomujizat/lana-harness` (ADR 0013):
+One Go module `github.com/danielpanda/panda-ramen` (ADR 0013):
 
 ```text
 flake.nix             Go and dev tools via Nix
 go.mod
-cmd/lana/             main: subcommands and wiring
-lana.go               package lana: public API for embedding
+cmd/panda/             main: subcommands and wiring
+panda.go               package panda: public API for embedding
 core/                 Context, Module, generic hooks, message and event types, service interfaces
 agent/                Agent loop (turn and step), inbox, subagents, compaction
 store/                SQLite (modernc): event log, projections, memory, cron, lease
@@ -154,7 +154,7 @@ channels/cli/         TUI (Bubble Tea) and one-shot runner
 channels/telegram/    Telegram
 protocol/acp/         ACP server
 protocol/sdk/         SDK JSON-RPC server
-protocol/mcpserver/   lana as an MCP server
+protocol/mcpserver/   panda as an MCP server
 protocol/a2a/         A2A
 web/                  REST + SSE API, dashboard (embed.FS)
 internal/             Private helpers
@@ -163,21 +163,21 @@ docs/
 ```
 
 Dependency rule: `core` does not import other packages in this module. Implementation packages import `core`
-and do not import each other except through interfaces in `core`. Only `cmd/lana` and the `lana` package
+and do not import each other except through interfaces in `core`. Only `cmd/panda` and the `panda` package
 assemble everything. This rule is tested with `go list -deps`.
 
-Public API for embedding: the `lana` and `core` packages. Other packages are not guaranteed stable before `v1.0.0`.
+Public API for embedding: the `panda` and `core` packages. Other packages are not guaranteed stable before `v1.0.0`.
 
-Library packages (`lana`, `core`, `agent`, `providers/*`, `tools`, `store/*`, `observability/*`) must not
-import `channels/`, `web/`, or `protocol/`, so that a service embedding `lana` does not also pull in the TUI, Telegram, or web (ADR 0015). Stores are available in `store/sqlite`, `store/postgres`,
+Library packages (`panda`, `core`, `agent`, `providers/*`, `tools`, `store/*`, `observability/*`) must not
+import `channels/`, `web/`, or `protocol/`, so that a service embedding `panda` does not also pull in the TUI, Telegram, or web (ADR 0015). Stores are available in `store/sqlite`, `store/postgres`,
 and `store/memstore`.
 
 Deploy modes:
 
 | Mode | Where the load runs | Suitable for |
 |---|---|---|
-| Embedded in a service (`lana.New`) | The service process, scales with its replicas | Service jobs with domain tools |
-| `lana` daemon or `lana mcp` | One lana process | Personal use, Claude Code via MCP, lightweight shared tools |
+| Embedded in a service (`panda.New`) | The service process, scales with its replicas | Service jobs with domain tools |
+| `panda` daemon or `panda mcp` | One panda process | Personal use, Claude Code via MCP, lightweight shared tools |
 
 Build tags for large modules:
 
@@ -237,7 +237,7 @@ The history for the model is computed by the pure function `derive_messages(even
 
 ## 7. Configuration and multi-agent
 
-Agents are data, not processes. Example `~/.lana/config.toml`:
+Agents are data, not processes. Example `~/.panda/config.toml`:
 
 ```toml
 [providers.anthropic]
@@ -343,11 +343,11 @@ produces `unavailable`. Requests do not copy tool arguments; the responder displ
 Risk per tool: `Read` (`read_file`, `glob`, `grep`, `memory_search`), `Write` (`write_file`,
 `edit_file`, `memory_save`, `cron_create`), `Exec` (`bash`, all MCP tools, `task`), `Network` (`web_fetch`).
 
-v1 does not use an OS sandbox. An allowed `bash` has full access as the user running `lana`.
+v1 does not use an OS sandbox. An allowed `bash` has full access as the user running `panda`.
 
 ## 10. Storage
 
-One SQLite file at `~/.lana/lana.db`, WAL mode, one writer task, migrations as SQL embedded in the binary.
+One SQLite file at `~/.panda/panda.db`, WAL mode, one writer task, migrations as SQL embedded in the binary.
 
 | Table | Contents |
 |---|---|
@@ -357,16 +357,16 @@ One SQLite file at `~/.lana/lana.db`, WAL mode, one writer task, migrations as S
 | `cron_jobs`, `cron_runs` | Scheduled jobs and run history |
 
 ```text
-~/.lana/
+~/.panda/
   config.toml
   profiles/<profile>.toml
   secrets.env            permission 0600, never enters the DB
-  lana.db
-  lana.sock              SDK socket, permission 0600
+  panda.db
+  panda.sock              SDK socket, permission 0600
   agents/<name>.md
   skills/<name>/SKILL.md
   workspaces/<agent>/
-  logs/lana.log
+  logs/panda.log
 ```
 
 Diagram: [0003. Data Model and Scheduler](diagram/0003-data-model-and-scheduler.md).
@@ -377,7 +377,7 @@ The **MCP client** uses `modelcontextprotocol/go-sdk` (stdio and streamable HTTP
 becomes active and stops after 10 minutes of idleness. MCP tools are named `mcp__<server>__<tool>` with risk `Exec`.
 MCP output is treated as data, not instructions.
 
-**Skills** live in `~/.lana/skills/<name>/SKILL.md`. Only `name` and `description` enter the
+**Skills** live in `~/.panda/skills/<name>/SKILL.md`. Only `name` and `description` enter the
 system prompt. The model calls `skill_load(name)` for the full content. Skill scripts run through
 `bash`, so they still go through permissions.
 
@@ -391,15 +391,15 @@ per job. Each run creates a new session with channel `cron` and policy `never`, 
 
 | Entry point | How it works | Approval |
 |---|---|---|
-| CLI/TUI | `lana chat` (inline Bubble Tea), embedded; attaching to the daemon comes later | Prompt `[y] / [a] / [n]` |
+| CLI/TUI | `panda chat` (inline Bubble Tea), embedded; attaching to the daemon comes later | Prompt `[y] / [a] / [n]` |
 | Telegram | Bot API through `net/http`, long polling | Inline keyboard |
 | WhatsApp | Official WhatsApp Cloud API, requires a public URL | Reply button |
 | REST + SSE API | `POST /v1/runs`, `/v1/sessions`, `/v1/sessions/{id}/messages`, `GET /v1/sessions/{id}/events?from_seq=`, `POST /v1/webhooks/{hook}` | `POST /v1/approvals/{id}` |
 | Web dashboard | Preact + `htm` with no build step, `embed.FS` | Modal |
-| ACP | `lana acp`: `initialize`, `session/new`, `session/load`, `session/prompt`, `session/cancel`, `session/update` | `session/request_permission` |
-| SDK | `lana sdk`: `session.create`, `session.send`, `session.subscribe`, `session.fork`, `session.cancel` | `approval.respond` |
-| Go library | `lana.New(...)`, `rt.Run`, `rt.Stream`, custom tools from the service | Responder function owned by the service |
-| MCP server | `lana mcp`: tools `lana_run`, `lana_agents`, `lana_sessions` | MCP elicitation, or `never` |
+| ACP | `panda acp`: `initialize`, `session/new`, `session/load`, `session/prompt`, `session/cancel`, `session/update` | `session/request_permission` |
+| SDK | `panda sdk`: `session.create`, `session.send`, `session.subscribe`, `session.fork`, `session.cancel` | `approval.respond` |
+| Go library | `panda.New(...)`, `rt.Run`, `rt.Stream`, custom tools from the service | Responder function owned by the service |
+| MCP server | `panda mcp`: tools `panda_run`, `panda_agents`, `panda_sessions` | MCP elicitation, or `never` |
 | A2A | Agent card `/.well-known/agent-card.json`, task = session | Status `input-required` |
 
 All entry points read events from the `session.event` hook. Reconnects use `from_seq`, so events
@@ -426,20 +426,20 @@ are not lost. SDK methods and HTTP endpoints are built from one handler definiti
 | Platforms | `darwin/arm64`, `linux/amd64`, `linux/arm64` (static) |
 
 Targets are recorded in CI and do not fail the build. Release build:
-`CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" ./cmd/lana`.
+`CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" ./cmd/panda`.
 
 ## 16. Roadmap
 
 | Milestone | Contents |
 |---|---|
 | M0 | Foundation (spec #2): `flake.nix`, Go module, layered profile loader, `core` (Context, Module, hooks), CI |
-| M1 | Agent loop (spec #3): turn/step, `openai_compat` provider, builtin tools, `MockLlm`, `headless` profile, **Go library** (`lana.New`, `Run`, `Stream`) |
+| M1 | Agent loop (spec #3): turn/step, `openai_compat` provider, builtin tools, `MockLlm`, `headless` profile, **Go library** (`panda.New`, `Run`, `Stream`) |
 | M2 | Sessions and permissions (spec #4): event log, derive, resume, fork, lock, compaction, permission, approval |
-| M2.5 | Embeddable runtime (spec #5, not yet written): `store/postgres` with advisory lock, `lana.Agent` in code, `Budget` per run, `MaxConcurrentRuns`, `observability/otel` |
-| M3 | CLI/TUI (spec #1): `lana chat`, `lana run`, `lana init`, `lana config` |
-| M4 | MCP client, skills, subagents, Anthropic adapter, **MCP server** (`lana mcp`) |
+| M2.5 | Embeddable runtime (spec #5, not yet written): `store/postgres` with advisory lock, `panda.Agent` in code, `Budget` per run, `MaxConcurrentRuns`, `observability/otel` |
+| M3 | CLI/TUI (spec #1): `panda chat`, `panda run`, `panda init`, `panda config` |
+| M4 | MCP client, skills, subagents, Anthropic adapter, **MCP server** (`panda mcp`) |
 | M5 | Daemon: **REST + SSE API**, Telegram, multi-agent routing, scheduler, FTS5 memory |
 | M6 | ACP, SDK JSON-RPC, web dashboard, **A2A** |
-| M7 | WhatsApp, `lana service install`, Docker image, measure resource targets |
+| M7 | WhatsApp, `panda service install`, Docker image, measure resource targets |
 
 Detailed checklist: [0001. System Context and Roadmap](diagram/0001-system-context-and-roadmap.md#implementation-checklist).

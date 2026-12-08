@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // recordedUsage is the /usage answer of Claude Code 2.1.319 on a Max plan
@@ -211,7 +211,7 @@ func TestUsageProbeProcess(t *testing.T) {
 		t.Fatal("stdin was not closed")
 	}
 	checkAccountEnv(t, "usage", e.Env, dir)
-	if !strings.HasPrefix(filepath.Base(e.Cwd), "lana-usage-") {
+	if !strings.HasPrefix(filepath.Base(e.Cwd), "panda-usage-") {
 		t.Fatalf("cwd = %q", e.Cwd)
 	}
 	if _, err := os.Stat(e.Cwd); !os.IsNotExist(err) {

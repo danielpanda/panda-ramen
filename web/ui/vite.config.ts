@@ -7,7 +7,7 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { icons as lucide } from "lucide";
 
-const devDaemon = process.env.LANA_DEV_DAEMON || "http://127.0.0.1:18300";
+const devDaemon = process.env.PANDA_DEV_DAEMON || "http://127.0.0.1:18300";
 
 const root = dirname(fileURLToPath(import.meta.url));
 
@@ -42,7 +42,7 @@ function sourceStamp(dir: string): string {
 function sourceStampPlugin(dir: string): Plugin {
   const stamp = sourceStamp(dir);
   return {
-    name: "lana-source-stamp",
+    name: "panda-source-stamp",
     transformIndexHtml(html) {
       return html.replace("<head>", `<head>\n    <!-- build: ${stamp} -->`);
     },
@@ -57,7 +57,7 @@ const MERMAID_FILE = "vendor/mermaid.min.js";
 function mermaidVendor(dir: string): Plugin {
   const source = join(dir, "node_modules/mermaid/dist/mermaid.min.js");
   return {
-    name: "lana-mermaid-vendor",
+    name: "panda-mermaid-vendor",
     configureServer(server) {
       server.middlewares.use("/assets/" + MERMAID_FILE, (_req, res) => {
         res.setHeader("Content-Type", "text/javascript; charset=utf-8");
@@ -151,7 +151,7 @@ export default defineConfig({
   server: {
     /* The daemon rejects a state-changing request whose Origin is not its own
        address, so the dev proxy presents the daemon's origin instead of Vite's.
-       LANA_DEV_DAEMON points the proxy at another daemon (a branch build). */
+       PANDA_DEV_DAEMON points the proxy at another daemon (a branch build). */
     proxy: {
       "/v1": {
         target: devDaemon,

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // ErrNotSupported is returned by an optional adapter operation the provider

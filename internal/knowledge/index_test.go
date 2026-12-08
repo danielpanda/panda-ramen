@@ -93,7 +93,7 @@ func (b *batchEmbedder) Embed(ctx context.Context, model string, inputs []string
 	return out, nil
 }
 
-// AC-KNW-005: a file edited outside lana is found by its new words after Sync,
+// AC-KNW-005: a file edited outside panda is found by its new words after Sync,
 // a deleted file is gone, and a second Sync inside the throttle window is a
 // no-op.
 func TestIndexSyncExternalEditAndDelete(t *testing.T) {
@@ -265,7 +265,7 @@ func TestIndexCatalogAndSourceState(t *testing.T) {
 		t.Fatalf("catalog = %v", lines)
 	}
 
-	st := SourceState{Path: "sources/a.pdf", Status: "pending", SessionID: "s1", TurnID: "t1", Agent: "lana"}
+	st := SourceState{Path: "sources/a.pdf", Status: "pending", SessionID: "s1", TurnID: "t1", Agent: "panda"}
 	if err := idx.SetSourceState(st); err != nil {
 		t.Fatalf("SetSourceState: %v", err)
 	}
@@ -273,7 +273,7 @@ func TestIndexCatalogAndSourceState(t *testing.T) {
 	if err != nil || !ok {
 		t.Fatalf("GetSourceState: %v ok=%v", err, ok)
 	}
-	if got.Status != "pending" || got.SessionID != "s1" || got.Agent != "lana" || got.UpdatedAt == 0 {
+	if got.Status != "pending" || got.SessionID != "s1" || got.Agent != "panda" || got.UpdatedAt == 0 {
 		t.Fatalf("state = %+v", got)
 	}
 	if list, _ := idx.ListSourceStates("pending"); len(list) != 1 {
@@ -667,7 +667,7 @@ func TestIndexScopeStats(t *testing.T) {
 	}
 }
 
-// Design §2: ScopeStats runs Sync first, so a file added outside lana is counted
+// Design §2: ScopeStats runs Sync first, so a file added outside panda is counted
 // without any other call.
 func TestIndexScopeStatsSyncsFirst(t *testing.T) {
 	dir := t.TempDir()

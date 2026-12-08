@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workflow"
+	"github.com/danielpanda/panda-ramen/internal/workflow"
 )
 
 const (
@@ -667,7 +667,7 @@ func (s *Server) handleWorkflowRotateWebhook(w http.ResponseWriter, r *http.Requ
 
 // handleWorkflowWebhook serves API-WF-020 (REQ-WF-003). It is registered
 // without the auth wrapper, so a hook works without a session cookie, CSRF
-// token, Origin, or matching Host. It authenticates with X-Lana-Token.
+// token, Origin, or matching Host. It authenticates with X-Panda-Token.
 func (s *Server) handleWorkflowWebhook(w http.ResponseWriter, r *http.Request) {
 	backend := s.workflowsOrError(w)
 	if backend == nil {
@@ -678,7 +678,7 @@ func (s *Server) handleWorkflowWebhook(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, http.StatusBadRequest, "invalid_request", "request body must be at most 1 MiB")
 		return
 	}
-	run, err := backend.Webhook(r.Context(), r.PathValue("id"), r.Header.Get("X-Lana-Token"), body)
+	run, err := backend.Webhook(r.Context(), r.PathValue("id"), r.Header.Get("X-Panda-Token"), body)
 	switch {
 	case errors.Is(err, workflow.ErrBadToken):
 		writeAPIError(w, http.StatusUnauthorized, "bad_token", "webhook token is not valid")

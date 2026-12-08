@@ -16,7 +16,7 @@ also `cd web/ui && npx vitest run && npm run build`.
 
 ### T-002 Catalog, compaction window, presets, display filtering
 
-- Files: `internal/models/`, `agent/compaction/*.go`, `core/compaction.go`, `cmd/lana/main.go` presets, Go display collectors (design §5 Go list), tests.
+- Files: `internal/models/`, `agent/compaction/*.go`, `core/compaction.go`, `cmd/panda/main.go` presets, Go display collectors (design §5 Go list), tests.
 - Covers: REQ-MDL-005 (compaction), REQ-MDL-006 (Go), REQ-MDL-010–012 (catalog, window, presets).
 - Note: the memory capture request (spec #20 T-002) gets `ReasoningEffort` during the merge.
 

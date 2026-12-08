@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/id"
-	"github.com/ridhomujizat/lana-harness/internal/workflow"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/id"
+	"github.com/danielpanda/panda-ramen/internal/workflow"
 )
 
 // fakeWorkflowBackend is an in-memory WorkflowBackend for the handler tests.
@@ -538,7 +538,7 @@ func TestWorkflowAssistSendsToSession(t *testing.T) {
 	s, cookie, csrf := newLoggedInSessionServer(t, web)
 	s.SetWorkflows(backend)
 	web.mu.Lock()
-	web.sessions = append(web.sessions, core.SessionInfo{ID: "wf-chat-1", Agent: "lana", Channel: "workflow"})
+	web.sessions = append(web.sessions, core.SessionInfo{ID: "wf-chat-1", Agent: "panda", Channel: "workflow"})
 	web.mu.Unlock()
 
 	rr := serveAuth(s, sessionTestRequest(http.MethodPost, "/v1/workflows/riset-harian/assistant", `{"message":"tambah kirim ke telegram"}`, cookie, csrf))
@@ -628,7 +628,7 @@ func TestWorkflowWebhook(t *testing.T) {
 		req := httptest.NewRequest(http.MethodPost, "/hooks/riset-harian", strings.NewReader(body))
 		req.Host = "hooks.example.test"
 		if token != "" {
-			req.Header.Set("X-Lana-Token", token)
+			req.Header.Set("X-Panda-Token", token)
 		}
 		return req
 	}

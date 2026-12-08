@@ -21,10 +21,10 @@ describe("markdown", () => {
   it("renders safe links and leaves unsafe schemes as text", () => {
     render(
       <Markdown
-        text={"[lana](https://example.com) and [bad](javascript:alert(1))"}
+        text={"[panda](https://example.com) and [bad](javascript:alert(1))"}
       />
     );
-    const link = screen.getByRole("link", { name: "lana" });
+    const link = screen.getByRole("link", { name: "panda" });
     expect(link.getAttribute("href")).toBe("https://example.com");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(screen.queryByRole("link", { name: "bad" })).toBeNull();
@@ -32,10 +32,10 @@ describe("markdown", () => {
   });
 
   it("renders fenced code with a copy button and language", () => {
-    render(<Markdown text={"```bash\nlana daemon\n```"} />);
+    render(<Markdown text={"```bash\npanda daemon\n```"} />);
     expect(document.querySelector(".md-code-lang")?.textContent).toBe("bash");
     expect(document.querySelector(".md-code-text")?.textContent).toBe(
-      "lana daemon"
+      "panda daemon"
     );
     expect(screen.getByRole("button", { name: "Copy code" })).toBeTruthy();
   });

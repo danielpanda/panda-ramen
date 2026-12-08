@@ -7,47 +7,47 @@
 - **Owner**: ridho
 - **Contract**: in this file ([Contract](#contract)) — one optional query parameter on the local
   control endpoint, one dashboard hash parameter, and the app's files and flags
-- **Related ADR**: [0013](../../adr/README.md) (the lana binary stays CGO-free)
+- **Related ADR**: [0013](../../adr/README.md) (the panda binary stays CGO-free)
 
 ## Sources
 
 | Source | Reference | Used for |
 |---|---|---|
-| Owner request | "untuk macos bisa di setup ada logo lana di navbar? pas di click ada menu chat, workflow dan calendar. lalu ada usage ram dan cpu dalam penggunaan lana di laptop ini." | goal, menu items, usage |
+| Owner request | "untuk macos bisa di setup ada logo panda di navbar? pas di click ada menu chat, workflow dan calendar. lalu ada usage ram dan cpu dalam penggunaan panda di laptop ini." | goal, menu items, usage |
 | Spec 18 | [friendly web login](../18-friendly-web-login/requirements.md) REQ-WLG-006, API-WLG-008 | `daemon.secret`, `POST /v1/local/sign-in-link` |
 | Spec 36 | [self-update](../36-self-update/requirements.md) | in-place restart keeps the daemon PID |
 
 ## Goal
 
-On a Mac, the lana mark sits in the menu bar. One click shows whether lana runs, how much CPU and
-memory lana uses on this Mac, and opens Chat, Workflows, or Calendar in the browser. The owner can
+On a Mac, the panda mark sits in the menu bar. One click shows whether panda runs, how much CPU and
+memory panda uses on this Mac, and opens Chat, Workflows, or Calendar in the browser. The owner can
 start and stop the daemon from there.
 
 ## Agent recommendations (approved)
 
 | Topic | Recommendation |
 |---|---|
-| Where the code lives | A separate Swift package, `apps/macos/LanaMenu`, built with the Xcode toolchain. No Go systray library: the lana binary stays `CGO_ENABLED=0` (ADR 0013) and `make build` never needs Swift |
-| How it talks to lana | Only `$LANA_HOME` files (`config.toml`, `daemon.lock`, `daemon.secret`) and the loopback HTTP API. No new daemon endpoint |
+| Where the code lives | A separate Swift package, `apps/macos/PandaMenu`, built with the Xcode toolchain. No Go systray library: the panda binary stays `CGO_ENABLED=0` (ADR 0013) and `make build` never needs Swift |
+| How it talks to panda | Only `$PANDA_HOME` files (`config.toml`, `daemon.lock`, `daemon.secret`) and the loopback HTTP API. No new daemon endpoint |
 | Menu style | A SwiftUI `MenuBarExtra` window (macOS 13+), styled like a native menu, because the usage block and sparklines do not fit an `NSMenu` |
 | Usage source | libproc (`proc_pidinfo`, `proc_listchildpids`, `proc_pidpath`) — no `ps` per tick |
-| What "lana" counts | The daemon process and all its descendants (Claude Code, MCP servers, tool commands) |
+| What "panda" counts | The daemon process and all its descendants (Claude Code, MCP servers, tool commands) |
 | Version | `<daemon executable> --version`, read once per executable and modification time, so it is the running binary's version |
 | Sign-in | A separate "Sign In with One-Time Link…" item, and ⌥-click on a page item. The app cannot see the browser cookie, so it never guesses whether the browser is signed in |
-| Binary | The setting, else `lana` on the login shell PATH, else `~/.local/bin`, `~/go/bin`, `/opt/homebrew/bin`, `/usr/local/bin` |
-| Packaging | `make macos-app` → `dist/Lana.app`, ad-hoc signed; nothing is installed or copied to `/Applications` |
+| Binary | The setting, else `panda` on the login shell PATH, else `~/.local/bin`, `~/go/bin`, `/opt/homebrew/bin`, `/usr/local/bin` |
+| Packaging | `make macos-app` → `dist/Panda.app`, ad-hoc signed; nothing is installed or copied to `/Applications` |
 
 ## Behavior rules
 
 ### REQ-MAC-001: Menu bar item
 
-The app shall show the lana mark as a monochrome template image in the menu bar, with no Dock icon
-(`LSUIElement`). The bundle identifier is `dev.lana.menubar` and the display name is `lana`.
+The app shall show the panda mark as a monochrome template image in the menu bar, with no Dock icon
+(`LSUIElement`). The bundle identifier is `dev.panda.menubar` and the display name is `panda`.
 
 ### REQ-MAC-002: Status header
 
 The menu shall show "Running · v<version> · up <uptime>" while the daemon runs, else "Not running".
-The daemon runs when the PID in `$LANA_HOME/daemon.lock` is alive and started no later than the lock
+The daemon runs when the PID in `$PANDA_HOME/daemon.lock` is alive and started no later than the lock
 file was last written (a reused PID never counts). Uptime is the daemon process age.
 
 - `AC-MAC-001`: Given the demo daemon on 127.0.0.1:18399, the header shows Running, its version, and
@@ -81,18 +81,18 @@ to `next`.
 
 ### REQ-MAC-006: Start and stop
 
-Start lana shall run `<binary> daemon` in its own session with `LANA_HOME` and the login shell PATH,
-stdin from `/dev/null`, stdout and stderr appended to `$LANA_HOME/menubar-daemon.log`. Stop lana
+Start panda shall run `<binary> daemon` in its own session with `PANDA_HOME` and the login shell PATH,
+stdin from `/dev/null`, stdout and stderr appended to `$PANDA_HOME/menubar-daemon.log`. Stop panda
 shall ask for confirmation and send SIGTERM to the daemon PID (the daemon drains and stops).
 
 ### REQ-MAC-007: Settings
 
-A settings window shall set `LANA_HOME` (default: the `LANA_HOME` the app was launched with, else
-`~/.lana`), the lana binary path, and Launch at login (`SMAppService.mainApp`).
+A settings window shall set `PANDA_HOME` (default: the `PANDA_HOME` the app was launched with, else
+`~/.panda`), the panda binary path, and Launch at login (`SMAppService.mainApp`).
 
 ### REQ-MAC-008: Packaging
 
-`make macos-app` shall build the release binary and assemble `dist/Lana.app` with `Info.plist`
+`make macos-app` shall build the release binary and assemble `dist/Panda.app` with `Info.plist`
 (version from `VERSION`), an `.icns` icon drawn from the logo when `iconutil` exists, and an ad-hoc
 signature. It shall not change `make build` or the CGO-free Go build.
 

@@ -10,7 +10,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/workflow"
+	"github.com/danielpanda/panda-ramen/internal/workflow"
 )
 
 // Spec 51: assistant_session round-trips through UpdateWorkflow, GetWorkflow
@@ -258,7 +258,7 @@ func TestMigrateV10ToV11AddsCandidates(t *testing.T) {
 		t.Fatal(err)
 	}
 	stmts := []string{
-		"INSERT INTO workflows (id, name, guardian, status, version, created_at, updated_at) VALUES ('old', 'Old', 'lana', 'draft', 1, 1, 1)",
+		"INSERT INTO workflows (id, name, guardian, status, version, created_at, updated_at) VALUES ('old', 'Old', 'panda', 'draft', 1, 1, 1)",
 		"INSERT INTO workflow_versions (workflow_id, version, graph_json, author, created_at) VALUES ('old', 1, '{\"nodes\":[],\"edges\":[]}', 'owner', 1)",
 		"INSERT INTO workflow_runs (id, workflow_id, number, version, trigger, status, started_at) VALUES ('r_old', 'old', 1, 1, 'manual', 'succeeded', 1)",
 		"INSERT INTO workflow_chat (workflow_id, role, text, created_at) VALUES ('old', 'owner', 'hi', 1)",

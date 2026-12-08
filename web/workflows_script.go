@@ -10,7 +10,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/ridhomujizat/lana-harness/internal/workflow"
+	"github.com/danielpanda/panda-ramen/internal/workflow"
 )
 
 // workflowScriptBodyLimit is the largest accepted body of the script test and

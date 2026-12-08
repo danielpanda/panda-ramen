@@ -21,7 +21,7 @@ All times are Unix milliseconds. All token fields are integers. Lists are never 
 {
   "range": "24h",
   "agent": "",
-  "agents": ["default", "lana"],
+  "agents": ["default", "panda"],
   "from": 1761900000000,
   "to": 1761986400000,
   "bucket_ms": 3600000,

@@ -250,7 +250,7 @@ function UnlockSheet({
     >
       <form className="wb-unlock-form" onSubmit={submit}>
         {method === "password" ? (
-          <Field label="Lana password" htmlFor="wb-unlock-password" error={error || undefined}>
+          <Field label="Panda password" htmlFor="wb-unlock-password" error={error || undefined}>
             <Input
               id="wb-unlock-password"
               type="password"

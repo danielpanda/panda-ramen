@@ -24,7 +24,7 @@ out of the macOS Keychain and refreshes OAuth tokens itself, so every change to 
 login can break it (cswap #603, 2026-11-25: Claude Code 2.1.331 `keychainOverflow` lost MCP and plugin
 sign-ins after a switch). The Router already keeps Claude Code accounts the safe way: one folder per
 account (`CLAUDE_CONFIG_DIR` + `CLAUDE_SECURESTORAGE_CONFIG_DIR`), sign-in and token refresh done by
-`claude` itself, usage from `claude -p /usage`; lana never reads a token. The Workbench uses those
+`claude` itself, usage from `claude -p /usage`; panda never reads a token. The Workbench uses those
 accounts instead, and accounts are managed in one place: the Router.
 
 ## Behavior rules
@@ -43,7 +43,7 @@ commands are the same whichever account a pane runs on:
 | `settings.json`, `CLAUDE.md`, `skills/`, `agents/`, `commands/` | not linked | kept as it is (the account's own) |
 
 A link that already points somewhere is kept. Linking runs when an account is saved and once for every
-account at daemon start; a failure is logged and never fails the save. Lana's own runs are unchanged
+account at daemon start; a failure is logged and never fails the save. Panda's own runs are unchanged
 (`--setting-sources project,local` already skips user settings); their transcripts land in the shared
 `projects/` like the built-in account's do today. Nothing touches `.claude.json`, credentials or the
 Keychain.
@@ -103,7 +103,7 @@ Since spec 81, MCP servers of the built-in account (`~/.claude.json`, user scope
 Code account at launch, like claude-swap: before a New tab, Beside, or Sign in pane of a named account starts
 (the create body names it, `claude_account`), and before a restored pane of a named account is resumed
 (REQ-WRA-006), the daemon sets that account's `.claude.json` `mcpServers` to the built-in one. The typed lines are
-unchanged, and `lana claude mcp-sync --account <name>` does the same by hand.
+unchanged, and `panda claude mcp-sync --account <name>` does the same by hand.
 
 ### REQ-WRA-005: Workbench default account
 
@@ -143,7 +143,7 @@ shared across accounts since revision 3 (REQ-WRA-010); restoring an agy pane aft
 
 ### REQ-WRA-009: Workbench hooks for Antigravity (revision 3)
 
-The spec 69 hook switch also installs Lana's hooks into agy, so an agy session in a Workbench pane gets the
+The spec 69 hook switch also installs Panda's hooks into agy, so an agy session in a Workbench pane gets the
 same pane notice as Claude Code and its edits move the Workbench to their worktree. Facts verified on agy
 1.5.17: the global hook file is `<HOME>/.gemini/config/hooks.json` (the workspace `.agents/hooks.json` is not
 used); its top-level keys are hook names, each an object of events (no top-level `hooks` key);
@@ -153,11 +153,11 @@ JSON (`conversationId`, `workspacePaths`, `cwd`, `hookEventName`, … and `toolC
 events). A SessionStart answer `{"injectSteps":[{"systemMessage":{"systemMessage":"<text>"}}]}` reaches the
 model; a PostToolUse answer must be `{}`.
 
-- Lana owns one entry, `lana-workbench`: SessionStart runs `lana workbench hook session-start --agent agy`,
+- Panda owns one entry, `panda-workbench`: SessionStart runs `panda workbench hook session-start --agent agy`,
   and PostToolUse (matcher
   `write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|create_file|delete_file`)
-  runs `lana workbench hook post-edit --agent agy`, each with `timeout` 10. Each command prints `{}` itself
-  outside a pane (`LANA_WORKBENCH_SESSION` unset) or when the lana binary is gone.
+  runs `panda workbench hook post-edit --agent agy`, each with `timeout` 10. Each command prints `{}` itself
+  outside a pane (`PANDA_WORKBENCH_SESSION` unset) or when the panda binary is gone.
 - session-start: inside a pane (the spec 69 in-pane check) it injects the Claude Code SessionStart text, with
   the worktree of `cwd` (else the first workspace path); otherwise `{}`.
 - post-edit: reports the worktree of the written file exactly like the Claude Code pre-edit hook; the path is
@@ -165,10 +165,10 @@ model; a PostToolUse answer must be `{}`.
 - **PostToolUse, not PreToolUse**: agy's PreToolUse requires a `decision`, and `allow` would auto-approve the
   tool, bypassing the owner's agy permission prompt. So the Workbench follows an edit right after it lands
   instead of right before; acceptable.
-- Any stdin Lana cannot read → `{}`, exit 0: a hook never breaks agy.
+- Any stdin Panda cannot read → `{}`, exit 0: a hook never breaks agy.
 - The installer keeps every other hook name and unknown key, writes through a symlinked hooks.json (atomic
-  write of the target), writes `hooks.json.lana-bak` once before its first change, and creates
-  `.gemini/config` (0700) when missing. Off removes only `lana-workbench`.
+  write of the target), writes `hooks.json.panda-bak` once before its first change, and creates
+  `.gemini/config` (0700) when missing. Off removes only `panda-workbench`.
 - Folders, only while agy is installed (`agy` on PATH or the Router's configured binary): the owner's
   `~/.gemini/config` (main daemon only, like the default Claude Code folder) and `<HOME>/.gemini/config` of
   every added Antigravity account. `GET/PUT /v1/workbench/agent-hook` lists them with the Claude folders; each
@@ -193,12 +193,12 @@ Every added Antigravity account HOME (not the built-in one, which is the owner's
 
 Nothing else in the account HOME is read, listed or moved (agy keeps its file-based login there). Linking runs
 on Antigravity account create and save and once per added account at daemon start; failures are only logged.
-Gate: the main daemon (default Lana home) or a daemon started with `LANA_SHARE_HISTORY=1` (the owner's explicit
-opt-in for a scratch daemon); `LANA_SHARE_HISTORY=1` also opens the REQ-WRA-001 Claude Code gate.
+Gate: the main daemon (default Panda home) or a daemon started with `PANDA_SHARE_HISTORY=1` (the owner's explicit
+opt-in for a scratch daemon); `PANDA_SHARE_HISTORY=1` also opens the REQ-WRA-001 Claude Code gate.
 
 **Experimental, pending the owner's live test**: resuming another account's conversation is unverified.
 Conversations hold `cascade_id`/`gen_metadata` blobs that may be bound to the Google account that made them.
-Lana's own agy runs are unchanged. Since spec 83 a restored agy pane is resumed (`agy --conversation <id>` under
+Panda's own agy runs are unchanged. Since spec 83 a restored agy pane is resumed (`agy --conversation <id>` under
 its account HOME), Antigravity rows have Switch here, and a named account's `mcp_config.json` is relinked
 before a Workbench pane starts agy on it.
 
@@ -231,7 +231,7 @@ touches `.claude.json`" for never-signed-in accounts only. Verified by tests.
 ### REQ-WRA-013: No Keychain dialog for added Antigravity accounts (revision 4, pending live check)
 
 An added account's HOME has no macOS login Keychain, so agy's keychain write at sign-in or token refresh showed
-"Keychain Not Found — A keychain cannot be found to store “antigravity.”". Every agy process Lana starts for an
+"Keychain Not Found — A keychain cannot be found to store “antigravity.”". Every agy process Panda starts for an
 added account (the ACP runtime, `agy acp --login`, the `models` and `/usage` probes) gets
 `SSH_CONNECTION=127.0.0.1 0 127.0.0.1 0` unless the daemon environment already has `SSH_CONNECTION`; the
 built-in account never gets it. agy 1.5.17 uses its file-based token storage when it detects SSH and the
@@ -243,7 +243,7 @@ means it works. A login an added account already keeps in a Keychain item is not
 ### REQ-WRA-014: Antigravity account email (revision 4, pending live check)
 
 When a Router sign-in (`agy acp --login`) succeeds and agy printed a line matching
-`^Logged in as (\S+@\S+?)\.?$`, Lana keeps that email for the account in router_kv
+`^Logged in as (\S+@\S+?)\.?$`, Panda keeps that email for the account in router_kv
 (`antigravity_email/<account>`, like the plan tier); a successful sign-in without such a line clears it, and
 removing the account drops it. Nothing else of agy's output is kept; no Google endpoint is called and no token or
 state file is read. `GET /v1/router/antigravity` reports `email` on each account (`""` when unknown); the

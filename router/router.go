@@ -17,7 +17,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // DefaultCooldown is the cooldown used when Config.Cooldown is zero.
@@ -218,7 +218,7 @@ func (r *Router) Apply(cfg Config) error {
 type recorderBox struct{ rec Recorder }
 
 // AttachStores sets the call recorder and the limit store after New, for a
-// host whose store opens after the router (lana boots the llm module before
+// host whose store opens after the router (panda boots the llm module before
 // the session store). A nil argument keeps the current one. Snapshots the
 // limit store holds are loaded under the ones already reported.
 func (r *Router) AttachStores(rec Recorder, limits LimitStore) {

@@ -144,7 +144,7 @@ describe("helpers", () => {
   });
 
   it("recognises .figcraft paths", () => {
-    expect(isFigcraftPath("design/lana-design-system.figcraft")).toBe(true);
+    expect(isFigcraftPath("design/panda-design-system.figcraft")).toBe(true);
     expect(isFigcraftPath("design/a.figcraft.json")).toBe(false);
   });
 });

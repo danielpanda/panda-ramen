@@ -311,7 +311,7 @@ input[type=range] { width: 100%; accent-color: var(--text); }
   </header>
 
   <h2>Keadaan</h2>
-  <p class="sub">Satu keadaan per status sesi agen. Pemicu di bawah tiap kartu adalah usulan pemetaan ke event Lana.</p>
+  <p class="sub">Satu keadaan per status sesi agen. Pemicu di bawah tiap kartu adalah usulan pemetaan ke event Panda.</p>
   <div class="grid" id="states"></div>
 
   <h2>Playground</h2>
@@ -550,7 +550,7 @@ document.getElementById("pBlink").onclick = () => blink(big);
 
 /* ---------- chat demo ---------- */
 const AGENTS = {
-  lana: { name: "Lana", shape: "squircle", color: "violet" },
+  panda: { name: "Panda", shape: "squircle", color: "violet" },
   nara: { name: "Nara", shape: "cloud", color: "green" },
   bima: { name: "Bima", shape: "teardrop", color: "amber" },
 };
@@ -645,21 +645,21 @@ async function play() {
     addUser("Tolong cek harga 3 kompetitor minggu ini, lalu rangkum.");
     await w(700);
 
-    /* Lana: think, tool, stream, done */
-    let box = addAgent("lana");
-    agentState("lana", "thinking");
+    /* Panda: think, tool, stream, done */
+    let box = addAgent("panda");
+    agentState("panda", "thinking");
     box.innerHTML = TYPING;
     await w(1700);
-    agentState("lana", "tool");
+    agentState("panda", "tool");
     box.innerHTML = toolChip("web_search", "mencari harga kompetitor…");
     await w(2100);
     setTool(box, "ok", "3 sumber ditemukan");
-    agentState("lana", "talk");
+    agentState("panda", "talk");
     await stream(box, "Sudah ketemu. Kompetitor A turun 8%, B stabil, C naik tipis 2%. Nara, bisa cocokkan dengan sheet penjualan kita?", w);
-    agentState("lana", "done", true);
+    agentState("panda", "done", true);
     await w(1500);
-    agentState("lana", "rest");
-    setState(stackAva.lana, "idle");
+    agentState("panda", "rest");
+    setState(stackAva.panda, "idle");
 
     /* Nara: tool fails once, retries */
     box = addAgent("nara");

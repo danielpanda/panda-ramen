@@ -29,12 +29,12 @@ export function Ic({ name, size = 16, className = "" }: IcProps) {
   );
 }
 
-/* The Lana brand mark (the same asset the old sidebar used), in the slot of
-   Gr8r's `.ws-logo`. Dark theme inverts it in gr8r-lana.css. */
-export function LanaMark({ size = 22 }: { size?: number }) {
+/* The Panda brand mark (the same asset the old sidebar used), in the slot of
+   Gr8r's `.ws-logo`. Dark theme inverts it in gr8r-panda.css. */
+export function PandaMark({ size = 22 }: { size?: number }) {
   return (
     <img
-      className="lana-mark"
+      className="panda-mark"
       src="/assets/icons/logo-mark.svg"
       width={size}
       height={size}

@@ -165,7 +165,7 @@ describe("herdr-style space names", () => {
   it("names a space after its active terminal's folder", () => {
     expect(folderName("/Users/me")).toBe("~");
     expect(folderName("/home/me/")).toBe("~");
-    expect(folderName("/Users/me/coding/lana-harness")).toBe("lana-harness");
+    expect(folderName("/Users/me/coding/panda-ramen")).toBe("panda-ramen");
     expect(folderName("")).toBe("~");
     let l = addSpace(emptyLayout(), "~", "");
     const sp = l.spaces[0]!;
@@ -180,7 +180,7 @@ describe("herdr-style space names", () => {
 describe("workbench sessions", () => {
   it("knows agents and statuses", () => {
     expect(isAgent(session({ program: "claude" }))).toBe(true);
-    expect(isAgent(session({ program: "zsh", labels: { "lana.agent": "scored-hub" } }))).toBe(true);
+    expect(isAgent(session({ program: "zsh", labels: { "panda.agent": "scored-hub" } }))).toBe(true);
     expect(isAgent(session({ program: "lazygit" }))).toBe(false);
     expect(statusOf(session({ needs_you: true, state: "working" }))).toBe("blocked");
     expect(statusOf(session({ state: "exited" }))).toBe("exited");
@@ -239,16 +239,16 @@ describe("drop paths", () => {
   });
 
   it("takes fresh native paths once", () => {
-    const holder: { lanaNativeDrag?: { paths?: unknown; at?: unknown } | null } = {
-      lanaNativeDrag: { paths: ["/x.png", 3, ""], at: 1000 },
+    const holder: { pandaNativeDrag?: { paths?: unknown; at?: unknown } | null } = {
+      pandaNativeDrag: { paths: ["/x.png", 3, ""], at: 1000 },
     };
     expect(takeNativeDragPaths(holder, 2000)).toEqual(["/x.png"]);
     expect(takeNativeDragPaths(holder, 2000)).toBeNull();
   });
 
   it("ignores stale or empty native paths", () => {
-    expect(takeNativeDragPaths({ lanaNativeDrag: { paths: ["/x"], at: 0 } }, 11 * 60 * 1000)).toBeNull();
-    expect(takeNativeDragPaths({ lanaNativeDrag: { paths: [], at: 5 } }, 6)).toBeNull();
+    expect(takeNativeDragPaths({ pandaNativeDrag: { paths: ["/x"], at: 0 } }, 11 * 60 * 1000)).toBeNull();
+    expect(takeNativeDragPaths({ pandaNativeDrag: { paths: [], at: 5 } }, 6)).toBeNull();
     expect(takeNativeDragPaths({}, 6)).toBeNull();
   });
 });

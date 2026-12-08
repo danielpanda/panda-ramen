@@ -1,18 +1,18 @@
-# panda-harness: Panduan Pengguna
+# panda-ramen: Panduan Pengguna
 
-Panduan praktis untuk memakai `panda` (fork dari `lana-harness`) di Windows 11 dan macOS/Linux. Semua contoh
+Panduan praktis untuk memakai `panda` (fork dari `panda-ramen`) di Windows 11 dan macOS/Linux. Semua contoh
 Windows memakai PowerShell 7 (`pwsh`). Contoh macOS/Linux memakai `bash`/`zsh`.
 
-Referensi teknis lengkap: [`docs/specs/panda-harness-v1.md`](specs/panda-harness-v1.md). Contoh profil:
+Referensi teknis lengkap: [`docs/specs/panda-ramen-v1.md`](specs/panda-ramen-v1.md). Contoh profil:
 [`configs/panda.example.toml`](../configs/panda.example.toml).
 
 > Catatan nama: binary, teks bantuan CLI, banner, dashboard web, dan folder data (`~/.panda`) memakai nama
-> `panda`. Yang tetap `lana` (supaya merge dari upstream tetap bersih): path modul Go, folder `cmd/lana`, nama
-> server MCP (`mcp__lana__*`), nama env internal (`LANA_LOG`, ...), dan nama file data (`lana.db`, `lana.log`).
+> `panda`. Yang tetap `panda` (supaya merge dari upstream tetap bersih): path modul Go, folder `cmd/panda`, nama
+> server MCP (`mcp__panda__*`), nama env internal (`PANDA_LOG`, ...), dan nama file data (`panda.db`, `panda.log`).
 >
-> Migrasi dari `~/.lana`: selama `~/.panda` belum ada dan `~/.lana` ada, panda memakai `~/.lana` dan mencetak satu
+> Migrasi dari `~/.panda`: selama `~/.panda` belum ada dan `~/.panda` ada, panda memakai `~/.panda` dan mencetak satu
 > baris pemberitahuan. Pindahkan foldernya (daemon dalam keadaan mati) untuk beralih:
-> `Move-Item "$HOME\.lana" "$HOME\.panda"` (Windows) atau `mv ~/.lana ~/.panda` (macOS/Linux).
+> `Move-Item "$HOME\.panda" "$HOME\.panda"` (Windows) atau `mv ~/.panda ~/.panda` (macOS/Linux).
 
 ---
 
@@ -30,9 +30,9 @@ Referensi teknis lengkap: [`docs/specs/panda-harness-v1.md`](specs/panda-harness
 Alur kerja:
 
 - **Brain** merencanakan, me-review, dan mendelegasikan pekerjaan lewat tool `task` (di Claude Code terlihat
-  sebagai `mcp__lana__task`) ke agent di `subagents = ["glm", "grok"]`.
+  sebagai `mcp__panda__task`) ke agent di `subagents = ["glm", "grok"]`.
 - **`glm`** mengedit file dan menjalankan command. Tools-nya: `read_file`, `write_file`, `edit_file`, `glob`,
-  `grep`, `bash`. Semua tool call lewat tools native lana, jadi semuanya melewati permission funnel.
+  `grep`, `bash`. Semua tool call lewat tools native panda, jadi semuanya melewati permission funnel.
 - **`grok`** hanya menjawab dari prompt (reasoning, code review). Tidak punya tools dan tidak menulis memory.
 - **Fallback:** kalau Claude Code tidak tersedia (belum login, kuota habis), turn Brain pindah ke `glm/glm-5.3`.
   Kalau `glm-5.3-flash` gagal (rate limit, server error), router pindah ke `glm-5.3`. Kalau Grok gagal, `grok`
@@ -68,7 +68,7 @@ Owner (Anda) ditanya, seperti upstream
 - Nama file rahasia: `.env*` (kecuali `*.example`, `*.sample`, `*.template`), `.secrets*`, `*.pem`, `*.key`, dan
   apa pun di bawah `.ssh`, `.aws`, `.gnupg`.
 - Path di luar workspace: path absolut, `~`, `$HOME`, segmen `..`, termasuk path drive Git Bash seperti
-  `/c/Users/...`. Pengecualian: `/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/stdin`, dan `$PANDA_HOME/spill` (juga `~/.lana/spill` lama).
+  `/c/Users/...`. Pengecualian: `/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/stdin`, dan `$PANDA_HOME/spill` (juga `~/.panda/spill` lama).
   `read_file` dan `glob` juga boleh membaca folder di `PANDA_READ_ROOTS`, kecuali `.credentials.json`, `auth.json`,
   `session-env/`, `shell-snapshots/`, dan nama rahasia di atas. `grep`, `bash`, dan tool tulis tetap di workspace.
 - Bentuk yang disamarkan juga dianalisis: `&&`, `;`, `|`, quote, `sudo`/`env`/`xargs`/`find -exec`,
@@ -104,9 +104,9 @@ layer 1. `web_fetch`, `web_search`, `job_kill`, `skill_write`, dan tool MCP sela
 **Windows (PowerShell 7):**
 
 ```powershell
-cd E:\path\to\panda-harness
+cd E:\path\to\panda-ramen
 $env:CGO_ENABLED = "0"
-go build -trimpath -o panda.exe ./cmd/lana
+go build -trimpath -o panda.exe ./cmd/panda
 .\panda.exe --version
 
 # Opsional: taruh di PATH user
@@ -118,7 +118,7 @@ Copy-Item .\panda.exe "$HOME\bin\panda.exe" -Force
 **macOS / Linux:**
 
 ```sh
-make panda            # = CGO_ENABLED=0 go build -trimpath -o panda ./cmd/lana
+make panda            # = CGO_ENABLED=0 go build -trimpath -o panda ./cmd/panda
 ./panda --version
 install -m 0755 panda ~/.local/bin/panda
 ```
@@ -128,15 +128,15 @@ Cross-build semua target: `make panda-release` (hasil di `dist/panda-<os>-<arch>
 ### 2.3 Lokasi File
 
 Folder data default-nya `~/.panda`. Di Windows, `~` adalah `%USERPROFILE%`. Bisa di-override dengan env
-`PANDA_HOME` (lalu `LANA_HOME` sebagai fallback). Kalau `~/.panda` belum ada tapi `~/.lana` ada, panda memakai
-`~/.lana` dan mencetak pemberitahuan.
+`PANDA_HOME` (lalu `PANDA_HOME` sebagai fallback). Kalau `~/.panda` belum ada tapi `~/.panda` ada, panda memakai
+`~/.panda` dan mencetak pemberitahuan.
 
 | File / folder | Windows 11 | macOS / Linux |
 |---|---|---|
 | Config utama | `%USERPROFILE%\.panda\config.toml` | `~/.panda/config.toml` |
 | Secrets | `%USERPROFILE%\.panda\secrets.env` | `~/.panda/secrets.env` (mode `0600`) |
-| Database sesi | `%USERPROFILE%\.panda\lana.db` | `~/.panda/lana.db` |
-| Log | `%USERPROFILE%\.panda\logs\lana.log` | `~/.panda/logs/lana.log` |
+| Database sesi | `%USERPROFILE%\.panda\panda.db` | `~/.panda/panda.db` |
+| Log | `%USERPROFILE%\.panda\logs\panda.log` | `~/.panda/logs/panda.log` |
 | Data agent (persona, memory) | `%USERPROFILE%\.panda\agents\<nama>\` | `~/.panda/agents/<nama>/` |
 | Profil user bersama | `%USERPROFILE%\.panda\USER.md` | `~/.panda/USER.md` |
 | Skill global | `%USERPROFILE%\.panda\skills\<nama>\SKILL.md` | `~/.panda/skills/<nama>/SKILL.md` |
@@ -146,7 +146,7 @@ Cek path aktual: `panda config path`.
 
 ### 2.4 Pasang Profil Panda
 
-Jangan pakai `panda init` untuk profil ini: `init` menulis profil lana generik. Salin contoh profil:
+Jangan pakai `panda init` untuk profil ini: `init` menulis profil panda generik. Salin contoh profil:
 
 **Windows:**
 
@@ -204,8 +204,8 @@ Ini variabel environment proses (shell atau service), **bukan** key di `config.t
 | `PANDA_JUDGE=off` | matikan judge; call yang tidak diputuskan layer 2 langsung ke owner | on |
 | `PANDA_ENV_ALLOW` | daftar (dipisah koma) variabel berbau rahasia yang boleh diwarisi child CLI (Claude Code, Cursor CLI) | kosong |
 | `PANDA_READ_ROOTS` | folder tambahan yang boleh dibaca `read_file`/`glob` (read-only). Pemisah `;` di Windows, `:` di macOS/Linux. Contoh: `C:\Users\<you>\.claude;C:\Users\<you>\.agents` | kosong |
-| `PANDA_HOME` | lokasi folder data (fallback: `LANA_HOME`) | `~/.panda` |
-| `LANA_LOG` | level log daemon: `debug`, `warn`, `error` | `info` |
+| `PANDA_HOME` | lokasi folder data (fallback: `PANDA_HOME`) | `~/.panda` |
+| `PANDA_LOG` | level log daemon: `debug`, `warn`, `error` | `info` |
 
 Tentang `PANDA_ENV_ALLOW`: setiap child CLI menerima env yang sudah dibersihkan. Variabel yang namanya punya
 segmen `KEY`, `APIKEY`, `TOKEN`, `SECRET`, `PASSWORD`, `PASSWD`, `CREDENTIAL(S)`, atau `PAT`, plus `AWS_*`, `*_DSN`,
@@ -356,7 +356,7 @@ panda daemon
 ```
 
 Berjalan di foreground. `Ctrl+C` pertama memulai drain (menunggu turn yang berjalan); `Ctrl+C` kedua memaksa
-berhenti. Log detail: `$env:LANA_LOG = "debug"; panda daemon`.
+berhenti. Log detail: `$env:PANDA_LOG = "debug"; panda daemon`.
 
 ### 3.8 `web`
 
@@ -524,8 +524,8 @@ Unregister-ScheduledTask panda-daemon -Confirm:$false   # hapus task
 
 ### 5.1 Jangan Pakai `panda update` dan `panda workbench`
 
-- **`panda update`** dimatikan. Self-update upstream mengunduh rilis **upstream lana** dan mengganti executable
-  yang sedang berjalan, jadi `panda.exe` akan tertimpa binary lana tanpa permission funnel, tanpa envguard, dan
+- **`panda update`** dimatikan. Self-update upstream mengunduh rilis **upstream panda** dan mengganti executable
+  yang sedang berjalan, jadi `panda.exe` akan tertimpa binary panda tanpa permission funnel, tanpa envguard, dan
   tanpa port Windows. Binary panda menolaknya (CLI dan dashboard) dan menampilkan cara update: merge
   `upstream/development` lalu build ulang. Update panda hanya lewat source (§5.4).
 - **`panda workbench`** butuh PTY. Di Windows bagian itu hanya stub (`pty_other.go`), jadi terminal Workbench
@@ -547,7 +547,7 @@ Unregister-ScheduledTask panda-daemon -Confirm:$false   # hapus task
 
 ### 5.3 Batas Command Line ~32K Karakter
 
-Di Windows, Claude Code menerima system prompt tambahan lana sebagai argumen command line
+Di Windows, Claude Code menerima system prompt tambahan panda sebagai argumen command line
 (`--append-system-prompt` untuk turn, `--system-prompt` untuk prompt run). Satu command line Windows maksimal
 **32767 karakter**. Kalau lebih, run Brain gagal start.
 
@@ -586,8 +586,8 @@ git merge upstream/development      # merge biasa; jangan rebase branch yang sud
 ```
 
 Kalau ada konflik: selesaikan manual. File upstream yang disentuh panda tercantum di tabel "Upstream wiring
-points" di `docs/specs/panda-harness-v1.md`. Pastikan hook panda tetap ada setelah merge (`guard.New()` dan
-`glm.MaxTokensFloor` di `cmd/lana/main.go`, `Funnel` di `tools/permission/evaluator.go`, `envguard.Child` di
+points" di `docs/specs/panda-ramen-v1.md`. Pastikan hook panda tetap ada setelah merge (`guard.New()` dan
+`glm.MaxTokensFloor` di `cmd/panda/main.go`, `Funnel` di `tools/permission/evaluator.go`, `envguard.Child` di
 `runtime/claudecode/process.go`, helper `proc.*` / `osfile.*`).
 
 Verifikasi, lalu rebuild:
@@ -598,7 +598,7 @@ go test ./internal/panda/... ./providers/cursorcli/
 docker run --rm -v "${PWD}:/src" -v panda-gomod:/go/pkg/mod -w /src -e CGO_ENABLED=0 golang:1.26 go test ./...
 $env:GOOS = "windows"; go vet ./...; Remove-Item Env:GOOS
 
-go build -trimpath -o panda.exe ./cmd/lana
+go build -trimpath -o panda.exe ./cmd/panda
 .\panda.exe --version
 
 # Hentikan daemon dulu: Windows mengunci .exe yang sedang berjalan
@@ -632,6 +632,6 @@ Aturan keamanan saat update:
 - Shell hanya Git Bash. Tidak ada fallback ke `cmd.exe` atau PowerShell. Kalau Git Bash tidak ketemu, command gagal
   dengan error yang jelas: set `PANDA_GIT_BASH`.
 - Di Windows, hardline upstream tidak mengenali path POSIX seperti `/etc` sebagai absolut. Layer 1 panda tetap
-  memblokirnya, jadi jangan matikan funnel atau pakai binary lana upstream.
+  memblokirnya, jadi jangan matikan funnel atau pakai binary panda upstream.
 - Windows tidak punya sinyal graceful: membatalkan tool berarti proses tree-nya langsung dimatikan (Job Object /
   `taskkill /T /F`).

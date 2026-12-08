@@ -17,7 +17,7 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench"
+	"github.com/danielpanda/panda-ramen/internal/workbench"
 )
 
 // fakeWorkbench is an in-memory WorkbenchBackend for the /v1/workbench tests.

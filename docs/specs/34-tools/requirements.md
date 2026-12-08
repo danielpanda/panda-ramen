@@ -18,14 +18,14 @@
 
 ## Problem
 
-Lana uses some programs that are not part of lana itself. Today the only one is Obscura, through the workflow browser
+Panda uses some programs that are not part of panda itself. Today the only one is Obscura, through the workflow browser
 node. Later there will be others, such as `yt-dlp`, `ffmpeg`, `pandoc`, `gh` or a headless browser. Today such a
 program must already be on the owner's PATH. Nothing tells the owner it is missing, how to install it, or which agents
 and workflows depend on it. Each program is also wired in by hand: the browser node shells out to `obscura` from Go code.
 
 ## Goal
 
-A **Tools** page (Configure → Tools; the code calls it the toolbox) where the owner installs external programs once and then uses them everywhere in lana:
+A **Tools** page (Configure → Tools; the code calls it the toolbox) where the owner installs external programs once and then uses them everywhere in panda:
 
 - as tools for agents in chats and sessions, picked per agent like MCP servers;
 - as workflow nodes and in the generic `tool` node, with the permission lock;
@@ -40,25 +40,25 @@ A **Tools** page (Configure → Tools; the code calls it the toolbox) where the 
     `pipx install …`, `curl … | sh`, `nix profile install …`), or a direct download (URL per OS/arch plus an optional
     sha256) unpacked into the package `bin/`. Nix is one method among others, never assumed;
   - **detect**: the binary name, a version command, and a minimum version;
-  - **provides**: what the package gives lana (see below);
+  - **provides**: what the package gives panda (see below);
   - **needs**: secrets or env vars the package needs, for example an API key, which live in the existing secret store.
-- **Command**: a CLI call that a package exposes as a lana tool. It has a name (`obscura.fetch`), a description, a JSON
+- **Command**: a CLI call that a package exposes as a panda tool. It has a name (`obscura.fetch`), a description, a JSON
   input schema, an argv template (`["fetch", "--dump", "{{format}}", "{{url}}"]`), a risk (read/write/admin), a
   timeout, the output format (text or JSON), and a working-directory rule (agent workspace or the package's data dir).
 - **MCP server**: a package may instead, or also, start an MCP server (`obscura mcp`). This reuses the existing MCP
   manager, so the package installs the binary and registers `[mcp.<id>]`.
 - **Workflow node**: a package may offer node types. The palette shows them in a "Toolbox" group. A node is a command
   with a form for its input schema. The current `browser` node becomes the `obscura.fetch` node.
-- **Package home**: `$LANA_HOME/tools/<id>/`. Downloaded binaries go in `bin/`, persistent data (browser profiles,
+- **Package home**: `$PANDA_HOME/tools/<id>/`. Downloaded binaries go in `bin/`, persistent data (browser profiles,
   caches) in `data/`, and install logs in `logs/`. No root rights, no global installs (owner rule: no sudo or global
   npm).
 
 ## Behavior rules (draft)
 
-- **REQ-TB-001 Catalog.** The catalog starts empty; lana ships no packages. The owner adds a package with a form, by
+- **REQ-TB-001 Catalog.** The catalog starts empty; panda ships no packages. The owner adds a package with a form, by
   pasting a manifest, or by asking an agent to draft one (the draft still needs the owner's approval). Manifests live in
-  `$LANA_HOME/tools/<id>/tool.toml`. A remote index is out of scope.
-- **REQ-TB-002 Detection.** On start and on demand, lana checks every package: the binary in the package `bin/`, then
+  `$PANDA_HOME/tools/<id>/tool.toml`. A remote index is out of scope.
+- **REQ-TB-002 Detection.** On start and on demand, panda checks every package: the binary in the package `bin/`, then
   PATH. It runs the version command and records the status: `installed vX`, `missing`, `too_old`, `broken` (the version
   command fails).
 - **REQ-TB-003 Install.** Only the owner installs, updates or uninstalls, from the web page or by answering an
@@ -99,7 +99,7 @@ A **Tools** page (Configure → Tools; the code calls it the toolbox) where the 
 - A remote package index or marketplace.
 - System package managers that need root (apt, dnf).
 - Windows.
-- Sandboxing beyond lana's existing permission engine and workspace rules.
+- Sandboxing beyond panda's existing permission engine and workspace rules.
 
 ## Resolutions
 
@@ -113,7 +113,7 @@ A **Tools** page (Configure → Tools; the code calls it the toolbox) where the 
 
 ## Revision 2 (owner feedback 2026-11-05)
 
-- **REQ-TB-001 (changed) Catalog.** Lana ships a small curated catalog of manifests (Obscura, yt-dlp, pandoc, ffmpeg)
+- **REQ-TB-001 (changed) Catalog.** Panda ships a small curated catalog of manifests (Obscura, yt-dlp, pandoc, ffmpeg)
   embedded in the binary. The Tools page lists them as apps with one **Install** button. "Add custom tool" with a
   manifest stays available as an advanced option. A local manifest with the same id overrides the catalog entry.
 - **REQ-TB-009 One-click install.** Install picks the first method that fits this machine: its `os`/`arch` filter
@@ -122,7 +122,7 @@ A **Tools** page (Configure → Tools; the code calls it the toolbox) where the 
 - **REQ-TB-010 Whole-archive downloads.** `extract = "*"` unpacks every regular file of the archive into `bin/`
   (stripping one leading folder), for programs that ship helper binaries (Obscura ships `obscura-worker`).
 - **REQ-TB-011 MCP-providing packages.** A manifest may declare `[mcp] args = [...]` (templates `{{data}}`, `{{bin}}`).
-  When the package is installed, lana adds a managed MCP server `[mcp.<id>]` that runs the resolved binary with those
+  When the package is installed, panda adds a managed MCP server `[mcp.<id>]` that runs the resolved binary with those
   args, and removes it on uninstall. The owner turns it on per agent from the tool page ("Use with agents") or the
   agent's MCP tab. Obscura uses this to give agents full browser control (navigate, snapshot, click, fill, type,
   screenshot, tabs, cookies and storage state) with a persistent profile in the package data dir.

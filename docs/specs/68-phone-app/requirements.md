@@ -6,20 +6,20 @@
 
 ## Problem
 
-Spec 57 lets the owner open Lana on their phone at `https://<mac>.<tailnet>.ts.net`. On the phone this is a Safari or Chrome tab: the browser bars take space, and Lana is not on the home screen. "Add to Home Screen" today only makes a bookmark that opens a normal tab.
+Spec 57 lets the owner open Panda on their phone at `https://<mac>.<tailnet>.ts.net`. On the phone this is a Safari or Chrome tab: the browser bars take space, and Panda is not on the home screen. "Add to Home Screen" today only makes a bookmark that opens a normal tab.
 
 ## Decisions
 
-1. Lana is an installable web app (PWA) only on the remote (Tailscale) address. The local page on the Mac and Lana.app do not offer an install.
+1. Panda is an installable web app (PWA) only on the remote (Tailscale) address. The local page on the Mac and Panda.app do not offer an install.
 2. There is no service worker. Every page load comes from the daemon, so a daemon upgrade is never hidden behind a stale cache, and auth stays as in spec 57.
 3. The installed app opens full screen (`display: standalone`) with the status bar in the app's theme colour.
 
 ## Requirements
 
-- **REQ-PWA-001**: The built dashboard contains `manifest.json` (served at `/assets/manifest.json`) with `id` and `start_url` `/`, `scope` `/`, `display` `standalone`, name "Lana", and PNG icons at 192 and 512 px for the `any` and `maskable` purposes. The icons are full-bleed squares (the OS masks the corners) with the Lana mark inside the maskable safe zone.
+- **REQ-PWA-001**: The built dashboard contains `manifest.json` (served at `/assets/manifest.json`) with `id` and `start_url` `/`, `scope` `/`, `display` `standalone`, name "Panda", and PNG icons at 192 and 512 px for the `any` and `maskable` purposes. The icons are full-bleed squares (the OS masks the corners) with the Panda mark inside the maskable safe zone.
 - **REQ-PWA-002**: `GET /` for a remote request (spec 57 classification) returns the index with `<link rel="manifest" href="/assets/manifest.json">` in the head. A local request gets the index without it.
 - **REQ-PWA-003**: `/assets/manifest.json` and the icons are served without a session, so the browser can fetch them before sign-in.
-- **REQ-PWA-004**: The index carries the iOS web app meta tags (`apple-mobile-web-app-capable`, `apple-mobile-web-app-title` "Lana", `apple-mobile-web-app-status-bar-style` `default`), `mobile-web-app-capable`, a full-bleed 180 px `apple-touch-icon`, and one `theme-color` meta per OS colour scheme (light `#ffffff`, dark `#1d1d1c`, the topbar `--surface`).
+- **REQ-PWA-004**: The index carries the iOS web app meta tags (`apple-mobile-web-app-capable`, `apple-mobile-web-app-title` "Panda", `apple-mobile-web-app-status-bar-style` `default`), `mobile-web-app-capable`, a full-bleed 180 px `apple-touch-icon`, and one `theme-color` meta per OS colour scheme (light `#ffffff`, dark `#1d1d1c`, the topbar `--surface`).
 - **REQ-PWA-005**: A theme chosen in the app (light or dark) overrides both `theme-color` metas, so the status bar follows the app theme.
 - **REQ-PWA-006**: The viewport uses `viewport-fit=cover`. `#app` keeps clear of the left and right safe areas (landscape notch). Bottom bars and composers pad themselves by `--safe-bottom` (`env(safe-area-inset-bottom)`), so they sit above the home indicator.
 - **REQ-PWA-007**: While the on-screen keyboard is open (the visual viewport is more than 150 px shorter than the window), `html.kb-open` sets `--safe-bottom` to 0, because the app already ends above the keyboard.

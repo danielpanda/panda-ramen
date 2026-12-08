@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // testSettingsStore implements the secrets, agent-file, and skill ports with

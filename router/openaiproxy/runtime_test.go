@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
-// fakeStreamer stands in for lana's runtime streamer (spec 78): it answers
+// fakeStreamer stands in for panda's runtime streamer (spec 78): it answers
 // every call from its account's script and records the calls.
 type fakeStreamer struct {
 	mu        sync.Mutex

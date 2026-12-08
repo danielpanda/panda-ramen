@@ -161,7 +161,7 @@ func TestExcerpt(t *testing.T) {
 		{"| a | b |\n|---|---|\n| 1 | 2 |", "a · b 1 · 2"},
 		{"keep snake_case_names and 2*3*4", "keep snake_case_names and 2*3*4"},
 		{"unclosed\n```\ncode", "unclosed [code]"},
-		{"<https://lana.dev> <b>bold</b>", "https://lana.dev bold"},
+		{"<https://panda.dev> <b>bold</b>", "https://panda.dev bold"},
 	}
 	for _, c := range cases {
 		if got := Excerpt(c.in, 0); got != c.want {
@@ -248,7 +248,7 @@ func TestApprovalAskedStepUp(t *testing.T) {
 	if stepUp.ApprovalID != "" {
 		t.Fatalf("step-up approval carries approval id %q", stepUp.ApprovalID)
 	}
-	if stepUp.Body != "bash: ls -la Open Lana to confirm." {
+	if stepUp.Body != "bash: ls -la Open Panda to confirm." {
 		t.Fatalf("step-up body = %q", stepUp.Body)
 	}
 	if stepUp.Key != plain.Key {
@@ -257,10 +257,10 @@ func TestApprovalAskedStepUp(t *testing.T) {
 
 	// The ApprovalMax cut applies before the suffix, so the suffix survives.
 	long := ApprovalAsked("ap2", "coder", "bash", strings.Repeat("x", 300), target, true)
-	if !strings.HasSuffix(long.Body, " Open Lana to confirm.") {
+	if !strings.HasSuffix(long.Body, " Open Panda to confirm.") {
 		t.Fatalf("long step-up body = %q", long.Body)
 	}
-	if n := utf8.RuneCountInString(strings.TrimSuffix(long.Body, " Open Lana to confirm.")); n > ApprovalMax {
+	if n := utf8.RuneCountInString(strings.TrimSuffix(long.Body, " Open Panda to confirm.")); n > ApprovalMax {
 		t.Fatalf("long step-up cut = %q (%d)", long.Body, n)
 	}
 }

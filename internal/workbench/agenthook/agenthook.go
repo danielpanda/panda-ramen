@@ -1,4 +1,4 @@
-// Package agenthook installs the Claude Code hooks that follow a Lana
+// Package agenthook installs the Claude Code hooks that follow a Panda
 // Workbench pane (spec 69, REQ-WA-012 to REQ-WA-014): a SessionStart hook that
 // tells a session it runs in a pane, and a PreToolUse hook that reports the
 // worktree an edit lands in. The hook entries live in the settings.json of a
@@ -16,61 +16,61 @@ import (
 	"strings"
 )
 
-// ErrInvalidSettings reports a settings.json that is not a JSON object Lana can
+// ErrInvalidSettings reports a settings.json that is not a JSON object Panda can
 // merge into. The file is left untouched.
 var ErrInvalidSettings = errors.New("settings.json is not valid JSON")
 
-// hookNeedle identifies Lana's SessionStart hook in a settings.json: its
+// hookNeedle identifies Panda's SessionStart hook in a settings.json: its
 // command contains this fragment (REQ-WA-013).
 const hookNeedle = "workbench hook session-start"
 
-// preEditNeedle identifies Lana's PreToolUse hook in a settings.json: its
+// preEditNeedle identifies Panda's PreToolUse hook in a settings.json: its
 // command contains this fragment (spec 69).
 const preEditNeedle = "workbench hook pre-edit"
 
-// preEditMatcher is the matcher of Lana's PreToolUse entry: the tools whose
+// preEditMatcher is the matcher of Panda's PreToolUse entry: the tools whose
 // argument names a path whose worktree the hook reports (spec 69).
 const preEditMatcher = "Edit|Write|MultiEdit|NotebookEdit"
 
-// backupSuffix is the copy written next to settings.json before Lana's first
-// change to it (REQ-WA-013), e.g. settings.json.lana-bak.
-const backupSuffix = ".lana-bak"
+// backupSuffix is the copy written next to settings.json before Panda's first
+// change to it (REQ-WA-013), e.g. settings.json.panda-bak.
+const backupSuffix = ".panda-bak"
 
-// newFileMode is the mode of a settings.json Lana creates; an existing file
+// newFileMode is the mode of a settings.json Panda creates; an existing file
 // keeps its mode.
 const newFileMode os.FileMode = 0o600
 
-// dirMode is the mode of a config folder Lana creates.
+// dirMode is the mode of a config folder Panda creates.
 const dirMode os.FileMode = 0o700
 
 // Command returns the SessionStart hook command of REQ-WA-012. It checks the
-// Workbench variable in the shell first, so outside a pane no lana process
+// Workbench variable in the shell first, so outside a pane no panda process
 // runs, and it runs the installed binary by its absolute path.
-func Command(lanaBinary string) string {
-	return `[ -n "$LANA_WORKBENCH_SESSION" ] && exec ` + quoteBinary(lanaBinary) + " workbench hook session-start; exit 0"
+func Command(pandaBinary string) string {
+	return `[ -n "$PANDA_WORKBENCH_SESSION" ] && exec ` + quoteBinary(pandaBinary) + " workbench hook session-start; exit 0"
 }
 
 // PreEditCommand returns the PreToolUse hook command of spec 69. Like Command,
 // it checks the Workbench variable in the shell first, so outside a pane no
-// lana process runs, and it runs the installed binary by its absolute path.
-func PreEditCommand(lanaBinary string) string {
-	return `[ -n "$LANA_WORKBENCH_SESSION" ] && exec ` + quoteBinary(lanaBinary) + " workbench hook pre-edit; exit 0"
+// panda process runs, and it runs the installed binary by its absolute path.
+func PreEditCommand(pandaBinary string) string {
+	return `[ -n "$PANDA_WORKBENCH_SESSION" ] && exec ` + quoteBinary(pandaBinary) + " workbench hook pre-edit; exit 0"
 }
 
 // quoteBinary quotes a binary path for a shell command; a single quote in the
 // path is escaped.
-func quoteBinary(lanaBinary string) string {
-	return "'" + strings.ReplaceAll(lanaBinary, "'", `'\''`) + "'"
+func quoteBinary(pandaBinary string) string {
+	return "'" + strings.ReplaceAll(pandaBinary, "'", `'\''`) + "'"
 }
 
-// Install adds or updates Lana's SessionStart and PreToolUse hooks in the
+// Install adds or updates Panda's SessionStart and PreToolUse hooks in the
 // settings.json at settingsPath (REQ-WA-013, spec 69). It reports whether it
 // changed the file; a second call with the same commands leaves the file
 // untouched. A missing file starts from an empty object and its folder is
 // created. A file that is not a JSON object is left alone with
 // ErrInvalidSettings. Before the first change it writes a copy next to the file
-// as settings.json.lana-bak, once.
-func Install(settingsPath, lanaBinary string) (bool, error) {
+// as settings.json.panda-bak, once.
+func Install(settingsPath, pandaBinary string) (bool, error) {
 	settingsPath = resolveLink(settingsPath)
 	top, existed, err := load(settingsPath)
 	if err != nil {
@@ -81,7 +81,7 @@ func Install(settingsPath, lanaBinary string) (bool, error) {
 		return false, err
 	}
 	changed := false
-	for _, target := range lanaTargets(lanaBinary) {
+	for _, target := range pandaTargets(pandaBinary) {
 		entryChanged, err := installEntry(hooks, target)
 		if err != nil {
 			return false, err
@@ -98,7 +98,7 @@ func Install(settingsPath, lanaBinary string) (bool, error) {
 	return true, nil
 }
 
-// hookTarget describes one of Lana's hook entries: the hooks event it lives
+// hookTarget describes one of Panda's hook entries: the hooks event it lives
 // under, the matcher its entry carries ("" for none), the fragment that finds
 // its command and the command it must hold.
 type hookTarget struct {
@@ -108,16 +108,16 @@ type hookTarget struct {
 	command string
 }
 
-// lanaTargets is Lana's two hook entries: the SessionStart hook of REQ-WA-013
+// pandaTargets is Panda's two hook entries: the SessionStart hook of REQ-WA-013
 // and the PreToolUse hook of spec 69.
-func lanaTargets(lanaBinary string) []hookTarget {
+func pandaTargets(pandaBinary string) []hookTarget {
 	return []hookTarget{
-		{event: "SessionStart", needle: hookNeedle, command: Command(lanaBinary)},
-		{event: "PreToolUse", matcher: preEditMatcher, needle: preEditNeedle, command: PreEditCommand(lanaBinary)},
+		{event: "SessionStart", needle: hookNeedle, command: Command(pandaBinary)},
+		{event: "PreToolUse", matcher: preEditMatcher, needle: preEditNeedle, command: PreEditCommand(pandaBinary)},
 	}
 }
 
-// installEntry adds or updates one Lana hook entry under target.event. An entry
+// installEntry adds or updates one Panda hook entry under target.event. An entry
 // whose hooks hold a command with target.needle is fixed in place; when none
 // does, a new entry with target.matcher is appended, so every other entry and
 // its order is kept.
@@ -173,7 +173,7 @@ func installEntry(hooks *orderedObject, target hookTarget) (bool, error) {
 	return true, nil
 }
 
-// Remove takes Lana's SessionStart and PreToolUse hooks out of the
+// Remove takes Panda's SessionStart and PreToolUse hooks out of the
 // settings.json at settingsPath. An entry whose hooks list becomes empty is
 // dropped, and so is its event key, then the hooks key, when their containers
 // become empty. It reports whether it changed the file; a missing file or a
@@ -218,7 +218,7 @@ func Remove(settingsPath string) (bool, error) {
 	return true, nil
 }
 
-// removeEntry takes Lana's hooks out of the event's entry list. An entry whose
+// removeEntry takes Panda's hooks out of the event's entry list. An entry whose
 // hooks list becomes empty is dropped, and so is the event key when no entry is
 // left. It reports whether it changed anything.
 func removeEntry(hooks *orderedObject, event, needle string) (bool, error) {
@@ -276,12 +276,12 @@ func removeEntry(hooks *orderedObject, event, needle string) (bool, error) {
 	return true, nil
 }
 
-// Installed reports whether both of Lana's hooks run lanaBinary in the
+// Installed reports whether both of Panda's hooks run pandaBinary in the
 // settings.json at settingsPath: an install with only the SessionStart hook is
 // not installed, so the daemon's install path upgrades it. A missing file, or a
 // hook of another binary (one that moved before the daemon fixed it), is not
 // installed; a file that is not a JSON object is ErrInvalidSettings.
-func Installed(settingsPath, lanaBinary string) (bool, error) {
+func Installed(settingsPath, pandaBinary string) (bool, error) {
 	top, _, err := load(settingsPath)
 	if err != nil {
 		return false, err
@@ -294,8 +294,8 @@ func Installed(settingsPath, lanaBinary string) (bool, error) {
 	if !ok {
 		return false, fmt.Errorf("agenthook: %q is not a JSON object", "hooks")
 	}
-	return hasCommand(hooks, "SessionStart", Command(lanaBinary)) &&
-		hasCommand(hooks, "PreToolUse", PreEditCommand(lanaBinary)), nil
+	return hasCommand(hooks, "SessionStart", Command(pandaBinary)) &&
+		hasCommand(hooks, "PreToolUse", PreEditCommand(pandaBinary)), nil
 }
 
 // hasCommand reports whether the event holds an entry with a hook whose command
@@ -374,7 +374,7 @@ func load(settingsPath string) (obj *orderedObject, existed bool, err error) {
 
 // writeSettings writes obj to settingsPath with 2-space indentation and a
 // trailing newline. Before the first change to an existing file it writes a
-// copy as settings.json.lana-bak, once. The write is atomic (a temp file in the
+// copy as settings.json.panda-bak, once. The write is atomic (a temp file in the
 // same folder, then a rename) and keeps the file's mode, 0600 for a new file.
 func writeSettings(settingsPath string, existed bool, obj *orderedObject) error {
 	if existed {
@@ -401,7 +401,7 @@ func writeSettings(settingsPath string, existed bool, obj *orderedObject) error 
 	return atomicWrite(settingsPath, buf.Bytes(), mode)
 }
 
-// writeBackup copies settingsPath to settings.json.lana-bak unless the backup
+// writeBackup copies settingsPath to settings.json.panda-bak unless the backup
 // already exists.
 func writeBackup(settingsPath string) error {
 	backup := settingsPath + backupSuffix
@@ -440,7 +440,7 @@ func atomicWrite(path string, data []byte, mode os.FileMode) error {
 }
 
 // orderedObject is a JSON object that keeps its keys in the order read, so a
-// round trip through the file changes only what Lana edits.
+// round trip through the file changes only what Panda edits.
 type orderedObject struct {
 	keys []string
 	vals map[string]json.RawMessage
@@ -610,7 +610,7 @@ func objectString(obj *orderedObject, key string) string {
 	return value
 }
 
-// newHookEntry builds the entry Lana appends: one command hook, with matcher
+// newHookEntry builds the entry Panda appends: one command hook, with matcher
 // set when it is not "" (the SessionStart hook has none, so it runs for every
 // source).
 func newHookEntry(matcher, command string) json.RawMessage {

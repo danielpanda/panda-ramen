@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Background-gate tuning (REQ-KBG-020–023, REQ-KBG-030, REQ-KBG-040). These are

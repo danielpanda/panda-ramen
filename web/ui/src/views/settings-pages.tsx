@@ -49,7 +49,7 @@ const SETTINGS_TABS = [
 ];
 
 const SECRET_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const SAVED_AT_KEY = "lana.settings.savedAt";
+const SAVED_AT_KEY = "panda.settings.savedAt";
 
 function readSavedAt(): number {
   try {
@@ -176,7 +176,7 @@ export interface SettingsTabsProps {
   active: string;
 }
 
-/* The Gr8r settings rail: Lana's sections as `.sitem` rows, the active one
+/* The Gr8r settings rail: Panda's sections as `.sitem` rows, the active one
    carrying `.on` and aria-current. Arrow keys move focus down the list. */
 export function SettingsTabs({ active }: SettingsTabsProps) {
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -946,7 +946,7 @@ export function SettingsConfigPage() {
     }
     if (!config.version) {
       setError(
-        "config.toml is missing. Run lana init to create it; the web view does not create the file."
+        "config.toml is missing. Run panda init to create it; the web view does not create the file."
       );
       setDetails([]);
       setMessage("Config not saved: config.toml is missing.");
@@ -986,7 +986,7 @@ export function SettingsConfigPage() {
         );
         setMessage("Config not saved: the file changed on disk.");
       } else if (failureState.code === "config_missing") {
-        setError("config.toml does not exist. Run lana init to create it.");
+        setError("config.toml does not exist. Run panda init to create it.");
         setMessage("Config not saved: config.toml does not exist.");
       } else {
         setError(failureState.message);
@@ -1031,7 +1031,7 @@ export function SettingsConfigPage() {
           <div className="alert warn">
             <Ic name="triangle-alert" size={15} />
             <span>
-              config.toml is missing. Run <code className="mono">lana init</code>{" "}
+              config.toml is missing. Run <code className="mono">panda init</code>{" "}
               to create it; the web view does not create the file.
             </span>
           </div>

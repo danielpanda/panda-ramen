@@ -2,7 +2,7 @@
 // a named account (spec 81 revision 2, REQ-SMC-004), the way claude-swap does
 // (cswap session.py _sync_mcp_servers): the top-level mcpServers of
 // $HOME/.claude.json is the single source, and a named account's .claude.json
-// gets exactly that value before Lana launches its claude. Adds, edits and
+// gets exactly that value before Panda launches its claude. Adds, edits and
 // removals propagate; nothing flows back; projects[...].mcpServers stay
 // untouched on both sides; every other key of the account's file keeps its
 // value byte for byte.
@@ -32,10 +32,10 @@ const (
 	MaxConfigSize = 16 << 20
 	// MarkerName is the file in an account's config dir that records the
 	// account has adopted the mirror (cswap: .cswap-mcp-mirror-v1).
-	MarkerName = ".lana-mcp-mirror-v1"
+	MarkerName = ".panda-mcp-mirror-v1"
 	// DisplacedName holds the account's own entries the first mirror removed
 	// or changed (cswap: .cswap-mcp-displaced.json). Written once.
-	DisplacedName = ".lana-mcp-displaced.json"
+	DisplacedName = ".panda-mcp-displaced.json"
 
 	configName = ".claude.json"
 	mcpKey     = "mcpServers"
@@ -322,7 +322,7 @@ func ensureMarker(path string) error {
 // atomicWrite writes data to a temp file in path's directory, fsyncs it, sets
 // mode, and renames it over path.
 func atomicWrite(path string, data []byte, mode fs.FileMode) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".lana-*.tmp")
+	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".panda-*.tmp")
 	if err != nil {
 		return err
 	}

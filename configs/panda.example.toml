@@ -1,4 +1,4 @@
-# panda-harness default profile. Copy to $PANDA_HOME/config.toml (default ~/.panda/config.toml),
+# panda-ramen default profile. Copy to $PANDA_HOME/config.toml (default ~/.panda/config.toml),
 # then put GLM_API_KEY in $PANDA_HOME/secrets.env or in your shell.
 #
 # Roles:

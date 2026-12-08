@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
 )
 
 // Group rooms (owner, 2026-11-11: "saya ingin lebih natural kaya group

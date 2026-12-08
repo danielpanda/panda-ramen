@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	// AuditDirName is the directory under $LANA_HOME that holds the audit file.
+	// AuditDirName is the directory under $PANDA_HOME that holds the audit file.
 	AuditDirName = "logs"
 	// AuditFileName is the audit file name under the logs directory.
 	AuditFileName = "audit.jsonl"
@@ -24,7 +24,7 @@ const (
 	AuditMaxLimit = 100
 )
 
-// AuditEntry is one line of $LANA_HOME/logs/audit.jsonl. It holds key paths
+// AuditEntry is one line of $PANDA_HOME/logs/audit.jsonl. It holds key paths
 // and targets only: never a config value, a secret value, or file content.
 type AuditEntry struct {
 	Time        int64    `json:"time"`

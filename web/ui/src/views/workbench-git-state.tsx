@@ -19,8 +19,8 @@ import { programName, tabSessions, type WbLayout, type WbSpace, type WbTab } fro
    follows the focused pane (REQ-WG-062, 072), the Changes button
    (REQ-WG-060) and ⌘+click into Files (REQ-WG-063). */
 
-const OPEN_KEY = "lana.workbench.gitPanel";
-const TAB_KEY = "lana.workbench.gitTab";
+const OPEN_KEY = "panda.workbench.gitPanel";
+const TAB_KEY = "panda.workbench.gitTab";
 
 type Sessions = Record<string, WorkbenchSession>;
 
@@ -111,7 +111,7 @@ export function useWorkbenchGit({
   const [reveal, setReveal] = useState<{ worktree: string; dir: string; nonce: number } | null>(null);
   /* Focus mode: only the focused pane shows beside the open panel (owner,
      2026-11-21). Kept per browser. */
-  const [focusMode, setFocusMode] = useState(() => readPref("lana.workbench.gitFocus", ["on", "off"] as const, "on") === "on");
+  const [focusMode, setFocusMode] = useState(() => readPref("panda.workbench.gitFocus", ["on", "off"] as const, "on") === "on");
   /* Bumped to open the New worktree dialog from the "+" menu (REQ-WG-076). */
   const [newNonce, setNewNonce] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -395,7 +395,7 @@ export function useWorkbenchGit({
   );
 
   const changeFocusMode = (on: boolean) => {
-    savePref("lana.workbench.gitFocus", on ? "on" : "off");
+    savePref("panda.workbench.gitFocus", on ? "on" : "off");
     withViewTransition(() => flushSync(() => setFocusMode(on)));
   };
 

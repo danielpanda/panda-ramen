@@ -641,10 +641,10 @@ func TestServiceICSToken(t *testing.T) {
 	if n := strings.Count(out, "SUMMARY:Feed"); n != 94 {
 		t.Fatalf("feed occurrences = %d", n)
 	}
-	if !strings.Contains(out, "UID:"+itemKey(r.ID, f.at(5, 0, 0))+"@lana") || !strings.Contains(out, "Daily research (workflow)") {
+	if !strings.Contains(out, "UID:"+itemKey(r.ID, f.at(5, 0, 0))+"@panda") || !strings.Contains(out, "Daily research (workflow)") {
 		t.Fatalf("feed lacks uid or slot")
 	}
-	if strings.Count(out, "UID:"+itemKey(r.ID, time.Date(2027, 1, 6, 0, 0, 0, 0, f.loc))+"@lana") != 1 {
+	if strings.Count(out, "UID:"+itemKey(r.ID, time.Date(2027, 1, 6, 0, 0, 0, 0, f.loc))+"@panda") != 1 {
 		t.Fatal("entry at the split point is duplicated or missing")
 	}
 }

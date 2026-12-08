@@ -52,7 +52,7 @@ const detail: SessionDetail = {
   id: "s1",
   channel: "web",
   address: "",
-  agent: "lana",
+  agent: "panda",
   title: "Disk check",
   status: "idle",
   preview: "",
@@ -71,7 +71,7 @@ const detail: SessionDetail = {
 };
 
 const agent: Agent = {
-  name: "lana",
+  name: "panda",
   kind: "agent",
   title: "",
   color: "brand",
@@ -220,7 +220,7 @@ describe("session attachments", () => {
 
     const { container } = render(<SessionPage id="s1" />);
     const input = (await screen.findByLabelText(
-      "Message lana"
+      "Message panda"
     )) as HTMLTextAreaElement;
     const fileInput = fileInputOf(container);
     const pngA = new File(["a"], "a.png", { type: "image/png" });
@@ -275,7 +275,7 @@ describe("session attachments", () => {
 
     const { container } = render(<SessionPage id="s1" />);
     const input = (await screen.findByLabelText(
-      "Message lana"
+      "Message panda"
     )) as HTMLTextAreaElement;
     const fileInput = fileInputOf(container);
     const keep = new File(["a"], "a.png", { type: "image/png" });
@@ -313,7 +313,7 @@ describe("session attachments", () => {
     ]);
 
     const { container } = render(<SessionPage id="s1" />);
-    await screen.findByLabelText("Message lana");
+    await screen.findByLabelText("Message panda");
     const fileInput = fileInputOf(container);
     const png = new File(["a"], "a.png", { type: "image/png" });
     fireEvent.change(fileInput, { target: { files: [png] } });
@@ -334,7 +334,7 @@ describe("session attachments", () => {
     stubFetch([]);
     const { container } = render(<SessionPage id="s1" />);
     const textarea = (await screen.findByLabelText(
-      "Message lana"
+      "Message panda"
     )) as HTMLTextAreaElement;
     const png = new File(["a"], "pasted.png", { type: "image/png" });
     fireEvent.paste(textarea, {
@@ -349,7 +349,7 @@ describe("session attachments", () => {
   it("refuses an 11th file, names it, and keeps send enabled", async () => {
     stubFetch([]);
     const { container } = render(<SessionPage id="s1" />);
-    await screen.findByLabelText("Message lana");
+    await screen.findByLabelText("Message panda");
     const fileInput = fileInputOf(container);
     const files: File[] = [];
     for (let i = 1; i <= 11; i += 1) {
@@ -368,7 +368,7 @@ describe("session attachments", () => {
   it("refuses a file over the 20 MB limit, naming it", async () => {
     stubFetch([]);
     const { container } = render(<SessionPage id="s1" />);
-    await screen.findByLabelText("Message lana");
+    await screen.findByLabelText("Message panda");
     const fileInput = fileInputOf(container);
     const big = new File(["x"], "big.bin", { type: "application/octet-stream" });
     Object.defineProperty(big, "size", { value: 21 * 1024 * 1024 });
@@ -388,7 +388,7 @@ describe("session attachments", () => {
 
     const { container } = render(<SessionPage id="s1" />);
     const input = (await screen.findByLabelText(
-      "Message lana"
+      "Message panda"
     )) as HTMLTextAreaElement;
     const fileInput = fileInputOf(container);
     const png = new File(["a"], "a.png", { type: "image/png" });
@@ -477,7 +477,7 @@ describe("new session attachments", () => {
     const create = vi.mocked(sessionsApi.createSession);
     const upload = vi.mocked(attachmentsApi.uploadAttachments);
     const send = vi.mocked(turnsApi.sendMessage);
-    expect(create).toHaveBeenCalledWith("lana", "deepseek:chat");
+    expect(create).toHaveBeenCalledWith("panda", "deepseek:chat");
     expect(upload).toHaveBeenCalledWith("s9", [png]);
     const createOrder = create.mock.invocationCallOrder[0] ?? 0;
     const uploadOrder = upload.mock.invocationCallOrder[0] ?? 0;

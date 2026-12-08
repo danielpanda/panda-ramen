@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { Sidebar } from "./Sidebar";
 import { dragRegion, isMacAppShell, topbarToggle } from "./shell";
 
-/* Spec 52: the Lana.app window marks the page with html[data-shell] and
+/* Spec 52: the Panda.app window marks the page with html[data-shell] and
    keeps the top-left corner free for the traffic lights. */
 
 afterEach(() => {
@@ -47,7 +47,7 @@ describe("macOS app shell (spec 52)", () => {
     const top = document.querySelector(".side-top");
     const logo = screen.getByRole("link", { name: "Panda home" });
     expect(logo.closest(".side-top")).toBe(top);
-    expect(logo.querySelector(".lana-word")?.textContent).toBe("PΛNDΛ");
+    expect(logo.querySelector(".panda-word")?.textContent).toBe("PΛNDΛ");
     expect(logo.querySelector(".ws-sub")?.textContent).toBe("127.0.0.1");
     const toggle = screen.getByRole("button", { name: "Collapse sidebar" });
     expect(toggle.closest(".side-top")).toBe(top);

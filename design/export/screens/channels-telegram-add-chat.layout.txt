@@ -58,7 +58,7 @@ frame "Channels – Telegram · Add chat" row gap=0 f1440xf1024 bg=--bg-primary
           <Badge/Color=Success> {"Label": "Connected"} row gap=6 pad=2,8,2,8 cross=center h91xh22 bg=--bg-success-primary radius=16
             ellipse 6x6 bg=--fg-success-primary
             text "Connected" 12/18 Medium color=--text-success-primary
-        text "@lana_helper_bot · polling for 2 h · last message 4 min ago" 16/24 Regular color=--text-tertiary
+        text "@panda_helper_bot · polling for 2 h · last message 4 min ago" 16/24 Regular color=--text-tertiary
       <Button/Hierarchy=Secondary, Size=sm> {"Label": "Disconnect"} row gap=6 pad=8,12,8,12 main=center cross=center h103xh38 bg=--bg-primary border=--border-primary radius=8 shadow
         text "Disconnect" 14/20 Semibold color=--text-secondary
       <Button/Hierarchy=Primary, Size=sm> {"Label": "Save changes"} row gap=6 pad=8,12,8,12 main=center cross=center h119xh36 bg=--bg-brand-solid radius=8 shadow
@@ -75,7 +75,7 @@ frame "Channels – Telegram · Add chat" row gap=0 f1440xf1024 bg=--bg-primary
               text "TELEGRAM_BOT_TOKEN" 14/20 Regular Menlo color=--text-primary
             frame "Status" row gap=6 cross=center f804xh20
               ellipse 8x8 bg=--fg-success-primary
-              text "Token found. Bot is @lana_helper_bot." 14/20 Regular color=--text-tertiary
+              text "Token found. Bot is @panda_helper_bot." 14/20 Regular color=--text-tertiary
       frame "Owners" row gap=32 pad=20,0,20,0 f1096xh128 border=--border-secondary
         frame "Label" col gap=4 f260xh64
           text "Owners" 14/20 Semibold color=--text-secondary
@@ -184,7 +184,7 @@ frame "Channels – Telegram · Add chat" row gap=0 f1440xf1024 bg=--bg-primary
           vector 24x24
         frame "Text" col gap=4 f412xh72
           text "Add a Telegram chat" 18/28 Semibold color=--text-primary
-          text "Send any message to @lana_helper_bot from the chat or group. It shows up below." 14/20 Regular color=--text-tertiary
+          text "Send any message to @panda_helper_bot from the chat or group. It shows up below." 14/20 Regular color=--text-tertiary
         <Icon/Close> f20xf20
       frame "Body" col gap=16 pad=0,24,20,24 f560xh344
         frame "Chats waiting for access" col gap=6 f512xh190

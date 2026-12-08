@@ -22,7 +22,7 @@ import type { ViewRange } from "./calendar-model";
 /* The four calendar views of REQ-CAL-010 and the entry chips they share. The
    month grid and week columns follow gr8r-studio's calendar view. */
 
-export const DRAG_TYPE = "application/x-lana-calendar";
+export const DRAG_TYPE = "application/x-panda-calendar";
 
 /* Matches the phone breakpoint of calendar.css. */
 export function isPhone(): boolean {
@@ -590,7 +590,7 @@ export function AgendaView({
       {missedFirst.length > 0 ? (
         <section className="cag-day missed" aria-label="Missed">
           <h3 className="cag-h">
-            <Ic name="triangle-alert" size={14} /> Missed while lana was off
+            <Ic name="triangle-alert" size={14} /> Missed while panda was off
           </h3>
           {missedFirst.map((entry) => (
             <AgendaRow key={"m" + entry.key} entry={entry} onOpen={onOpen} fallback={fallback} showDate />

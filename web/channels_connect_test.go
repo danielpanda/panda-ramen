@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // validTelegramToken has the shape API-TGC-001 accepts.
@@ -21,8 +21,8 @@ const validTelegramToken = "1234567890:abcdefghijklmnopqrstuvwxyzABCDE"
 // TestTelegramBotURL covers the Bot link rule: a known username becomes the
 // t.me link, and an unknown username stays empty so the page renders no link.
 func TestTelegramBotURL(t *testing.T) {
-	if got := telegramBotURL("lana_bot"); got != "https://t.me/lana_bot" {
-		t.Fatalf("telegramBotURL(lana_bot) = %q, want https://t.me/lana_bot", got)
+	if got := telegramBotURL("panda_bot"); got != "https://t.me/panda_bot" {
+		t.Fatalf("telegramBotURL(panda_bot) = %q, want https://t.me/panda_bot", got)
 	}
 	if got := telegramBotURL(""); got != "" {
 		t.Fatalf("telegramBotURL(\"\") = %q, want the empty string", got)
@@ -105,7 +105,7 @@ func TestTelegramTokenSaveAC001(t *testing.T) {
 	s, store, cookie, csrf := newConnectServer(t, channelsBaseConfig)
 	fake := &fakeTelegramSetup{
 		fakeWebBackend: newFakeWebBackend(),
-		checkResult:    TelegramCheckResult{OK: true, BotUsername: "lana_bot"},
+		checkResult:    TelegramCheckResult{OK: true, BotUsername: "panda_bot"},
 	}
 	s.SetBackend(fake)
 	var logs bytes.Buffer
@@ -117,11 +117,11 @@ func TestTelegramTokenSaveAC001(t *testing.T) {
 	}
 	var saved telegramTokenResponse
 	response.json(t, &saved)
-	if saved.BotUsername != "lana_bot" {
-		t.Fatalf("bot_username = %q, want lana_bot", saved.BotUsername)
+	if saved.BotUsername != "panda_bot" {
+		t.Fatalf("bot_username = %q, want panda_bot", saved.BotUsername)
 	}
-	if saved.BotURL != "https://t.me/lana_bot" {
-		t.Fatalf("bot_url = %q, want https://t.me/lana_bot", saved.BotURL)
+	if saved.BotURL != "https://t.me/panda_bot" {
+		t.Fatalf("bot_url = %q, want https://t.me/panda_bot", saved.BotURL)
 	}
 	if saved.TokenEnv != defaultTelegramTokenEnv {
 		t.Fatalf("token_env = %q, want %q", saved.TokenEnv, defaultTelegramTokenEnv)
@@ -252,7 +252,7 @@ func TestTelegramDiscoverAC004(t *testing.T) {
 	}
 	// Routed chat 333 is the newest and must still be filtered out.
 	chats = append(chats, TelegramSeenChat{ChatID: 333, Type: "private", Name: "Routed", SenderID: 333, SenderName: "Routed", LastMessageAt: 99999})
-	s.SetBackend(&fakeTelegramSetup{fakeWebBackend: newFakeWebBackend(), discoverChats: chats, botUsername: "lana_bot"})
+	s.SetBackend(&fakeTelegramSetup{fakeWebBackend: newFakeWebBackend(), discoverChats: chats, botUsername: "panda_bot"})
 
 	response := serveChannels(t, s, http.MethodPost, "/v1/channels/telegram/discover", "", cookie, csrf)
 	if response.code != http.StatusOK {
@@ -260,11 +260,11 @@ func TestTelegramDiscoverAC004(t *testing.T) {
 	}
 	var body telegramDiscoverResponse
 	response.json(t, &body)
-	if body.BotUsername != "lana_bot" {
-		t.Fatalf("bot_username = %q, want lana_bot", body.BotUsername)
+	if body.BotUsername != "panda_bot" {
+		t.Fatalf("bot_username = %q, want panda_bot", body.BotUsername)
 	}
-	if body.BotURL != "https://t.me/lana_bot" {
-		t.Fatalf("bot_url = %q, want https://t.me/lana_bot", body.BotURL)
+	if body.BotURL != "https://t.me/panda_bot" {
+		t.Fatalf("bot_url = %q, want https://t.me/panda_bot", body.BotURL)
 	}
 	if len(body.Chats) != 20 {
 		t.Fatalf("chats = %d, want the 20 newest", len(body.Chats))
@@ -307,7 +307,7 @@ func TestTelegramDiscoverPendingWhilePolling(t *testing.T) {
 	s.SetTelegramStatus(func() TelegramStatus {
 		return TelegramStatus{
 			State:        "connected",
-			BotUsername:  "lana_bot",
+			BotUsername:  "panda_bot",
 			PollingSince: &pollingSince,
 			PendingChats: []TelegramPendingChat{
 				{ChatID: 333, Type: "private", Name: "Routed", UserID: 333, LastSeen: 3000},
@@ -322,11 +322,11 @@ func TestTelegramDiscoverPendingWhilePolling(t *testing.T) {
 	}
 	var body telegramDiscoverResponse
 	response.json(t, &body)
-	if body.BotUsername != "lana_bot" {
-		t.Fatalf("bot_username = %q, want lana_bot", body.BotUsername)
+	if body.BotUsername != "panda_bot" {
+		t.Fatalf("bot_username = %q, want panda_bot", body.BotUsername)
 	}
-	if body.BotURL != "https://t.me/lana_bot" {
-		t.Fatalf("bot_url = %q, want https://t.me/lana_bot", body.BotURL)
+	if body.BotURL != "https://t.me/panda_bot" {
+		t.Fatalf("bot_url = %q, want https://t.me/panda_bot", body.BotURL)
 	}
 	if len(body.Chats) != 1 {
 		t.Fatalf("chats = %+v, want only chat 42", body.Chats)
@@ -347,7 +347,7 @@ func TestTelegramDiscoverConflictAC006(t *testing.T) {
 	s.SetBackend(&fakeTelegramSetup{
 		fakeWebBackend: newFakeWebBackend(),
 		discoverErr:    ErrTelegramConflict,
-		botUsername:    "lana_bot",
+		botUsername:    "panda_bot",
 	})
 
 	response := serveChannels(t, s, http.MethodPost, "/v1/channels/telegram/discover", "", cookie, csrf)

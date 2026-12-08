@@ -1,4 +1,4 @@
-/* The Lana.app window (spec #52) marks the page with
+/* The Panda.app window (spec #52) marks the page with
    html[data-shell="macos-app"] before any script runs. The window has no title
    bar: the macOS traffic lights sit in the sidebar's top row, which the page
    keeps free, and rows marked data-drag-region move the window. In a normal
@@ -6,7 +6,7 @@
 
 export const MAC_SHELL = "macos-app";
 
-/* isMacAppShell reports whether the page runs inside the Lana.app window. */
+/* isMacAppShell reports whether the page runs inside the Panda.app window. */
 export function isMacAppShell(): boolean {
   if (typeof document === "undefined") {
     return false;
@@ -15,7 +15,7 @@ export function isMacAppShell(): boolean {
 }
 
 /* dragRegion returns the attributes of a row that moves the window in the
-   Lana.app shell, and nothing in a browser. */
+   Panda.app shell, and nothing in a browser. */
 export function dragRegion(shell: boolean): { "data-drag-region"?: "" } {
   return shell ? { "data-drag-region": "" } : {};
 }

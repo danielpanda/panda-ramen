@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/id"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/id"
 )
 
 // sseUsage is the usage object of message_start and message_delta.
@@ -84,7 +84,7 @@ func (u *streamUsage) merge(in sseUsage) {
 	}
 }
 
-// core returns the usage in lana's terms: input counts every prompt token
+// core returns the usage in panda's terms: input counts every prompt token
 // (uncached, cache reads, and cache writes); cached is the cache reads.
 func (u *streamUsage) core() core.Usage {
 	return core.Usage{
@@ -285,7 +285,7 @@ func closedBlock(open *openBlock) (core.ContentBlock, bool) {
 	return core.ContentBlock{}, false
 }
 
-// mapStop maps an Anthropic stop reason to lana's vocabulary: end_turn,
+// mapStop maps an Anthropic stop reason to panda's vocabulary: end_turn,
 // tool_use, and max_tokens pass through; stop_sequence ends the turn; a
 // context-window stop counts as max_tokens; refusal and pause_turn pass
 // through as they are.

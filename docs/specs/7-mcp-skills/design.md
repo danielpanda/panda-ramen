@@ -64,9 +64,9 @@ sequenceDiagram
 - **`internal/agenthome/skills.go` (new)** — `ParseSkill(dir)`, `ListSkills(home)` (global and every agent's), `VisibleSkills(home, agent, listed)`, `WriteSkill(home, agent, name, description, body)`. `PromptInput` gains `Skills []Skill` and `UnavailableMCP map[string]string`.
 - **`tools/skills.go` (new)** — `skill_load` (read) and `skill_write` (write) using `tc.Home`, `tc.AgentName`, `tc.Skills`.
 - **`agent`** — at turn start: call `MCPManager.Ensure` for `cfg.MCP` (if the service exists), compute visible skills, add MCP tool names and `skill_load` (when skills exist) to the turn's tool list, and pass skills and unavailable servers to `agenthome.Build`. The agent module's boot check of `tools` is unchanged; MCP names are not listed there.
-- **`lana.go`** — blank import of `mcp`; `Runtime.MCPStatus(agent)` and `Runtime.Skills(agent)` for slash commands.
+- **`panda.go`** — blank import of `mcp`; `Runtime.MCPStatus(agent)` and `Runtime.Skills(agent)` for slash commands.
 - **`config/profile.go`** — `mcp` module row in the base profile.
-- **CLI** — `cmd/lana/mcp.go` (`lana mcp list|tools`, using `mcp.NewManager` directly) and `cmd/lana/skill.go` (`lana skill list|new|show`); `lana config check` warns about invalid skills.
+- **CLI** — `cmd/panda/mcp.go` (`panda mcp list|tools`, using `mcp.NewManager` directly) and `cmd/panda/skill.go` (`panda skill list|new|show`); `panda config check` warns about invalid skills.
 - **TUI and Telegram** — `/mcp` and `/skills` through new backend methods; command tables updated; Telegram `Commands` gains two entries.
 - **Templates** — `skill_write` added.
 
@@ -78,8 +78,8 @@ sequenceDiagram
 | `API-SKL-001` | `internal/agenthome/skills.go` |
 | `API-SKL-002` | `agenthome.Build`, `agent` turn |
 | `API-SKL-003`, `API-SKL-004` | `tools/skills.go` |
-| `API-CLI-001`, `API-CLI-002` | `cmd/lana/mcp.go`, `cmd/lana/skill.go`, `cmd/lana/main.go` |
-| `API-CMD-001` | TUI, Telegram, `lana.go` |
+| `API-CLI-001`, `API-CLI-002` | `cmd/panda/mcp.go`, `cmd/panda/skill.go`, `cmd/panda/main.go` |
+| `API-CMD-001` | TUI, Telegram, `panda.go` |
 
 ### Persistence
 
@@ -118,8 +118,8 @@ None beyond skill files. MCP tool calls and results are normal `tool/call` and `
 | `REQ-MCP-001` through `REQ-MCP-006` | `mcp` package, `agent` turn, config validation |
 | `REQ-SKL-001` through `REQ-SKL-003` | `internal/agenthome/skills.go`, `agenthome.Build` |
 | `REQ-SKL-004`, `REQ-SKL-005` | `tools/skills.go` |
-| `REQ-CLI-001`, `REQ-CLI-002` | `cmd/lana` |
-| `REQ-CMD-001` | TUI, Telegram, `lana.go` |
+| `REQ-CLI-001`, `REQ-CLI-002` | `cmd/panda` |
+| `REQ-CMD-001` | TUI, Telegram, `panda.go` |
 
 ## Acceptance verification map
 
@@ -127,7 +127,7 @@ None beyond skill files. MCP tool calls and results are normal `tool/call` and `
 |---|---|
 | `AC-MCP-001` through `AC-MCP-012` | `mcp` package tests with an in-process MCP server (SDK `NewInMemoryTransports`) and a stdio test server built from a Go test helper (`os.Args` re-exec); `agent` turn test with a fake `MCPManager`; config test for `AC-MCP-003` |
 | `AC-SKL-001` through `AC-SKL-007` | `internal/agenthome` and `tools` tests; permission test for `skill_write` under `never` |
-| `AC-CLI-001` through `AC-CLI-003` | `cmd/lana` tests with the re-exec stdio server |
+| `AC-CLI-001` through `AC-CLI-003` | `cmd/panda` tests with the re-exec stdio server |
 | `AC-CMD-001` | TUI program test and Telegram command test with fakes |
 
 ## Verification strategy

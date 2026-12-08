@@ -21,10 +21,10 @@ const (
 // Defaults and environment overrides of the release client (API-UPD-001).
 const (
 	DefaultAPI  = "https://api.github.com"
-	DefaultRepo = "ridhomujizat/lana-harness"
+	DefaultRepo = "danielpanda/panda-ramen"
 
-	EnvAPI   = "LANA_UPDATE_API"
-	EnvRepo  = "LANA_UPDATE_REPO"
+	EnvAPI   = "PANDA_UPDATE_API"
+	EnvRepo  = "PANDA_UPDATE_REPO"
 	EnvToken = "GITHUB_TOKEN"
 
 	// SumsAsset is the checksum file every release carries.
@@ -42,9 +42,9 @@ func ValidChannel(name string) bool {
 	return name == ChannelStable || name == ChannelBeta
 }
 
-// AssetName is the release asset for a platform: lana-<GOOS>-<GOARCH>.
+// AssetName is the release asset for a platform: panda-<GOOS>-<GOARCH>.
 func AssetName(goos, goarch string) string {
-	return "lana-" + goos + "-" + goarch
+	return "panda-" + goos + "-" + goarch
 }
 
 // Asset is one downloadable file of a release.
@@ -98,7 +98,7 @@ type Client struct {
 	UserAgent string
 }
 
-// NewClientFromEnv builds a client from LANA_UPDATE_API, LANA_UPDATE_REPO, and
+// NewClientFromEnv builds a client from PANDA_UPDATE_API, PANDA_UPDATE_REPO, and
 // GITHUB_TOKEN (API-UPD-001). getenv nil means os.Getenv. A nil httpClient
 // gets one with the 15-second check timeout.
 func NewClientFromEnv(httpClient *http.Client, getenv func(string) string, userAgent string) *Client {
@@ -117,7 +117,7 @@ func NewClientFromEnv(httpClient *http.Client, getenv func(string) string, userA
 		repo = DefaultRepo
 	}
 	if userAgent == "" {
-		userAgent = "lana-selfupdate"
+		userAgent = "panda-selfupdate"
 	}
 	return &Client{HTTP: httpClient, API: api, Repo: repo, Token: strings.TrimSpace(getenv(EnvToken)), UserAgent: userAgent}
 }

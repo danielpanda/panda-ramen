@@ -1,4 +1,4 @@
-// Package mcp is lana's MCP client and module.
+// Package mcp is panda's MCP client and module.
 package mcp
 
 import (
@@ -17,7 +17,7 @@ import (
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 const (
@@ -161,7 +161,7 @@ func (m *Manager) connectLocked(ctx context.Context, s *server) error {
 	if err != nil {
 		return err
 	}
-	client := sdk.NewClient(&sdk.Implementation{Name: "lana", Version: "dev"}, nil)
+	client := sdk.NewClient(&sdk.Implementation{Name: "panda", Version: "dev"}, nil)
 	session, err := client.Connect(ctx, transport, nil)
 	if err != nil {
 		return err
@@ -366,7 +366,7 @@ func (m *Manager) Test(ctx context.Context, def core.MCPConfig) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	client := sdk.NewClient(&sdk.Implementation{Name: "lana", Version: "dev"}, nil)
+	client := sdk.NewClient(&sdk.Implementation{Name: "panda", Version: "dev"}, nil)
 	session, err := client.Connect(ctx, transport, nil)
 	if err != nil {
 		return 0, err

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // REQ-MDL-010: CachedModel reads the provider's own model list from the cache

@@ -1,6 +1,6 @@
 # Requirements: CLI and TUI chat
 
-- **Issue**: [`#1`](https://github.com/ridhomujizat/lana-harness/issues/1)
+- **Issue**: [`#1`](https://github.com/danielpanda/panda-ramen/issues/1)
 - **Status**: Approved
 - **Revision**: 6
 - **Owner**: Ridho
@@ -12,31 +12,31 @@
 
 | Source | Reference | Used for |
 |---|---|---|
-| Issue | [`#1`](https://github.com/ridhomujizat/lana-harness/issues/1) | feature scope |
+| Issue | [`#1`](https://github.com/danielpanda/panda-ramen/issues/1) | feature scope |
 | ADR 0008 | CLI/TUI interface | token streaming, approval prompt `[y]es / [a]lways / [n]o`, feature `tui` |
 | ADR 0003 | Multi-agent | route for channel `cli`, `/agent`, inbox per session |
 | ADR 0004 | Permission | session policy, approval outcome, 10-minute timeout, `--yolo` |
 | ADR 0009 | Event log | session, fork, resume, compaction |
-| ADR 0010 | Profile | `headless` for `lana run`, `minimal` for embedded chat, `--dump-config`, `config check` |
+| ADR 0010 | Profile | `headless` for `panda run`, `minimal` for embedded chat, `--dump-config`, `config check` |
 | Interview 2026-10-29 | Owner answers for `Q-001` through `Q-019` | all decisions in the Resolution section |
 | Comparison reference | Claude Code | inline TUI, multi-line input, `--continue` per directory |
 
 ## Goal
 
-The owner can use the `lana` agent from the terminal: set up the initial configuration, chat
+The owner can use the `panda` agent from the terminal: set up the initial configuration, chat
 interactively with streamed answers, view and approve risky actions, manage sessions, and run
 one-shot commands from scripts.
 
 ## Actors
 
-- **Owner** — the only user. Runs `lana` as their own OS user on a local machine.
-- **Script** — a program or shell pipeline that calls `lana run` without interaction.
+- **Owner** — the only user. Runs `panda` as their own OS user on a local machine.
+- **Script** — a program or shell pipeline that calls `panda run` without interaction.
 
 ## Definitions
 
-- **Chat** — the `lana chat` process that reads input from the terminal until the user exits.
-- **One-shot** — a single `lana run` invocation that runs one turn and then exits.
-- **Embedded mode** — the agent runs inside the `lana chat` or `lana run` process, without a daemon.
+- **Chat** — the `panda chat` process that reads input from the terminal until the user exits.
+- **One-shot** — a single `panda run` invocation that runs one turn and then exits.
+- **Embedded mode** — the agent runs inside the `panda chat` or `panda run` process, without a daemon.
 - **Inline TUI** — a display that writes the chat history to the terminal scrollback and only redraws
   the input area and status bar at the bottom. Does not use the alternate screen.
 - **CLI session** — a session with channel `cli` bound to one working directory (cwd).
@@ -46,11 +46,11 @@ one-shot commands from scripts.
 
 ### Included
 
-- `lana chat`: inline TUI, streaming, tool call display, approval, slash commands, multi-line input, input history.
+- `panda chat`: inline TUI, streaming, tool call display, approval, slash commands, multi-line input, input history.
 - Sessions: new by default, `--continue`, `--resume <id>`, `/new`, `/sessions`, `/fork`, `/compact`.
-- `lana run`: one-shot with `text`, `json`, and `stream-json` output, and a prompt from stdin.
-- `lana init`: initial configuration wizard.
-- `lana config check`, `lana config path`, `lana config edit`, and the global flag `--dump-config`.
+- `panda run`: one-shot with `text`, `json`, and `stream-json` output, and a prompt from stdin.
+- `panda init`: initial configuration wizard.
+- `panda config check`, `panda config path`, `panda config edit`, and the global flag `--dump-config`.
 - Exit codes per failure class.
 
 ### Not included
@@ -77,16 +77,16 @@ one-shot commands from scripts.
 Without `--agent`, the system shall use the agent from the first route with `channel = "cli"`. With
 `--agent <name>`, the system shall use that agent.
 
-- `AC-CHAT-001`: Given a `cli` route to `coder`, when the user runs `lana chat`, then the status bar shows the agent `coder`.
-- `AC-CHAT-002`: Given the agent `assistant` is registered, when the user runs `lana chat --agent assistant`, then the session uses `assistant`.
-- `AC-CHAT-003`: Given the agent `xyz` is not registered, when the user runs `lana chat --agent xyz`, then the process exits with exit code 2 and a message naming `xyz`.
-- `AC-CHAT-004`: Given there is no `cli` route and no `--agent`, when the user runs `lana chat`, then the process exits with exit code 2 and a message suggesting `--agent` or adding a route.
+- `AC-CHAT-001`: Given a `cli` route to `coder`, when the user runs `panda chat`, then the status bar shows the agent `coder`.
+- `AC-CHAT-002`: Given the agent `assistant` is registered, when the user runs `panda chat --agent assistant`, then the session uses `assistant`.
+- `AC-CHAT-003`: Given the agent `xyz` is not registered, when the user runs `panda chat --agent xyz`, then the process exits with exit code 2 and a message naming `xyz`.
+- `AC-CHAT-004`: Given there is no `cli` route and no `--agent`, when the user runs `panda chat`, then the process exits with exit code 2 and a message suggesting `--agent` or adding a route.
 
 #### REQ-CHAT-002: Embedded mode
 
-The system shall run the agent inside the `lana chat` process, and the status bar shall show the mode `embedded`.
+The system shall run the agent inside the `panda chat` process, and the status bar shall show the mode `embedded`.
 
-- `AC-CHAT-005`: Given the daemon is not running, when the user runs `lana chat`, then chat can be used and the status bar shows `embedded`.
+- `AC-CHAT-005`: Given the daemon is not running, when the user runs `panda chat`, then chat can be used and the status bar shows `embedded`.
 
 #### REQ-CHAT-003: Inline TUI
 
@@ -142,7 +142,7 @@ pressing `Ctrl+C` twice within 2 seconds shall exit. `Ctrl+D` on empty input sha
 
 #### REQ-CHAT-009: Input history
 
-The system shall store sent input in `~/.lana/history` (maximum 1000 entries, permission `0600`). The up
+The system shall store sent input in `~/.panda/history` (maximum 1000 entries, permission `0600`). The up
 and down arrows browse the history. `Ctrl+R` searches the history.
 
 - `AC-CHAT-020`: Given the user sends a message and exits, when a new chat opens and the user presses the up arrow, then that message appears in the input.
@@ -150,36 +150,36 @@ and down arrows browse the history. `Ctrl+R` searches the history.
 
 #### REQ-CHAT-010: Workspace from the working directory
 
-For `lana chat` and `lana run`, the session workspace shall be the working directory (cwd) at the time the
+For `panda chat` and `panda run`, the session workspace shall be the working directory (cwd) at the time the
 process runs, not the `workspace` from the agent config.
 
-- `AC-CHAT-022`: Given `lana chat` is run in `~/coding/x`, when the model reads a file outside `~/coding/x`, then the tool is rejected because it is outside the workspace.
+- `AC-CHAT-022`: Given `panda chat` is run in `~/coding/x`, when the model reads a file outside `~/coding/x`, then the tool is rejected because it is outside the workspace.
 
 #### REQ-CHAT-011: Chat requires a terminal
 
-`lana chat` shall run only if stdin and stdout are both TTYs.
+`panda chat` shall run only if stdin and stdout are both TTYs.
 
-- `AC-CHAT-023`: Given stdin is not a TTY, when the user runs `lana chat`, then the process exits with exit code 2 and a message suggesting `lana run`.
+- `AC-CHAT-023`: Given stdin is not a TTY, when the user runs `panda chat`, then the process exits with exit code 2 and a message suggesting `panda run`.
 
 ### Session
 
 #### REQ-SESS-001: New, continued, and reopened sessions
 
-By default, `lana chat` creates a new CLI session for the cwd. `--continue` shall open the last CLI session
+By default, `panda chat` creates a new CLI session for the cwd. `--continue` shall open the last CLI session
 for the same cwd. `--resume <id>` shall open that session if its cwd is the same.
 
-- `AC-SESS-001`: Given a previous CLI session exists in this cwd, when the user runs `lana chat`, then a new session is created.
-- `AC-SESS-002`: Given a previous CLI session exists in this cwd, when the user runs `lana chat --continue`, then the last session in this cwd opens and its history is shown.
-- `AC-SESS-003`: Given no CLI session exists in this cwd, when the user runs `lana chat --continue`, then a new session is created and the message says there was no previous session.
-- `AC-SESS-004`: Given session `S` was created in another cwd, when the user runs `lana chat --resume S`, then the process exits with exit code 2 and a message naming the original cwd of `S`.
+- `AC-SESS-001`: Given a previous CLI session exists in this cwd, when the user runs `panda chat`, then a new session is created.
+- `AC-SESS-002`: Given a previous CLI session exists in this cwd, when the user runs `panda chat --continue`, then the last session in this cwd opens and its history is shown.
+- `AC-SESS-003`: Given no CLI session exists in this cwd, when the user runs `panda chat --continue`, then a new session is created and the message says there was no previous session.
+- `AC-SESS-004`: Given session `S` was created in another cwd, when the user runs `panda chat --resume S`, then the process exits with exit code 2 and a message naming the original cwd of `S`.
 - `AC-SESS-005`: Given the last session was interrupted in the middle of a turn, when the session is reopened, then the session can accept new messages (resume per ADR 0009).
 
 #### REQ-SESS-002: One process per session
 
-A session that is currently opened by another `lana` process shall be rejected. The lock of a process that
+A session that is currently opened by another `panda` process shall be rejected. The lock of a process that
 has stopped shall be released automatically.
 
-- `AC-SESS-006`: Given process A has opened session `S`, when process B runs `lana chat --resume S`, then process B exits with exit code 2 and a message naming process A's PID.
+- `AC-SESS-006`: Given process A has opened session `S`, when process B runs `panda chat --resume S`, then process B exits with exit code 2 and a message naming process A's PID.
 - `AC-SESS-007`: Given process A that opened `S` died without exiting normally, when process B opens `S`, then `S` opens.
 
 ### Approval
@@ -200,7 +200,7 @@ call and ask for `[y]es / [a]lways / [n]o`.
 `--yolo` and `/yolo` shall change the session policy to `trust` and display a visible warning while that
 policy is active. `deny` rules and the workspace boundary remain in effect.
 
-- `AC-APPR-006`: Given `lana chat --yolo`, when the session starts, then the warning is shown and the session log contains `approval/policy` with the value `trust`.
+- `AC-APPR-006`: Given `panda chat --yolo`, when the session starts, then the warning is shown and the session log contains `approval/policy` with the value `trust`.
 - `AC-APPR-007`: Given policy `trust` and a `deny` rule matches, when the model calls that tool, then the tool is rejected.
 
 ### Slash commands
@@ -245,14 +245,14 @@ The system shall handle the following slash commands without a request to the mo
 
 #### REQ-RUN-001: Running one turn
 
-`lana run [--agent <name>]` shall run one turn with the `headless` profile in the cwd, then exit. The prompt
+`panda run [--agent <name>]` shall run one turn with the `headless` profile in the cwd, then exit. The prompt
 is taken from the arguments. If there are no arguments and stdin is not a TTY, the prompt is taken from
 stdin. If both are present, the stdin content is appended after the argument prompt.
 
-- `AC-RUN-001`: Given `lana run --agent assistant "hello"`, when the turn completes, then the final answer is on stdout and the exit code is 0.
-- `AC-RUN-002`: Given `cat notes.md | lana run --agent assistant`, when the turn runs, then the contents of `notes.md` become the prompt.
-- `AC-RUN-003`: Given there is no prompt argument and stdin is a TTY, when the user runs `lana run`, then the process exits with exit code 2.
-- `AC-RUN-010`: Given no `--agent`, when `lana run` is run, then the agent is chosen with the same rules as `REQ-CHAT-001`; without a `cli` route, exit code 2.
+- `AC-RUN-001`: Given `panda run --agent assistant "hello"`, when the turn completes, then the final answer is on stdout and the exit code is 0.
+- `AC-RUN-002`: Given `cat notes.md | panda run --agent assistant`, when the turn runs, then the contents of `notes.md` become the prompt.
+- `AC-RUN-003`: Given there is no prompt argument and stdin is a TTY, when the user runs `panda run`, then the process exits with exit code 2.
+- `AC-RUN-010`: Given no `--agent`, when `panda run` is run, then the agent is chosen with the same rules as `REQ-CHAT-001`; without a `cli` route, exit code 2.
 
 #### REQ-RUN-002: Output format
 
@@ -288,23 +288,23 @@ All subcommands in this spec shall use the following exit codes:
 | 4 | Turn stopped because of `max_steps` |
 | 130 | Cancelled with `Ctrl+C` |
 
-- `AC-EXIT-001`: Given the provider API key is wrong, when `lana run` runs, then the exit code is 3.
-- `AC-EXIT-002`: Given the turn reaches `max_steps`, when `lana run` completes, then the exit code is 4.
-- `AC-EXIT-003`: Given `lana run` is running, when the user presses `Ctrl+C`, then the exit code is 130.
+- `AC-EXIT-001`: Given the provider API key is wrong, when `panda run` runs, then the exit code is 3.
+- `AC-EXIT-002`: Given the turn reaches `max_steps`, when `panda run` completes, then the exit code is 4.
+- `AC-EXIT-003`: Given `panda run` is running, when the user presses `Ctrl+C`, then the exit code is 130.
 
 ### Init
 
 #### REQ-INIT-001: Initial configuration wizard
 
-`lana init` shall ask for the provider (OpenAI and OpenRouter in build M3; Anthropic appears when its adapter
-exists in M4), the API key env name, and the default model, then create `LANA_HOME` (default `~/.lana/`)
+`panda init` shall ask for the provider (OpenAI and OpenRouter in build M3; Anthropic appears when its adapter
+exists in M4), the API key env name, and the default model, then create `PANDA_HOME` (default `~/.panda/`)
 containing `config.toml`, `agents/default.md`, and `secrets.env` with permission `0600`. Existing files must
 not be overwritten unless `--force` is given. `--yes` runs the wizard without questions using default values.
 
-- `AC-INIT-001`: Given `LANA_HOME` does not exist, when the user completes the wizard, then all three files are created and `lana config check` passes.
-- `AC-INIT-002`: Given `config.toml` already exists, when the user runs `lana init` without `--force`, then the file is unchanged and the message names the existing file.
+- `AC-INIT-001`: Given `PANDA_HOME` does not exist, when the user completes the wizard, then all three files are created and `panda config check` passes.
+- `AC-INIT-002`: Given `config.toml` already exists, when the user runs `panda init` without `--force`, then the file is unchanged and the message names the existing file.
 - `AC-INIT-003`: Given the wizard completes, when `secrets.env` is checked, then its permission is `0600`.
-- `AC-INIT-004`: Given `lana init --yes`, when it is run without a TTY, then the files are created without questions.
+- `AC-INIT-004`: Given `panda init --yes`, when it is run without a TTY, then the files are created without questions.
 
 Default values for `--yes` are defined in the contract.
 
@@ -314,16 +314,16 @@ Default values for `--yes` are defined in the contract.
 
 | Command | Behavior |
 |---|---|
-| `lana config check` | Validate all config layers. Report every error with its file and key |
-| `lana --profile <p> --dump-config` | Print the effective config and the origin of each line |
-| `lana config path` | Print `LANA_HOME` and the list of files read, with whether each exists |
-| `lana config edit` | Open `config.toml` in `$EDITOR`, then run the check after the editor closes |
+| `panda config check` | Validate all config layers. Report every error with its file and key |
+| `panda --profile <p> --dump-config` | Print the effective config and the origin of each line |
+| `panda config path` | Print `PANDA_HOME` and the list of files read, with whether each exists |
+| `panda config edit` | Open `config.toml` in `$EDITOR`, then run the check after the editor closes |
 
-- `AC-CONF-001`: Given a valid config, when `lana config check` runs, then the exit code is 0.
-- `AC-CONF-002`: Given `agents.coder.provider` refers to a provider that does not exist, when `lana config check` runs, then the exit code is 2 and the message names the file and the key `agents.coder.provider`.
+- `AC-CONF-001`: Given a valid config, when `panda config check` runs, then the exit code is 0.
+- `AC-CONF-002`: Given `agents.coder.provider` refers to a provider that does not exist, when `panda config check` runs, then the exit code is 2 and the message names the file and the key `agents.coder.provider`.
 - `AC-CONF-003`: Given a patch overrides a module line, when `--dump-config` runs, then that line shows its origin layer.
-- `AC-CONF-004`: Given `LANA_HOME=/tmp/x`, when `lana config path` runs, then the output names `/tmp/x` and the files that were searched.
-- `AC-CONF-005`: Given `$EDITOR` is empty, when `lana config edit` runs, then the process exits with exit code 2 and a message asking for `$EDITOR` to be set.
+- `AC-CONF-004`: Given `PANDA_HOME=/tmp/x`, when `panda config path` runs, then the output names `/tmp/x` and the files that were searched.
+- `AC-CONF-005`: Given `$EDITOR` is empty, when `panda config edit` runs, then the process exits with exit code 2 and a message asking for `$EDITOR` to be set.
 - `AC-CONF-006`: Given the user saves an invalid config in the editor, when the editor closes, then the check result is shown and the exit code is 2.
 
 ## Chat state matrix
@@ -346,32 +346,32 @@ Default values for `--yes` are defined in the contract.
 |---|---|---|
 | Agent not registered | Message names the agent | 2 |
 | Invalid config | Message from config validation with file and key | 2 |
-| `LANA_HOME` does not exist | Message suggests `lana init` | 2 |
+| `PANDA_HOME` does not exist | Message suggests `panda init` | 2 |
 | Provider API key env is missing | Message names the env | 3 |
 | Provider fails after retry and fallback | Chat: error message, chat stays open. `run`: exits | Chat: keeps running. `run`: 3 |
 | `--resume` to a session in another cwd | Message names the original cwd | 2 |
 | `--resume` to an ID that does not exist | Message names the ID | 2 |
-| `lana chat` without a TTY | Message suggests `lana run` | 2 |
+| `panda chat` without a TTY | Message suggests `panda run` | 2 |
 
 ## Authorization and security
 
 - The CLI runs as the OS user who starts it. No additional login in embedded mode.
 - Approval fails closed: without a valid answer, the tool does not run.
 - Secrets are never printed to the terminal, stdout, or stderr. `--dump-config` redacts secret values.
-- `~/.lana/history` and `secrets.env` use permission `0600`.
+- `~/.panda/history` and `secrets.env` use permission `0600`.
 
 ## Data integrity and concurrency
 
 - All messages, tool calls, policy changes, model changes, and approvals from the CLI are recorded in the session event log.
 - A session has only one active turn at a time.
-- A session may be opened by only one `lana chat` or `lana run` process at a time (`REQ-SESS-002`).
+- A session may be opened by only one `panda chat` or `panda run` process at a time (`REQ-SESS-002`).
 
 ## Accessibility
 
 - Every action can be performed with the keyboard.
 - Important status (approval, error, yolo, policy) is marked with text, not only color.
 - `NO_COLOR` disables color.
-- `lana run` and `lana config` remain readable when stdout is not a TTY.
+- `panda run` and `panda config` remain readable when stdout is not a TTY.
 
 ## Scenarios
 
@@ -384,13 +384,13 @@ Default values for `--yes` are defined in the contract.
 ### SC-002: One-shot from a script
 
 **Given** agent `assistant` is registered
-**When** a script runs `lana run --agent assistant --output json "summarize today's news"`
+**When** a script runs `panda run --agent assistant --output json "summarize today's news"`
 **Then** stdout contains one JSON object and the exit code is 0
 
 ### SC-003: First installation
 
-**Given** `~/.lana/` does not exist
-**When** the user runs `lana init`, chooses OpenAI, and then runs `lana chat`
+**Given** `~/.panda/` does not exist
+**When** the user runs `panda init`, chooses OpenAI, and then runs `panda chat`
 **Then** chat opens with the agent `default`
 
 ### SC-004: Try another direction with fork
@@ -403,7 +403,7 @@ Default values for `--yes` are defined in the contract.
 
 | ID | Question | Resolution |
 |---|---|---|
-| `Q-001` | GitHub issue number | `#1` in `ridhomujizat/lana-harness` (private) |
+| `Q-001` | GitHub issue number | `#1` in `danielpanda/panda-ramen` (private) |
 | `Q-002` | Subcommands in scope | `chat`, `run`, `init`, `config` |
 | `Q-003` | Attach or embedded | Embedded only |
 | `Q-004` | Line mode or TUI | Inline TUI. The library follows ADR 0013 (Bubble Tea); editorial note after the move to Go |
@@ -414,19 +414,19 @@ Default values for `--yes` are defined in the contract.
 | `Q-009` | Multi-line input | Like Claude Code: `Shift+Enter`, `Alt/Option+Enter`, `Ctrl+J`, `\` + `Enter`; paste is not sent immediately |
 | `Q-010` | Output and exit codes for `run` | `text`, `json`, `stream-json`; prompt from stdin; exit code per class |
 | `Q-011` | Workspace | cwd |
-| `Q-012` | Input history | `~/.lana/history`, 1000 entries, `0600`, `Ctrl+R` |
-| `Q-013` | `lana init` | Interactive wizard, `--force`, `--yes` |
-| `Q-014` | `lana config` | `check`, `--dump-config`, `path`, `edit` |
+| `Q-012` | Input history | `~/.panda/history`, 1000 entries, `0600`, `Ctrl+R` |
+| `Q-013` | `panda init` | Interactive wizard, `--force`, `--yes` |
+| `Q-014` | `panda config` | `check`, `--dump-config`, `path`, `edit` |
 | `Q-015` | Alternate screen or inline | Inline, like Claude Code |
 | `Q-016` | Scope of `--continue` and `/sessions` | Per directory |
 | `Q-017` | Meaning of `/clear` | Clear the screen only |
 | `Q-018` | Meaning of `/fork` | Fork at the last turn, then switch |
 | `Q-020` | `/permission` and `/yolo` while a turn is running | Allowed; applies starting from the next tool evaluation (agent proposal, approved with revision 3) |
 | `CQ-001` | How to open tool call details in the inline TUI | Verbose mode with `Ctrl+O` (revision 4) |
-| `CQ-002` | Agent for `lana run` without `--agent` | Same as chat (revision 4) |
+| `CQ-002` | Agent for `panda run` without `--agent` | Same as chat (revision 4) |
 | `DQ-002` | Two processes open the same session | Reject the second process; the lock of a dead process is released (revision 5) |
 | `Q-019` | Without a TTY | `chat` requires a TTY (exit 2); `run --ask` goes through `/dev/tty`, and without a TTY the outcome is `unavailable` |
-| `Q-020` | Providers offered by `lana init` (reconciliation revision 6) | Agent recommendation (reconciliation): only kinds supported by the build. M3: `openai` and `openrouter`. `anthropic` appears after the M4 adapter exists (spec #3 `Q-021`, `CQ-018`). This resolves the conflict with `SC-003` in spec #3. |
+| `Q-020` | Providers offered by `panda init` (reconciliation revision 6) | Agent recommendation (reconciliation): only kinds supported by the build. M3: `openai` and `openrouter`. `anthropic` appears after the M4 adapter exists (spec #3 `Q-021`, `CQ-018`). This resolves the conflict with `SC-003` in spec #3. |
 | `Q-021` | Service behind `/compact` (reconciliation revision 6) | Agent recommendation (reconciliation): `/compact` calls `core.Compactor.CompactNow` from spec #4 (`API-COMP-001`). Spec #3 has no `CompactNow` (`CQ-019` in spec #3). |
 | `Q-022` | Changing the model while a turn is running (reconciliation revision 6) | Agent recommendation (reconciliation): the CLI rejects `/model` while a turn is running (`AC-CMD-013`). This is a UI choice. Spec #3 still allows `SetModel` during a turn and it applies from the next step. No contract change. |
 

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func approvalEvents(t *testing.T, s *testSetup, sessionID string) ([]core.ApprovalAsked, []core.ApprovalDecided) {

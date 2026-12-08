@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/store/memstore"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/store/memstore"
 )
 
 // hardlineWant is the exact refusal of REQ-HLF-010.

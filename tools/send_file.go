@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/attach"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/attach"
 )
 
 // maxCaptionRunes is the send_file caption limit (REQ-AGF-001).

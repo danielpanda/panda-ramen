@@ -228,7 +228,7 @@ const detail: SessionDetail = {
   id: "s1",
   channel: "web",
   address: "",
-  agent: "lana",
+  agent: "panda",
   title: "Disk check",
   status: "idle",
   preview: "",

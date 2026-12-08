@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // AC-RTR-004: a combo name, an address split on the first "/", and the legacy
@@ -83,7 +83,7 @@ func TestFallbackOnAuth(t *testing.T) {
 	b := &fakeBehavior{}
 	h := newHarness(t, Config{Providers: map[string]core.ProviderConfig{"a": fakeProvider(t, "a", a), "b": fakeProvider(t, "b", b)}})
 	var attempts []Attempt
-	stream, served, err := h.r.StreamChain(context.Background(), chain("a/x", "b/y"), core.ChatRequest{}, CallMeta{Source: "turn", Agent: "lana"}, func(at Attempt) {
+	stream, served, err := h.r.StreamChain(context.Background(), chain("a/x", "b/y"), core.ChatRequest{}, CallMeta{Source: "turn", Agent: "panda"}, func(at Attempt) {
 		attempts = append(attempts, at)
 	})
 	if err != nil {
@@ -110,7 +110,7 @@ func TestFallbackOnAuth(t *testing.T) {
 		t.Fatalf("records = %+v", recs)
 	}
 	for _, rec := range recs {
-		if rec.Source != "turn" || rec.Agent != "lana" || rec.Requested != "a/x" {
+		if rec.Source != "turn" || rec.Agent != "panda" || rec.Requested != "a/x" {
 			t.Fatalf("record meta = %+v", rec)
 		}
 	}
@@ -316,7 +316,7 @@ func TestRecordOK(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	stream, err := h.r.Stream(context.Background(), "fast", core.ChatRequest{}, CallMeta{Source: "turn", Agent: "lana", SessionID: "s1", TurnID: "t1"})
+	stream, err := h.r.Stream(context.Background(), "fast", core.ChatRequest{}, CallMeta{Source: "turn", Agent: "panda", SessionID: "s1", TurnID: "t1"})
 	if err != nil {
 		t.Fatal(err)
 	}

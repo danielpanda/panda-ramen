@@ -10,16 +10,16 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/claudemcp"
-	"github.com/ridhomujizat/lana-harness/internal/claudeshare"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/claudemcp"
+	"github.com/danielpanda/panda-ramen/internal/claudeshare"
 )
 
 // Spec 77 REQ-WRA-005: the Workbench default Claude Code account. Every
 // Workbench terminal created afterwards gets the account's CLAUDE_CONFIG_DIR and
 // CLAUDE_SECURESTORAGE_CONFIG_DIR, so typing `claude` there runs on it. The
 // built-in account "claude-code" (the initial value) sets neither. The choice is
-// stored by the daemon in <LANA_HOME>/workbench/claude-account.json, next to
+// stored by the daemon in <PANDA_HOME>/workbench/claude-account.json, next to
 // the agent hook switch.
 
 // workbenchClaudeAccountBodyLimit bounds the PUT /v1/workbench/claude-account
@@ -239,7 +239,7 @@ func (s *Server) claudeAccountDirs(ctx context.Context) map[string]string {
 }
 
 // workbenchClaudeAccountPath is the setting file:
-// <LANA_HOME>/workbench/claude-account.json.
+// <PANDA_HOME>/workbench/claude-account.json.
 func (s *Server) workbenchClaudeAccountPath() string {
 	if s.cfg.Home == "" {
 		return ""

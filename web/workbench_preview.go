@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench/preview"
+	"github.com/danielpanda/panda-ramen/internal/workbench/preview"
 )
 
 // previewTTL is how long a preview token stays valid (REQ-WP-004).

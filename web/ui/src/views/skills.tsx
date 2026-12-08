@@ -143,8 +143,8 @@ function folderPath(
   const agent = scopeAgent(scope);
   const leaf = name || "";
   const fallback = agent
-    ? "$LANA_HOME/agents/" + agent + "/skills/" + (leaf || "") + (leaf ? "/" : "")
-    : "$LANA_HOME/skills/" + (leaf || "") + (leaf ? "/" : "");
+    ? "$PANDA_HOME/agents/" + agent + "/skills/" + (leaf || "") + (leaf ? "/" : "")
+    : "$PANDA_HOME/skills/" + (leaf || "") + (leaf ? "/" : "");
   if (!apiPath) {
     return fallback;
   }
@@ -154,7 +154,7 @@ function folderPath(
   const marker = agent ? "/agents/" + agent + "/skills/" : "/skills/";
   const index = withoutFile.indexOf(marker);
   if (index >= 0) {
-    return "$LANA_HOME" + withoutFile.slice(index) + "/";
+    return "$PANDA_HOME" + withoutFile.slice(index) + "/";
   }
   return withoutFile + "/";
 }

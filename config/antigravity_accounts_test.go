@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // API-AGY-001: antigravity/<model> is a valid address, and <model> must not
@@ -33,7 +33,7 @@ func TestAntigravityAddressConfig(t *testing.T) {
 func TestAntigravityAccountConfig(t *testing.T) {
 	res, err := loadAgentKeys(t, `[providers.agy-work]
 kind = "antigravity"
-home = "$LANA_HOME/antigravity/agy-work"
+home = "$PANDA_HOME/antigravity/agy-work"
 binary = "/bin/agy"
 label = "Work"
 allow_scheduled = true
@@ -45,7 +45,7 @@ model = "agy-work/gemini-4-neon-high"
 		t.Fatalf("load: %v", err)
 	}
 	work := res.Config.Providers["agy-work"]
-	if work.Kind != core.AntigravityKind || work.Home != "$LANA_HOME/antigravity/agy-work" ||
+	if work.Kind != core.AntigravityKind || work.Home != "$PANDA_HOME/antigravity/agy-work" ||
 		work.Binary != "/bin/agy" || work.Label != "Work" || !work.AllowScheduled {
 		t.Fatalf("agy-work = %+v", work)
 	}

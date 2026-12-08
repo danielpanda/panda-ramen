@@ -1,6 +1,6 @@
 # Design: CLI and TUI chat
 
-- **Issue**: [`#1`](https://github.com/ridhomujizat/lana-harness/issues/1)
+- **Issue**: [`#1`](https://github.com/danielpanda/panda-ramen/issues/1)
 - **Requirements**: [requirements.md](requirements.md)
 - **Contract**: [api-contract.md](api-contract.md) — Required
 - **Requirements revision**: 6
@@ -28,7 +28,7 @@
 | Session persistence | ADR 0009 | ADR | Reuse. Table `session_leases` (see Persistence) |
 | Profile composition | ADR 0010 | ADR | `chat` = `minimal` + module `channel.cli`; `run` = `headless` |
 | Approval | ADR 0004 | ADR | CLI installs the answerer on the `approval.request` hook |
-| Dependency direction | ADR 0013 (package layout) | ADR | TUI in `channels/cli`, subcommands in `cmd/lana` |
+| Dependency direction | ADR 0013 (package layout) | ADR | TUI in `channels/cli`, subcommands in `cmd/panda` |
 | Required core | Specs #2, #3, #4 | Spec | Dependency. CLI tasks wait for those specs |
 
 ## Visual Architecture Check
@@ -45,7 +45,7 @@
 
 ## Repository fit
 
-- Subcommands, flag parsing, exit codes, `init`, and `config` live in `cmd/lana` (ADR 0013).
+- Subcommands, flag parsing, exit codes, `init`, and `config` live in `cmd/panda` (ADR 0013).
 - The TUI, the CLI approval answerer, and the `run` output writer live in the package `channels/cli`, installed
   as modules through the profile (ADR 0010). The module reads `session.event`, sends to `ctx.agents`, and
   answers `approval.request`, the same way other channels do (ADR 0008).
@@ -56,7 +56,7 @@
 
 ```mermaid
 flowchart TD
-  subgraph Bin["cmd/lana"]
+  subgraph Bin["cmd/panda"]
     Cli["cli: cobra, dispatch, exit codes"]
     Init["init: huh wizard"]
     Conf["config: check, path, edit, dump"]
@@ -103,11 +103,11 @@ flowchart TD
 
 ### Components
 
-- **`cmd/lana` (cli)** — `cobra` commands for the global flags (`API-CLI-001`) and the subcommands. Each handler
+- **`cmd/panda` (cli)** — `cobra` commands for the global flags (`API-CLI-001`) and the subcommands. Each handler
   returns an `error`. `main` maps the error to an exit code with `errors.As` to `*ExitError` (field `Code`).
   Other errors = exit 1.
-- **logging** — `log/slog`. Level comes from `-v` or `LANA_LOG` (the flag wins). `chat` writes to
-  `$LANA_HOME/logs/lana.log` through a small writer in `internal/logfile` that rotates the file daily.
+- **logging** — `log/slog`. Level comes from `-v` or `PANDA_LOG` (the flag wins). `chat` writes to
+  `$PANDA_HOME/logs/panda.log` through a small writer in `internal/logfile` that rotates the file daily.
   Other subcommands write to stderr with `slog.TextHandler`.
 - **init** — `charmbracelet/huh` wizard. Provider choices are limited to the kinds supported by the build
   (M3: `openai`, `openrouter`; `anthropic` after M4, `DQ-004`). Files are written atomically (`os.CreateTemp` in the
@@ -133,7 +133,7 @@ flowchart TD
 - **input** — `charmbracelet/bubbles/textarea`. The program runs with keyboard enhancement support (Bubble Tea v2) so
   that `Shift+Enter` is recognized in terminals that support it, and bracketed paste is enabled so that a paste does
   not send the message. Bubble Tea restores the terminal on exit, including after a panic caught in `Update`.
-- **History** — `$LANA_HOME/history` in JSON Lines format. Appends use `O_APPEND`; if there are more than 1000
+- **History** — `$PANDA_HOME/history` in JSON Lines format. Appends use `O_APPEND`; if there are more than 1000
   entries, the file is rewritten atomically with the last 1000 entries. Mode `0600`.
 - **commands** — `ParseSlash(string) (SlashCommand, error)` and `SlashCommand.AllowedWhileRunning() bool`. The
   dispatcher calls the core services; output uses the text from `API-CLI-006`.
@@ -160,7 +160,7 @@ flowchart TD
 | `API-CLI-005` | `TuiAnswerer`, tui | `core.ApprovalRequest` | `core.ApprovalOutcome` | `REQ-APPR-001` |
 | `API-CLI-006` | commands | input text | core service actions | `REQ-CMD-001`, `REQ-APPR-002` |
 | `API-CLI-007` | Runner, writers, `TtyAnswerer` | argv, stdin | stdout, exit code | `REQ-RUN-001` through `REQ-RUN-003` |
-| `API-CLI-008` | init | wizard answers | files in `LANA_HOME` | `REQ-INIT-001` |
+| `API-CLI-008` | init | wizard answers | files in `PANDA_HOME` | `REQ-INIT-001` |
 | `API-CLI-009` through `011` | config | config files | reports, exit codes | `REQ-CONF-001` |
 
 ### Core interfaces required (from specs #2, #3, #4)
@@ -311,13 +311,13 @@ sequenceDiagram
 
 | Module | Used in | Reason |
 |---|---|---|
-| `github.com/spf13/cobra` | `cmd/lana` | Subcommands, flags, help |
+| `github.com/spf13/cobra` | `cmd/panda` | Subcommands, flags, help |
 | `github.com/charmbracelet/bubbletea` (v2) | `channels/cli` | Inline TUI, keyboard enhancement, bracketed paste |
 | `github.com/charmbracelet/bubbles` | `channels/cli` | `textarea` |
 | `github.com/charmbracelet/glamour` | `channels/cli` | Markdown rendering |
 | `github.com/charmbracelet/lipgloss` | `channels/cli` | Status bar and prompt styling |
-| `github.com/charmbracelet/huh` | `cmd/lana` | `init` wizard |
-| `github.com/google/shlex` | `cmd/lana` | Splitting `$EDITOR` |
+| `github.com/charmbracelet/huh` | `cmd/panda` | `init` wizard |
+| `github.com/google/shlex` | `cmd/panda` | Splitting `$EDITOR` |
 | `github.com/oklog/ulid/v2` | core (spec #4) | Session IDs |
 
 Testing: `github.com/rogpeppe/go-internal/testscript`, `github.com/creack/pty`,
@@ -356,9 +356,9 @@ scrollback in PTY tests.
 Test tools:
 
 - **`MockLlm`** from spec #3: a fake provider that plays back a script of deltas and tool calls.
-- **`testscript`** with `LANA_HOME` in `$WORK` for subcommand tests (files `testdata/script/*.txtar`).
+- **`testscript`** with `PANDA_HOME` in `$WORK` for subcommand tests (files `testdata/script/*.txtar`).
 - **`teatest`** and golden files in `testdata/` (flag `-update`) for the model and rendering.
-- **PTY harness** (`creack/pty` + `vt10x`) for end-to-end tests of `lana chat` with real key presses.
+- **PTY harness** (`creack/pty` + `vt10x`) for end-to-end tests of `panda chat` with real key presses.
 
 | Acceptance criterion | Method | Planned evidence |
 |---|---|---|

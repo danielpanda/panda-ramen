@@ -439,7 +439,7 @@ function ProviderCard({ preset, connection, open, onToggle, onConnected, onRemov
                 htmlFor={keyId}
                 hint={
                   <>
-                    Paste it and lana tests it. It stays on this machine.{" "}
+                    Paste it and panda tests it. It stays on this machine.{" "}
                     <a className="link" href={preset.keysUrl} target="_blank" rel="noreferrer">
                       Get a key
                       <Ic name="arrow-up-right" size={12} />
@@ -819,7 +819,7 @@ export function ModelStep() {
           <ModelPicker
             id="setup-fallback-model"
             label="Fallback when it fails"
-            hint="Optional. When the main model fails or hits a limit, the Router tries this one. lana saves the pair as the combo default."
+            hint="Optional. When the main model fails or hits a limit, the Router tries this one. panda saves the pair as the combo default."
             value={draft.fallback}
             options={fallbackOptions}
             placeholder="No fallback"

@@ -28,14 +28,14 @@ Registered through `Server.Handle`. Lists are never `null`. Times are Unix milli
 ```json
 {
   "available": true,
-  "path": "/Users/ridho/.lana/knowledge",
+  "path": "/Users/ridho/.panda/knowledge",
   "exists": true,
   "counts": { "pages": 42, "sources": 10, "journal_days": 7 },
   "sources_pending": ["sources/2026-11-01 Rapat Q4.pdf"],
   "sources_failed": [{ "path": "sources/x.md", "error": "invalid JSON from model" }],
   "inbox_unsupported": ["inbox/notes.docx"],
   "embedding": { "provider": "openai", "model": "text-embedding-3-small", "chunks": 900, "vectors": 880 },
-  "agent": "lana",
+  "agent": "panda",
   "agent_error": "",
   "consolidation": {
     "running": false, "last_at": 1761958800000, "last_error": "", "next_at": 1762045200000,

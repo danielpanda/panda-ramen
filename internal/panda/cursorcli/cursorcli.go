@@ -6,7 +6,7 @@
 // host secrets to read.
 //
 // providers/cursorcli registers Provider as a router kind (only providers/*
-// may import router, ADR 0019); cmd/lana imports that package.
+// may import router, ADR 0019); cmd/panda imports that package.
 package cursorcli
 
 import (
@@ -19,10 +19,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/panda/envguard"
-	"github.com/ridhomujizat/lana-harness/internal/panda/guard"
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/panda/envguard"
+	"github.com/danielpanda/panda-ramen/internal/panda/guard"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 )
 
 // Kind is the providers.<name>.kind value.

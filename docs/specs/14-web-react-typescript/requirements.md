@@ -20,7 +20,7 @@
 
 The web dashboard runs on React and strict TypeScript with the same pages, behavior, and look as today,
 so later features (such as a workflow canvas) can be built with type checking and the React ecosystem.
-lana stays one binary that serves the dashboard without Node at runtime.
+panda stays one binary that serves the dashboard without Node at runtime.
 
 ## Actors
 
@@ -71,7 +71,7 @@ The Go binary shall embed the built dashboard. `go build ./...` and `go test ./.
 
 #### Acceptance criteria
 
-- `AC-WRT-004`: Given a clean checkout, when `nix develop -c go build ./cmd/lana` runs and the binary serves `/`, then the dashboard loads.
+- `AC-WRT-004`: Given a clean checkout, when `nix develop -c go build ./cmd/panda` runs and the binary serves `/`, then the dashboard loads.
 - `AC-WRT-005`: Given a source change without rebuilding, when `make web-check` runs, then it fails and names the stale build.
 
 ### REQ-WRT-004: Self-contained and CSP-safe

@@ -12,7 +12,7 @@ means logged*: every request to the model must be reconstructable from the log. 
 fork, resume, transcript, and telemetry are all derived from events. `dsh` stores the log
 as a JSONL file per session.
 
-`lana` already uses a single SQLite file (see [0005](0005-sqlite-as-single-storage.md)).
+`panda` already uses a single SQLite file (see [0005](0005-sqlite-as-single-storage.md)).
 The owner wants the event log to stay in SQLite. Features that need this log: session forking, resume after
 a crash, subagents, and replay in the web dashboard.
 
@@ -83,11 +83,11 @@ After that the session can accept new messages.
 
 **Negative / tradeoffs**
 - Deriving history requires reading many events. Mitigated by compaction and the `(session_id, seq)` index.
-- Data keeps growing. `lana db prune` only deletes whole sessions and never truncates a log.
+- Data keeps growing. `panda db prune` only deletes whole sessions and never truncates a log.
 - JSON payloads in SQLite are less efficient than a binary format. Sufficient for personal use.
 
 **Neutral**
-- Exporting a session to JSONL (`lana session export <id>`) is available for compatibility with the `dsh` pattern.
+- Exporting a session to JSONL (`panda session export <id>`) is available for compatibility with the `dsh` pattern.
 
 ## Alternatives considered
 

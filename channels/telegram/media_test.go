@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/attach"
+	"github.com/danielpanda/panda-ramen/internal/attach"
 )
 
 // waitFor polls cond until it holds or a short deadline passes (REQ-ATT-005).
@@ -217,7 +217,7 @@ func TestGroupPhotoWithoutMentionIgnored(t *testing.T) {
 	startChannel(t, api, backend)
 
 	api.photo(groupChat, "supergroup", memberID, "p1", "cat photo", "")
-	api.text(groupChat, "supergroup", memberID, "@lana_bot hi")
+	api.text(groupChat, "supergroup", memberID, "@panda_bot hi")
 	api.waitCall("editMessageText", nil)
 
 	waitFor(t, "text turn", func() bool { return len(backend.promptList()) == 1 })

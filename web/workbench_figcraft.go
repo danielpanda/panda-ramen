@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench/figcraft"
-	"github.com/ridhomujizat/lana-harness/internal/workbench/preview"
+	"github.com/danielpanda/panda-ramen/internal/workbench/figcraft"
+	"github.com/danielpanda/panda-ramen/internal/workbench/preview"
 )
 
 // figcraftBackend is the subset of *figcraft.Service the FigCraft viewer
@@ -61,13 +61,13 @@ func (s *Server) workbenchFigcraftService() (figcraftBackend, *figcraft.Settings
 }
 
 // workbenchFigcraftSettingsPath is the settings file of REQ-FV-050:
-// <LANA_HOME>/workbench-figcraft.json, or a unique file under the temp folder
+// <PANDA_HOME>/workbench-figcraft.json, or a unique file under the temp folder
 // when the daemon has no home.
 func (s *Server) workbenchFigcraftSettingsPath() string {
 	if s.cfg.Home != "" {
 		return filepath.Join(s.cfg.Home, "workbench-figcraft.json")
 	}
-	return filepath.Join(os.TempDir(), fmt.Sprintf("lana-workbench-figcraft-%d.json", time.Now().UnixNano()))
+	return filepath.Join(os.TempDir(), fmt.Sprintf("panda-workbench-figcraft-%d.json", time.Now().UnixNano()))
 }
 
 // figcraftResolve turns a worktree and a relative path into the absolute file

@@ -75,12 +75,12 @@
 
 ### Eval runner
 
-- **REQ-TRL-020** A developer command `go run ./cmd/lana-eval` runs a fixed set of eval tasks
-  against a real provider, each in its own temporary lana home and workspace, with approval
+- **REQ-TRL-020** A developer command `go run ./cmd/panda-eval` runs a fixed set of eval tasks
+  against a real provider, each in its own temporary panda home and workspace, with approval
   policy `trust`. Flags: `-model` (default `deepseek-flash`), `-provider-url` (default
   `https://api.deepseek.com/v1`), `-key-env` (default `DEEPSEEK_API_KEY`), `-run <regexp>` (task
   filter), `-out <file>` (JSON report), `-compare <file>` (earlier report), `-timeout`
-  (per task, default 10m), `-keep` (keep temp dirs). It is not part of the `lana` binary.
+  (per task, default 10m), `-keep` (keep temp dirs). It is not part of the `panda` binary.
 - **REQ-TRL-021** An eval task has: name, setup (files written into the workspace, optional
   setup command), prompt (may contain `{{port}}` replaced by a free TCP port), agent overrides
   (e.g. `context_window`), and a check command run in the workspace after the turn; exit 0 is pass.

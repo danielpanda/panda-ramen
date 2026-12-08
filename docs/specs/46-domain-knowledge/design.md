@@ -21,7 +21,7 @@
 ```text
 turn (agent dana) ──compaction──▶ journal pass ──▶ agents/dana/journal/<day>.md
 knowledge_write scope=agent:rio ──▶ proposals (index db, status pending)
-skill_write ──▶ $LANA_HOME/agents/dana/proposed-skills/<name>/
+skill_write ──▶ $PANDA_HOME/agents/dana/proposed-skills/<name>/
 nightly: inbox → journals → shared promotion (journal/*.md) → domain promotion per agent → lint
 domain promotion(dana): new journal text + promotable proposals + JOB.md + catalogs (+ MEMORY.md > 6000)
    ──model──▶ ops {scope, confidence} ──▶ agents/dana/wiki/* or wiki/*  (+ prune MEMORY.md ids)
@@ -268,13 +268,13 @@ resolution accepts a title from any scope. Report lines show the scope for domai
   newSize > oldSize`.
 - `memcapture` uses `Apply`, so it follows; `web/agentfiles.go` PUT: refuse when
   `size > limit && size > currentSize`; fix the stale "4,000" comment.
-- `cmd/lana/agent.go` warning text keeps working with the new constant.
+- `cmd/panda/agent.go` warning text keeps working with the new constant.
 - `RemoveEntries(path string, ids []int) (removed []string, err error)` for promotion pruning,
   under the same file lock as `Update`.
 
 ## 7. Skill proposals (`internal/agenthome/skills.go`; REQ-DKN-050, -051)
 
-- Folder: `$LANA_HOME/agents/<agent>/proposed-skills/<name>/SKILL.md` plus `proposal.json`
+- Folder: `$PANDA_HOME/agents/<agent>/proposed-skills/<name>/SKILL.md` plus `proposal.json`
   `{"created_at": <ms>, "session_id": "...", "owner_turn": true}`. `VisibleSkills` never reads this
   folder (it is not under `skills/`).
 - `ProposeSkill(home, agent, name, description, body string, meta SkillProposalMeta) error`:
@@ -297,7 +297,7 @@ resolution accepts a title from any scope. Report lines show the scope for domai
 
 ## 9. Runtime and web
 
-- `lana.go`: pass-through methods `KnowledgePages`, `KnowledgePage`, `ReviewItems`,
+- `panda.go`: pass-through methods `KnowledgePages`, `KnowledgePage`, `ReviewItems`,
   `ReviewDecide(id, approve)`, `AgentKnowledge(name)`. Review items merge
   `KnowledgeDomains.PendingProposals` with `agenthome.SkillProposals`; decide routes by `p_` / `s_`
   prefix.
@@ -306,7 +306,7 @@ resolution accepts a title from any scope. Report lines show the scope for domai
   `GET /v1/knowledge` adds `scopes` and `review_pending`.
 - `web/overview.go`: `overviewResponse.Knowledge overviewKnowledgeJSON` filled from
   `AgentKnowledge(name)` (lead for a team).
-- `cmd/lana/daemon.go` / web bridge: implement the new backend methods.
+- `cmd/panda/daemon.go` / web bridge: implement the new backend methods.
 
 ## 10. Web UI (`web/ui`)
 
@@ -343,6 +343,6 @@ resolution accepts a title from any scope. Report lines show the scope for domai
 - Commands: `nix develop -c gofmt -l .`, `nix develop -c go vet ./...`,
   `nix develop -c golangci-lint run`, `nix develop -c go test -race -count=1 ./...`,
   `cd web/ui && env -u NODE_ENV npx vitest run && env -u NODE_ENV npm run build`.
-- Live smoke on a scratch `LANA_HOME` with a real model: two agents with jobs, a conversation per
+- Live smoke on a scratch `PANDA_HOME` with a real model: two agents with jobs, a conversation per
   agent, compaction → agent journal, consolidation → domain pages, a cross-agent proposal
   applied, a skill proposal approved through the API.

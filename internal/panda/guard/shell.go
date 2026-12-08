@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/internal/pattern"
+	"github.com/danielpanda/panda-ramen/internal/pattern"
 )
 
 // maxDepth bounds the re-parse of nested command strings (bash -c, eval).

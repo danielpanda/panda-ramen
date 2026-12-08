@@ -13,11 +13,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/internal/attach"
-	"github.com/ridhomujizat/lana-harness/internal/tgfmt"
-	"github.com/ridhomujizat/lana-harness/internal/toolfmt"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/attach"
+	"github.com/danielpanda/panda-ramen/internal/tgfmt"
+	"github.com/danielpanda/panda-ramen/internal/toolfmt"
 )
 
 const (
@@ -27,7 +27,7 @@ const (
 	waitReply             = "· wait for the turn to finish"
 	// drainingReply is the text a chat gets while the daemon drains
 	// (REQ-TFB-002, API-TFB-008).
-	drainingReply = "lana is restarting. Try again in a moment."
+	drainingReply = "panda is restarting. Try again in a moment."
 	// albumLimitReply answers an album with more parts than attach.MaxFiles
 	// (REQ-ATT-005).
 	albumLimitReply = "· only the first 10 files were read"
@@ -765,7 +765,7 @@ func (w *chat) endLine(out turnOutcome) string {
 	case out.err != nil && errors.Is(out.err, context.Canceled), out.result.StopReason == "cancelled":
 		return "⊘ Stopped by you."
 	case out.result.StopReason == "interrupted":
-		return "⚠ lana restarted while working."
+		return "⚠ panda restarted while working."
 	case out.err != nil, out.result.StopReason == "error":
 		message := ""
 		if out.err != nil {
@@ -777,7 +777,7 @@ func (w *chat) endLine(out turnOutcome) string {
 	case out.result.StopReason == "max_tokens":
 		return "⚠ Reply cut off by the model's output limit."
 	case out.result.StopReason == "loop":
-		return "⚠ Stopped: lana kept repeating a step without progress."
+		return "⚠ Stopped: panda kept repeating a step without progress."
 	}
 	return ""
 }

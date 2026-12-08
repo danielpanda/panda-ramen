@@ -14,7 +14,7 @@ import { listSessions } from "../api/sessions";
 import { createSession } from "../api/sessions";
 import { sendMessage } from "../api/turns";
 import { ErrorDetails, useAnnounce } from "../ui/ui";
-import { Ic, LanaMark } from "../ui/icons";
+import { Ic, PandaMark } from "../ui/icons";
 import { Avatar, Button, SearchInput } from "../ui/gr8r";
 import { AgentAvatar, AgentAvatarStack } from "./agent-avatar";
 import { gr8rColor } from "./presence";
@@ -742,7 +742,7 @@ export function NewSessionPage() {
       <div className="new-session-content">
         <header className="new-session-head">
           <span className="new-session-mark">
-            <LanaMark size={28} />
+            <PandaMark size={28} />
           </span>
           <div className="new-session-head-text">
             <h1 className="new-session-title">New session</h1>

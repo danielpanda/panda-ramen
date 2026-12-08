@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // manifestLink is the line spec 68 inserts before </head>.
@@ -62,7 +62,7 @@ func TestWithManifestLink(t *testing.T) {
 }
 
 // TestLocalIndexHasNoManifestLink covers spec 68: the local Mac page never
-// offers the manifest, so Lana cannot be installed as an app there.
+// offers the manifest, so Panda cannot be installed as an app there.
 func TestLocalIndexHasNoManifestLink(t *testing.T) {
 	s, _, _ := newRemoteTestServer(t, core.DefaultWebRemoteConfig())
 

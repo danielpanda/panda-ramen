@@ -14,11 +14,11 @@ import (
 
 	"github.com/pelletier/go-toml/v2"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
-	"github.com/ridhomujizat/lana-harness/internal/models"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/internal/models"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // setupBodyLimit is the largest accepted POST /v1/setup body.
@@ -816,7 +816,7 @@ func validateSetupAgent(body *setupRequest, plan *setupPlan) *setupInputError {
 	}
 	workspace := strings.TrimSpace(body.Agent.Workspace)
 	if workspace == "" {
-		workspace = "~/lana/workspace"
+		workspace = "~/panda/workspace"
 	}
 	if strings.ContainsAny(workspace, "\r\n") {
 		return setupFieldError("agent.workspace", "workspace must be one line")

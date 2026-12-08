@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 type stubProvider struct{ calls int }
@@ -244,20 +244,20 @@ func TestClaudeConfigDir(t *testing.T) {
 	t.Setenv("HOME", "/users/me")
 	cases := []struct{ name, dir, want string }{
 		{"claude-code", "/ignored", ""},
-		{"claude-work", "", "/lana/claude/claude-work"},
-		{"claude-work", "$LANA_HOME/claude/w", "/lana/claude/w"},
-		{"claude-work", "${LANA_HOME}", "/lana"},
+		{"claude-work", "", "/panda/claude/claude-work"},
+		{"claude-work", "$PANDA_HOME/claude/w", "/panda/claude/w"},
+		{"claude-work", "${PANDA_HOME}", "/panda"},
 		{"claude-work", "~/claude-w", "/users/me/claude-w"},
 		{"claude-work", "/abs/dir/", "/abs/dir"},
-		{"claude-work", "rel", "/lana/rel"},
+		{"claude-work", "rel", "/panda/rel"},
 	}
 	for _, tc := range cases {
-		if got := ClaudeConfigDir("/lana", tc.name, core.ProviderConfig{ConfigDir: tc.dir}); got != tc.want {
+		if got := ClaudeConfigDir("/panda", tc.name, core.ProviderConfig{ConfigDir: tc.dir}); got != tc.want {
 			t.Errorf("ClaudeConfigDir(%q, %q) = %q, want %q", tc.name, tc.dir, got, tc.want)
 		}
 	}
-	t.Setenv("LANA_HOME", "/env/lana")
-	if got := ClaudeConfigDir("", "w", core.ProviderConfig{}); got != "/env/lana/claude/w" {
+	t.Setenv("PANDA_HOME", "/env/panda")
+	if got := ClaudeConfigDir("", "w", core.ProviderConfig{}); got != "/env/panda/claude/w" {
 		t.Errorf("empty home = %q", got)
 	}
 	if got := ClaudeLoginCommand(""); got != "claude auth login" {

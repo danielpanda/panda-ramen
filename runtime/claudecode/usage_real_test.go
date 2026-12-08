@@ -8,15 +8,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // TestRealUsageProbe runs the probe against the installed claude for the
-// built-in account. It is skipped unless LANA_REAL_CLAUDE_USAGE=1: it uses
+// built-in account. It is skipped unless PANDA_REAL_CLAUDE_USAGE=1: it uses
 // the owner's real login (no model call; /usage is a local command).
 func TestRealUsageProbe(t *testing.T) {
-	if os.Getenv("LANA_REAL_CLAUDE_USAGE") != "1" {
-		t.Skip("set LANA_REAL_CLAUDE_USAGE=1 to probe the installed claude")
+	if os.Getenv("PANDA_REAL_CLAUDE_USAGE") != "1" {
+		t.Skip("set PANDA_REAL_CLAUDE_USAGE=1 to probe the installed claude")
 	}
 	r := New(core.RuntimeDeps{}, Options{})
 	defer func() { _ = r.Shutdown(context.Background()) }()

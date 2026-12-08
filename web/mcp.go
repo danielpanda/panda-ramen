@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/internal/mcpconfig"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/mcpconfig"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // mcpBodyLimit is the largest accepted MCP form or test body.
@@ -55,7 +55,7 @@ type MCPState struct {
 	Error string `json:"error"`
 }
 
-// MCPBackend is the daemon port for API-WEB-027. The adapter in cmd/lana
+// MCPBackend is the daemon port for API-WEB-027. The adapter in cmd/panda
 // implements it on top of the runtime. It stays separate from Backend so the
 // existing session fakes do not grow MCP methods.
 type MCPBackend interface {

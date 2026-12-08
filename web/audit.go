@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 func (s *Server) registerAuditRoutes() {
@@ -49,7 +49,7 @@ func (s *Server) handleGetAudit(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, page)
 }
 
-// auditHome returns the LANA_HOME that holds logs/audit.jsonl.
+// auditHome returns the PANDA_HOME that holds logs/audit.jsonl.
 func (s *Server) auditHome() string {
 	if store, ok := s.configStore.(interface{ SettingsHome() string }); ok {
 		if home := store.SettingsHome(); home != "" {

@@ -1,4 +1,4 @@
-// Package webfiles writes files under $LANA_HOME atomically.
+// Package webfiles writes files under $PANDA_HOME atomically.
 package webfiles
 
 import (
@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 )
 
-// defaultMode is used when the target does not exist, matching lana init.
+// defaultMode is used when the target does not exist, matching panda init.
 const defaultMode os.FileMode = 0o644
 
 // AtomicWrite replaces path with data through a temporary file in the same

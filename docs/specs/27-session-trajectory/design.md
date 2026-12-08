@@ -58,7 +58,7 @@ Rules:
 - `tool/call` opens a TOOL record under the latest ASSISTANT of the step, keyed by `call_id`;
   `tool/result` with the same `call_id` closes it.
 - `user/message`: the first `context_blocks` content blocks become one CONTEXT record; the rest
-  becomes a USER record. `runtime: true` → CONTEXT ("lana note"). `prompt_sections` → CONTEXT with
+  becomes a USER record. `runtime: true` → CONTEXT ("panda note"). `prompt_sections` → CONTEXT with
   sections.
 - `session/created` of a child session links it to a parent TOOL by `parent_call_id`; the builder
   takes `childEvents: Map<childSessionId, SessionEvent[]>` (the shape `SessionPage` already keeps)

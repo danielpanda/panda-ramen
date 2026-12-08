@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench/agentdetect"
+	"github.com/danielpanda/panda-ramen/internal/workbench/agentdetect"
 	"golang.org/x/sys/unix"
 )
 

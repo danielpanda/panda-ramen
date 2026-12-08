@@ -17,7 +17,7 @@ shared context (`ctx.tools`, `ctx.llm`, `ctx.sessions`) and communicate through 
 `waterfall` event (middleware with `next()`) is the extension point for policies, for example `agent/pre-step`,
 `tools/pre-execute`, and `approval/request`. There is no privileged core that needs patching.
 
-Constraints for `lana`:
+Constraints for `panda`:
 
 - Rust, small binary. Loading plugins at runtime (dynamic library, WASM) is **not** part of v1.
 - Hot reload (HMR) is not needed for a personal daemon.
@@ -78,16 +78,16 @@ Workspace layout:
 
 ```text
 crates/
-  lana-core/       Context, Module, Hooks, message and event types, service traits. No I/O.
-  lana-agent/      Agent loop (turn and step), inbox, subagents, compaction
-  lana-store/      SQLite: session event log, projections, memory, cron, audit
-  lana-providers/  anthropic, openai_compat (OpenAI, OpenRouter, Ollama)
-  lana-tools/      builtin tools and permission engine
-  lana-mcp/        MCP client that wraps MCP servers as tools
-  lana-channels/   cli, telegram, whatsapp
-  lana-protocol/   ACP server and SDK JSON-RPC
-  lana-web/        axum HTTP API, SSE, embedded dashboard
-  lana/            binary: subcommands, profiles, config loader
+  panda-core/       Context, Module, Hooks, message and event types, service traits. No I/O.
+  panda-agent/      Agent loop (turn and step), inbox, subagents, compaction
+  panda-store/      SQLite: session event log, projections, memory, cron, audit
+  panda-providers/  anthropic, openai_compat (OpenAI, OpenRouter, Ollama)
+  panda-tools/      builtin tools and permission engine
+  panda-mcp/        MCP client that wraps MCP servers as tools
+  panda-channels/   cli, telegram, whatsapp
+  panda-protocol/   ACP server and SDK JSON-RPC
+  panda-web/        axum HTTP API, SSE, embedded dashboard
+  panda/            binary: subcommands, profiles, config loader
 ```
 
 Internal message types (`Message`, `ContentBlock::{Text, ToolUse, ToolResult, Image}`) follow the shape

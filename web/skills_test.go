@@ -11,8 +11,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/config"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/config"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
 )
 
 const validGitSkill = `---

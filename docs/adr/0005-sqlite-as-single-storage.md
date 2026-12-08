@@ -16,7 +16,7 @@ The lightweight target rules out a separate database server.
 
 ## Decision
 
-We use **a single SQLite file** at `~/.lana/lana.db` through `rusqlite` (`bundled` feature).
+We use **a single SQLite file** at `~/.panda/panda.db` through `rusqlite` (`bundled` feature).
 
 - `WAL` mode, `synchronous = NORMAL`, `foreign_keys = ON`.
 - A single writer task (actor) receives write commands through an `mpsc` channel. Reads use a small pool of
@@ -45,7 +45,7 @@ Context window: if a session's tokens exceed the limit (default 70% of the model
 module writes a `compaction/summary` event. Older events are kept.
 
 Secrets (API keys, bot tokens) are **not** stored in the DB. Secrets are read from env vars or from the file
-`~/.lana/secrets.env` with `0600` permissions.
+`~/.panda/secrets.env` with `0600` permissions.
 
 ## Consequences
 
@@ -60,7 +60,7 @@ Secrets (API keys, bot tokens) are **not** stored in the DB. Secrets are read fr
 - FTS5 does not understand synonyms or semantic meaning.
 
 **Neutral**
-- History data grows continuously. The command `lana db prune --older-than 90d` is provided.
+- History data grows continuously. The command `panda db prune --older-than 90d` is provided.
 
 ## Alternatives considered
 

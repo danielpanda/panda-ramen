@@ -119,7 +119,7 @@ const (
 
 // Web remote unlock methods (REQ-RA-032).
 const (
-	// WebRemoteConfirmPassword accepts the Lana password only.
+	// WebRemoteConfirmPassword accepts the Panda password only.
 	WebRemoteConfirmPassword = "password"
 	// WebRemoteConfirmPasswordOrTelegram accepts the password or a Telegram
 	// code.
@@ -171,7 +171,7 @@ type ProviderConfig struct {
 	// (REQ-CCT-010, API-CCT-010). APIKeyEnv and Disabled apply to it too.
 
 	// ConfigDir is the account's CLAUDE_CONFIG_DIR. "" means
-	// $LANA_HOME/claude/<name>; a leading ~ and $LANA_HOME are expanded.
+	// $PANDA_HOME/claude/<name>; a leading ~ and $PANDA_HOME are expanded.
 	ConfigDir string `toml:"config_dir"`
 	// Binary is the claude executable of the account; "" is claude on PATH.
 	Binary string `toml:"binary"`
@@ -185,7 +185,7 @@ type ProviderConfig struct {
 	Label string `toml:"label"`
 
 	// Home is the account's own HOME, the agy account folder (REQ-AGY-001).
-	// "" means $LANA_HOME/antigravity/<name>. It applies to kind
+	// "" means $PANDA_HOME/antigravity/<name>. It applies to kind
 	// "antigravity" only.
 	Home string `toml:"home" json:"home"`
 

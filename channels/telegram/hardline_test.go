@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // challengeRe extracts the 4-digit challenge a Block-tier bubble asks for.
@@ -154,7 +154,7 @@ func TestHardlineBlockNonOwnerIgnored(t *testing.T) {
 	blockTurn(backend, &ch, outcomes)
 	ch, _, _ = startChannel(t, api, backend)
 
-	api.text(groupChat, "supergroup", ownerID, "@lana_bot clean up")
+	api.text(groupChat, "supergroup", ownerID, "@panda_bot clean up")
 	ask := api.waitCall("sendMessage", textHas("⚠️ HL-B-001"))
 	id := callbackID(t, buttonData(t, ask, "Allow once…"))
 	api.callback(groupChat, "supergroup", ownerID, "a:"+id+":verify")
@@ -163,7 +163,7 @@ func TestHardlineBlockNonOwnerIgnored(t *testing.T) {
 
 	// A member who is not the owner sends the right challenge: it must reach the
 	// agent's inbox, not confirm the call.
-	api.text(groupChat, "supergroup", memberID, "@lana_bot "+challenge)
+	api.text(groupChat, "supergroup", memberID, "@panda_bot "+challenge)
 	deadline := time.Now().Add(2 * time.Second)
 	for len(sentList(backend)) == 0 && time.Now().Before(deadline) {
 		time.Sleep(10 * time.Millisecond)

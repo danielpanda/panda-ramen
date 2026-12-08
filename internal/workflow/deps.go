@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// Deps is what the engine needs from the runtime. lana.Runtime implements it.
+// Deps is what the engine needs from the runtime. panda.Runtime implements it.
 type Deps interface {
 	// RunAgent runs one prompt in a fresh session on channel "workflow",
 	// address = WorkflowID, and blocks until the turn ends.
@@ -37,7 +37,7 @@ type AgentRequest struct {
 	Lock                      []string // tools that run without approval
 	MaxSteps                  int      // 0 = agent default; counts tool calls
 	// Background marks a guardian's structured call (assistant graph edits,
-	// failure decisions): lana background work on the guardian's own chain,
+	// failure decisions): panda background work on the guardian's own chain,
 	// in Claude Code or Antigravity when the chain starts there, with the
 	// workflow tool gate applied (spec 78 REQ-RPR-009). It is not a scheduled
 	// run. A guardian with no chain at all fails with a
@@ -88,7 +88,7 @@ type KnowledgeRequest struct {
 	WorkflowID, Agent, Title, Folder, Text string
 }
 
-// Notifier tells the owner. cmd/lana sets a Telegram notifier; nil = no-op.
+// Notifier tells the owner. cmd/panda sets a Telegram notifier; nil = no-op.
 type Notifier interface {
 	// Notify sends one notice to the owner.
 	Notify(ctx context.Context, n Notice)
@@ -117,7 +117,7 @@ type AssistEnv struct {
 	// mcp__<server>__<tool>; MCPUnavailable names servers that did not start.
 	MCPTools       []EnvTool
 	MCPUnavailable map[string]string
-	// Secrets are the names in secrets.env and the provider keys lana knows.
+	// Secrets are the names in secrets.env and the provider keys panda knows.
 	Secrets []string
 	// BashSeesSecrets reports whether bash nodes get the secrets as env vars.
 	BashSeesSecrets bool

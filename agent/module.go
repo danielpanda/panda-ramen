@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
 )
 
 func init() {
@@ -55,7 +55,7 @@ func (m *Module) Install(b *core.Builder, cfg core.ModuleConfig) error {
 		for _, toolName := range agentCfg.Tools {
 			// REQ-TB-004, REQ-TB-008: a command of a package that is not
 			// installed is not registered yet. A missing tool must never stop
-			// lana; the turn simply does not offer it until it is registered.
+			// panda; the turn simply does not offer it until it is registered.
 			if _, ok := toolReg.Get(toolName); !ok {
 				slog.Warn("agent uses a tool which is not registered", "agent", name, "tool", toolName)
 			}

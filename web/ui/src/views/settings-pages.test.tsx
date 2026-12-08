@@ -54,7 +54,7 @@ const daemon: DaemonInfo = {
   started_at: 1,
   uptime_ms: 60000,
   addr: "127.0.0.1:18300",
-  home: "/home/lana",
+  home: "/home/panda",
   version: "0.1.0",
   go_version: "go1.23",
   os: "linux",
@@ -124,7 +124,7 @@ describe("settings shell", () => {
   it("records when settings were saved for the restart banner", () => {
     markSettingsSaved();
     const savedAt = Number(
-      window.localStorage.getItem("lana.settings.savedAt")
+      window.localStorage.getItem("panda.settings.savedAt")
     );
     expect(savedAt).toBeGreaterThan(0);
   });
@@ -179,7 +179,7 @@ describe("settings pages", () => {
       "config.toml contents"
     )) as HTMLTextAreaElement;
     expect(editor.value).toBe("[agents]\n");
-    expect(screen.getByText("/home/lana/config.toml")).toBeTruthy();
+    expect(screen.getByText("/home/panda/config.toml")).toBeTruthy();
   });
 
   it("renders audit entries and the end of the log", async () => {

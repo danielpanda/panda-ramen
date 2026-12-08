@@ -10,7 +10,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/workflow"
+	"github.com/danielpanda/panda-ramen/internal/workflow"
 )
 
 func sampleGraph() workflow.Graph {
@@ -31,7 +31,7 @@ func createTestWorkflow(t *testing.T, s *Store, id string) workflow.Workflow {
 		ID:                  id,
 		Name:                "Riset " + id,
 		Description:         "daily research",
-		Guardian:            "lana",
+		Guardian:            "panda",
 		Status:              workflow.StatusDraft,
 		Version:             99,
 		Lock:                &workflow.Lock{Version: 1, LockedAt: 5, Tools: []workflow.LockTool{{Tool: "bash", UsedBy: []string{"n2"}, Risk: "admin"}}},
@@ -601,7 +601,7 @@ func TestMigrateFreshAddsWorkflows(t *testing.T) {
 // left it: migrations 0001-0005 applied and user_version set to 5.
 func v5Database(t *testing.T) (*sql.DB, string) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "lana.db")
+	path := filepath.Join(t.TempDir(), "panda.db")
 	dsn := "file:" + path + "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
@@ -675,7 +675,7 @@ func TestWorkflowGraphEdgesNeverNull(t *testing.T) {
 	ctx := context.Background()
 	s, _ := openTest(t)
 	g := workflow.Graph{Nodes: []workflow.Node{{ID: "run-button", Type: "trigger.manual", Name: "Run"}}}
-	w := workflow.Workflow{ID: "hi", Name: "hi", Guardian: "lana", Status: workflow.StatusDraft, WebhookToken: "tok", CreatedAt: 1, UpdatedAt: 1}
+	w := workflow.Workflow{ID: "hi", Name: "hi", Guardian: "panda", Status: workflow.StatusDraft, WebhookToken: "tok", CreatedAt: 1, UpdatedAt: 1}
 	if _, err := s.CreateWorkflow(ctx, w, g, "owner", "created"); err != nil {
 		t.Fatal(err)
 	}
@@ -762,7 +762,7 @@ func TestNodeRunViaRoundTrip(t *testing.T) {
 // it: migrations 0001-0009 applied and user_version set to 9.
 func v9Database(t *testing.T) (*sql.DB, string) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "lana.db")
+	path := filepath.Join(t.TempDir(), "panda.db")
 	dsn := "file:" + path + "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {

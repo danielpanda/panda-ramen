@@ -477,7 +477,7 @@ describe("Empty room (REQ-ROOM-002)", () => {
         name: "research-squad",
         kind: "team",
         title: "",
-        lead: "lana",
+        lead: "panda",
         members: ["rasya", "cody"],
       }),
     ]);
@@ -547,24 +547,24 @@ describe("Chat archive and clear (spec 85)", () => {
     expect(archived?.textContent).toContain("zoe");
   });
 
-  it("offers Archive chat for other agents but not lana, and archives with a toast", async () => {
-    installRows([room({ name: "lana" }), room({ name: "dana" })]);
+  it("offers Archive chat for other agents but not panda, and archives with a toast", async () => {
+    installRows([room({ name: "panda" }), room({ name: "dana" })]);
 
     render(<ChatsPage roomName={NO_ROOM} />);
-    expect(await screen.findByText("lana")).toBeTruthy();
+    expect(await screen.findByText("panda")).toBeTruthy();
 
     function openRowMenu(name: string) {
       const row = screen.getByText(name).closest(".rooms-row") as HTMLElement;
       fireEvent.click(row.querySelector(".rooms-row-more") as HTMLElement);
     }
 
-    /* lana (the main agent) has no Archive item. */
-    openRowMenu("lana");
+    /* panda (the main agent) has no Archive item. */
+    openRowMenu("panda");
     expect(await screen.findByRole("menuitem", { name: /Clear chat/ })).toBeTruthy();
     expect(screen.queryByRole("menuitem", { name: "Archive chat" })).toBeNull();
 
-    /* Toggle lana's menu shut, then archive dana from its own menu. */
-    openRowMenu("lana");
+    /* Toggle panda's menu shut, then archive dana from its own menu. */
+    openRowMenu("panda");
     await waitFor(() => {
       expect(screen.queryByRole("menuitem", { name: /Clear chat/ })).toBeNull();
     });

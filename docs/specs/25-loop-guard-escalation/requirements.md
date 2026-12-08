@@ -24,9 +24,9 @@
 
 ## Goal
 
-When the model repeats work without progress, lana first warns it, then refuses the useless call,
+When the model repeats work without progress, panda first warns it, then refuses the useless call,
 then stops the turn with a short status report and a Continue button, so the owner never waits on a
-turn that burns steps in a loop. When the model calls a tool by a wrong name, lana recovers the
+turn that burns steps in a loop. When the model calls a tool by a wrong name, panda recovers the
 obvious cases and otherwise tells the model the nearest correct name.
 
 ## Definitions
@@ -36,8 +36,8 @@ obvious cases and otherwise tells the model the nearest correct name.
 - **Result digest** — SHA-256 of the result status and the full result text before spill.
 - **Read-only tool** — `read_file`, `glob`, `grep`, `web_fetch`, `memory_read`, `skill_load`.
 - **Progress write** — a successful `write_file` or `edit_file` call.
-- **Block** — lana does not run the call and returns an error result in its place.
-- **Halt** — lana ends the turn through one report step in which tool calls are not run (REQ-LPG-009, REQ-LPG-015).
+- **Block** — panda does not run the call and returns an error result in its place.
+- **Halt** — panda ends the turn through one report step in which tool calls are not run (REQ-LPG-009, REQ-LPG-015).
 - **Empty search result** — a successful `grep` result `no matches` or `glob` result `no results`.
 - **Offered tools** — the tool names of this turn's request (`turnTools`).
 
@@ -70,7 +70,7 @@ REQ-TRL-014 is revised: a reminder still never blocks or halts, but REQ-LPG-002�
 ### REQ-LPG-002: Same-arguments failure
 
 Each signature counts its error results in the turn, consecutive or not. A success of that
-signature or any progress write resets the count of every signature. At count 2 lana sends:
+signature or any progress write resets the count of every signature. At count 2 panda sends:
 `<tool> has failed <n> times with identical arguments. This looks like a loop; inspect the error and change strategy instead of retrying it unchanged.`
 A call whose signature already has count 4 is blocked (its 5th attempt).
 
@@ -83,7 +83,7 @@ A call whose signature already has count 4 is blocked (its 5th attempt).
 
 For a read-only tool, each signature counts how many results had the same digest as its previous
 result, consecutive or not. A different digest, an error result, or a progress write resets it to 1
-for the new result. At count 2 lana sends:
+for the new result. At count 2 panda sends:
 `<tool> returned the same result <n> times. Use the result already provided or change the query instead of repeating it unchanged.`
 A call whose signature already has count 4 is blocked.
 
@@ -101,7 +101,7 @@ call with that signature (the 9th) is blocked. A chain whose results differ is n
 
 ### REQ-LPG-005: Cycle
 
-lana keeps the last 64 tracked calls (signature and digest). After each step it looks for a cycle
+panda keeps the last 64 tracked calls (signature and digest). After each step it looks for a cycle
 of period 2, 3, or 4 at the end of that history, where every position repeats with the same
 signature and digest. At 3 full laps it sends:
 `The last <laps> rounds repeated the same cycle of <period> tool calls (ending with <tool>) with identical arguments and identical results. Do not repeat the batch; change arguments, use a different tool, or proceed with what you have.`
@@ -136,9 +136,9 @@ Other calls of the same step run normally. A blocked call counts as a tracked ca
 
 ### REQ-LPG-009: Halt
 
-After the step's results are stored, lana appends a runtime note (REQ-TRL-013) and runs one more
+After the step's results are stored, panda appends a runtime note (REQ-TRL-013) and runs one more
 report step (REQ-LPG-015), as REQ-LTC-040 does. The note is:
-`lana stopped this turn because the same work repeated without progress (<detail>). Do not call tools. Tell the owner in their language what you tried, what blocked you, and what you need from them to continue.`
+`panda stopped this turn because the same work repeated without progress (<detail>). Do not call tools. Tell the owner in their language what you tried, what blocked you, and what you need from them to continue.`
 `<detail>` names the detector, the tool, and the count. The turn then ends with reason `loop`.
 An owner message already queued stays for the next turn. If the turn also reaches `max_steps`, the
 first condition reached decides the reason.
@@ -171,12 +171,12 @@ session, turn, detector, tool, and count.
 
 ### REQ-LPG-014: Read-only same result across arguments
 
-For a read-only tool, lana counts the results of that tool per digest in the turn, whatever the
+For a read-only tool, panda counts the results of that tool per digest in the turn, whatever the
 other arguments, consecutive or not. For `read_file` the count key also holds the cleaned path
 (`path.Clean`, so `./status.txt` and `status.txt` are one file), so different files with the same
 text are not counted together. Error results, empty search results, and empty results (output
 `""`) are not counted. A progress
-write clears all counts. When a count reaches 3, lana sends:
+write clears all counts. When a count reaches 3, panda sends:
 `<tool> returned the same result <n> times with different arguments. Changing the arguments does not give new information; use the result already provided or try a different approach.`
 When a count reaches 8, the turn halts after that step (REQ-LPG-009). The call is not blocked
 before it runs, because its result is not known yet. The detector kind in logs and in the halt
@@ -195,7 +195,7 @@ before it runs, because its result is not known yet. The detector kind in logs a
 The report step of a halt (REQ-LPG-009) and of a step cap (REQ-LTC-040, revised here) sends the
 same offered tools as the steps before it, so the provider prefix cache stays valid; only the
 runtime note asks the model not to call tools. When the model still returns tool calls in that
-step, lana does not run them: each gets an error result
+step, panda does not run them: each gets an error result
 `Tools are disabled for this final report; answer in text.` and the turn ends after that step
 with the step's text and the same reason (`loop` or `max_steps`).
 
@@ -207,11 +207,11 @@ with the step's text and the same reason (`loop` or `max_steps`).
 
 ### REQ-LPG-020: Name repair
 
-When a call names a tool that is not offered, lana normalizes the name: trim spaces, quotes, and
+When a call names a tool that is not offered, panda normalizes the name: trim spaces, quotes, and
 `<`/`>`; lowercase; `-` and spaces to `_`; CamelCase to snake_case; strip a trailing `_tool` or
 `tool`. It also matches an unprefixed name to the `<tool>` part of an offered
 `mcp__<server>__<tool>`. If exactly one offered tool matches, the call runs as that tool. The stored
-assistant message keeps the original name. lana logs `tool name repaired` with both names. Fuzzy
+assistant message keeps the original name. panda logs `tool name repaired` with both names. Fuzzy
 matches are never run.
 
 - `AC-LPG-020`: `ReadFile`, `read-file`, and `read_file_tool` run `read_file`.
@@ -238,7 +238,7 @@ None. Agent recommendations, approved by the owner on 2026-10-31:
 
 | ID | Decision | Basis |
 |---|---|---|
-| `Q-004` | Rekomendasi agent: halt is on for every channel, including web and TUI | evonic always ends; Hermes ends on non-interactive channels; lana runs mostly from Telegram and the daemon |
+| `Q-004` | Rekomendasi agent: halt is on for every channel, including web and TUI | evonic always ends; Hermes ends on non-interactive channels; panda runs mostly from Telegram and the daemon |
 | `Q-005` | Rekomendasi agent: a halt ends with a model-written report, not a fixed text | REQ-LTC-040 precedent; Hermes uses the same pattern on its iteration limit; owners are non-technical and need their own language |
 | `Q-006` | Rekomendasi agent: "unchanged result" follows Hermes (same arguments, same result, read-only tools), not "different arguments, same result". **Revision 2:** extended by REQ-LPG-014 after the real-model run showed argument variation evading the guard | neither reference detects the latter, and it flags normal searches; empty search results are excluded for that reason |
 | `Q-007` | Rekomendasi agent: name repair runs only exact normalized matches; fuzzy matches are only suggested | running a fuzzy match (Hermes, cutoff 0.7) can run the wrong tool, for example a write instead of a read |

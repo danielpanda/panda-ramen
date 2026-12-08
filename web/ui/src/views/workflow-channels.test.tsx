@@ -35,7 +35,7 @@ function renderInspector(node: WfNode) {
       workflowId="wf"
       graph={graph}
       node={node}
-      agents={["lana", "scout"]}
+      agents={["panda", "scout"]}
       onChange={onChange}
       onDelete={() => undefined}
       onClose={() => undefined}
@@ -122,7 +122,7 @@ describe("message node channels", () => {
   it("shows an inline error and keeps the value when the endpoint fails", async () => {
     vi.mocked(getWorkflowChannels).mockRejectedValue(new Error("boom"));
     const { onChange } = renderInspector(
-      messageNode({ text: "hi", channels: ["web"], agent: "lana" })
+      messageNode({ text: "hi", channels: ["web"], agent: "panda" })
     );
     expect(
       await screen.findByText("Could not reach the daemon. Check that it is still running.")

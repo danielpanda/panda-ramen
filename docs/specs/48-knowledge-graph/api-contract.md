@@ -73,7 +73,7 @@ strictly older); `kind` (optional, one of the kinds below, or `writes` = promoti
 {
   "entries": [
     {"at": "2026-11-11T06:44:00+07:00", "heading": "consolidation", "kind": "run", "actor": "",
-     "lines": ["journaled 11 sessions", "promoted lana: 2 ops", "report [[reports/lint-2026-11-11]]"]}
+     "lines": ["journaled 11 sessions", "promoted panda: 2 ops", "report [[reports/lint-2026-11-11]]"]}
   ],
   "next_before": "2026-11-10T13:42:00+07:00"
 }
@@ -93,7 +93,7 @@ Kinds: `run`, `promotion`, `write`, `review`, `lint`, `error`, `other`. Lines dr
            "contradictions": 0, "conflicts": 0, "duplicates": 0, "broken": 0, "orphans": 1,
            "missing": 0},
   "review_pending": 0,
-  "memory": [{"agent": "lana", "characters": 5210, "limit": 8000}]
+  "memory": [{"agent": "panda", "characters": 5210, "limit": 8000}]
 }
 ```
 

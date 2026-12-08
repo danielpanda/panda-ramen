@@ -14,9 +14,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench"
-	"github.com/ridhomujizat/lana-harness/internal/workbench/gitinfo"
-	"github.com/ridhomujizat/lana-harness/internal/workbench/preview"
+	"github.com/danielpanda/panda-ramen/internal/workbench"
+	"github.com/danielpanda/panda-ramen/internal/workbench/gitinfo"
+	"github.com/danielpanda/panda-ramen/internal/workbench/preview"
 )
 
 // gitResolveMaxDirs caps the dirs of one resolve call (api-contract).
@@ -76,13 +76,13 @@ func (s *Server) workbenchGit() (*gitinfo.Runner, *gitinfo.SettingsStore) {
 }
 
 // workbenchGitSettingsPath is the settings file of REQ-WG-050:
-// <LANA_HOME>/workbench-git.json, or a unique file under the temp folder when
+// <PANDA_HOME>/workbench-git.json, or a unique file under the temp folder when
 // the daemon has no home.
 func (s *Server) workbenchGitSettingsPath() string {
 	if s.cfg.Home != "" {
 		return filepath.Join(s.cfg.Home, "workbench-git.json")
 	}
-	return filepath.Join(os.TempDir(), fmt.Sprintf("lana-workbench-git-%d.json", time.Now().UnixNano()))
+	return filepath.Join(os.TempDir(), fmt.Sprintf("panda-workbench-git-%d.json", time.Now().UnixNano()))
 }
 
 // repoDir turns a repo id into a directory git accepts (api-contract): the web

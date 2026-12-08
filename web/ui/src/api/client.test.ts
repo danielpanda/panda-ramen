@@ -59,7 +59,7 @@ describe("api client", () => {
   it("maps the flat router error shape with issues", async () => {
     vi.stubGlobal("fetch", fetchMock);
     fetchMock.mockResolvedValueOnce(
-      response(409, { error: "in_use", message: "used by agents: lana" })
+      response(409, { error: "in_use", message: "used by agents: panda" })
     );
     let failure: unknown = null;
     try {
@@ -68,7 +68,7 @@ describe("api client", () => {
       failure = error;
     }
     expect((failure as ApiError).code).toBe("in_use");
-    expect((failure as ApiError).message).toBe("used by agents: lana");
+    expect((failure as ApiError).message).toBe("used by agents: panda");
 
     fetchMock.mockResolvedValueOnce(
       response(422, {
@@ -154,7 +154,7 @@ describe("api client", () => {
     const init = call[1] as RequestInit;
     const headers = init.headers as Record<string, string>;
     expect(init.method).toBe("POST");
-    expect(headers["X-Lana-CSRF"]).toBe("csrf-token");
+    expect(headers["X-Panda-CSRF"]).toBe("csrf-token");
     expect(headers["Content-Type"]).toBe("application/json");
     expect(init.body).toBe(JSON.stringify({ agent: "coder" }));
   });
@@ -168,6 +168,6 @@ describe("api client", () => {
 
     const init = fetchMock.mock.calls[0]![1] as RequestInit;
     const headers = init.headers as Record<string, string>;
-    expect(headers["X-Lana-CSRF"]).toBeUndefined();
+    expect(headers["X-Panda-CSRF"]).toBeUndefined();
   });
 });

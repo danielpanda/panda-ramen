@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // permissionParams is the params of a session/request_permission request.
@@ -29,7 +29,7 @@ type permissionOption struct {
 	Kind     string `json:"kind"`
 }
 
-// riskForKind maps an ACP tool kind to a lana risk class (REQ-AGY-006): read,
+// riskForKind maps an ACP tool kind to a panda risk class (REQ-AGY-006): read,
 // search, think, and fetch are the low read class; edit and write are write;
 // execute is exec; anything else is exec, the strictest class that still
 // allows an approval.
@@ -43,7 +43,7 @@ func riskForKind(kind string) core.Risk {
 	return core.RiskExec
 }
 
-// permCall returns the lana tool name and input lana's permission engine
+// permCall returns the panda tool name and input panda's permission engine
 // matches for an ACP tool call, so rules written for native tools apply the
 // way they match a native one: execute -> bash{command}, edit -> edit_file{path},
 // read -> read_file{path}, search -> grep{path}, fetch -> web_fetch{url}.
@@ -110,8 +110,8 @@ func fetchURL(value map[string]any) string {
 	return firstNonEmpty(stringField(value, "Url"), stringField(value, "url"))
 }
 
-// answerPermission routes a session/request_permission through lana's approval
-// path and writes lana's reply: allow_once when it was allowed, reject_once
+// answerPermission routes a session/request_permission through panda's approval
+// path and writes panda's reply: allow_once when it was allowed, reject_once
 // when denied, cancelled when no matching option exists or the turn was
 // cancelled (REQ-AGY-006).
 func (r *Runtime) answerPermission(ctx context.Context, p *process, turn core.RuntimeTurn, id json.RawMessage, params json.RawMessage, asks map[string]context.CancelFunc) {

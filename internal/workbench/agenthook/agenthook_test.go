@@ -48,8 +48,8 @@ func writeFile(t *testing.T, path, body string, mode os.FileMode) {
 }
 
 func TestCommandQuotesTheBinary(t *testing.T) {
-	got := Command("/Users/me/.local/bin/lana")
-	want := `[ -n "$LANA_WORKBENCH_SESSION" ] && exec '/Users/me/.local/bin/lana' workbench hook session-start; exit 0`
+	got := Command("/Users/me/.local/bin/panda")
+	want := `[ -n "$PANDA_WORKBENCH_SESSION" ] && exec '/Users/me/.local/bin/panda' workbench hook session-start; exit 0`
 	if got != want {
 		t.Fatalf("Command = %q, want %q", got, want)
 	}
@@ -82,12 +82,12 @@ func readHookCommands(t *testing.T, path, event string) []string {
 }
 
 func TestPreEditCommandQuotesTheBinary(t *testing.T) {
-	got := PreEditCommand("/Users/me/.local/bin/lana")
-	want := `[ -n "$LANA_WORKBENCH_SESSION" ] && exec '/Users/me/.local/bin/lana' workbench hook pre-edit; exit 0`
+	got := PreEditCommand("/Users/me/.local/bin/panda")
+	want := `[ -n "$PANDA_WORKBENCH_SESSION" ] && exec '/Users/me/.local/bin/panda' workbench hook pre-edit; exit 0`
 	if got != want {
 		t.Fatalf("PreEditCommand = %q, want %q", got, want)
 	}
-	const quoted = "/Users/o'brien/bin/lana"
+	const quoted = "/Users/o'brien/bin/panda"
 	if got := PreEditCommand(quoted); !strings.Contains(got, `'\''`) {
 		t.Fatalf("PreEditCommand %q does not escape the single quote", got)
 	}
@@ -95,7 +95,7 @@ func TestPreEditCommandQuotesTheBinary(t *testing.T) {
 
 func TestInstallAddsBothHooks(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	const bin = "/opt/lana/lana"
+	const bin = "/opt/panda/panda"
 
 	changed, err := Install(path, bin)
 	if err != nil || !changed {
@@ -117,7 +117,7 @@ func TestInstallAddsBothHooks(t *testing.T) {
 
 func TestInstallUpgradesSessionStartOnly(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	const bin = "/opt/lana/lana"
+	const bin = "/opt/panda/panda"
 	writeFile(t, path, `{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":`+jsonStringForTest(Command(bin))+`}]}]}}`, 0o600)
 
 	if installed, err := Installed(path, bin); err != nil || installed {
@@ -140,7 +140,7 @@ func TestInstallUpgradesSessionStartOnly(t *testing.T) {
 
 func TestInstallKeepsRtkPreToolUseEntry(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	const bin = "/opt/lana/lana"
+	const bin = "/opt/panda/panda"
 	const original = `{
   "hooks": {
     "PreToolUse": [
@@ -163,10 +163,10 @@ func TestInstallKeepsRtkPreToolUseEntry(t *testing.T) {
 		t.Fatalf("the rtk entry changed:\n%s", out)
 	}
 	if !strings.Contains(out, `"matcher": "Edit|Write|MultiEdit|NotebookEdit"`) {
-		t.Fatalf("the Lana matcher is missing:\n%s", out)
+		t.Fatalf("the Panda matcher is missing:\n%s", out)
 	}
 	if strings.Index(out, "rtk hook bash") >= strings.Index(out, "workbench hook pre-edit") {
-		t.Fatalf("the rtk entry moved after Lana's:\n%s", out)
+		t.Fatalf("the rtk entry moved after Panda's:\n%s", out)
 	}
 	if got := readHookCommands(t, path, "PreToolUse"); len(got) != 2 || got[0] != "rtk hook bash" || got[1] != PreEditCommand(bin) {
 		t.Fatalf("PreToolUse commands = %q", got)
@@ -175,30 +175,30 @@ func TestInstallKeepsRtkPreToolUseEntry(t *testing.T) {
 
 func TestInstallFixesBothCommandsWhenTheBinaryMoved(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	if _, err := Install(path, "/old/lana"); err != nil {
+	if _, err := Install(path, "/old/panda"); err != nil {
 		t.Fatal(err)
 	}
-	changed, err := Install(path, "/new/lana")
+	changed, err := Install(path, "/new/panda")
 	if err != nil || !changed {
 		t.Fatalf("Install = %v, %v", changed, err)
 	}
-	if got := readHookCommands(t, path, "SessionStart"); len(got) != 1 || got[0] != Command("/new/lana") {
+	if got := readHookCommands(t, path, "SessionStart"); len(got) != 1 || got[0] != Command("/new/panda") {
 		t.Fatalf("SessionStart commands = %q", got)
 	}
-	if got := readHookCommands(t, path, "PreToolUse"); len(got) != 1 || got[0] != PreEditCommand("/new/lana") {
+	if got := readHookCommands(t, path, "PreToolUse"); len(got) != 1 || got[0] != PreEditCommand("/new/panda") {
 		t.Fatalf("PreToolUse commands = %q", got)
 	}
-	if installed, _ := Installed(path, "/new/lana"); !installed {
+	if installed, _ := Installed(path, "/new/panda"); !installed {
 		t.Fatal("Installed is false for the new binary")
 	}
-	if installed, _ := Installed(path, "/old/lana"); installed {
+	if installed, _ := Installed(path, "/old/panda"); installed {
 		t.Fatal("Installed is true for the old binary")
 	}
 }
 
 func TestRemoveRemovesBothKeepsRtk(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	const bin = "/opt/lana/lana"
+	const bin = "/opt/panda/panda"
 	const original = `{
   "hooks": {
     "PreToolUse": [
@@ -221,7 +221,7 @@ func TestRemoveRemovesBothKeepsRtk(t *testing.T) {
 	}
 	out := string(data)
 	if strings.Contains(out, "workbench hook session-start") || strings.Contains(out, "workbench hook pre-edit") {
-		t.Fatalf("Remove left a Lana hook:\n%s", out)
+		t.Fatalf("Remove left a Panda hook:\n%s", out)
 	}
 	if got := readHookCommands(t, path, "PreToolUse"); len(got) != 1 || got[0] != "rtk hook bash" {
 		t.Fatalf("PreToolUse commands = %q, want the rtk entry", got)
@@ -232,7 +232,7 @@ func TestRemoveRemovesBothKeepsRtk(t *testing.T) {
 }
 
 func TestInstalledFalseWithOnlyOneHook(t *testing.T) {
-	const bin = "/opt/lana/lana"
+	const bin = "/opt/panda/panda"
 	for name, body := range map[string]string{
 		"session-start only": `{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":` + jsonStringForTest(Command(bin)) + `}]}]}}`,
 		"pre-edit only":      `{"hooks":{"PreToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":` + jsonStringForTest(PreEditCommand(bin)) + `}]}]}}`,
@@ -249,9 +249,9 @@ func TestInstalledFalseWithOnlyOneHook(t *testing.T) {
 }
 
 func TestCommandQuotesASingleQuoteInThePath(t *testing.T) {
-	const dir = "/Users/o'brien/bin/lana"
+	const dir = "/Users/o'brien/bin/panda"
 	got := Command(dir)
-	want := `[ -n "$LANA_WORKBENCH_SESSION" ] && exec '/Users/o'\''brien/bin/lana' workbench hook session-start; exit 0`
+	want := `[ -n "$PANDA_WORKBENCH_SESSION" ] && exec '/Users/o'\''brien/bin/panda' workbench hook session-start; exit 0`
 	if got != want {
 		t.Fatalf("Command = %q, want %q", got, want)
 	}
@@ -262,7 +262,7 @@ func TestCommandQuotesASingleQuoteInThePath(t *testing.T) {
 
 func TestInstallMissingFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "nested", "settings.json")
-	bin := "/opt/lana/bin/lana"
+	bin := "/opt/panda/bin/panda"
 
 	changed, err := Install(path, bin)
 	if err != nil {
@@ -292,7 +292,7 @@ func TestInstallEmptyFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
 	writeFile(t, path, "", 0o600)
 
-	changed, err := Install(path, "/opt/lana")
+	changed, err := Install(path, "/opt/panda")
 	if err != nil || !changed {
 		t.Fatalf("Install = %v, %v", changed, err)
 	}
@@ -318,7 +318,7 @@ func TestInstallKeepsOtherKeysAndHooksInOrder(t *testing.T) {
 `
 	writeFile(t, path, original, 0o600)
 
-	changed, err := Install(path, "/opt/lana")
+	changed, err := Install(path, "/opt/panda")
 	if err != nil || !changed {
 		t.Fatalf("Install = %v, %v", changed, err)
 	}
@@ -342,35 +342,35 @@ func TestInstallKeepsOtherKeysAndHooksInOrder(t *testing.T) {
 		t.Fatalf("hooks key order changed:\n%s", out)
 	}
 	commands := readCommands(t, path)
-	if len(commands) != 2 || commands[0] != "other-tool start" || commands[1] != Command("/opt/lana") {
+	if len(commands) != 2 || commands[0] != "other-tool start" || commands[1] != Command("/opt/panda") {
 		t.Fatalf("commands = %q", commands)
 	}
 }
 
 func TestInstallUpdatesCommandWhenTheBinaryMoved(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	if _, err := Install(path, "/old/lana"); err != nil {
+	if _, err := Install(path, "/old/panda"); err != nil {
 		t.Fatal(err)
 	}
-	changed, err := Install(path, "/new/lana")
+	changed, err := Install(path, "/new/panda")
 	if err != nil || !changed {
 		t.Fatalf("Install = %v, %v", changed, err)
 	}
 	commands := readCommands(t, path)
-	if len(commands) != 1 || commands[0] != Command("/new/lana") {
+	if len(commands) != 1 || commands[0] != Command("/new/panda") {
 		t.Fatalf("commands = %q", commands)
 	}
-	if installed, _ := Installed(path, "/old/lana"); installed {
+	if installed, _ := Installed(path, "/old/panda"); installed {
 		t.Fatal("Installed is true for the old binary")
 	}
-	if installed, _ := Installed(path, "/new/lana"); !installed {
+	if installed, _ := Installed(path, "/new/panda"); !installed {
 		t.Fatal("Installed is false for the new binary")
 	}
 }
 
 func TestInstallIsIdempotent(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	if _, err := Install(path, "/opt/lana"); err != nil {
+	if _, err := Install(path, "/opt/panda"); err != nil {
 		t.Fatal(err)
 	}
 	before, err := os.ReadFile(path)
@@ -382,7 +382,7 @@ func TestInstallIsIdempotent(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	changed, err := Install(path, "/opt/lana")
+	changed, err := Install(path, "/opt/panda")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -403,16 +403,16 @@ func TestInstallIsIdempotent(t *testing.T) {
 
 func TestRemoveDropsEmptyContainersKeepsOthers(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	if _, err := Install(path, "/opt/lana"); err != nil {
+	if _, err := Install(path, "/opt/panda"); err != nil {
 		t.Fatal(err)
 	}
-	// Add another hook and re-install so Lana sits between two entries.
+	// Add another hook and re-install so Panda sits between two entries.
 	writeFile(t, path, `{
   "hooks": {
     "PreToolUse": [{"hooks": [{"type": "command", "command": "guard"}]}],
     "SessionStart": [
       {"hooks": [{"type": "command", "command": "other"}]},
-      {"hooks": [{"type": "command", "command": `+jsonStringForTest(Command("/opt/lana"))+`}]},
+      {"hooks": [{"type": "command", "command": `+jsonStringForTest(Command("/opt/panda"))+`}]},
       {"hooks": [{"type": "command", "command": "extra"}]}
     ]
   }
@@ -438,7 +438,7 @@ func TestRemoveDropsEmptyContainersKeepsOthers(t *testing.T) {
 
 func TestRemoveDropsEmptySessionStartAndHooks(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	if _, err := Install(path, "/opt/lana"); err != nil {
+	if _, err := Install(path, "/opt/panda"); err != nil {
 		t.Fatal(err)
 	}
 	changed, err := Remove(path)
@@ -472,7 +472,7 @@ func TestRemoveMissingFileIsNoChange(t *testing.T) {
 
 func TestRemoveKeepsUnreadableEntries(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	writeFile(t, path, `{"hooks": {"SessionStart": ["scalar", {"nohooks": true}, {"hooks": [{"command": `+jsonStringForTest(Command("/opt/lana"))+`}]}]}}`, 0o600)
+	writeFile(t, path, `{"hooks": {"SessionStart": ["scalar", {"nohooks": true}, {"hooks": [{"command": `+jsonStringForTest(Command("/opt/panda"))+`}]}]}}`, 0o600)
 
 	changed, err := Remove(path)
 	if err != nil || !changed {
@@ -487,7 +487,7 @@ func TestRemoveKeepsUnreadableEntries(t *testing.T) {
 		t.Fatalf("Remove dropped an entry it cannot read:\n%s", out)
 	}
 	if strings.Contains(out, "workbench hook session-start") {
-		t.Fatalf("Remove left Lana's hook:\n%s", out)
+		t.Fatalf("Remove left Panda's hook:\n%s", out)
 	}
 }
 
@@ -497,13 +497,13 @@ func TestInvalidSettingsLeftAlone(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "settings.json")
 			writeFile(t, path, body, 0o600)
 
-			if _, err := Install(path, "/opt/lana"); !errors.Is(err, ErrInvalidSettings) {
+			if _, err := Install(path, "/opt/panda"); !errors.Is(err, ErrInvalidSettings) {
 				t.Fatalf("Install error = %v, want ErrInvalidSettings", err)
 			}
 			if _, err := Remove(path); !errors.Is(err, ErrInvalidSettings) {
 				t.Fatalf("Remove error = %v, want ErrInvalidSettings", err)
 			}
-			if _, err := Installed(path, "/opt/lana"); !errors.Is(err, ErrInvalidSettings) {
+			if _, err := Installed(path, "/opt/panda"); !errors.Is(err, ErrInvalidSettings) {
 				t.Fatalf("Installed error = %v, want ErrInvalidSettings", err)
 			}
 			data, err := os.ReadFile(path)
@@ -522,7 +522,7 @@ func TestBackupWrittenOnceNotOverwritten(t *testing.T) {
 	const original = `{"model":"opus"}` + "\n"
 	writeFile(t, path, original, 0o600)
 
-	if _, err := Install(path, "/opt/lana"); err != nil {
+	if _, err := Install(path, "/opt/panda"); err != nil {
 		t.Fatal(err)
 	}
 	backup := path + backupSuffix
@@ -538,7 +538,7 @@ func TestBackupWrittenOnceNotOverwritten(t *testing.T) {
 	if err := os.WriteFile(backup, []byte("SENTINEL"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if changed, err := Install(path, "/moved/lana"); err != nil || !changed {
+	if changed, err := Install(path, "/moved/panda"); err != nil || !changed {
 		t.Fatalf("Install = %v, %v", changed, err)
 	}
 	data, err = os.ReadFile(backup)
@@ -554,7 +554,7 @@ func TestFileModeKept(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
 	writeFile(t, path, `{"model":"opus"}`, 0o640)
 
-	if _, err := Install(path, "/opt/lana"); err != nil {
+	if _, err := Install(path, "/opt/panda"); err != nil {
 		t.Fatal(err)
 	}
 	info, err := os.Stat(path)
@@ -587,7 +587,7 @@ func TestInstallWritesThroughSymlink(t *testing.T) {
 	if err := os.Symlink(target, link); err != nil {
 		t.Fatal(err)
 	}
-	const bin = "/opt/lana/bin/lana"
+	const bin = "/opt/panda/bin/panda"
 	if changed, err := Install(link, bin); err != nil || !changed {
 		t.Fatalf("Install = (%v, %v), want (true, nil)", changed, err)
 	}

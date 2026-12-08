@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	lana "github.com/ridhomujizat/lana-harness"
-	"github.com/ridhomujizat/lana-harness/config"
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/id"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	panda "github.com/danielpanda/panda-ramen"
+	"github.com/danielpanda/panda-ramen/config"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/id"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 type sseBlock struct {
@@ -646,11 +646,11 @@ func TestQuestionSSEEventAndReplay(t *testing.T) {
 	}
 }
 
-// runtimeStreamBackend adapts a real *lana.Runtime to the stream handlers so
+// runtimeStreamBackend adapts a real *panda.Runtime to the stream handlers so
 // AC-WEB-012 runs against MockLlm, not a scripted handler fake.
 type runtimeStreamBackend struct {
 	*fakeWebBackend
-	rt *lana.Runtime
+	rt *panda.Runtime
 }
 
 func (b *runtimeStreamBackend) Session(ctx context.Context, sessionID string) (Session, error) {
@@ -720,7 +720,7 @@ model = "m"
 channel = "web"
 agent = "assistant"
 `
-	rt, err := lana.New(context.Background(), lana.Options{
+	rt, err := panda.New(context.Background(), panda.Options{
 		Home:      t.TempDir(),
 		Layers:    []config.Layer{{Name: "test", TOML: []byte(layer)}},
 		Providers: map[string]core.Provider{"mock": mock.New(mock.Script{Responses: []mock.Response{{Events: []mock.Event{{Text: &text}, {Stop: &end}}}}})},
@@ -745,7 +745,7 @@ agent = "assistant"
 	waitSSE(t, reader, "status")
 
 	go func() {
-		_, _ = rt.Run(context.Background(), lana.Request{Prompt: "hello", SessionID: info.ID})
+		_, _ = rt.Run(context.Background(), panda.Request{Prompt: "hello", SessionID: info.ID})
 	}()
 
 	var frames strings.Builder

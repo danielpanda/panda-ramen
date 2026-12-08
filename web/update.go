@@ -35,7 +35,7 @@ var ErrUpdateInvalidState = errors.New("an update job is already running")
 // ErrUpdateUnavailable is returned by UpdateStore.ApplyUpdate when updates are
 // unsupported or the binary cannot be replaced; the handler answers 409
 // update_unavailable (API-UPD-005).
-var ErrUpdateUnavailable = errors.New("this lana cannot update itself")
+var ErrUpdateUnavailable = errors.New("this panda cannot update itself")
 
 // UpdateStatus is the read model of API-UPD-002. Times are unix milliseconds.
 type UpdateStatus struct {
@@ -95,7 +95,7 @@ type UpdateResult struct {
 }
 
 // UpdateStore is the backend port of API-UPD-003..009. The daemon implements it
-// in cmd/lana; a server without it answers the routes with 500.
+// in cmd/panda; a server without it answers the routes with 500.
 type UpdateStore interface {
 	// UpdateStatus reads the state at call time and never calls GitHub.
 	UpdateStatus(ctx context.Context) UpdateStatus

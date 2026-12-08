@@ -545,7 +545,7 @@ export function RouterProviders() {
             size="sm"
             icon="plus"
             disabled={!canAdd}
-            title={data && !data.version ? "config.toml is missing. Run lana init first." : undefined}
+            title={data && !data.version ? "config.toml is missing. Run panda init first." : undefined}
             onClick={() => setAdding(true)}
           >
             Add OpenAI Compatible

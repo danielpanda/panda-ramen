@@ -67,11 +67,11 @@ const RUNNING: api.ClaudeSignIn = { state: "running", error: "", started_at: "20
 const ROUTER: RouterOverview = {
   version: "v1",
   providers: [
-    { name: "deepseek", kind: "deepseek", base_url: "https://api.deepseek.com/v1", key_state: "set", used_by: ["lana"] },
+    { name: "deepseek", kind: "deepseek", base_url: "https://api.deepseek.com/v1", key_state: "set", used_by: ["panda"] },
     { name: "openrouter", kind: "openrouter", base_url: "https://openrouter.ai/api/v1", key_state: "set", used_by: [] },
   ],
   combos: [
-    { name: "coding", description: "Claude first", models: ["anthropic/claude-sonnet-5-5", "deepseek/deepseek-flash"], used_by: ["lana"] },
+    { name: "coding", description: "Claude first", models: ["anthropic/claude-sonnet-5-5", "deepseek/deepseek-flash"], used_by: ["panda"] },
   ],
   cooling: [{ target: "anthropic/claude-sonnet-5-5", until: "2026-11-08T10:05:00Z" }],
   proxy: { enabled: true, base_url: "http://127.0.0.1:18300/router/v1" },
@@ -219,7 +219,7 @@ const TWO_ACCOUNTS: ClaudeAgentStatus = {
       name: "claude-work",
       email: "me@work.dev",
       plan: "team",
-      config_dir: "/Users/x/.lana/claude/claude-work",
+      config_dir: "/Users/x/.panda/claude/claude-work",
       windows: [
         { type: "five_hour", status: "allowed", utilization: 0.8, resets_at: "2026-11-08T11:00:00Z" },
         { type: "seven_day", status: "allowed", utilization: 0.55, resets_at: "2026-11-13T10:00:00Z" },
@@ -234,7 +234,7 @@ function call(id: number, overrides: Partial<RouterCall> = {}): RouterCall {
     id,
     at: "2026-11-08T09:00:00Z",
     source: "turn",
-    agent: "lana",
+    agent: "panda",
     session_id: "s1",
     requested: "coding",
     provider: "deepseek",
@@ -555,14 +555,14 @@ describe("router combos", () => {
   /* AC-RTR-019: a combo in use cannot be deleted; the error names the users. */
   it("shows the in-use refusal when deleting a used combo", async () => {
     vi.mocked(api.deleteCombo).mockRejectedValue(
-      new ApiError(409, "in_use", "used by agents: lana")
+      new ApiError(409, "in_use", "used by agents: panda")
     );
     render(<RouterCombos />);
     fireEvent.click(await screen.findByRole("button", { name: "Edit coding" }));
     fireEvent.click(await screen.findByRole("button", { name: "Delete combo" }));
     const dialog = screen.getByRole("dialog");
     fireEvent.click(within(dialog).getAllByRole("button", { name: "Delete combo" }).at(-1) as HTMLElement);
-    expect(await screen.findByText("Cannot delete coding: used by agents: lana.")).toBeTruthy();
+    expect(await screen.findByText("Cannot delete coding: used by agents: panda.")).toBeTruthy();
     expect(vi.mocked(api.deleteCombo)).toHaveBeenCalledWith("coding", "v1");
   });
 
@@ -868,10 +868,10 @@ describe("router provider page", () => {
 
   it("tests a connection and shows who uses it when a delete is refused", async () => {
     vi.mocked(api.listProviders).mockResolvedValue(
-      providersResponse([row({ name: "deepseek", kind: "deepseek", used_by: ["agents.lana"] })])
+      providersResponse([row({ name: "deepseek", kind: "deepseek", used_by: ["agents.panda"] })])
     );
     vi.mocked(api.testProvider).mockResolvedValue({ ok: true, latency_ms: 40 });
-    vi.mocked(api.deleteProvider).mockRejectedValue(new ApiError(409, "in_use", "used by agents: lana; combos: coding"));
+    vi.mocked(api.deleteProvider).mockRejectedValue(new ApiError(409, "in_use", "used by agents: panda; combos: coding"));
     render(<ProviderDetail id="deepseek" />);
     fireEvent.click(await screen.findByRole("button", { name: "Test deepseek" }));
     await waitFor(() => {
@@ -884,7 +884,7 @@ describe("router provider page", () => {
     expect(await screen.findByText(/Connected · 40 ms/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete deepseek" }));
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
-    expect(await screen.findByText("Cannot delete deepseek: used by agents: lana; combos: coding.")).toBeTruthy();
+    expect(await screen.findByText("Cannot delete deepseek: used by agents: panda; combos: coding.")).toBeTruthy();
     expect(vi.mocked(api.deleteProvider)).toHaveBeenCalledWith("deepseek", "v1");
   });
 
@@ -938,7 +938,7 @@ describe("Claude Code page", () => {
           name: "claude-work",
           kind: "claude-code",
           api_key_env: "",
-          config_dir: "/Users/x/.lana/claude/claude-work",
+          config_dir: "/Users/x/.panda/claude/claude-work",
           allow_scheduled: true,
         }),
       ])
@@ -1026,7 +1026,7 @@ describe("Claude Code page", () => {
     await waitFor(() => {
       expect(vi.mocked(api.saveProvider)).toHaveBeenCalledWith("claude-work", {
         kind: "claude-code",
-        config_dir: "/Users/x/.lana/claude/claude-work",
+        config_dir: "/Users/x/.panda/claude/claude-work",
         allow_scheduled: false,
         disabled: false,
         expected_version: "v1",
@@ -1043,7 +1043,7 @@ describe("Claude Code page", () => {
       vi.mocked(api.getClaudeAgent).mockResolvedValue(CLAUDE);
       vi.mocked(api.createClaudeAccount).mockResolvedValue({
         name: "claude-2",
-        config_dir: "/Users/x/.lana/claude/claude-2",
+        config_dir: "/Users/x/.panda/claude/claude-2",
         version: "v2",
         restart_required: false,
         login_command: "claude auth login --for claude-2",
@@ -1176,7 +1176,7 @@ describe("Claude Code page", () => {
       version: "v2",
       restart_required: false,
       folder_removed: true,
-      message: "The account was signed out and its folder /Users/x/.lana/claude/claude-work was deleted.",
+      message: "The account was signed out and its folder /Users/x/.panda/claude/claude-work was deleted.",
     });
     render(<ProviderDetail id="claude-code" />);
     const work = await screen.findByRole("listitem", { name: "Account claude-work" });
@@ -1188,7 +1188,7 @@ describe("Claude Code page", () => {
     await waitFor(() =>
       expect(vi.mocked(api.deleteProvider)).toHaveBeenCalledWith("claude-work", "v1", { removeFolder: true })
     );
-    expect(await screen.findByText(/its folder \/Users\/x\/.lana\/claude\/claude-work was deleted/)).toBeTruthy();
+    expect(await screen.findByText(/its folder \/Users\/x\/.panda\/claude\/claude-work was deleted/)).toBeTruthy();
   });
 
   it("renames an account label inline", async () => {

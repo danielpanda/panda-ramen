@@ -11,9 +11,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/jobs"
-	"github.com/ridhomujizat/lana-harness/internal/spill"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/jobs"
+	"github.com/danielpanda/panda-ramen/internal/spill"
 )
 
 // inlineRunes is the largest tool result kept inline before the rest is spilled.

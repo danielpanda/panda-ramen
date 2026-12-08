@@ -16,7 +16,7 @@ dist/
 .golangci-cache/
 .smoke-home/
 .ghcache/
-/lana
+/panda
 /panda
 /panda.exe
 web/ui/node_modules/

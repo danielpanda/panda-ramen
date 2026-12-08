@@ -72,7 +72,7 @@ frame "04b Persona and profile" row gap=0 f1440xf960 bg=--bg-primary
           text "About you · USER.md" 14/20 Medium color=--text-secondary
           text "Optional" 14/20 Semibold color=--text-brand-secondary
         frame "Box" col gap=0 pad=12,14,12,14 f520xf160 bg=--bg-primary border=--border-primary radius=8 shadow
-          text "Name: Ridho\nLanguage: Indonesian, English for code\nTimezone: Asia/Jakarta (UTC+7)\nWork: building lana, an agent harness in Go\nAnswers: short and direct, code fi" 14/20 Regular color=--text-primary
+          text "Name: Ridho\nLanguage: Indonesian, English for code\nTimezone: Asia/Jakarta (UTC+7)\nWork: building panda, an agent harness in Go\nAnswers: short and direct, code fi" 14/20 Regular color=--text-primary
         frame "Hint row" row gap=12 main=spaceBetween f520xh20
           text "The agent reads this on every turn. It adds facts it learns later." 14/20 Regular color=--text-tertiary
           text "168 / 2,000" 14/20 Regular color=--text-tertiary

@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-const modulePath = "github.com/ridhomujizat/lana-harness"
+const modulePath = "github.com/danielpanda/panda-ramen"
 
 // checkRules checks direct imports for each package in the module.
 // Input: package paths relative to the module ("" for root) mapped to their import lists.
@@ -49,9 +49,9 @@ func display(pkg string) string {
 }
 
 func allowed(from, to string) bool {
-	// cmd/lana-eval is a developer command like cmd/lana: it drives the public
+	// cmd/panda-eval is a developer command like cmd/panda: it drives the public
 	// library runtime directly.
-	if from == "cmd/lana" || from == "cmd/lana-eval" || strings.HasPrefix(from, "examples/") {
+	if from == "cmd/panda" || from == "cmd/panda-eval" || strings.HasPrefix(from, "examples/") {
 		return true
 	}
 	if from == "" {
@@ -103,7 +103,7 @@ func isInternal(pkg string) bool {
 }
 
 func isLibrary(pkg string) bool {
-	if pkg == "" || pkg == "." || pkg == "lana" {
+	if pkg == "" || pkg == "." || pkg == "panda" {
 		return true
 	}
 	// runtime/* holds external agent runtimes such as runtime/claudecode (ADR 0018).
@@ -163,11 +163,11 @@ func TestCoreTransitive(t *testing.T) {
 
 func TestRuleViolationMessage(t *testing.T) {
 	got := checkRules(map[string][]string{
-		"core": {modulePath + "/config"},
-		"lana": {modulePath + "/channels/cli"},
+		"core":  {modulePath + "/config"},
+		"panda": {modulePath + "/channels/cli"},
 	})
 	joined := strings.Join(got, "\n")
-	for _, want := range []string{"core", "config", "lana", "channels/cli"} {
+	for _, want := range []string{"core", "config", "panda", "channels/cli"} {
 		if !strings.Contains(joined, want) {
 			t.Fatalf("violation message does not contain %q: %s", want, joined)
 		}
@@ -254,7 +254,7 @@ func TestRuntimeRules(t *testing.T) {
 }
 
 // AC-AGY-005: no non-test Go file of the runtime packages or the root package
-// mentions an agy credential term or a Google API URL. lana learns about an
+// mentions an agy credential term or a Google API URL. panda learns about an
 // account only from agy's own output.
 func TestNoCredentialStrings(t *testing.T) {
 	root := repoRoot(t)

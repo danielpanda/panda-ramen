@@ -45,7 +45,7 @@ function teamRoom(overrides: Partial<RoomRow> = {}): RoomRow {
     title: "Career plan",
     color: "brand",
     members: ["karin", "dana"],
-    lead: "lana",
+    lead: "panda",
     presence: { state: "working", label: "Running task", since: 0, session_id: "s1" },
     last_message: null,
     unread: 0,
@@ -56,7 +56,7 @@ function teamRoom(overrides: Partial<RoomRow> = {}): RoomRow {
 }
 
 const FACES: Record<string, FaceRef> = {
-  lana: { name: "lana", color: "brand" },
+  panda: { name: "panda", color: "brand" },
   karin: { name: "karin", color: "warning" },
   dana: { name: "dana", color: "success" },
 };
@@ -126,7 +126,7 @@ describe("Group room items (AC-ROOM-012)", () => {
     expect(screen.getByLabelText("karin · Cek gaji · done")).toBeTruthy();
     expect(screen.getAllByText("karin").length).toBeGreaterThan(0);
     expect(screen.getByText(/Gaji pasar untuk posisi ini/)).toBeTruthy();
-    expect(screen.getByText(/replying to lana/)).toBeTruthy();
+    expect(screen.getByText(/replying to panda/)).toBeTruthy();
     expect(screen.getByText("Kesimpulan: layak.")).toBeTruthy();
     expect(screen.getAllByText("lead").length).toBeGreaterThan(0);
   });

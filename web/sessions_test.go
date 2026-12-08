@@ -17,9 +17,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/attach"
-	"github.com/ridhomujizat/lana-harness/internal/id"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/attach"
+	"github.com/danielpanda/panda-ramen/internal/id"
 )
 
 // fakeWebBackend is an in-memory web.Backend for handler tests. Its Sessions

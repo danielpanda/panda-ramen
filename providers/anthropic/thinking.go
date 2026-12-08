@@ -18,7 +18,7 @@ import (
 //   - Sonnet 5.5 rejects disabled; its off switch is {type: "between_tools"}.
 //   - Opus 4.7/4.8 run without thinking when the field is omitted.
 //   - From Opus 4.7 on the thinking display defaults to "omitted" (empty
-//     thinking text); lana streams thinking to the owner, so it asks for
+//     thinking text); panda streams thinking to the owner, so it asks for
 //     "summarized". 4.6 models summarize by default.
 //   - Sampling parameters (temperature) are rejected from Opus 4.7 on and on
 //     the 5.x models; 4.6 and older accept them.

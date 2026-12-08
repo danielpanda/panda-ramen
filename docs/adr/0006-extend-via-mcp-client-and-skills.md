@@ -16,7 +16,7 @@ in common use:
 
 ## Decision
 
-**MCP client.** `lana-mcp` uses the official `rmcp` crate with `stdio` and streamable HTTP transports.
+**MCP client.** `panda-mcp` uses the official `rmcp` crate with `stdio` and streamable HTTP transports.
 
 ```toml
 [mcp.github]
@@ -33,7 +33,7 @@ url = "https://mcp.notion.com/mcp"
   so in `ask` mode it always requests approval unless it is in `allow`.
 - An agent only sees tools from servers listed in its own `mcp = [...]` list.
 
-**Skills.** Skills are stored in `~/.lana/skills/<name>/SKILL.md` with frontmatter:
+**Skills.** Skills are stored in `~/.panda/skills/<name>/SKILL.md` with frontmatter:
 
 ```markdown
 ---

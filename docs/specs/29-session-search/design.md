@@ -171,12 +171,12 @@ Description: `Search earlier conversations with the owner, across sessions and a
 ```text
 Found 2 sessions for "deploy staging":
 
-1. session 06GS2SGJJSEVXER9PGXKGS0YZG (lana, telegram, "Deploy staging"), 2026-10-28 14:02
+1. session 06GS2SGJJSEVXER9PGXKGS0YZG (panda, telegram, "Deploy staging"), 2026-10-28 14:02
    seq 140 owner: …
  > seq 142 owner: «deploy» ke «staging» gagal karena …
-   seq 143 lana: …
-2. session 06GS2SKVCH70CEBAVX4WFTDN64 (lana, web, "Untitled"), 2026-10-20 09:13
- > seq 18 lana: … «staging» …
+   seq 143 panda: …
+2. session 06GS2SKVCH70CEBAVX4WFTDN64 (panda, web, "Untitled"), 2026-10-20 09:13
+ > seq 18 panda: … «staging» …
 
 Read more with session_search session_id=<id> around_seq=<seq>.
 ```
@@ -191,7 +191,7 @@ Read more with session_search session_id=<id> around_seq=<seq>.
 Other wiring:
 
 - `tools/module.go`: register `NewSessionSearch()`.
-- `lana.go` `toolCatalogGroupOrder`: Memory group names become
+- `panda.go` `toolCatalogGroupOrder`: Memory group names become
   `memory_read, memory_write, session_search`.
 - `agent/loopguard.go` `loopGuardReadOnly`: add `session_search` (REQ-SSR-018).
 
@@ -203,6 +203,6 @@ Other wiring:
   caller `upto` rule, `TextWindow` order and prefix resolution, MATCH safety for `"(*` and `OR`.
 - Tool (`tools/session_search_test.go`) with a fake `SessionSearcher`: modes, input errors,
   tokenizing, limit clamp, formatting, 12,000-rune cut, nil searcher.
-- `agent/loopguard_test.go` read-only case; catalog test in `lana_test.go` or the existing catalog
+- `agent/loopguard_test.go` read-only case; catalog test in `panda_test.go` or the existing catalog
   test.
 - Commands: `nix develop -c go vet ./...`, `nix develop -c go test -count=1 ./...`.

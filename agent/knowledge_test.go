@@ -8,9 +8,9 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
-	"github.com/ridhomujizat/lana-harness/tools"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
+	"github.com/danielpanda/panda-ramen/tools"
 )
 
 // fakeKnowledgeRecall is a core.Knowledge whose Recall applies the recall rule

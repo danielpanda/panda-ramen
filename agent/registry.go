@@ -10,10 +10,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/id"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
-	"github.com/ridhomujizat/lana-harness/internal/roommemory"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/id"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/internal/roommemory"
 )
 
 // TurnResult is the result of one turn.
@@ -126,7 +126,7 @@ type Registry struct {
 	runtimes       map[string]core.AgentRuntime
 	runtimesClosed bool
 	externalHooks  ExternalHooks
-	// toolHost serves lana's tools to Claude Code turns (ADR 0020).
+	// toolHost serves panda's tools to Claude Code turns (ADR 0020).
 	toolHost core.RuntimeToolHost
 	// scheduled counts the scheduled-run marks per session (REQ-CCT-008).
 	scheduled map[string]int

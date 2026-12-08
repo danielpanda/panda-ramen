@@ -30,7 +30,7 @@ This supersedes the proxy part of ADR 0020 and ADR 0022 (new ADR 0023). Agent tu
 
 A proxy call whose target is a Claude Code or Antigravity account (directly, or as a combo target) runs one
 headless CLI process for that account and streams its answer back. Only calls with `CallMeta.Source ==
-"proxy"` run this way; for any other source `Router.attempt` keeps today's not-found error, so a lana agent
+"proxy"` run this way; for any other source `Router.attempt` keeps today's not-found error, so a panda agent
 chain with tools never falls through to a text-only CLI call.
 
 Claude Code: `claude -p --output-format stream-json --verbose --include-partial-messages --model <model>
@@ -45,8 +45,8 @@ with the account's `HOME` and environment as its agent turns use them (including
 added accounts). Never `--dangerously-skip-permissions`; agy's tools get no approval.
 
 Both: the prompt goes in on stdin, never as an argument. The working directory is a new empty directory under
-`<LANA_HOME>/router/proxy-work/`, removed after the call. The process runs in its own process group and is
-killed (group) when the client goes away or the call's context ends. Lana never reads the CLI's tokens or
+`<PANDA_HOME>/router/proxy-work/`, removed after the call. The process runs in its own process group and is
+killed (group) when the client goes away or the call's context ends. Panda never reads the CLI's tokens or
 Keychain items and never calls Anthropic or Google endpoints itself.
 
 ### REQ-RPR-003: Request mapping
@@ -118,7 +118,7 @@ they use `llmcall.ToolBackgroundChain`: the chain without its Claude Code and An
 
 A workflow guardian's structured call (assistant graph edits, failure diagnosis; `RunAgent` with
 `Background`) runs as an ordinary turn on the guardian's own chain: in Claude Code or Antigravity when the
-chain starts there, with lana's tools over MCP and the workflow session's tool gate applied. It is not a
+chain starts there, with panda's tools over MCP and the workflow session's tool gate applied. It is not a
 scheduled run, so `allow_scheduled` does not apply; scheduled workflow node runs keep it. The 503
 `guardian_needs_background_model` remains only when no chain resolves at all.
 
@@ -149,7 +149,7 @@ runtime" for background work (ADR 0023).
 ## Implementation notes (2026-11-26)
 
 - Agy's `stream-json` event shapes are not documented beyond the changelog (typed `init`, `step_update`,
-  terminal `result`). lana reads text deltas from a `step_update`'s `text_delta` (or `textDelta`, or
+  terminal `result`). panda reads text deltas from a `step_update`'s `text_delta` (or `textDelta`, or
   the same field of a nested `step` / `step_update` object) and always reads the terminal `result`
   (`status`, `response`, `usage`, `finished_reason`, `error`); when no delta was recognized the whole
   `response` is sent as one chunk. `AGY_ERROR:` lines are read as the error. A run where agy starts its
@@ -157,7 +157,7 @@ runtime" for background work (ADR 0023).
 - `--model` is left out for the Antigravity model `default` (agy's current model).
 - Claude Code usage: `prompt_tokens` counts input, cache-write, and cache-read tokens (all of them are
   prompt tokens), with cache-read as `cached_tokens`, as for agent turns.
-- A CLI too old for lana answers `not_found` (it cannot serve), like a missing CLI. `missing_secret` (an
+- A CLI too old for panda answers `not_found` (it cannot serve), like a missing CLI. `missing_secret` (an
   `api_key` account without its key) keeps its router class.
 - A usage limit cools the target (account and model) and the chain moves on at once, without the
   rate-limit retries of API providers. A pooled address fails over only on `auth` or `rate_limit`; any

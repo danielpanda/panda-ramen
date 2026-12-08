@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	pcursor "github.com/ridhomujizat/lana-harness/internal/panda/cursorcli"
-	"github.com/ridhomujizat/lana-harness/router"
+	pcursor "github.com/danielpanda/panda-ramen/internal/panda/cursorcli"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 func TestKindRegistered(t *testing.T) {

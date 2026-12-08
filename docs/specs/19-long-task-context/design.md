@@ -2,7 +2,7 @@
 
 Reference design: deepseek-harness (`/Users/ridho/coding/project/rnd/deepseek-harness`),
 packages `compaction-basic`, `compaction-tool-result-pruner`, `spill-policy`, `agent-loop`.
-This design keeps lana's shape (Go, SQLite event log, hooks) and copies the behavior, not the code.
+This design keeps panda's shape (Go, SQLite event log, hooks) and copies the behavior, not the code.
 
 ## 1. Request layout and the prefix cache
 

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // REQ-AGY-001, API-AGY-026: antigravity addresses resolve and combos may list

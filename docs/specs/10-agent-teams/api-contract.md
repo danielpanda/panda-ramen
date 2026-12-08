@@ -24,10 +24,10 @@ operation's shared rules (authentication, `expected_version`, error envelope, pa
 
 | Topic | Decision or authority |
 |---|---|
-| CLI exit codes | Not applicable. Team names are accepted by `lana chat` and `lana run` through the agent name argument and `/agent`; exit codes are unchanged |
+| CLI exit codes | Not applicable. Team names are accepted by `panda chat` and `panda run` through the agent name argument and `/agent`; exit codes are unchanged |
 | stdout and stderr output | Not applicable |
-| Config format | `config.toml` in `$LANA_HOME`, table `[teams.<name>]`. Writes follow spec #9 `API-WEB-014` (section rewrite, comments kept, `config.Check` before write) |
-| Authentication | Owner cookie and `X-Lana-CSRF` for every write (spec #9 `API-WEB-002`). Tool calls run under the session's owner |
+| Config format | `config.toml` in `$PANDA_HOME`, table `[teams.<name>]`. Writes follow spec #9 `API-WEB-014` (section rewrite, comments kept, `config.Check` before write) |
+| Authentication | Owner cookie and `X-Panda-CSRF` for every write (spec #9 `API-WEB-002`). Tool calls run under the session's owner |
 | Versioning | `version = 1` stays. A team table is additive: a config without it loads as before |
 | Serialization | JSON with snake_case keys, as spec #9. Session IDs are ULIDs. Durations in ms in `duration_ms`. Tool outputs are JSON text in `tool/result.output` |
 
@@ -115,7 +115,7 @@ The key is the path of the config value, as `config.Check` reports it.
 
 | Condition | Exit code or status | Stable code | Retryable | Observable behavior |
 |---|---:|---|---:|---|
-| Any row above | Non-zero exit of `lana config check` (CLI) or `422 validation_failed` (web) | `validation_failed` | No | Nothing loads or is written. The error names the key and the line when the parser has it |
+| Any row above | Non-zero exit of `panda config check` (CLI) or `422 validation_failed` (web) | `validation_failed` | No | Nothing loads or is written. The error names the key and the line when the parser has it |
 
 ### Side effects and guarantees
 
@@ -593,7 +593,7 @@ Rules:
 | `API-TEAM-002` | `REQ-TEAM-005`, `REQ-TEAM-006`, `REQ-TEAM-008`, `REQ-TEAM-009`, `REQ-TEAM-012`, `REQ-TEAM-013` | `AC-TEAM-010` to `AC-TEAM-014`, `AC-TEAM-018` to `AC-TEAM-021`, `AC-TEAM-029`, `AC-TEAM-031` | `tools/task.go`, `agent/subagent.go`, `agent/toolrunner.go` | `agent` tests with `MockLlm` |
 | `API-TEAM-003` | `REQ-TEAM-007`, `REQ-TEAM-008` | `AC-TEAM-015` to `AC-TEAM-017` | `agent/subagent.go` | `agent` tests |
 | `API-TEAM-004` | `REQ-TEAM-006`, `REQ-TEAM-010`, `REQ-TEAM-013` | `AC-TEAM-012`, `AC-TEAM-025`, `AC-TEAM-031` | `agent/turn.go`, `tools/permission/approval.go` | `agent` and `tools/permission` tests; log reads |
-| `API-TEAM-005` | `REQ-TEAM-014`, `REQ-TEAM-016` | `AC-TEAM-032`, `AC-TEAM-036`, `AC-TEAM-037` | `web/sessions.go`, `cmd/lana/web.go` | `web/sessions_test.go` |
+| `API-TEAM-005` | `REQ-TEAM-014`, `REQ-TEAM-016` | `AC-TEAM-032`, `AC-TEAM-036`, `AC-TEAM-037` | `web/sessions.go`, `cmd/panda/web.go` | `web/sessions_test.go` |
 | `API-TEAM-006` | `REQ-TEAM-017` | `AC-TEAM-038` | `web/sessions.go` (`handleAgents`) | `web/sessions_test.go` |
 | `API-TEAM-007` to `API-TEAM-010` | `REQ-TEAM-018` | `AC-TEAM-039` to `AC-TEAM-042` | `web/teams.go`, `config/check.go` | `web/teams_test.go` |
 | `API-TEAM-011` | `REQ-TEAM-015` | `AC-TEAM-033` to `AC-TEAM-035` | `web/sse.go`, `web/assets/views/session.js` | `web/sse_test.go` and dashboard check |

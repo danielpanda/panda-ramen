@@ -13,7 +13,7 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 const (
@@ -271,7 +271,7 @@ func (s *Server) watchControl(ctx context.Context, key [sha256.Size]byte, att *c
 }
 
 // handleControlUnlock answers POST /v1/auth/control/unlock (REQ-RA-032): the
-// Lana password or a Telegram code lifts the control lock of the caller's
+// Panda password or a Telegram code lifts the control lock of the caller's
 // session for control_minutes. Only a remote session with terminal = confirm
 // may call it.
 func (s *Server) handleControlUnlock(w http.ResponseWriter, r *http.Request) {
@@ -321,7 +321,7 @@ func (s *Server) handleControlUnlock(w http.ResponseWriter, r *http.Request) {
 	}{ControlUntil: until.UnixMilli()})
 }
 
-// verifyControlPassword checks the Lana password shared with login, including
+// verifyControlPassword checks the Panda password shared with login, including
 // its lockout (REQ-RA-032), and writes the matching error. It reports whether
 // the unlock may continue.
 func (s *Server) verifyControlPassword(w http.ResponseWriter, password string) bool {
@@ -394,7 +394,7 @@ func (s *Server) handleControlTelegram(w http.ResponseWriter, r *http.Request) {
 
 // controlCodeMessage is the plain-text owner message of REQ-RA-033.
 func controlCodeMessage(code, device string, minutes int) string {
-	return fmt.Sprintf("Lana control code: %s\nIt unlocks typing in Workbench on %s for %d minutes. It expires in %d minutes.",
+	return fmt.Sprintf("Panda control code: %s\nIt unlocks typing in Workbench on %s for %d minutes. It expires in %d minutes.",
 		code, device, minutes, int(controlCodeTTL/time.Minute))
 }
 

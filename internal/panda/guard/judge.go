@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/panda/envguard"
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/envguard"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 )
 
 // Judge settings, read from the daemon's environment.

@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // setModelOf returns the modelId of the turn's session/set_model, or "".

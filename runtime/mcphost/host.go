@@ -1,11 +1,11 @@
-// Package mcphost serves lana's tools to Claude Code turns over a loopback
+// Package mcphost serves panda's tools to Claude Code turns over a loopback
 // MCP server (ADR 0020, REQ-CCT-006, API-CCT-007).
 //
 // One Host runs one listener on 127.0.0.1 with a random port, started on
-// first use. Each lana session gets its own bearer token (32 random bytes)
+// first use. Each panda session gets its own bearer token (32 random bytes)
 // while its Claude process lives, and its own MCP server whose tools are the
-// session's lana tools. A call runs through the handler the agent bound for
-// the session's running turn, so lana's tool runner, permission engine, and
+// session's panda tools. A call runs through the handler the agent bound for
+// the session's running turn, so panda's tool runner, permission engine, and
 // approvals apply. Requests without a valid token get 401.
 package mcphost
 
@@ -27,12 +27,12 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // ServerName is the MCP server name Claude Code sees; its tools appear as
-// mcp__lana__<tool> (API-CCT-007).
-const ServerName = "lana"
+// mcp__panda__<tool> (API-CCT-007).
+const ServerName = "panda"
 
 // Path is the MCP endpoint path.
 const Path = "/mcp"
@@ -70,12 +70,12 @@ type Host struct {
 	server   *http.Server
 	url      string
 	sessions map[string]*session
-	tokens   map[string]string // token -> lana session ID
+	tokens   map[string]string // token -> panda session ID
 }
 
 var _ core.RuntimeToolHost = (*Host)(nil)
 
-// session is the MCP state of one lana session.
+// session is the MCP state of one panda session.
 type session struct {
 	id     string
 	server *mcp.Server
@@ -111,7 +111,7 @@ func (h *Host) start() error {
 	}
 	ln, err := listen()
 	if err != nil {
-		h.startErr = fmt.Errorf("lana MCP host cannot listen on 127.0.0.1: %w", err)
+		h.startErr = fmt.Errorf("panda MCP host cannot listen on 127.0.0.1: %w", err)
 		return h.startErr
 	}
 	mcpHandler := mcp.NewStreamableHTTPHandler(h.serverFor, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
@@ -149,7 +149,7 @@ func (h *Host) authorize(next http.Handler) http.Handler {
 			h.mu.Unlock()
 		}
 		if sessionID == "" {
-			w.Header().Set("WWW-Authenticate", `Bearer realm="lana"`)
+			w.Header().Set("WWW-Authenticate", `Bearer realm="panda"`)
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
@@ -315,7 +315,7 @@ func (h *Host) handler(sessionID, name string) mcp.ToolHandler {
 		}
 		h.mu.Unlock()
 		if call == nil {
-			return errorResult("no lana turn is running for this session"), nil
+			return errorResult("no panda turn is running for this session"), nil
 		}
 		var input json.RawMessage
 		callID := ""
@@ -336,7 +336,7 @@ func (h *Host) handler(sessionID, name string) mcp.ToolHandler {
 	}
 }
 
-// toolResult converts a lana tool output to an MCP result: the text, then
+// toolResult converts a panda tool output to an MCP result: the text, then
 // any images.
 func toolResult(out core.ToolOutput) *mcp.CallToolResult {
 	res := &mcp.CallToolResult{IsError: out.Status != core.ToolStatusSuccess}

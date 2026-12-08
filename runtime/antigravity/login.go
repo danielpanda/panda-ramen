@@ -1,7 +1,7 @@
 package antigravity
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 
 	"bufio"
 	"context"
@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 const (
@@ -24,11 +24,11 @@ const (
 	// signInScanBytes caps one scanned output line of the sign-in process.
 	signInScanBytes = 1 << 20
 	// linkHost is the Google sign-in host: the first line that holds a URL
-	// with this prefix gives the link lana hands to onLink.
+	// with this prefix gives the link panda hands to onLink.
 	linkHost = "https://accounts.google.com/"
 )
 
-// signInURLRe matches a URL in a line lana reports; every match becomes
+// signInURLRe matches a URL in a line panda reports; every match becomes
 // "sign-in link", so no link reaches a log or an API answer.
 var signInURLRe = regexp.MustCompile(`(?i)\b[a-z][a-z0-9+.-]*://\S+`)
 
@@ -55,7 +55,7 @@ func loggedInEmail(line string) string {
 	return m[1]
 }
 
-// loginLinks are the owner files lana links into a named account's HOME
+// loginLinks are the owner files panda links into a named account's HOME
 // (REQ-AGY-010), so git over SSH and gh work there.
 var loginLinks = []string{".gitconfig", ".ssh", ".config/gh"}
 
@@ -149,7 +149,7 @@ func (r *Runtime) SignInWithEmail(ctx context.Context, account core.RuntimeAccou
 		return "", userError("Could not start Antigravity sign-in: %v", err)
 	}
 	// Stdout and stderr share one pipe, so the lines agy reads on stdin and
-	// lana reads here stay in order.
+	// panda reads here stay in order.
 	cmd.Stdout = pw
 	cmd.Stderr = pw
 	if err := cmd.Start(); err != nil {

@@ -756,8 +756,8 @@ export function AgentDetailPage({ name, tab }: AgentDetailPageProps) {
     };
   }, [agentName, reloadToken, announce]);
 
-  /* Spec 39: every agent is a lana agent with every tab; a Claude Code turn
-     gets the persona, memory, and lana tools through MCP. */
+  /* Spec 39: every agent is a panda agent with every tab; a Claude Code turn
+     gets the persona, memory, and panda tools through MCP. */
   const tabs = TABS;
   const activeTab: TabId =
     tabs.find((item) => item.id === tab)?.id ?? DEFAULT_AGENT_TAB;
@@ -2106,7 +2106,7 @@ export function AgentDetailPage({ name, tab }: AgentDetailPageProps) {
                       Remember automatically
                     </span>
                     <div className="d">
-                      After each turn, lana keeps preferences and corrections it
+                      After each turn, panda keeps preferences and corrections it
                       finds in the conversation.
                     </div>
                   </div>

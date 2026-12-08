@@ -91,11 +91,11 @@ func sampleUpdateStatus() UpdateStatus {
 		Check:         true,
 		Supported:     true,
 		CanApply:      true,
-		ManualCommand: "curl -fsSL https://raw.githubusercontent.com/ridhomujizat/lana-harness/main/install.sh | bash",
+		ManualCommand: "curl -fsSL https://raw.githubusercontent.com/danielpanda/panda-ramen/main/install.sh | bash",
 		CheckedAt:     &checked,
 		Available: &UpdateRelease{
-			Version: "0.1.0", Tag: "v0.1.0", Name: "lana 0.1.0", PublishedAt: 1762590000000,
-			Notes: "### Fixed", URL: "https://github.com/ridhomujizat/lana-harness/releases/tag/v0.1.0", Size: 31000000,
+			Version: "0.1.0", Tag: "v0.1.0", Name: "panda 0.1.0", PublishedAt: 1762590000000,
+			Notes: "### Fixed", URL: "https://github.com/danielpanda/panda-ramen/releases/tag/v0.1.0", Size: 31000000,
 		},
 		LastResult: &UpdateResult{Outcome: "updated", From: "0.0.9", To: "0.1.0-beta.1", At: 1762600100000},
 	}

@@ -83,7 +83,7 @@ describe("program tile table", () => {
   });
 
   it("has a stable monogram", () => {
-    expect(monogram("lana")).toBe("L");
+    expect(monogram("panda")).toBe("P");
     expect(monogram("")).toBe("?");
     expect(hashColor("droid")).toBe(hashColor("droid"));
   });

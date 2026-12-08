@@ -113,7 +113,7 @@ function Palette({
                   className="wf-pal-item"
                   draggable
                   onDragStart={(event: ReactDragEvent<HTMLButtonElement>) => {
-                    event.dataTransfer.setData("application/x-lana-node", meta.type);
+                    event.dataTransfer.setData("application/x-panda-node", meta.type);
                     event.dataTransfer.effectAllowed = "copy";
                   }}
                   onClick={() => onAdd(meta.type)}

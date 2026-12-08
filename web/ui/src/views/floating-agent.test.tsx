@@ -187,7 +187,7 @@ describe("FloatingAgent on a desktop", () => {
   const rows = [
     room({ name: "dana", presence: presence("working", "Working") }),
     room({ name: "scored", title: "Coding", presence: presence("waiting", "Needs you") }),
-    room({ name: "lana", title: "Main", unread: 1 }),
+    room({ name: "panda", title: "Main", unread: 1 }),
   ];
 
   it("shows the pill, opens the panel and goes from the list to a room", async () => {
@@ -202,15 +202,15 @@ describe("FloatingAgent on a desktop", () => {
     fireEvent.click(await screen.findByRole("button", { name: /All chats/ }));
     expect(getFloating().view).toBe("list");
     const list = document.querySelector(".fa-list") as HTMLElement;
-    fireEvent.click(within(list).getByText("lana"));
-    expect(getFloating()).toMatchObject({ current: "lana", view: "room" });
+    fireEvent.click(within(list).getByText("panda"));
+    expect(getFloating()).toMatchObject({ current: "panda", view: "room" });
   });
 
   it("is hidden on the Chats section and follows the chat opened there", async () => {
     installRows(rows);
-    const { container } = render(<FloatingAgent route={route("chat", "chats", { name: "lana" })} />);
+    const { container } = render(<FloatingAgent route={route("chat", "chats", { name: "panda" })} />);
     expect(container.querySelector(".fa")).toBeNull();
-    expect(getFloating().current).toBe("lana");
+    expect(getFloating().current).toBe("panda");
   });
 
   it("starts tucked into the edge on any page and slides out on a click", async () => {

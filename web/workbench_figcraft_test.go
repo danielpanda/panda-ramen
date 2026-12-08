@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench/figcraft"
+	"github.com/danielpanda/panda-ramen/internal/workbench/figcraft"
 )
 
 // fakeFigcraft is a figcraftBackend that answers canned values, so the routes

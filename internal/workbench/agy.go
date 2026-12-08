@@ -10,16 +10,16 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/claudeshare"
+	"github.com/danielpanda/panda-ramen/internal/claudeshare"
 )
 
 // Spec 83: Antigravity (agy) panes resume and switch accounts like Claude Code.
-// agy hands its hooks the conversation id; Lana's hooks record it per pane
+// agy hands its hooks the conversation id; Panda's hooks record it per pane
 // (REQ-WAG-001) and the core's agy adapter reads that record.
 
-// envWorkbenchHome names the core's Lana home in every pane's environment, so
+// envWorkbenchHome names the core's Panda home in every pane's environment, so
 // a hook running under an Antigravity account HOME finds the core's folder.
-const envWorkbenchHome = "LANA_WORKBENCH_HOME"
+const envWorkbenchHome = "PANDA_WORKBENCH_HOME"
 
 // EnvWorkbenchHome is envWorkbenchHome for the hooks.
 const EnvWorkbenchHome = envWorkbenchHome
@@ -40,14 +40,14 @@ var (
 	coreHomeDir string
 )
 
-// setCoreHome records the Lana home of the core running in this process.
+// setCoreHome records the Panda home of the core running in this process.
 func setCoreHome(home string) {
 	coreHomeMu.Lock()
 	coreHomeDir = home
 	coreHomeMu.Unlock()
 }
 
-// coreHome returns the Lana home of the core running in this process, "" when
+// coreHome returns the Panda home of the core running in this process, "" when
 // none runs here.
 func coreHome() string {
 	coreHomeMu.Lock()
@@ -74,21 +74,21 @@ type AgentRecord struct {
 	At             time.Time `json:"at"`
 }
 
-// agentRecordPath is <lanaHome>/workbench/agents/<pane>.json.
-func agentRecordPath(lanaHome, pane string) string {
-	return filepath.Join(Dir(lanaHome), "agents", pane+".json")
+// agentRecordPath is <pandaHome>/workbench/agents/<pane>.json.
+func agentRecordPath(pandaHome, pane string) string {
+	return filepath.Join(Dir(pandaHome), "agents", pane+".json")
 }
 
-// WriteAgentRecord records rec for pane under lanaHome: 0600, written
+// WriteAgentRecord records rec for pane under pandaHome: 0600, written
 // atomically. A pane id or conversation id of another shape is refused.
-func WriteAgentRecord(lanaHome, pane string, rec AgentRecord) error {
-	if lanaHome == "" || !paneIDPattern.MatchString(pane) {
+func WriteAgentRecord(pandaHome, pane string, rec AgentRecord) error {
+	if pandaHome == "" || !paneIDPattern.MatchString(pane) {
 		return errors.New("workbench: no pane to record")
 	}
 	if rec.Agent != AgentAgy || !isAgyID(rec.ConversationID) {
 		return errors.New("workbench: not an agy conversation id")
 	}
-	path := agentRecordPath(lanaHome, pane)
+	path := agentRecordPath(pandaHome, pane)
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
@@ -117,11 +117,11 @@ func WriteAgentRecord(lanaHome, pane string, rec AgentRecord) error {
 }
 
 // readAgentRecord reads the record of a pane.
-func readAgentRecord(lanaHome, pane string) (AgentRecord, bool) {
-	if lanaHome == "" || !paneIDPattern.MatchString(pane) {
+func readAgentRecord(pandaHome, pane string) (AgentRecord, bool) {
+	if pandaHome == "" || !paneIDPattern.MatchString(pane) {
 		return AgentRecord{}, false
 	}
-	f, err := os.Open(agentRecordPath(lanaHome, pane))
+	f, err := os.Open(agentRecordPath(pandaHome, pane))
 	if err != nil {
 		return AgentRecord{}, false
 	}
@@ -139,18 +139,18 @@ func readAgentRecord(lanaHome, pane string) (AgentRecord, bool) {
 
 // removeAgentRecord drops a pane's record, so a later agy in the pane is not
 // matched to it.
-func removeAgentRecord(lanaHome, pane string) {
-	if lanaHome == "" || !paneIDPattern.MatchString(pane) {
+func removeAgentRecord(pandaHome, pane string) {
+	if pandaHome == "" || !paneIDPattern.MatchString(pane) {
 		return
 	}
-	_ = os.Remove(agentRecordPath(lanaHome, pane))
+	_ = os.Remove(agentRecordPath(pandaHome, pane))
 }
 
 // agyLookup is the agy adapter's lookup: the pane's record, when it is newer
 // than the moment the core first saw this agy. Its HOME is the account the
 // conversation runs on; the owner's HOME is the built-in account ("").
 func agyLookup(q agentQuery) (agentFound, bool) {
-	rec, ok := readAgentRecord(q.LanaHome, q.SessionID)
+	rec, ok := readAgentRecord(q.PandaHome, q.SessionID)
 	if !ok || rec.Agent != AgentAgy || !isAgyID(rec.ConversationID) {
 		return agentFound{}, false
 	}
@@ -196,10 +196,10 @@ var relinkAgyMCP = claudeshare.RelinkAgyMCPConfig
 
 // relinkRestoredAgy relinks a restored agy pane's mcp_config.json to the
 // owner's before its resume line is typed (spec 83 REQ-WAG-004), when the
-// pane's HOME is a named account's: directly under <lanaHome>/antigravity.
+// pane's HOME is a named account's: directly under <pandaHome>/antigravity.
 // It reports whether the relink ran; a failure never stops the resume.
-func relinkRestoredAgy(agent, configDir, lanaHome, home string) bool {
-	if agent != AgentAgy || !namedAccountDir(configDir, lanaHome, "antigravity") || home == "" {
+func relinkRestoredAgy(agent, configDir, pandaHome, home string) bool {
+	if agent != AgentAgy || !namedAccountDir(configDir, pandaHome, "antigravity") || home == "" {
 		return false
 	}
 	if _, err := relinkAgyMCP(configDir, home, time.Now()); err != nil {

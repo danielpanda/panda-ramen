@@ -136,8 +136,8 @@ type SystemMessage struct {
 // session meta (API-CCR-002).
 const SystemSubtypeRuntime = "runtime"
 
-// SystemSubtypeNote is the system/message subtype of a note lana writes for
-// the owner, for example that lana's tools were not available to a Claude
+// SystemSubtypeNote is the system/message subtype of a note panda writes for
+// the owner, for example that panda's tools were not available to a Claude
 // Code turn (spec 39 failure cases). It is not a prompt head.
 const SystemSubtypeNote = "note"
 
@@ -153,7 +153,7 @@ type UserMessage struct {
 	// user message carried a <system-update>. It is omitted when nothing
 	// changed (REQ-LTC-002).
 	PromptSections []PromptSection `json:"prompt_sections,omitempty"`
-	// ContextBlocks is the number of leading content blocks lana injected
+	// ContextBlocks is the number of leading content blocks panda injected
 	// (<context> and, when it changed, <system-update>). They are hidden from
 	// display surfaces but still sent to the model (REQ-LTC-001).
 	ContextBlocks int `json:"context_blocks,omitempty"`
@@ -161,7 +161,7 @@ type UserMessage struct {
 	// (an assistant/message with a Source). The quoted text rides the leading
 	// injected block; the reference is kept for display surfaces.
 	ReplyTo *ReplyRef `json:"reply_to,omitempty"`
-	// Runtime marks a note lana wrote itself (the empty-answer, step-limit, or
+	// Runtime marks a note panda wrote itself (the empty-answer, step-limit, or
 	// tool-call-text note), not a message from the owner. Display surfaces hide
 	// it and it is not an owner message (REQ-MEM-021).
 	Runtime bool `json:"runtime,omitempty"`
@@ -186,7 +186,7 @@ type AssistantMessage struct {
 	V          int            `json:"v"`
 	Content    []ContentBlock `json:"content"`
 	StopReason string         `json:"stop_reason"`
-	// Source marks a message posted out-of-band by a lana automation, such as a
+	// Source marks a message posted out-of-band by a panda automation, such as a
 	// workflow's Message node (e.g. "workflow"); empty means a normal model
 	// reply. SourceName names the poster (e.g. the workflow name). Old payloads
 	// decode unchanged.
@@ -242,7 +242,7 @@ type ToolCallPayload struct {
 	Name   string          `json:"name"`
 	Input  json.RawMessage `json:"input"`
 	// External marks a call an external runtime ran itself, such as a Claude
-	// Code tool (API-CCR-002). lana did not run it.
+	// Code tool (API-CCR-002). panda did not run it.
 	External bool `json:"external,omitempty"`
 }
 

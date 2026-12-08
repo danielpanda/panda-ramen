@@ -19,7 +19,7 @@ type fixture struct {
 func newFixture(t *testing.T) fixture {
 	t.Helper()
 	root := t.TempDir()
-	f := fixture{home: filepath.Join(root, "home"), account: filepath.Join(root, "lana", "claude", "claude-3")}
+	f := fixture{home: filepath.Join(root, "home"), account: filepath.Join(root, "panda", "claude", "claude-3")}
 	for _, d := range []string{f.home, f.account} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
 			t.Fatal(err)

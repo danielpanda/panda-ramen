@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func TestDefaultGate(t *testing.T) {

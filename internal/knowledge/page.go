@@ -12,7 +12,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/ridhomujizat/lana-harness/internal/secretlike" // keep secret checks near page writes
+	"github.com/danielpanda/panda-ramen/internal/secretlike" // keep secret checks near page writes
 )
 
 // Page is one markdown page of the vault. Path is vault-relative with forward

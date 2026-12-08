@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench/agenthook"
+	"github.com/danielpanda/panda-ramen/internal/workbench/agenthook"
 )
 
 // agentHookAnswer is the GET and PUT answer of the hook setting.
@@ -94,7 +94,7 @@ func folderView(t *testing.T, body agentHookAnswer, dir string) struct {
 	return body.Folders[0]
 }
 
-// settingsInstalled reports whether Lana's hook runs bin in the folder.
+// settingsInstalled reports whether Panda's hook runs bin in the folder.
 func settingsInstalled(t *testing.T, folder, bin string) bool {
 	t.Helper()
 	installed, err := agenthook.Installed(filepath.Join(folder, "settings.json"), bin)
@@ -108,7 +108,7 @@ func TestWorkbenchAgentHookGetInstalls(t *testing.T) {
 	s, cookie, _ := newWorkbenchServer(t)
 	writeAgentHookFlag(t, s, false)
 	folder := t.TempDir()
-	const bin = "/opt/lana/lana"
+	const bin = "/opt/panda/panda"
 	s.SetAgentHook(AgentHookConfig{
 		Binary:  bin,
 		Folders: func() []AgentHookFolder { return []AgentHookFolder{{Dir: folder, Account: "claude-code"}} },
@@ -134,7 +134,7 @@ func TestWorkbenchAgentHookGetInstalls(t *testing.T) {
 func TestWorkbenchAgentHookGetUnset(t *testing.T) {
 	s, cookie, _ := newWorkbenchServer(t)
 	folder := t.TempDir()
-	const bin = "/opt/lana/lana"
+	const bin = "/opt/panda/panda"
 	settings := filepath.Join(folder, "settings.json")
 	before := []byte("{\n  \"permissions\": {}\n}\n")
 	if err := os.WriteFile(settings, before, 0o600); err != nil {
@@ -168,7 +168,7 @@ func TestWorkbenchAgentHookUnsetDoesNotInstall(t *testing.T) {
 	s, _, _ := newWorkbenchServer(t)
 	folder := t.TempDir()
 	cfg := AgentHookConfig{
-		Binary:  "/opt/lana/lana",
+		Binary:  "/opt/panda/panda",
 		Folders: func() []AgentHookFolder { return []AgentHookFolder{{Dir: folder, Account: "claude-code"}} },
 		Allowed: true,
 	}
@@ -185,7 +185,7 @@ func TestWorkbenchAgentHookPut(t *testing.T) {
 	s, cookie, csrf := newWorkbenchServer(t)
 	writeAgentHookFlag(t, s, false)
 	folder := t.TempDir()
-	const bin = "/opt/lana/lana"
+	const bin = "/opt/panda/panda"
 	s.SetAgentHook(AgentHookConfig{
 		Binary:  bin,
 		Folders: func() []AgentHookFolder { return []AgentHookFolder{{Dir: folder, Account: "claude-code"}} },
@@ -215,7 +215,7 @@ func TestWorkbenchAgentHookPutOffFromUnset(t *testing.T) {
 	s, cookie, csrf := newWorkbenchServer(t)
 	folder := t.TempDir()
 	s.SetAgentHook(AgentHookConfig{
-		Binary:  "/opt/lana/lana",
+		Binary:  "/opt/panda/panda",
 		Folders: func() []AgentHookFolder { return []AgentHookFolder{{Dir: folder, Account: "claude-code"}} },
 		Allowed: true,
 	})
@@ -254,7 +254,7 @@ func TestWorkbenchAgentHookGetInstallsNewFolder(t *testing.T) {
 	writeAgentHookFlag(t, s, true)
 	first := t.TempDir()
 	second := t.TempDir()
-	const bin = "/opt/lana/lana"
+	const bin = "/opt/panda/panda"
 	list := &hookFolderList{}
 	list.set(AgentHookFolder{Dir: first, Account: "home"})
 	s.SetAgentHook(AgentHookConfig{
@@ -285,7 +285,7 @@ func TestWorkbenchAgentHookInvalidJSONFolder(t *testing.T) {
 	writeAgentHookFlag(t, s, false)
 	good := t.TempDir()
 	bad := t.TempDir()
-	const bin = "/opt/lana/lana"
+	const bin = "/opt/panda/panda"
 	if err := os.WriteFile(filepath.Join(bad, "settings.json"), []byte("{ not json"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -323,7 +323,7 @@ func TestWorkbenchAgentHookNotAllowed(t *testing.T) {
 	s, cookie, csrf := newWorkbenchServer(t)
 	folder := t.TempDir()
 	s.SetAgentHook(AgentHookConfig{
-		Binary:  "/opt/lana/lana",
+		Binary:  "/opt/panda/panda",
 		Folders: func() []AgentHookFolder { return []AgentHookFolder{{Dir: folder, Account: "claude-code"}} },
 		Allowed: false,
 	})
@@ -333,7 +333,7 @@ func TestWorkbenchAgentHookNotAllowed(t *testing.T) {
 	if body.Enabled || body.State != "off" || body.NeedsInstall {
 		t.Fatalf("GET answer = %+v", body)
 	}
-	if view := folderView(t, body, folder); view.Installed || view.Error != "only the main Lana daemon manages the hook" {
+	if view := folderView(t, body, folder); view.Installed || view.Error != "only the main Panda daemon manages the hook" {
 		t.Fatalf("folder = %+v", view)
 	}
 
@@ -353,7 +353,7 @@ func TestWorkbenchAgentHookAntigravityFolders(t *testing.T) {
 	writeAgentHookFlag(t, s, false)
 	claude := t.TempDir()
 	agy := agenthook.AgyConfigDir(t.TempDir())
-	const bin = "/opt/lana/lana"
+	const bin = "/opt/panda/panda"
 	s.SetAgentHook(AgentHookConfig{
 		Binary: bin,
 		Folders: func() []AgentHookFolder {

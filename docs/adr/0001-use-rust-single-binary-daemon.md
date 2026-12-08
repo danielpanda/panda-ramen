@@ -7,7 +7,7 @@
 
 ## Context
 
-`lana-harness` is a personal agent harness for coding assistants, personal assistants, and
+`panda-ramen` is a personal agent harness for coding assistants, personal assistants, and
 automation/ops. Main references:
 
 - **zeroclaw** — Rust, one binary, one agent loop for all channels, TOML config,
@@ -16,7 +16,7 @@ automation/ops. Main references:
   scheduled work, web dashboard, data in one folder (`.nouride/`).
 - **deepseek-harness (`dsh`)** — reference for **how it works**: every part is a module that
   registers services and hooks, sessions as an append-only event log, profiles and patches,
-  subagents, ACP server and SDK. `dsh` is written in TypeScript; `lana` takes its patterns, not its runtime.
+  subagents, ACP server and SDK. `dsh` is written in TypeScript; `panda` takes its patterns, not its runtime.
 
 Main requirement: **lightweight**. The harness must run on a laptop (macOS arm64) and on a small
 VPS (Linux x86_64/aarch64) without additional runtimes (Node, Python, JVM).
@@ -29,19 +29,19 @@ Constraints:
 
 ## Decision
 
-We build `lana` as **a single Rust binary** (edition 2024) with the `tokio` async runtime.
+We build `panda` as **a single Rust binary** (edition 2024) with the `tokio` async runtime.
 The same binary runs several modes through subcommands:
 
 | Subcommand | Function |
 |---|---|
-| `lana daemon` | Runs all channels, HTTP API, web dashboard, and scheduler |
-| `lana chat [--agent X]` | Local TUI chat (attaches to the daemon over HTTP, or embedded if the daemon is down) |
-| `lana run --agent X "prompt"` | One-shot, for scripts and pipes |
-| `lana config check` | Validates `config.toml` |
-| `lana service install` | Installs a LaunchAgent (macOS) or systemd user unit (Linux) |
+| `panda daemon` | Runs all channels, HTTP API, web dashboard, and scheduler |
+| `panda chat [--agent X]` | Local TUI chat (attaches to the daemon over HTTP, or embedded if the daemon is down) |
+| `panda run --agent X "prompt"` | One-shot, for scripts and pipes |
+| `panda config check` | Validates `config.toml` |
+| `panda service install` | Installs a LaunchAgent (macOS) or systemd user unit (Linux) |
 
-All state lives in one data folder: `~/.lana/` (`config.toml`, `lana.db`, `skills/`,
-`workspaces/`, `logs/`). Override via the `LANA_HOME` env var.
+All state lives in one data folder: `~/.panda/` (`config.toml`, `panda.db`, `skills/`,
+`workspaces/`, `logs/`). Override via the `PANDA_HOME` env var.
 
 Dependencies are chosen to stay lightweight:
 

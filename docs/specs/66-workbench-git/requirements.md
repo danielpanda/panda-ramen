@@ -1,10 +1,10 @@
 # Spec 66: Workbench files, git changes and worktrees
 
-Status: Approved r1, 2026-11-21. Owner: design reviewed in chat, model A chosen, defaults D1–D5 accepted. Design: FigCraft pages "Workbench · Files & Changes" and "Workbench · Worktrees" in `design/lana-design-system.figcraft`, PNGs `design/export/workbench-files-*.png` and `design/export/worktrees-*.png`.
+Status: Approved r1, 2026-11-21. Owner: design reviewed in chat, model A chosen, defaults D1–D5 accepted. Design: FigCraft pages "Workbench · Files & Changes" and "Workbench · Worktrees" in `design/panda-design-system.figcraft`, PNGs `design/export/workbench-files-*.png` and `design/export/worktrees-*.png`.
 
 ## Problem
 
-Coding agents run in the Workbench, but the owner cannot see what they changed without typing `git status` and `git diff` in a terminal. The Workbench also has no view of a space's files. The owner runs several Claude Code sessions at once, each in its own git worktree, often split inside one tab. Worktrees pile up: on 2026-11-21 the repo had 27, of which 17 were merged into `development` and 2 had lost their folder. They sit next to the repo as `../lana-harness-<feature>` and clutter the parent folder.
+Coding agents run in the Workbench, but the owner cannot see what they changed without typing `git status` and `git diff` in a terminal. The Workbench also has no view of a space's files. The owner runs several Claude Code sessions at once, each in its own git worktree, often split inside one tab. Worktrees pile up: on 2026-11-21 the repo had 27, of which 17 were merged into `development` and 2 had lost their folder. They sit next to the repo as `../panda-ramen-<feature>` and clutter the parent folder.
 
 ## Decisions (owner, 2026-11-21)
 
@@ -50,7 +50,7 @@ Coding agents run in the Workbench, but the owner cannot see what they changed w
 
 ### Daemon: worktree actions (Go)
 
-- **REQ-WG-030** The worktree folder of a repo is `<parent of the main worktree>/<main worktree name>-worktree`, for example `~/coding/project/self-tool/lana-harness-worktree`. It can be changed per repo (REQ-WG-050). The folder name for a branch is the branch without its type prefix (`feature/router` → `router`). When that folder exists, the name is the whole branch with `/` replaced by `-` (`fix-router`). When that exists too, a number is appended.
+- **REQ-WG-030** The worktree folder of a repo is `<parent of the main worktree>/<main worktree name>-worktree`, for example `~/coding/project/self-tool/panda-ramen-worktree`. It can be changed per repo (REQ-WG-050). The folder name for a branch is the branch without its type prefix (`feature/router` → `router`). When that folder exists, the name is the whole branch with `/` replaced by `-` (`fix-router`). When that exists too, a number is appended.
 - **REQ-WG-031** Create: body `{repo, branch, new_branch, base, fetch, path, copy[]}`. With `fetch`, the daemon runs `git fetch origin` first and reports a failure without creating anything. Then `git worktree add [-b <branch>] <path> <base or branch>`. Then it copies each `copy` file from the main worktree to the same relative path. The response is the new worktree (REQ-WG-010). A branch that already exists with `new_branch: true` is 409 `branch_exists`. A path that exists is 409 `path_exists`.
 - **REQ-WG-032** Copy candidates (`GET …/worktrees/copy-candidates`): files in the main worktree that are git-ignored, up to 2 levels deep and 1 MB each, skipping `node_modules`, `dist`, `build`, `.venv` and `vendor` folders. Checked by default: `.claude/*.local` and `.env`, `.env.*`. The daemon never returns file contents, only paths and sizes. Copying `.env` files is allowed because the daemon copies them on disk and nothing is shown.
 - **REQ-WG-033** Remove: body `{path, force, delete_branch, confirm}`. The daemon re-checks before acting:
@@ -67,13 +67,13 @@ Coding agents run in the Workbench, but the owner cannot see what they changed w
 
 ### Settings
 
-- **REQ-WG-050** Workbench git settings are kept in `<LANA_HOME>/workbench-git.json`, keyed by repo id: `{base, worktree_root, warn_shared}`. `GET` and `PUT /v1/workbench/git/settings?repo=` read and write one repo's entry. Missing values use the defaults (D2, REQ-WG-030, `true`).
+- **REQ-WG-050** Workbench git settings are kept in `<PANDA_HOME>/workbench-git.json`, keyed by repo id: `{base, worktree_root, warn_shared}`. `GET` and `PUT /v1/workbench/git/settings?repo=` read and write one repo's entry. Missing values use the defaults (D2, REQ-WG-030, `true`).
 
 ### Web: panel and toggle (TypeScript)
 
 - **REQ-WG-060** The tab strip's right end, after Accounts and Attached, has one Changes button: git-compare icon and a badge with the focused worktree's changed file count (hidden at 0). Click opens the panel; the button hides while the panel is open and comes back when it closes (owner, 2026-11-22). ⇧⌘E opens Files, ⇧⌘G opens Changes, and Esc closes the panel when focus is not in a terminal. The tooltip is "Files & changes ⇧⌘E" and the count with the branch.
 - **REQ-WG-061** Worktree colour: the daemon computes it as FNV-1a of the worktree path modulo the seven `SPACE_COLORS` values (`web/ui/src/views/workbench-model.ts`, copied into Go), so every client shows the same colour.
-- **REQ-WG-062** The panel takes the spec 61 preview slot: right of the panes, a draggable left edge, width kept per browser (the spec 61 key `lana.workbench.previewWidth`), and it slides in and out in 220 ms with the terminal refit after the slide (`app/layout-motion.ts`). Its header has the segmented tabs Files, Changes (count) and Worktrees, the worktree picker (REQ-WG-070), refresh, maximize (the panel fills the workspace, like pane zoom) and close. Open/closed, the tab and the width are kept per browser, not in the shared layout document.
+- **REQ-WG-062** The panel takes the spec 61 preview slot: right of the panes, a draggable left edge, width kept per browser (the spec 61 key `panda.workbench.previewWidth`), and it slides in and out in 220 ms with the terminal refit after the slide (`app/layout-motion.ts`). Its header has the segmented tabs Files, Changes (count) and Worktrees, the worktree picker (REQ-WG-070), refresh, maximize (the panel fills the workspace, like pane zoom) and close. Open/closed, the tab and the width are kept per browser, not in the shared layout document.
 - **REQ-WG-062a** Opening the panel on a desktop width slides the Spaces/Agents sidebar closed to give the terminals its room, and closing the panel brings it back (owner, 2026-11-21). A sidebar toggled by hand while the panel is open stays as the owner left it. The automatic hide is not saved as the owner's sidebar preference. A page loaded with the panel open hides the sidebar the same way.
 - **REQ-WG-062b** Focus mode (owner, 2026-11-21), on by default and switched by a button in the panel header: while the panel is open, the active tab shows only its focused pane next to the panel. The pane header gets a `‹ n/N ›` switcher to step through the tab's other panes (the panel follows, REQ-WG-072). It is a local view kept per browser: the shared layout and other clients do not change, and the hidden terminals stay alive.
 - **REQ-WG-063** ⌘+click on a path in a terminal opens the panel on Files, switched to that pane's worktree, with the file selected and scrolled to its `:line`. A path outside the worktree opens the spec 61 preview inside the viewer area.

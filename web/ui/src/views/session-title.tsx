@@ -10,7 +10,7 @@ export const UNTITLED_SESSION = "Untitled session";
 export const NAMING_SESSION = "Naming…";
 export const MAX_SESSION_TITLE = 80;
 
-const TITLE_EVENT = "lana:session-title";
+const TITLE_EVENT = "panda:session-title";
 
 export interface SessionTitleUpdate {
   id: string;

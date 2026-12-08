@@ -26,10 +26,10 @@
 | `AC-ONB-001`, `AC-ONB-002` | `API-HOME-002` | `T-002` | — | `agenthome` tests | Pass |
 | `AC-MEM-001` through `AC-MEM-006` | `API-MEM-001`, `API-MEM-002` | `T-004` | — | `tools/memory_test.go` | Pass |
 | `AC-MEM-007`, `AC-MEM-008` | `API-MEM-002` | `T-005` | — | `tools/permission` tests | Pass |
-| `AC-AGCLI-001` through `AC-AGCLI-006`, `AC-TPL-001`, `AC-ONB-003` | `API-AGENT-001` through `004` | `T-006` | — | `cmd/lana/agent_test.go` | Pass |
+| `AC-AGCLI-001` through `AC-AGCLI-006`, `AC-TPL-001`, `AC-ONB-003` | `API-AGENT-001` through `004` | `T-006` | — | `cmd/panda/agent_test.go` | Pass |
 | `AC-TUI-001` | `API-TUI-001` | `T-007` | — | TUI program test | Pass |
 | `AC-HOME-004`, `AC-HOME-005` | `API-HOME-003` | `T-010` | — | `agent` turn tests | Pending |
-| `AC-HOME-006` | `API-HOME-003` | `T-011` | — | `cmd/lana` `agent show` test | Pass |
+| `AC-HOME-006` | `API-HOME-003` | `T-011` | — | `cmd/panda` `agent show` test | Pass |
 | `AC-HOME-007` through `AC-HOME-009` | `API-HOME-003` | `T-009` | — | `agenthome` migration tests | Pending |
 | `AC-HOME-010` | `API-HOME-003` | `T-011` | — | `config` check test | Pass |
 | `AC-MEM-009` | `API-MEM-002` | `T-010` | — | `tools/memory_test.go` | Pass |
@@ -42,7 +42,7 @@ flowchart LR
   T2 --> T3["T-003: per-turn prompt in agent"]
   T1 --> T4["T-004: memory tools"]
   T4 --> T5["T-005: risk memory in permission"]
-  T2 --> T6["T-006: lana agent CLI"]
+  T2 --> T6["T-006: panda agent CLI"]
   T4 --> T7["T-007: /memory in TUI"]
   T3 --> T8["T-008: final verification"]
   T5 --> T8
@@ -147,19 +147,19 @@ flowchart LR
     - PR/commit: —
     - Deviation: None
 
-- [x] `T-006` Implement `lana agent new|list|edit|show`
+- [x] `T-006` Implement `panda agent new|list|edit|show`
   - Issue/PR: `—`
   - Depends on: `T-002`
   - Requirements: `REQ-AGCLI-001` through `REQ-AGCLI-004`, `REQ-TPL-001`, `REQ-ONB-002`
   - Acceptance criteria: `AC-AGCLI-001` through `AC-AGCLI-006`, `AC-TPL-001`, `AC-ONB-003`
   - Contract operations: `API-AGENT-001` through `API-AGENT-004`
   - Scope:
-    - `cmd/lana/agent.go`, help text, wizard, config append, route update, rollback on failure, size warnings in `lana config check`.
+    - `cmd/panda/agent.go`, help text, wizard, config append, route update, rollback on failure, size warnings in `panda config check`.
   - Verification:
-    - `cmd/lana/agent_test.go` with temp `LANA_HOME`, `--yes`, piped stdin for the wizard, `EDITOR=true`.
+    - `cmd/panda/agent_test.go` with temp `PANDA_HOME`, `--yes`, piped stdin for the wizard, `EDITOR=true`.
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test ./cmd/lana/` (TestAgentNewYes, TestAgentNewWorkerTemplate, TestAgentNewErrors, TestAgentNewWizard, TestAgentListShowEdit, TestSetCLIRoute)
+    - Command/test: `go test ./cmd/panda/` (TestAgentNewYes, TestAgentNewWorkerTemplate, TestAgentNewErrors, TestAgentNewWizard, TestAgentListShowEdit, TestSetCLIRoute)
     - Result: pass
     - PR/commit: —
     - Deviation: Persona path for `edit`/`show` follows `prompt_file` when set
@@ -171,7 +171,7 @@ flowchart LR
   - Acceptance criteria: `AC-TUI-001`
   - Contract operations: `API-TUI-001`
   - Scope:
-    - `Backend.Memory`, runtime method in `lana.go`, command table entry, rendering.
+    - `Backend.Memory`, runtime method in `panda.go`, command table entry, rendering.
   - Verification:
     - TUI program test with the fake backend.
   - Completion evidence:
@@ -179,7 +179,7 @@ flowchart LR
     - Command/test: `go test ./channels/cli/tui/` (TestInteractiveSlashAndMenus `/memory` step)
     - Result: pass
     - PR/commit: —
-    - Deviation: `Backend.Memory` is implemented in `cmd/lana/chat.go` from the agent home files instead of a new `lana.go` runtime method
+    - Deviation: `Backend.Memory` is implemented in `cmd/panda/chat.go` from the agent home files instead of a new `panda.go` runtime method
 
 - [x] `T-008` Run final verification and a manual onboarding smoke test
   - Issue/PR: `—`
@@ -188,15 +188,15 @@ flowchart LR
   - Acceptance criteria: all
   - Contract operations: all
   - Scope:
-    - Full test suite, `gofmt`, `golangci-lint`, release build; manual `lana agent new` + onboarding with a real provider.
+    - Full test suite, `gofmt`, `golangci-lint`, release build; manual `panda agent new` + onboarding with a real provider.
   - Verification:
     - `nix develop -c go test -count=1 ./...`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./...`, `golangci-lint run ./...` (0 issues), `go test -race` on agenthome/tools/agent, `make release`; manual smoke with DeepSeek in a temp `LANA_HOME`: `lana agent new helper --yes`, onboarding turn saved 4 entries to USER.md, a new session answered name and work from memory
+    - Command/test: `go test -count=1 ./...`, `golangci-lint run ./...` (0 issues), `go test -race` on agenthome/tools/agent, `make release`; manual smoke with DeepSeek in a temp `PANDA_HOME`: `panda agent new helper --yes`, onboarding turn saved 4 entries to USER.md, a new session answered name and work from memory
     - Result: pass
     - PR/commit: —
-    - Deviation: Smoke test found that `secretInFile` used the first `KEY=` line while the config loader uses the last; fixed in `cmd/lana/main.go` with TestSecretInFileLastWins
+    - Deviation: Smoke test found that `secretInFile` used the first `KEY=` line while the config loader uses the last; fixed in `cmd/panda/main.go` with TestSecretInFileLastWins
 
 - [x] `T-009` Add the shared `USER.md` path and the migration to package `agenthome` (revision 2)
   - Issue/PR: `—`
@@ -205,8 +205,8 @@ flowchart LR
   - Acceptance criteria: `AC-HOME-007` through `AC-HOME-009`
   - Contract operations: `API-HOME-003`
   - Scope:
-    - Remove the `User` field from `Home`; add `SharedUser(lanaHome)` returning `$LANA_HOME/USER.md`.
-    - `MigrateUser(lanaHome, candidates, defaultAgent)` implements the copy rule of `API-HOME-003` with a byte copy through the existing atomic write, mode `0600`.
+    - Remove the `User` field from `Home`; add `SharedUser(pandaHome)` returning `$PANDA_HOME/USER.md`.
+    - `MigrateUser(pandaHome, candidates, defaultAgent)` implements the copy rule of `API-HOME-003` with a byte copy through the existing atomic write, mode `0600`.
   - Target files: `internal/agenthome/agenthome.go`, `internal/agenthome/migrate.go` (new), `internal/agenthome/agenthome_test.go`, `internal/agenthome/migrate_test.go` (new).
   - Verification: `nix develop -c go test -count=1 ./internal/agenthome/`
   - Completion evidence:
@@ -234,12 +234,12 @@ flowchart LR
   - Acceptance criteria: `AC-HOME-006`, `AC-HOME-010`, `AC-AGCLI-005`
   - Contract operations: `API-HOME-003`, `API-AGENT-001` through `API-AGENT-003`
   - Scope:
-    - `lana.go`: the runtime open path calls `MigrateUser` once per process with the config's agents and the `cli` route agent.
-    - `cmd/lana/agent.go`: `new` writes no `USER.md`; `edit <name> user` opens the shared file; `list` and `show` read the shared size.
-    - `cmd/lana/chat.go` (`Memory`) and `cmd/lana/daemon.go` (`Memory`) read `SharedUser`.
+    - `panda.go`: the runtime open path calls `MigrateUser` once per process with the config's agents and the `cli` route agent.
+    - `cmd/panda/agent.go`: `new` writes no `USER.md`; `edit <name> user` opens the shared file; `list` and `show` read the shared size.
+    - `cmd/panda/chat.go` (`Memory`) and `cmd/panda/daemon.go` (`Memory`) read `SharedUser`.
     - `config/check.go`: warning per per-agent `USER.md` that still has entries.
-  - Target files: `lana.go`, `cmd/lana/agent.go`, `cmd/lana/agent_test.go`, `cmd/lana/chat.go`, `cmd/lana/daemon.go`, `config/check.go`, `config/check_test.go`.
-  - Verification: `nix develop -c go test -count=1 . ./cmd/lana/ ./config/`
+  - Target files: `panda.go`, `cmd/panda/agent.go`, `cmd/panda/agent_test.go`, `cmd/panda/chat.go`, `cmd/panda/daemon.go`, `config/check.go`, `config/check_test.go`.
+  - Verification: `nix develop -c go test -count=1 . ./cmd/panda/ ./config/`
   - Completion evidence:
     - Status: Completed
 
@@ -264,7 +264,7 @@ flowchart LR
   - Acceptance criteria: all revision 2 criteria
   - Contract operations: `API-HOME-003`
   - Scope:
-    - Full suite and lint; manual smoke in a temp `LANA_HOME` with two agents, one of them holding `agents/<name>/USER.md`.
+    - Full suite and lint; manual smoke in a temp `PANDA_HOME` with two agents, one of them holding `agents/<name>/USER.md`.
   - Verification:
     - `nix develop -c go test -count=1 ./...`
     - `nix develop -c golangci-lint run ./...`

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // loopGuard detects repeated tool calls, consecutive tool failures, and the
@@ -599,7 +599,7 @@ const (
 
 // loopGuardHaltNote is the runtime note of a halt (REQ-LPG-009).
 func loopGuardHaltNote(halt loopHalt) string {
-	return "lana stopped this turn because the same work repeated without progress (" +
+	return "panda stopped this turn because the same work repeated without progress (" +
 		halt.detail() + "). Do not call tools. Tell the owner in their language what you tried, " +
 		"what blocked you, and what you need from them to continue."
 }

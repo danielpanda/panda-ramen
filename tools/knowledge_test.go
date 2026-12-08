@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // fakeKnowledge is a core.Knowledge that records calls and returns canned data
@@ -331,12 +331,12 @@ func TestKnowledgeWriteActions(t *testing.T) {
 	}
 	for _, c := range ops {
 		fake := &fakeKnowledge{writeRes: core.KnowledgeWriteResult{Path: "wiki/Pak Budi.md", Op: c.op, Size: 1234}}
-		out := callKnowledgeTool(t, NewKnowledgeWrite(), core.ToolCtx{Knowledge: fake, AgentName: "lana"}, c.input)
+		out := callKnowledgeTool(t, NewKnowledgeWrite(), core.ToolCtx{Knowledge: fake, AgentName: "panda"}, c.input)
 		if out.Status != core.ToolStatusSuccess || out.Output != c.want {
 			t.Fatalf("op %s output = %q, want %q", c.op, out.Output, c.want)
 		}
-		if fake.writeIn.Actor != "agent lana" {
-			t.Fatalf("actor = %q, want %q", fake.writeIn.Actor, "agent lana")
+		if fake.writeIn.Actor != "agent panda" {
+			t.Fatalf("actor = %q, want %q", fake.writeIn.Actor, "agent panda")
 		}
 	}
 }
@@ -390,7 +390,7 @@ func TestKnowledgeIngest(t *testing.T) {
 		t.Fatal(err)
 	}
 	fake := &fakeKnowledge{ingestRes: core.KnowledgeIngestResult{Path: "sources/2026-11-01 notes.md", Queued: true}}
-	out := callKnowledgeTool(t, NewKnowledgeIngest(), core.ToolCtx{Knowledge: fake, Workspace: ws, AgentName: "lana", SessionID: "s1", TurnID: "t1"}, `{"path":"notes.md"}`)
+	out := callKnowledgeTool(t, NewKnowledgeIngest(), core.ToolCtx{Knowledge: fake, Workspace: ws, AgentName: "panda", SessionID: "s1", TurnID: "t1"}, `{"path":"notes.md"}`)
 	want := "Saved sources/2026-11-01 notes.md. Compiling it into wiki pages in the background; they appear in knowledge_search when done."
 	if out.Status != core.ToolStatusSuccess || out.Output != want {
 		t.Fatalf("md output = %q, want %q", out.Output, want)
@@ -398,7 +398,7 @@ func TestKnowledgeIngest(t *testing.T) {
 	if fake.ingestIn.Ext != "md" || fake.ingestIn.Title != "notes" || string(fake.ingestIn.Data) != "hello" {
 		t.Fatalf("md ingest = %+v", fake.ingestIn)
 	}
-	if fake.ingestIn.AgentName != "lana" || fake.ingestIn.SessionID != "s1" || fake.ingestIn.TurnID != "t1" {
+	if fake.ingestIn.AgentName != "panda" || fake.ingestIn.SessionID != "s1" || fake.ingestIn.TurnID != "t1" {
 		t.Fatalf("md ingest identity = %+v", fake.ingestIn)
 	}
 

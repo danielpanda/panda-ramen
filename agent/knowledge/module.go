@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func init() {

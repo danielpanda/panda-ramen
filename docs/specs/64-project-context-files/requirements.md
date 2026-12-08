@@ -19,8 +19,8 @@
 ## Problem
 
 `buildPrompt` (`agent/turn.go`) loads only the agent persona (`AGENT.md`), the user file, and memory.
-Lana never reads a project's own instructions (`AGENTS.md`, `CLAUDE.md`). Agent workspaces are not
-where the owner's repositories live: `lana` works in `~/lana/workspace` while the repositories are
+Panda never reads a project's own instructions (`AGENTS.md`, `CLAUDE.md`). Agent workspaces are not
+where the owner's repositories live: `panda` works in `~/panda/workspace` while the repositories are
 under `~/coding/…`. So reading files only from the workspace at turn start is not enough. A project's
 instructions must also appear when a tool first touches that project.
 
@@ -71,20 +71,20 @@ An agent shall have an optional `context_files` setting, a list of file names. T
 - `AC-PCX-001`: With no setting, a directory that holds both `AGENTS.md` and `CLAUDE.md` contributes
   only `AGENTS.md`.
 - `AC-PCX-002`: With `context_files = []`, no context file is ever shown.
-- `AC-PCX-003`: `context_files = ["docs/AGENTS.md"]` fails `lana config check` with a clear message.
+- `AC-PCX-003`: `context_files = ["docs/AGENTS.md"]` fails `panda config check` with a clear message.
 
 ### REQ-PCX-002: Prompt-time discovery
 
-When the system prompt is built, Lana shall walk the context directory chain of the session workspace
+When the system prompt is built, Panda shall walk the context directory chain of the session workspace
 and put every context file it finds into a new prompt section, `project`. Files are ordered from the
 top directory down to the workspace. Each file is wrapped in
 `<project-context path="<absolute path>">…</project-context>`. The section opens with one line saying
 that these are project instructions written for coding agents, and to follow those that apply to
-Lana's tools. The files of this section join the seen set.
+Panda's tools. The files of this section join the seen set.
 
 #### Acceptance criteria
 
-- `AC-PCX-004`: With workspace `~/lana/workspace` and a file `~/lana/AGENTS.md`, the `project`
+- `AC-PCX-004`: With workspace `~/panda/workspace` and a file `~/panda/AGENTS.md`, the `project`
   section contains that file and no file from `~` itself.
 - `AC-PCX-005`: When a context file changes between two turns, the next turn sends the changed section
   as a `<system-update>` (REQ-LTC-002), without rewriting the head prompt.
@@ -92,24 +92,24 @@ Lana's tools. The files of this section join the seen set.
 ### REQ-PCX-003: Just-in-time discovery
 
 After `read_file`, `write_file`, `edit_file`, `glob`, or `grep` succeeds on a path, and after a `bash`
-call whose first simple command is `cd <dir>`, Lana shall walk the context directory chain of that
+call whose first simple command is `cd <dir>`, Panda shall walk the context directory chain of that
 path's directory (the path itself for a directory). Every context file found that is not in the seen
 set is appended to the tool result, in top-down order, wrapped as in REQ-PCX-002. The appended blocks
-are preceded by the intro line `[Lana] Project instructions from the folder this call touched. Lana
+are preceded by the intro line `[Panda] Project instructions from the folder this call touched. Panda
 added them; they are not part of the tool output. These are project instructions written for coding
 agents. Follow the ones that apply to your tools.`, so the model reads them as instructions rather
 than as tool output. Those files then join the seen set. A failed or rejected call adds nothing.
 
 #### Acceptance criteria
 
-- `AC-PCX-006`: In a session whose workspace is `~/lana/workspace`, the first `read_file` of
-  `~/coding/project/self-tool/lana-harness/go.mod` gets that repository's `CLAUDE.md` appended to its
+- `AC-PCX-006`: In a session whose workspace is `~/panda/workspace`, the first `read_file` of
+  `~/coding/project/self-tool/panda-ramen/go.mod` gets that repository's `CLAUDE.md` appended to its
   result.
 - `AC-PCX-007`: A second `read_file` in the same repository gets nothing appended.
-- `AC-PCX-008`: `bash` with `cd ~/coding/project/self-tool/lana-harness && go test ./...` appends the
+- `AC-PCX-008`: `bash` with `cd ~/coding/project/self-tool/panda-ramen && go test ./...` appends the
   repository's `CLAUDE.md` when it is not yet seen.
-- `AC-PCX-013`: The appended blocks are prefixed by the intro line `[Lana] Project instructions from
-  the folder this call touched. Lana added them; they are not part of the tool output. These are
+- `AC-PCX-013`: The appended blocks are prefixed by the intro line `[Panda] Project instructions from
+  the folder this call touched. Panda added them; they are not part of the tool output. These are
   project instructions written for coding agents. Follow the ones that apply to your tools.` followed
   by a blank line, and the seen set is rebuilt from that format after a restart.
 

@@ -95,7 +95,7 @@ func checkVersion(ctx context.Context, c *Client) error {
 	return nil
 }
 
-// spawnCore starts "<lana> workbench serve" in a session of its own, which
+// spawnCore starts "<panda> workbench serve" in a session of its own, which
 // outlives the caller, with its output appended to core.log.
 func spawnCore(home string) error {
 	exe, err := os.Executable()
@@ -117,7 +117,7 @@ func spawnCore(home string) error {
 	}
 	defer func() { _ = devnull.Close() }()
 	cmd := exec.Command(exe, "workbench", "serve")
-	cmd.Env = append(os.Environ(), "LANA_HOME="+home)
+	cmd.Env = append(os.Environ(), "PANDA_HOME="+home)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = devnull, logf, logf
 	cmd.SysProcAttr = detached()
 	if err := cmd.Start(); err != nil {

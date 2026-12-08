@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench/agenthook"
+	"github.com/danielpanda/panda-ramen/internal/workbench/agenthook"
 )
 
 // agentHookState is the three-state hook setting: the owner was never asked
@@ -55,7 +55,7 @@ func (f AgentHookFolder) kind() string {
 	return AgentHookClaude
 }
 
-// install adds Lana's hooks to the folder's file.
+// install adds Panda's hooks to the folder's file.
 func (f AgentHookFolder) install(binary string) error {
 	var err error
 	if f.kind() == AgentHookAntigravity {
@@ -66,7 +66,7 @@ func (f AgentHookFolder) install(binary string) error {
 	return err
 }
 
-// remove takes Lana's hooks out of the folder's file.
+// remove takes Panda's hooks out of the folder's file.
 func (f AgentHookFolder) remove() error {
 	var err error
 	if f.kind() == AgentHookAntigravity {
@@ -77,7 +77,7 @@ func (f AgentHookFolder) remove() error {
 	return err
 }
 
-// installed reports whether the folder's file holds Lana's hooks for binary.
+// installed reports whether the folder's file holds Panda's hooks for binary.
 func (f AgentHookFolder) installed(binary string) (bool, error) {
 	if f.kind() == AgentHookAntigravity {
 		return agenthook.InstalledAgy(f.path(), binary)
@@ -101,7 +101,7 @@ func (f AgentHookFolder) view() agentHookFolderView {
 // AgentHookConfig configures the Workbench agent hook routes (spec 69). The
 // daemon sets it with SetAgentHook.
 type AgentHookConfig struct {
-	// Binary is the absolute path of the lana binary the hook command runs.
+	// Binary is the absolute path of the panda binary the hook command runs.
 	Binary string
 	// Folders returns the Claude Code config folders to manage. It is called on
 	// every request, so an account added in the dashboard is picked up the next
@@ -117,7 +117,7 @@ const agentHookBodyLimit = 4 << 10
 
 // agentHookNotAllowed is the per-folder error, and the PUT message, when this
 // daemon may not manage the hook.
-const agentHookNotAllowed = "only the main Lana daemon manages the hook"
+const agentHookNotAllowed = "only the main Panda daemon manages the hook"
 
 // agentHooks holds the agent hook settings of each server. The daemon builds
 // one server, so this keeps the settings without adding a field to the Server
@@ -347,7 +347,7 @@ func agentHookSettingsPath(dir string) string {
 }
 
 // agentHookEnabledPath is the switch file:
-// <LANA_HOME>/workbench/agent-hook.json.
+// <PANDA_HOME>/workbench/agent-hook.json.
 func (s *Server) agentHookEnabledPath() string {
 	if s.cfg.Home == "" {
 		return ""

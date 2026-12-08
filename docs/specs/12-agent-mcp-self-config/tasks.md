@@ -84,7 +84,7 @@ flowchart LR
     - `core/tool.go`: `RiskAdmin`; `ToolCtx.MCPAdmin`.
     - `core/mcp.go`: `MCPAdmin` interface from the design.
     - `tools/permission/evaluator.go`: `admin` branch per the contract order; skip allow rules, grants, and `trust`.
-    - `lana.go` risk label switch near line 919 and any other `core.Risk` switch: handle `admin` as needing approval.
+    - `panda.go` risk label switch near line 919 and any other `core.Risk` switch: handle `admin` as needing approval.
   - Verification:
     - `nix develop -c go test ./core/... ./tools/permission/... .`
   - Completion evidence:
@@ -103,12 +103,12 @@ flowchart LR
     - `mcp/manager.go`: `sync.RWMutex` on the `servers` map; `Put`, `Remove`.
     - `agent/registry.go`: overlay map; implement `core.MCPAdmin`.
     - `agent/turn.go`: overlay in `resolve`; offer `mcp_manage` for root sessions before `filterDisabledTools`; set `ToolCtx.MCPAdmin` for root sessions when the registry has a manager.
-    - `lana.go`: `toolCatalogGroupOrder` entry `{ID: "mcp-admin", Label: "MCP", Names: []string{"mcp_manage"}}`.
+    - `panda.go`: `toolCatalogGroupOrder` entry `{ID: "mcp-admin", Label: "MCP", Names: []string{"mcp_manage"}}`.
   - Verification:
     - `nix develop -c go test -race ./mcp/... ./agent/... .`
   - Completion evidence:
     - Status: Done
-    - Command/test: `go test -race ./mcp/... ./agent/... .` (manager_put_test.go, turn_mcp_test.go, lana_tool_asks_test.go)
+    - Command/test: `go test -race ./mcp/... ./agent/... .` (manager_put_test.go, turn_mcp_test.go, panda_tool_asks_test.go)
     - Result: pass
     - PR/commit: —
     - Deviation: `mcp/tool.go` changed to read the server map under the new lock
@@ -136,7 +136,7 @@ flowchart LR
     - `gofmt -l .`, `golangci-lint run ./...`, `go test -race ./...`, `go build ./...`.
     - Runtime smoke: web chat, ask the agent to add the filesystem MCP, approve, check the next turn has `mcp__filesystem__*`.
   - Completion evidence:
-    - Status: Done — `gofmt -l` empty, `golangci-lint run ./...` 0 issues, `go test -race ./...` pass, `go build ./...` pass. Runtime smoke on 2026-10-30 with a temp `LANA_HOME`, DeepSeek `deepseek-chat`, `lana run --ask` under a pty: missing workspace created (0700) and `bash pwd` ran; `add` without an approver returned `approval unavailable` under `trust`; approved `add` of `@modelcontextprotocol/server-filesystem` returned 14 tools and wrote `[mcp.filesystem]`, `agents.lana.mcp`, and `mcp.save` + `agent.save` audit lines; a new run used `mcp__filesystem__*` to read a file; a `remove` answered with EOF returned `approval rejected` with no change; approved `remove` deleted the table and wrote `mcp.delete` + `agent.save`. Same-process hot apply is covered by `agent/turn_mcp_test.go`, not by the smoke.
+    - Status: Done — `gofmt -l` empty, `golangci-lint run ./...` 0 issues, `go test -race ./...` pass, `go build ./...` pass. Runtime smoke on 2026-10-30 with a temp `PANDA_HOME`, DeepSeek `deepseek-chat`, `panda run --ask` under a pty: missing workspace created (0700) and `bash pwd` ran; `add` without an approver returned `approval unavailable` under `trust`; approved `add` of `@modelcontextprotocol/server-filesystem` returned 14 tools and wrote `[mcp.filesystem]`, `agents.panda.mcp`, and `mcp.save` + `agent.save` audit lines; a new run used `mcp__filesystem__*` to read a file; a `remove` answered with EOF returned `approval rejected` with no change; approved `remove` deleted the table and wrote `mcp.delete` + `agent.save`. Same-process hot apply is covered by `agent/turn_mcp_test.go`, not by the smoke.
 
 ## Final verification
 

@@ -264,7 +264,7 @@ function resultOf(value: unknown): SubmitResult {
 
 function responderLabel(responder: string): string {
   if (responder === "cli") {
-    return "lana chat";
+    return "panda chat";
   }
   if (responder === "telegram") {
     return "Telegram";
@@ -280,9 +280,9 @@ function waitingText(responder: string, pid: number | null): string {
   if (responder === "cli") {
     const value = Number(pid);
     if (Number.isInteger(value) && value > 0) {
-      return "Waiting for an answer in lana chat (PID " + value + ")";
+      return "Waiting for an answer in panda chat (PID " + value + ")";
     }
-    return "Waiting for an answer in lana chat";
+    return "Waiting for an answer in panda chat";
   }
   return "Waiting for an answer in " + responderLabel(responder);
 }

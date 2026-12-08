@@ -20,7 +20,7 @@ Every interface is a module (see [0002](0002-core-from-modules-services-and-hook
 
 | Channel | v1 implementation | Streaming | Approval |
 |---|---|---|---|
-| CLI/TUI | `lana chat`: inline TUI with `ratatui` (`Viewport::Inline`) and `crossterm`, like Claude Code. History goes into terminal scrollback; only the input and status bar are redrawn. Always compiled. v1 runs embedded; attaching to the daemon over HTTP+SSE comes later. Details in [spec #1](../specs/1-cli-tui/requirements.md). | Token by token | Prompt `[y] / [a] / [n]` |
+| CLI/TUI | `panda chat`: inline TUI with `ratatui` (`Viewport::Inline`) and `crossterm`, like Claude Code. History goes into terminal scrollback; only the input and status bar are redrawn. Always compiled. v1 runs embedded; attaching to the daemon over HTTP+SSE comes later. Details in [spec #1](../specs/1-cli-tui/requirements.md). | Token by token | Prompt `[y] / [a] / [n]` |
 | Telegram | Bot API directly through `reqwest`, long polling `getUpdates` (no public webhook). | Periodic message edits (throttled to 1 second) | Inline keyboard |
 | WhatsApp | Official WhatsApp Cloud API (incoming webhook + outgoing Graph API), `whatsapp` feature. Requires a public URL (tunnel/reverse proxy). | Final message only | Interactive reply button |
 | HTTP API | `POST /v1/agents/{agent}/messages`, `GET /v1/sessions/{id}/events` (SSE), `POST /v1/webhooks/{hook}` for triggers from other systems. Bearer token auth. | SSE | `POST /v1/approvals/{id}` |
@@ -29,7 +29,7 @@ Every interface is a module (see [0002](0002-core-from-modules-services-and-hook
 Interface security rules:
 
 - The HTTP server binds to `127.0.0.1` by default. Binding to `0.0.0.0` requires `api_token` in the config.
-- Dashboard login uses the token created by `lana init` and stored as a hash.
+- Dashboard login uses the token created by `panda init` and stored as a hash.
 - Telegram and WhatsApp only accept messages from IDs in the `[[routes]]` allowlist.
 - WhatsApp webhooks are verified with the `X-Hub-Signature-256` signature.
 

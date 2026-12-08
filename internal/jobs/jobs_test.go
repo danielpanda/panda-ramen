@@ -1,7 +1,7 @@
 package jobs
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 
 	"context"
 	"errors"

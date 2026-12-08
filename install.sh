@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# install.sh installs a prebuilt lana binary from the GitHub Releases of
-# ridhomujizat/lana-harness.
+# install.sh installs a prebuilt panda binary from the GitHub Releases of
+# danielpanda/panda-ramen.
 #
 # The repository is public, so no GitHub login is needed:
 #
-#   curl -fsSL https://raw.githubusercontent.com/ridhomujizat/lana-harness/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/danielpanda/panda-ramen/main/install.sh | bash
 #
 # An authenticated `gh` CLI or a GITHUB_TOKEN is used when present (for the
 # API rate limit or a private fork); otherwise plain curl reads the public API
@@ -12,19 +12,19 @@
 # runs either way.
 #
 # Environment:
-#   LANA_VERSION      tag to install, e.g. v0.1.0-beta.1 (default: newest
+#   PANDA_VERSION      tag to install, e.g. v0.1.0-beta.1 (default: newest
 #                     release, betas included)
-#   LANA_INSTALL_DIR  target folder (default: ~/.local/bin)
-#   LANA_REPO         owner/name (default: ridhomujizat/lana-harness)
-#   LANA_FROM_DIR     install from a local folder holding lana-<os>-<arch> and
+#   PANDA_INSTALL_DIR  target folder (default: ~/.local/bin)
+#   PANDA_REPO         owner/name (default: danielpanda/panda-ramen)
+#   PANDA_FROM_DIR     install from a local folder holding panda-<os>-<arch> and
 #                     SHA256SUMS (output of `make release`) instead of GitHub
 #   GITHUB_TOKEN      optional token used when gh is not available
 
 set -euo pipefail
 
-REPO="${LANA_REPO:-ridhomujizat/lana-harness}"
-INSTALL_DIR="${LANA_INSTALL_DIR:-$HOME/.local/bin}"
-VERSION="${LANA_VERSION:-}"
+REPO="${PANDA_REPO:-danielpanda/panda-ramen}"
+INSTALL_DIR="${PANDA_INSTALL_DIR:-$HOME/.local/bin}"
+VERSION="${PANDA_VERSION:-}"
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -35,7 +35,7 @@ detect_platform() {
   case "$(uname -s)" in
     Darwin) os=darwin ;;
     Linux) os=linux ;;
-    *) fail "unsupported OS: $(uname -s) (lana supports macOS and Linux)" ;;
+    *) fail "unsupported OS: $(uname -s) (panda supports macOS and Linux)" ;;
   esac
   case "$(uname -m)" in
     arm64 | aarch64) arch=arm64 ;;
@@ -113,21 +113,21 @@ trap cleanup EXIT
 main() {
   local platform asset tmp
   platform="$(detect_platform)"
-  asset="lana-$platform"
+  asset="panda-$platform"
   TMP_DIR="$(mktemp -d)"
   tmp="$TMP_DIR"
 
-  if [ -n "${LANA_FROM_DIR:-}" ]; then
-    say "Installing $asset from $LANA_FROM_DIR"
-    [ -f "$LANA_FROM_DIR/$asset" ] || fail "$LANA_FROM_DIR/$asset not found (run make release)"
-    cp "$LANA_FROM_DIR/$asset" "$tmp/$asset"
-    [ -f "$LANA_FROM_DIR/SHA256SUMS" ] && cp "$LANA_FROM_DIR/SHA256SUMS" "$tmp/SHA256SUMS"
+  if [ -n "${PANDA_FROM_DIR:-}" ]; then
+    say "Installing $asset from $PANDA_FROM_DIR"
+    [ -f "$PANDA_FROM_DIR/$asset" ] || fail "$PANDA_FROM_DIR/$asset not found (run make release)"
+    cp "$PANDA_FROM_DIR/$asset" "$tmp/$asset"
+    [ -f "$PANDA_FROM_DIR/SHA256SUMS" ] && cp "$PANDA_FROM_DIR/SHA256SUMS" "$tmp/SHA256SUMS"
   else
     if [ -z "$VERSION" ]; then
       VERSION="$(latest_tag)"
       [ -n "$VERSION" ] || fail "no release found in $REPO"
     fi
-    say "Installing lana $VERSION ($platform) from $REPO"
+    say "Installing panda $VERSION ($platform) from $REPO"
     download_asset "$VERSION" "$asset" "$tmp/$asset"
     download_asset "$VERSION" SHA256SUMS "$tmp/SHA256SUMS"
   fi
@@ -148,8 +148,8 @@ main() {
     xattr -d com.apple.quarantine "$tmp/$asset" 2>/dev/null || true
   fi
   mkdir -p "$INSTALL_DIR"
-  mv -f "$tmp/$asset" "$INSTALL_DIR/lana"
-  say "✓ installed $("$INSTALL_DIR/lana" --version) to $INSTALL_DIR/lana"
+  mv -f "$tmp/$asset" "$INSTALL_DIR/panda"
+  say "✓ installed $("$INSTALL_DIR/panda" --version) to $INSTALL_DIR/panda"
 
   case ":$PATH:" in
     *":$INSTALL_DIR:"*) ;;
@@ -162,11 +162,11 @@ main() {
 
   say ""
   say "Next:"
-  if [ -f "${LANA_HOME:-$HOME/.lana}/config.toml" ]; then
-    say "  restart the daemon: lana daemon"
+  if [ -f "${PANDA_HOME:-$HOME/.panda}/config.toml" ]; then
+    say "  restart the daemon: panda daemon"
   else
-    say "  lana init --provider deepseek   # or openai, openrouter"
-    say "  lana chat"
+    say "  panda init --provider deepseek   # or openai, openrouter"
+    say "  panda chat"
   fi
 }
 

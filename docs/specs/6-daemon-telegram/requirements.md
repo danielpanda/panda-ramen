@@ -4,7 +4,7 @@
 - **Status**: Approved
 - **Revision**: 3 (revision 2, 2026-10-30, from spec #9 `Q-005` and `Q-014`: the daemon may run with the web view only; an approval timeout is `unavailable`; revision 3, 2026-10-30, from spec #9 rev 2 decision 12: pending chats kept in memory for 24 hours, `[channels.telegram] enabled` key, bot identity check, and status for the Channels page)
 - **Owner**: Ridho
-- **Contract**: [api-contract.md](api-contract.md) — Required (`lana daemon`, `[channels.telegram]` config, `[[routes]]` match keys, bot commands and messages)
+- **Contract**: [api-contract.md](api-contract.md) — Required (`panda daemon`, `[channels.telegram]` config, `[[routes]]` match keys, bot commands and messages)
 - **Related ADR**: [ADR Index](../../adr/README.md) — [0003](../../adr/0003-multi-agent-with-channel-routing.md), [0004](../../adr/0004-permission-mode-per-agent.md), [0008](../../adr/0008-cli-channel-http-and-web-dashboard-interfaces.md), [0009](../../adr/0009-session-as-append-only-event-log.md), [0010](../../adr/0010-profile-and-config-patch.md)
 - **Related diagram**: [Diagram Index](../../diagram/README.md) — [0001](../../diagram/0001-system-context-and-roadmap.md), [0002](../../diagram/0002-agent-loop-and-approval.md)
 
@@ -12,7 +12,7 @@
 
 | Source | Reference | Used for |
 |---|---|---|
-| Owner request 2026-10-29 | "lana as a worker and assistant agent, like Hermes or OpenClaw"; next step scheduler/cron and Telegram | goal |
+| Owner request 2026-10-29 | "panda as a worker and assistant agent, like Hermes or OpenClaw"; next step scheduler/cron and Telegram | goal |
 | Interview 2026-10-29 | Split: spec #6 daemon + Telegram, spec #7 scheduler | scope |
 | Interview 2026-10-29 | One running session per chat; ignore unknown senders silently; Markdown converted to Telegram HTML; one compact line per tool call; private chats and groups (when mentioned) | `REQ-TG-*` |
 | Interview 2026-10-29 | Cron jobs ask for approval through Telegram | recorded for spec #7, not part of this spec |
@@ -25,21 +25,21 @@
 
 ## Goal
 
-The owner can talk to their lana agents from Telegram on any device, with the same agents, memory, tools,
-and approvals as in the terminal, while a single `lana daemon` process keeps running on their machine.
+The owner can talk to their panda agents from Telegram on any device, with the same agents, memory, tools,
+and approvals as in the terminal, while a single `panda daemon` process keeps running on their machine.
 
 ## Actors
 
-- **Owner** — runs `lana daemon`, configures the bot, and is the only one who may approve tools and manage sessions.
+- **Owner** — runs `panda daemon`, configures the bot, and is the only one who may approve tools and manage sessions.
 - **Allowed chat member** — a person in a group chat listed in `[[routes]]`. May talk to the agent in that group.
 - **Stranger** — any other Telegram user. Gets no response.
 - **Telegram Bot API** — external service reached over HTTPS with long polling.
 
 ## Definitions
 
-- **Daemon** — the long-running `lana daemon` process that runs channels.
+- **Daemon** — the long-running `panda daemon` process that runs channels.
 - **Chat** — a Telegram private chat or group, identified by `chat_id`.
-- **Chat session** — the lana session with channel `telegram` and address `<chat_id>` for one agent.
+- **Chat session** — the panda session with channel `telegram` and address `<chat_id>` for one agent.
 - **Owner ID** — a Telegram user ID listed in `[channels.telegram] owner_ids`. In a private chat matched by a route, the chat's user counts as owner (`Q-005`).
 - **Mention** — a group message that contains `@<bot username>` or replies to a message from the bot.
 - **Pending chat** — a chat that sent a message to the bot and has no `[[routes]]` entry. Kept in memory for 24 hours after its last message (`REQ-TG-016`).
@@ -49,7 +49,7 @@ and approvals as in the terminal, while a single `lana daemon` process keeps run
 
 ### Included
 
-- `lana daemon`: foreground process, single instance, graceful shutdown, logs.
+- `panda daemon`: foreground process, single instance, graceful shutdown, logs.
 - Telegram channel: long polling, allowlist through `[[routes]]`, private chats and groups (mention only).
 - One running chat session per chat and agent; inbox while a turn runs.
 - Streaming by editing the live message, Markdown to Telegram HTML, long answers split.
@@ -62,10 +62,10 @@ and approvals as in the terminal, while a single `lana daemon` process keeps run
 
 ### Not included
 
-- Scheduler, cron tools, `lana cron`. Spec #7.
+- Scheduler, cron tools, `panda cron`. Spec #7.
 - HTTP API, web dashboard, WhatsApp, ACP.
-- `lana chat` attaching to the daemon. The CLI keeps running embedded.
-- `lana service install` (launchd/systemd). The owner runs `lana daemon` themselves.
+- `panda chat` attaching to the daemon. The CLI keeps running embedded.
+- `panda service install` (launchd/systemd). The owner runs `panda daemon` themselves.
 - Photos, voice, files, stickers, and other non-text messages (they get a short reply, see `REQ-TG-012`).
 - Webhook mode.
 
@@ -74,7 +74,7 @@ and approvals as in the terminal, while a single `lana daemon` process keeps run
 - The bot token is a secret read from the env or `secrets.env`. — Source: spec #1 contract.
 - A session runs one turn at a time; messages during a turn go to the inbox. — Source: ADR 0003.
 - Approval waits at most 10 minutes. — Source: ADR 0004.
-- The Telegram channel module may only depend on `core` and `internal` and the public `lana` package as the CLI does. — Source: architecture import rules.
+- The Telegram channel module may only depend on `core` and `internal` and the public `panda` package as the CLI does. — Source: architecture import rules.
 
 ## Behavior rules
 
@@ -82,19 +82,19 @@ and approvals as in the terminal, while a single `lana daemon` process keeps run
 
 #### REQ-DMN-001: Start and run channels
 
-`lana daemon` shall load the config, start every enabled channel, and run until it receives SIGINT or SIGTERM.
+`panda daemon` shall load the config, start every enabled channel, and run until it receives SIGINT or SIGTERM.
 
-- `AC-DMN-001`: Given a valid Telegram config, when the owner runs `lana daemon`, then stderr shows `telegram: polling as @<bot>` and the process keeps running.
+- `AC-DMN-001`: Given a valid Telegram config, when the owner runs `panda daemon`, then stderr shows `telegram: polling as @<bot>` and the process keeps running.
 
 #### REQ-DMN-002: Single instance
 
-The system shall allow only one daemon per `$LANA_HOME`.
+The system shall allow only one daemon per `$PANDA_HOME`.
 
-- `AC-DMN-002`: Given a daemon is running, when the owner starts a second `lana daemon` with the same `LANA_HOME`, then it exits with code 1 and the message `daemon already running`.
+- `AC-DMN-002`: Given a daemon is running, when the owner starts a second `panda daemon` with the same `PANDA_HOME`, then it exits with code 1 and the message `daemon already running`.
 
 #### REQ-DMN-003: No channel configured
 
-- `AC-DMN-003`: Given no `[channels.telegram]` and the web view disabled (`[web] enabled = false`, spec #9), when the owner runs `lana daemon`, then it exits with code 2 and names the missing config. With the web view enabled, the daemon runs without Telegram. A channel with `enabled = false` counts as no channel (`REQ-DMN-005`).
+- `AC-DMN-003`: Given no `[channels.telegram]` and the web view disabled (`[web] enabled = false`, spec #9), when the owner runs `panda daemon`, then it exits with code 2 and names the missing config. With the web view enabled, the daemon runs without Telegram. A channel with `enabled = false` counts as no channel (`REQ-DMN-005`).
 
 #### REQ-DMN-004: Graceful shutdown
 
@@ -106,14 +106,14 @@ On SIGINT or SIGTERM the system shall stop polling, cancel running turns, answer
 
 The system shall read `[channels.telegram] enabled`, a boolean with default `true`. When it is `false`, the daemon shall not check the token, call the Bot API, or poll. It shall still validate the other keys of the table. The route check of `REQ-TG-001` shall not apply.
 
-- `AC-DMN-005`: Given `enabled = false` and the web view enabled, when the owner runs `lana daemon`, then it runs with the web view only, makes no Bot API call, and the Telegram status is `off`.
+- `AC-DMN-005`: Given `enabled = false` and the web view enabled, when the owner runs `panda daemon`, then it runs with the web view only, makes no Bot API call, and the Telegram status is `off`.
 
 #### REQ-DMN-006: Missing token keeps the web view running (rev 3)
 
 When the token env is empty and the web view is enabled, the daemon shall log the problem, keep running with the web view, and report the Telegram status as `token_missing`. Telegram starts only after a restart with the token set. Without the web view the daemon exits 2 as before. A `401` from Telegram still exits 2 (`REQ-TG-014`).
 
-- `AC-DMN-006`: Given `[channels.telegram]` enabled, `TELEGRAM_BOT_TOKEN` unset, and the web view enabled, when the owner runs `lana daemon`, then stderr shows `telegram: TELEGRAM_BOT_TOKEN is not set; channel stays off until the daemon restarts with the token`, the process keeps running, and the Telegram status is `token_missing`.
-- `AC-DMN-007`: Given the same token state and the web view disabled, when the owner runs `lana daemon`, then it exits 2 with `telegram: TELEGRAM_BOT_TOKEN is not set`.
+- `AC-DMN-006`: Given `[channels.telegram]` enabled, `TELEGRAM_BOT_TOKEN` unset, and the web view enabled, when the owner runs `panda daemon`, then stderr shows `telegram: TELEGRAM_BOT_TOKEN is not set; channel stays off until the daemon restarts with the token`, the process keeps running, and the Telegram status is `token_missing`.
+- `AC-DMN-007`: Given the same token state and the web view disabled, when the owner runs `panda daemon`, then it exits 2 with `telegram: TELEGRAM_BOT_TOKEN is not set`.
 
 ### Telegram access
 
@@ -128,7 +128,7 @@ The system shall accept an update only if a `[[routes]]` entry with `channel = "
 In a group chat that matches a route, the system shall respond only to a mention. It shall prefix the text sent to the agent with the sender's name, as `<first name>: <text>`.
 
 - `AC-TG-002`: Given an allowed group, when a member writes without a mention, then the bot does nothing.
-- `AC-TG-003`: Given an allowed group, when a member writes `@lana_bot how are you`, then the agent receives `Budi: how are you`.
+- `AC-TG-003`: Given an allowed group, when a member writes `@panda_bot how are you`, then the agent receives `Budi: how are you`.
 
 ### Sessions
 
@@ -146,9 +146,9 @@ A message that arrives while the chat session runs a turn shall go to the sessio
 
 #### REQ-TG-005: Workspace
 
-A chat session shall use the agent's `workspace` when set, otherwise `$LANA_HOME/workspaces/<agent>/`, created if missing (`Q-007`).
+A chat session shall use the agent's `workspace` when set, otherwise `$PANDA_HOME/workspaces/<agent>/`, created if missing (`Q-007`).
 
-- `AC-TG-006`: Given agent `helper` without `workspace`, when its first chat session is created, then the session workspace is `$LANA_HOME/workspaces/helper`.
+- `AC-TG-006`: Given agent `helper` without `workspace`, when its first chat session is created, then the session workspace is `$PANDA_HOME/workspaces/helper`.
 
 ### Output
 
@@ -275,7 +275,7 @@ The web view turns the channel off by writing `[channels.telegram] enabled = fal
 | Network or 5xx | Backoff and retry | — |
 | Edit rejected by Telegram (rate limit 429) | Wait `retry_after`, keep the latest text, edit again | — |
 | Message from stranger | No reply, `info` log | — |
-| Session lease held by `lana chat` | Reply `✗ session is in use by another process` | — |
+| Session lease held by `panda chat` | Reply `✗ session is in use by another process` | — |
 
 ## Authorization and security
 
@@ -301,14 +301,14 @@ The web view turns the channel off by writing `[channels.telegram] enabled = fal
 
 ### SC-001: Chat from the phone
 
-**Given** `lana daemon` runs with a route for the owner's chat to agent `helper`
+**Given** `panda daemon` runs with a route for the owner's chat to agent `helper`
 **When** the owner writes "check disk usage on this machine"
 **Then** the bot shows typing, a live message with `🔧 bash df -h ✓`, asks for approval if the policy needs it, and edits the live message into the final answer.
 
 ### SC-002: Group mention
 
 **Given** a family group in `[[routes]]` mapped to agent `assistant`
-**When** a member writes "@lana_bot what's the weather in Bandung?"
+**When** a member writes "@panda_bot what's the weather in Bandung?"
 **Then** the agent answers in the group; messages without a mention are ignored.
 
 ## Blocking Open Questions
@@ -321,7 +321,7 @@ The web view turns the channel off by writing `[channels.telegram] enabled = fal
 | `Q-004` | Private chats only or groups too? | `REQ-TG-002` | Private only | Ridho | Resolved | Private chats and groups; groups only on mention |
 | `Q-005` | Who may approve and manage sessions in a group? | `REQ-TG-011`, `REQ-TG-013` | `[channels.telegram] owner_ids = [<user id>, ...]`; in private chats the routed chat counts as owner | Ridho | Resolved | Agent recommendation accepted |
 | `Q-006` | Language of bot UI text (buttons, status lines) | contract | English, matching the CLI | Ridho | Resolved | Agent recommendation accepted |
-| `Q-007` | Workspace of Telegram sessions | `REQ-TG-005` | Agent `workspace`, else `$LANA_HOME/workspaces/<agent>/` | Ridho | Resolved | Agent recommendation accepted |
+| `Q-007` | Workspace of Telegram sessions | `REQ-TG-005` | Agent `workspace`, else `$PANDA_HOME/workspaces/<agent>/` | Ridho | Resolved | Agent recommendation accepted |
 | `Q-008` | How long are pending chats kept? | `REQ-TG-016` | 24 hours after the last message, in memory only | Ridho | Resolved | Rekomendasi agent: accepted as owner decision 12 of spec #9 rev 2 (gate lifted 2026-10-30) |
 | `Q-009` | Is there a limit on pending chat records? | `REQ-TG-016` | Keep at most 50; drop the one with the oldest last message. Not in the owner brief; a bound on memory | Ridho | Resolved | Rekomendasi agent: accepted (gate lifted 2026-10-30) |
 | `Q-010` | With the token missing and the web view enabled, should the daemon keep running? | `REQ-DMN-006` | Yes. The Channels page shows `token_missing` and the owner fixes the token in Settings. A `401` still exits 2. This changes the revision 2 rule "token env empty: exit 2" when the web view is on | Ridho | Resolved | Rekomendasi agent: accepted (gate lifted 2026-10-30) |

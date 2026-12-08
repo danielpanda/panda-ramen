@@ -1,7 +1,7 @@
 package antigravity
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 
 	"bufio"
 	"bytes"
@@ -16,7 +16,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Router prompt runs (spec 78, REQ-RPR-002): one `agy -p` process per router
@@ -63,7 +63,7 @@ const agyErrorPrefix = "AGY_ERROR:"
 // buildPromptArgs returns the argv after the binary of a prompt run
 // (REQ-RPR-002): promptArgs, --model unless the model is
 // "" or "default" (agy's current model), --sandbox, and --effort when set and
-// not lana's "off". A model or effort starting with "-" is refused.
+// not panda's "off". A model or effort starting with "-" is refused.
 func buildPromptArgs(cfg core.RuntimeConfig) ([]string, error) {
 	args := append([]string(nil), promptArgs...)
 	if cfg.Model != "" && cfg.Model != "default" {
@@ -209,7 +209,7 @@ func (r *Runtime) RunPrompt(ctx context.Context, run core.RuntimePrompt) error {
 }
 
 // classifyPromptFailure maps a failed prompt run to its router class
-// (REQ-RPR-005): not signed in is auth (with lana's message), a quota or rate
+// (REQ-RPR-005): not signed in is auth (with panda's message), a quota or rate
 // limit rate_limit, a refused model client, anything else runtime.
 func classifyPromptFailure(account, msg string) (string, string) {
 	switch {

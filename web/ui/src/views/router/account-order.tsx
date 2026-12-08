@@ -98,7 +98,7 @@ export const NOT_USED_AS_BACKUP = "Not used as backup";
 
 /* REQ-PAF-006: the terms note next to a pool of personal accounts. */
 export const POOL_TERMS_NOTE =
-  "Lana moves to the next account when one runs out. Using several personal accounts to get around plan limits can break the provider's terms.";
+  "Panda moves to the next account when one runs out. Using several personal accounts to get around plan limits can break the provider's terms.";
 
 /* "Resting until 14:05" while the cooldown runs, else "". */
 export function restingText(until: string | null | undefined, now: number = Date.now()): string {

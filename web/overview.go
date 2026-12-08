@@ -13,10 +13,10 @@ import (
 
 	"github.com/pelletier/go-toml/v2"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/internal/avatar"
-	"github.com/ridhomujizat/lana-harness/internal/toolfmt"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/avatar"
+	"github.com/danielpanda/panda-ramen/internal/toolfmt"
 )
 
 const (
@@ -573,7 +573,7 @@ func readOverviewFile(path string) (string, error) {
 	return string(data), nil
 }
 
-// overviewHome returns the LANA_HOME used for the agent folder, the same home
+// overviewHome returns the PANDA_HOME used for the agent folder, the same home
 // web/agentfiles.go reads.
 func (s *Server) overviewHome() string {
 	if s.agentFileStore != nil {

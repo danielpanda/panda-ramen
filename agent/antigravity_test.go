@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 // poolLLM is a test registry that knows Antigravity accounts and their pool,
@@ -102,7 +102,7 @@ func attempts(t *testing.T, events []core.SessionEvent) []core.AssistantAttempt 
 }
 
 // AC-AGY-011: Antigravity reports not signed in before any output, so the
-// turn writes assistant/attempt and finishes in lana's loop with the next
+// turn writes assistant/attempt and finishes in panda's loop with the next
 // target.
 func TestAntigravityEarlyAuthFallsBack(t *testing.T) {
 	h, rt, s, usages := agyHarness(t, mock.Script{Responses: []mock.Response{textResponse("deepseek answer")}},
@@ -139,7 +139,7 @@ func TestAntigravityAccountConfig(t *testing.T) {
 		"assistant": {Model: "agy-work/gemini-4-neon-high", ReasoningEffort: "high", Binary: "/agent/claude", Auth: core.RuntimeAuthAPIKey},
 	}, map[string]core.ProviderConfig{
 		"agy-work":   {Kind: core.AntigravityKind, Binary: "/opt/agy"},
-		"agy-custom": {Kind: core.AntigravityKind, Home: "$LANA_HOME/homes/custom"},
+		"agy-custom": {Kind: core.AntigravityKind, Home: "$PANDA_HOME/homes/custom"},
 	}, nil)
 	ctx := context.Background()
 	if r := h.run(t, "one"); r.Text != "reply from agy-work" {
@@ -165,7 +165,7 @@ func TestAntigravityAccountConfig(t *testing.T) {
 		work.Model != "gemini-4-neon-high" || work.Effort != "high" || work.Auth != "" || work.APIKeyEnv != "" || work.ConfigDir != "" {
 		t.Fatalf("agy-work config = %+v", work)
 	}
-	if strings.Contains(work.AppendSystemPrompt, "mcp__lana__") {
+	if strings.Contains(work.AppendSystemPrompt, "mcp__panda__") {
 		t.Fatalf("prompt names Claude's MCP prefix:\n%s", work.AppendSystemPrompt)
 	}
 	if c := turns[1].Config; c.Home != filepath.Join(h.reg.home, "homes", "custom") || c.Model != "" {
@@ -389,7 +389,7 @@ func TestPoolCooldowns(t *testing.T) {
 	}
 
 	// Every account rests and fails: both are tried in pool order (agy-2 is
-	// sticky now), then lana's loop answers.
+	// sticky now), then panda's loop answers.
 	s.setFail("antigravity", "rate_limit")
 	s.setFail("agy-2", "auth")
 	h.reg.coolAccount("agy-2", time.Now().Add(time.Hour))
@@ -453,14 +453,14 @@ func TestScheduledRunAntigravity(t *testing.T) {
 	}
 }
 
-// The Antigravity prompt head names lana's tools as the lana MCP server's
+// The Antigravity prompt head names panda's tools as the panda MCP server's
 // tools, not with Claude's prefix.
 func TestAntigravityToolNote(t *testing.T) {
-	if got := externalToolNote("antigravity", []string{"memory_write", "agent_list"}); !strings.Contains(got, "MCP tools named mcp_lana_<tool>: agent_list, memory_write") ||
-		strings.Contains(got, "mcp__lana__") {
+	if got := externalToolNote("antigravity", []string{"memory_write", "agent_list"}); !strings.Contains(got, "MCP tools named mcp_panda_<tool>: agent_list, memory_write") ||
+		strings.Contains(got, "mcp__panda__") {
 		t.Fatalf("note = %q", got)
 	}
-	if got := externalToolNote("claude-code", []string{"memory_write"}); !strings.Contains(got, "mcp__lana__<tool>") {
+	if got := externalToolNote("claude-code", []string{"memory_write"}); !strings.Contains(got, "mcp__panda__<tool>") {
 		t.Fatalf("claude note = %q", got)
 	}
 	if externalToolNote("antigravity", nil) != "" {
@@ -501,12 +501,12 @@ func TestTranscriptTail(t *testing.T) {
 }
 
 func TestMCPToolNameAgyPrefix(t *testing.T) {
-	for in, want := range map[string]string{"mcp__lana__memory_write": "memory_write", "mcp_lana_memory_write": "memory_write"} {
+	for in, want := range map[string]string{"mcp__panda__memory_write": "memory_write", "mcp_panda_memory_write": "memory_write"} {
 		if got, ok := mcpToolName(in); !ok || got != want {
 			t.Fatalf("mcpToolName(%q) = %q, %v", in, got, ok)
 		}
 	}
-	for _, in := range []string{"run_command", "mcp_lana_", "mcp__lana__"} {
+	for _, in := range []string{"run_command", "mcp_panda_", "mcp__panda__"} {
 		if _, ok := mcpToolName(in); ok {
 			t.Fatalf("mcpToolName(%q) matched", in)
 		}

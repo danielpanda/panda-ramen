@@ -14,7 +14,7 @@ import (
 	"github.com/pelletier/go-toml/v2"
 	"github.com/pelletier/go-toml/v2/unstable"
 
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // configBodyLimit is the largest accepted PUT /v1/config body.
@@ -103,7 +103,7 @@ type ConfigAgent struct {
 	ContextWindow int         `json:"context_window,omitempty"`
 	Rules         ConfigRules `json:"rules"`
 	// ReasoningEffort and the runtime keys of a Claude Agent (API-CCR-001).
-	// Runtime is "claude-code" or "" for lana's own loop.
+	// Runtime is "claude-code" or "" for panda's own loop.
 	ReasoningEffort string `json:"reasoning_effort,omitempty"`
 	Runtime         string `json:"runtime,omitempty"`
 	Auth            string `json:"auth,omitempty"`
@@ -340,7 +340,7 @@ func (s *Server) auditConfigSave(_ context.Context, changed []string) {
 }
 
 // auditSave writes the stderr info line for a successful save and appends the
-// matching JSON line to $LANA_HOME/logs/audit.jsonl. Callers pass only the
+// matching JSON line to $PANDA_HOME/logs/audit.jsonl. Callers pass only the
 // kind, the file or name, and the changed key paths, so no secret value and no
 // file content can reach either output.
 func (s *Server) auditSave(kind, file, name string, keys []string) {

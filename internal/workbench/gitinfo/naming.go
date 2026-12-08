@@ -35,7 +35,7 @@ func ShortBranch(branch string) string {
 
 // WorktreeRoot is the folder new worktrees of a repository go in (REQ-WG-030): a
 // sibling of the main worktree named after it, so
-// "/code/lana-harness" -> "/code/lana-harness-worktree".
+// "/code/panda-ramen" -> "/code/panda-ramen-worktree".
 func WorktreeRoot(mainWorktree string) string {
 	clean := filepath.Clean(mainWorktree)
 	return filepath.Join(filepath.Dir(clean), filepath.Base(clean)+"-worktree")

@@ -9,17 +9,17 @@ import (
 	"regexp"
 	"sort"
 
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 	"github.com/pelletier/go-toml/v2"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
 )
 
 // secretBodyLimit is the largest accepted PUT/DELETE /v1/secrets body.
 const secretBodyLimit = 64 << 10
 
 // SecretStore supplies the home directory and the names referenced by
-// config.toml. The web package never imports config or lana.
+// config.toml. The web package never imports config or panda.
 type SecretStore interface {
-	// SettingsHome is the $LANA_HOME directory.
+	// SettingsHome is the $PANDA_HOME directory.
 	SettingsHome() string
 	// ConfigSecretNames returns providers.*.api_key_env,
 	// channels.telegram.token_env, and MCP ${VAR} names.

@@ -315,7 +315,7 @@ export function EntryDrawer({
         <div className="alert danger cdr-alert">
           <Ic name="triangle-alert" size={15} />
           <span>
-            Missed: lana was off at {clockLong(firing.at)}, so it did not run.{" "}
+            Missed: panda was off at {clockLong(firing.at)}, so it did not run.{" "}
             <button type="button" className="link" onClick={actions.onRun}>
               Run now
             </button>{" "}
@@ -1131,7 +1131,7 @@ export function ItemEditor({ item, kind, day, minute, agents, label, workflows, 
 
       {form.kind !== "note" ? (
         <div className="cform-sec cform-action">
-          <Field label="When it's due" hint="Lana runs this once per occurrence. Missed ones wait for you.">
+          <Field label="When it's due" hint="Panda runs this once per occurrence. Missed ones wait for you.">
             <Select
               value={form.actionType}
               onChange={(value) => set("actionType", value as FormState["actionType"])}
@@ -1486,7 +1486,7 @@ function ItemDrawerForm({
               </Field>
             </>
           ) : null}
-          <p className="muted cdr-hint">Lana runs this once per occurrence. Missed ones wait for you.</p>
+          <p className="muted cdr-hint">Panda runs this once per occurrence. Missed ones wait for you.</p>
           {errors.action ? <p className="cform-err">{errors.action}</p> : null}
         </div>
       ) : null}

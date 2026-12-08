@@ -21,9 +21,9 @@
 ## Problem
 
 `offeredTools` (`agent/turn.go`) offers every tool of every MCP server the agent lists, and each step
-sends all their schemas. The `lana` agent lists `sxored-hub` (about 77 tools), `kerjan` (29), and
+sends all their schemas. The `panda` agent lists `sxored-hub` (about 77 tools), `kerjan` (29), and
 `dbx` (25), so each request carries about 150 tool schemas. `router_calls` shows an average input of
-about 53k tokens per `lana` call. Most turns use none of the MCP tools. Weak models (DeepSeek Flash)
+about 53k tokens per `panda` call. Most turns use none of the MCP tools. Weak models (DeepSeek Flash)
 also pick tools worse from a long list.
 
 ## Goal
@@ -139,7 +139,7 @@ session chain, in event order, kept only if still deferrable. After a compaction
 
 ### REQ-DTL-007: Measured effect
 
-The first step of a `lana` turn with deferral on shall send at least 50% fewer input tokens than the
+The first step of a `panda` turn with deferral on shall send at least 50% fewer input tokens than the
 same step with `defer_tools = false`, measured on a scratch daemon with the same MCP servers.
 
 #### Acceptance criteria

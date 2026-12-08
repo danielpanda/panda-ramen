@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench"
+	"github.com/danielpanda/panda-ramen/internal/workbench"
 )
 
 // reportGit runs git in dir and fails the test when it exits non-zero, with an
@@ -50,7 +50,7 @@ func reportBody(t *testing.T, path string) string {
 	return string(data)
 }
 
-// reportFixture is a server with a fake Workbench, a temp Lana home and a git
+// reportFixture is a server with a fake Workbench, a temp Panda home and a git
 // repository the report path policy allows.
 type reportFixture struct {
 	s      *Server
@@ -71,7 +71,7 @@ func newReportFixture(t *testing.T, sessions ...workbench.Session) *reportFixtur
 	repo := filepath.Join(root, "repo")
 	initReportRepo(t, repo)
 	s := newAuthServer(t, home, io.Discard)
-	// The path policy allows the whole temp root, like a Lana home.
+	// The path policy allows the whole temp root, like a Panda home.
 	s.previewHome = root
 	s.previewTemps = []string{root}
 	cookie, csrf := loginAndSession(t, s, token)

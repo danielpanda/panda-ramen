@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // TestEngineReadsLiveConfig checks that an engine wired to the approval

@@ -19,12 +19,12 @@ import (
 
 	"github.com/pelletier/go-toml/v2"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/notify"
-	"github.com/ridhomujizat/lana-harness/internal/tailscale"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
-	"github.com/ridhomujizat/lana-harness/internal/workbench/figcraft"
-	"github.com/ridhomujizat/lana-harness/internal/workbench/gitinfo"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/notify"
+	"github.com/danielpanda/panda-ramen/internal/tailscale"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/workbench/figcraft"
+	"github.com/danielpanda/panda-ramen/internal/workbench/gitinfo"
 )
 
 // ErrNotLoopback is returned when [web] addr is not a loopback address.
@@ -43,7 +43,7 @@ var distFS embed.FS
 type Config struct {
 	Addr    string
 	Enabled bool
-	// Home is the LANA_HOME directory. When it is empty the credential store
+	// Home is the PANDA_HOME directory. When it is empty the credential store
 	// is absent and login always fails.
 	Home string
 	// Stderr receives the one-time sign-in link line. A nil writer discards
@@ -134,7 +134,7 @@ type Server struct {
 	workbenchFigcraftStore *figcraft.SettingsStore
 	figcraftOpen           func(ctx context.Context, abs string) error
 	// workbenchReports holds the worktree reports of spec 69 (REQ-WA-031),
-	// persisted under the Lana home. workbenchBus fans the session.updated
+	// persisted under the Panda home. workbenchBus fans the session.updated
 	// events a report change publishes (REQ-WA-033) out to the open
 	// /v1/workbench/events streams.
 	workbenchReports *workbenchReportStore
@@ -180,7 +180,7 @@ type Server struct {
 	roomLocks sync.Map
 
 	// localSecret authenticates the daemon-only local control endpoint of
-	// API-WLG-008 (lana web reset-login, REQ-WLG-006). It is empty until the
+	// API-WLG-008 (panda web reset-login, REQ-WLG-006). It is empty until the
 	// daemon calls SetLocalSecret, and an empty secret rejects every request.
 	localSecret string
 
@@ -527,7 +527,7 @@ func (s *Server) routes() {
 func (s *Server) serveIndex(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	// Spec 68: only a remote (Tailscale Serve) request offers the web app
-	// manifest, so only the phone can install Lana as an app. The local page
+	// manifest, so only the phone can install Panda as an app. The local page
 	// stays unchanged.
 	if _, ok := remoteFromContext(r.Context()); ok {
 		_, _ = w.Write(s.indexRemote)
@@ -537,7 +537,7 @@ func (s *Server) serveIndex(w http.ResponseWriter, r *http.Request) {
 }
 
 // withManifestLink returns index with the spec 68 manifest link inserted right
-// before its first </head>, so a remote (Tailscale Serve) request offers Lana
+// before its first </head>, so a remote (Tailscale Serve) request offers Panda
 // as an installable web app. An index without </head> is returned unchanged,
 // and the input slice is never modified.
 func withManifestLink(index []byte) []byte {

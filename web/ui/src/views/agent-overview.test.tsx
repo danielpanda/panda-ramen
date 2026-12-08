@@ -205,7 +205,7 @@ describe("Agent overview team variant (REQ-ROOM-010)", () => {
     const team = agent({
       name: "career-plan",
       kind: "team",
-      lead: "lana",
+      lead: "panda",
       members: ["karin", "dana"],
       title: "Career plan",
     });
@@ -215,7 +215,7 @@ describe("Agent overview team variant (REQ-ROOM-010)", () => {
     expect(await screen.findByText("Members")).toBeTruthy();
     expect(screen.getByText("karin")).toBeTruthy();
     expect(screen.getByText("dana")).toBeTruthy();
-    expect(screen.getByText("lana")).toBeTruthy();
+    expect(screen.getByText("panda")).toBeTruthy();
     expect(screen.queryByText(/remembers about you/)).toBeNull();
   });
 });

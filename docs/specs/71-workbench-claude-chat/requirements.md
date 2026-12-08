@@ -1,6 +1,6 @@
 # Spec 71: Claude Code chat view in the Workbench
 
-Status: Implemented r1, 2026-11-23 (approved the same day). Owner: plan and design reviewed in chat on 2026-11-23 ("oke lanjut bikin spec dan implement semua fase"). Design: FigCraft page "Workbench · Claude Chat" in `design/lana-design-system.figcraft` (screens 1–10, sections 7a–7h).
+Status: Implemented r1, 2026-11-23 (approved the same day). Owner: plan and design reviewed in chat on 2026-11-23 ("oke lanjut bikin spec dan implement semua fase"). Design: FigCraft page "Workbench · Claude Chat" in `design/panda-design-system.figcraft` (screens 1–10, sections 7a–7h).
 
 ## Problem
 
@@ -10,7 +10,7 @@ Claude Code runs in a Workbench pane as a terminal UI. On a phone, and for readi
 
 1. One icon-only button in the pane header, left of the state chip, switches a Claude pane between Terminal and Chat. The icon shows the target view: a chat icon in Terminal, a terminal icon in Chat. Shortcut ⇧⌘J.
 2. Both views show the same `claude` process. Switching never restarts or re-launches it.
-3. The chat is built from plain elements, not Lana's agent chat components (turn, trajectory, question, approval), because the owner will redesign it.
+3. The chat is built from plain elements, not Panda's agent chat components (turn, trajectory, question, approval), because the owner will redesign it.
 4. The composer is an outer shell with 6 px padding around an inner field; the send button is round, inside the field. The bottom toolbar has: `+` attach, the permission mode, model · effort, and a context donut. There are no "Commands" or "Files" buttons: typing `/` or `@` opens a full-width, long list above the field.
 5. The context, model, mode and `+` menus open right above their own button, over the field.
 6. Hovering the context donut shows a breakdown; it offers "Compact now".

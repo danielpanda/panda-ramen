@@ -30,13 +30,13 @@
 ## Live test (T-003, 2026-11-21)
 
 Scratch daemon on 127.0.0.1:18460, model `commandcode/deepseek/deepseek-v4.1-flash`, MCP server `dbx`
-(25 tools). Agent `lana` (no `defer_tools`, so deferral on) against agent `nodefer` (`defer_tools = false`),
+(25 tools). Agent `panda` (no `defer_tools`, so deferral on) against agent `nodefer` (`defer_tools = false`),
 same prompt.
 
 | Check | Result |
 |---|---|
-| AC-DTL-017 first-step input tokens | 8,728 deferred vs 13,282 not deferred (-34%). The 50% target assumes the `lana` production set (about 150 MCP tools); with 25 tools the fixed prompt dominates. |
-| AC-DTL-017 with the production `lana` MCP set (sxored-hub 77, kerjan 29, dbx 25 tools) | 11,461 deferred vs 36,967 not deferred (-69%) |
+| AC-DTL-017 first-step input tokens | 8,728 deferred vs 13,282 not deferred (-34%). The 50% target assumes the `panda` production set (about 150 MCP tools); with 25 tools the fixed prompt dominates. |
+| AC-DTL-017 with the production `panda` MCP set (sxored-hub 77, kerjan 29, dbx 25 tools) | 11,461 deferred vs 36,967 not deferred (-69%) |
 | kerjan read-only task "show the 3 newest tickets" | `tool_search select:` loaded 3 kerjan tools, called natively, correct answer |
 | `tool_search select:` then call | tool loaded (`tools/loaded`), called natively in the next step |
 | direct call of a deferred tool | ran, then loaded |

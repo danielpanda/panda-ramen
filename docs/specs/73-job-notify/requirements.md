@@ -12,7 +12,7 @@
 
 | Source | Reference | Used for |
 |---|---|---|
-| Owner request 2026-11-25 | "agent lana belum bisa handle background task/service dan nerima kalau service itu mati kaya claude code. dan memberi indicator ada background task yang jalan" | goal |
+| Owner request 2026-11-25 | "agent panda belum bisa handle background task/service dan nerima kalau service itu mati kaya claude code. dan memberi indicator ada background task yang jalan" | goal |
 | Interview 2026-11-25 | Busy turn: insert the notice at the next step. Indicator: "ada indicator message background task jalan, kaya ui claude code chat ini aja". Daemon restart: keep as now (jobs die, no notice). Wake question unanswered: recommended default, wake on every end. | decisions |
 | Spec 22 | "Out of scope: Waking an idle agent when a job ends" | gap |
 | Spec 22 web strip | Loads the job list once on open and polls only while a job runs, so a job started during the visit does not show until reload. | gap |
@@ -23,7 +23,7 @@
 ### Notice (Go)
 
 - **REQ-JBN-001** When a background job ends (exit, or killed by a signal it did not get from the
-  agent's own `job_kill`), lana sends one job notice to the session that owns the job. No notice
+  agent's own `job_kill`), panda sends one job notice to the session that owns the job. No notice
   is sent for a job ended by that session's `job_kill` call (the call already returned the
   status) or by daemon shutdown (REQ-JOB-018 stays as is). A job stopped from the web Stop button
   does get a notice.
@@ -51,7 +51,7 @@
   owner stopped the job from the web, and is omitted otherwise. It is not an owner message: memory capture,
   session titles, and the loop guard's owner-message rules treat it like other runtime notes.
 - **REQ-JBN-005** A notice for a session whose runner was closed or whose session no longer
-  exists is dropped without error. Sessions on the Claude Code runtime have no lana jobs and get
+  exists is dropped without error. Sessions on the Claude Code runtime have no panda jobs and get
   no notices.
 
 ### Indicator (web)

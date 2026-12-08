@@ -2,7 +2,7 @@
 
 /* The chats workspace fills the shell .content box as two columns: the room
    list (fixed) and the timeline/panel that takes the rest. The height/compat
-   rules for .rooms-page live in gr8r-lana.css. */
+   rules for .rooms-page live in gr8r-panda.css. */
 .rooms-page {
   display: flex;
   align-items: stretch;

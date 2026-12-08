@@ -1,10 +1,10 @@
 # 0005. Agentic Tool Integration
 
-- **ADR reference**: [0014. Provide lana as an agentic tool](../adr/0014-integration-as-agentic-tool.md), [0013. Use Go](../adr/0013-use-go-as-single-binary.md)
+- **ADR reference**: [0014. Provide panda as an agentic tool](../adr/0014-integration-as-agentic-tool.md), [0013. Use Go](../adr/0013-use-go-as-single-binary.md)
 - **Related diagram**: [0001. System Context and Roadmap](0001-system-context-and-roadmap.md), [0002. Agent Loop and Approval](0002-agent-loop-and-approval.md)
 - **Purpose**: the four integration surfaces, the Go library embedding flow, the MCP server flow, and the approval mapping per surface.
 
-For people integrating `lana` into other services. The agent loop, event log, and permissions
+For people integrating `panda` into other services. The agent loop, event log, and permissions
 are the same for all surfaces; this diagram only shows the entry points.
 
 > Keep this diagram in sync with the related ADRs. If an ADR and this diagram disagree, update both in the same change.
@@ -20,8 +20,8 @@ flowchart LR
     Agent2["Other agent"]
   end
 
-  subgraph Lana["lana"]
-    Lib["package lana - in-process"]
+  subgraph Panda["panda"]
+    Lib["package panda - in-process"]
     McpS["MCP server - stdio or HTTP"]
     Rest["REST + SSE - /v1"]
     A2A["A2A - agent card and tasks"]
@@ -44,12 +44,12 @@ flowchart LR
 sequenceDiagram
   autonumber
   participant Svc as Go service
-  participant Rt as lana Runtime
+  participant Rt as panda Runtime
   participant AgentLoop as Agent loop
   participant Tool as Service-owned tool
   participant Appr as Service-owned responder
 
-  Svc->>Rt: lana.New with Options, Tools, Approval
+  Svc->>Rt: panda.New with Options, Tools, Approval
   Rt-->>Svc: Runtime ready
   Svc->>Rt: Run with agent and prompt
   Rt->>AgentLoop: Create session with channel library
@@ -70,12 +70,12 @@ sequenceDiagram
 sequenceDiagram
   autonumber
   participant Client as MCP client
-  participant Srv as lana mcp
+  participant Srv as panda mcp
   participant AgentLoop as Agent loop
 
   Client->>Srv: initialize
-  Srv-->>Client: tools lana_run, lana_agents, lana_sessions
-  Client->>Srv: tools/call lana_run with agent and prompt
+  Srv-->>Client: tools panda_run, panda_agents, panda_sessions
+  Client->>Srv: tools/call panda_run with agent and prompt
   Srv->>AgentLoop: New session with channel mcp
   AgentLoop-->>Srv: turn events
   Srv-->>Client: progress notifications

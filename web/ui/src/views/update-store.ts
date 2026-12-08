@@ -25,7 +25,7 @@ export const ACTIVE_POLL_MS = 1000;
 /* A trial boot that fails rolls back and restarts again, so an update restart
    gets more time than a plain restart. */
 export const UPDATE_RESTART_TIMEOUT_MS = 120_000;
-export const LATER_KEY = "lana.update.later";
+export const LATER_KEY = "panda.update.later";
 
 export type UpdateBusy =
   | ""

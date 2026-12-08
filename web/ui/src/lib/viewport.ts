@@ -3,7 +3,7 @@
    iOS Safari does not shrink the layout when the keyboard opens. It shrinks
    the visual viewport and pans it down inside the full-height layout viewport,
    so a full-height app ends up with its bottom (the chat composer) under the
-   keyboard and its topbar under the URL bar. The fixed #app (gr8r-lana.css)
+   keyboard and its topbar under the URL bar. The fixed #app (gr8r-panda.css)
    follows the visual viewport: --app-h is its height and --app-top its pan
    offset. */
 /* A visual viewport this much shorter than the window means an open
@@ -23,7 +23,7 @@ export function installViewportFit(): void {
     root.style.setProperty("--app-top", `${Math.round(Math.max(0, vv.offsetTop))}px`);
     /* The keyboard takes more than KEYBOARD_MIN_PX of the window. The app
        then ends above the keyboard, so the home indicator padding
-       (--safe-bottom, gr8r-lana.css) drops to 0. */
+       (--safe-bottom, gr8r-panda.css) drops to 0. */
     root.classList.toggle("kb-open", window.innerHeight - vv.height > KEYBOARD_MIN_PX);
   };
 

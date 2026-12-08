@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/models"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/models"
 )
 
 // maxTokensLimit is the ceiling /alpha/generate enforces on max_tokens; a
@@ -87,12 +87,12 @@ var workingDir = func() string {
 }()
 
 // projectSlug is the x-project-slug header. The provider rejects an empty
-// slug, so a working dir that slugifies to nothing becomes "lana".
+// slug, so a working dir that slugifies to nothing becomes "panda".
 var projectSlug = func() string {
 	if s := slugify(workingDir); s != "" {
 		return s
 	}
-	return "lana"
+	return "panda"
 }()
 
 var slugNonAlnum = regexp.MustCompile(`[^a-z0-9]+`)
@@ -226,7 +226,7 @@ func blocksText(blocks []core.ContentBlock) string {
 	return strings.Join(parts, "\n")
 }
 
-// convertMessages turns lana messages into provider messages:
+// convertMessages turns panda messages into provider messages:
 //
 //   - a user message's tool_result blocks become one role "tool" message
 //     each, sent before the rest of the turn; images a tool returned follow

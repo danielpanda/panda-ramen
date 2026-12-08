@@ -38,7 +38,7 @@ export const SIGN_IN_POLL_MS = 1500;
 
 export const SIGN_IN_BUTTON = "Sign in with Claude Code";
 
-export const SIGN_IN_HELP = "Claude Code opens its own sign-in page. lana never sees your password or tokens.";
+export const SIGN_IN_HELP = "Claude Code opens its own sign-in page. panda never sees your password or tokens.";
 
 const LABEL_MAX = 60;
 
@@ -149,7 +149,7 @@ export function SignInCard({
         {failed && flow.error ? <span className="rt-signin-err">{flow.error}</span> : null}
         <details className="rt-signin-alt">
           <summary>Sign in from a terminal instead</summary>
-          <p className="hint">For a lana daemon on another machine: run this where the daemon runs.</p>
+          <p className="hint">For a panda daemon on another machine: run this where the daemon runs.</p>
           <LoginCommand command={flow.command} />
         </details>
       </div>
@@ -539,7 +539,7 @@ function ClaudeModelsPanel({
 
   async function saveCustom(next: string[]) {
     if (!version) {
-      setSaveError("config.toml is missing. Run lana init first.");
+      setSaveError("config.toml is missing. Run panda init first.");
       return false;
     }
     setSaving(true);
@@ -1113,7 +1113,7 @@ export function ClaudeCodeDetail() {
           <h1>Claude Code</h1>
           <p className="rt-dh-sub">
             Your Claude plan, through the claude program on this machine. Agents pick its models like any other model;
-            the turn runs in Claude Code with the agent&apos;s persona, memory, and lana tools.
+            the turn runs in Claude Code with the agent&apos;s persona, memory, and panda tools.
           </p>
           <div className="rt-dh-status">
             <Badge tone={state.tone} dot={state.tone !== "gray"}>

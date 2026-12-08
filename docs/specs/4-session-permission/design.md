@@ -1,6 +1,6 @@
 # Design: Session event log, permission, approval
 
-- **Issue**: [`#4`](https://github.com/ridhomujizat/lana-harness/issues/4)
+- **Issue**: [`#4`](https://github.com/danielpanda/panda-ramen/issues/4)
 - **Requirements**: [requirements.md](requirements.md)
 - **Contract**: [api-contract.md](api-contract.md) — Required
 - **Requirements revision**: 3
@@ -62,7 +62,7 @@ flowchart TD
   Comp -- "direct provider adapter" --> Llm["llm provider"]
   Store --> Writer["writer goroutine"]
   Store --> Reads["read pool"]
-  Writer --> DB[("lana.db WAL")]
+  Writer --> DB[("panda.db WAL")]
   Reads --> DB
   Writer -. "session.event after commit" .-> Subs["channel and web subscribers"]
 ```
@@ -74,7 +74,7 @@ flowchart LR
   Callers["write callers"] --> Queue["request queue"]
   Queue --> Writer["writer goroutine one per process"]
   Writer --> Tx["BEGIN IMMEDIATE then COMMIT or ROLLBACK"]
-  Tx --> DB[("lana.db WAL")]
+  Tx --> DB[("panda.db WAL")]
   Readers["read callers"] --> Pool["read pool mode ro max 4"]
   Pool --> DB
   Tx -. "after commit" .-> Hook["session.event hook"]
@@ -177,7 +177,7 @@ The layout follows ADR 0013 and ARCHITECTURE §4. One new package outside the la
 
 ### Components
 
-- **Store** (`store/store.go`) — opens `lana.db`, installs the writer and read pool, and implements `core.SessionStore`. Invariant: all writes go through the writer.
+- **Store** (`store/store.go`) — opens `panda.db`, installs the writer and read pool, and implements `core.SessionStore`. Invariant: all writes go through the writer.
 - **Writer** (`store/writer.go`) — one goroutine per process. Receives `writeReq` containing a function that runs inside `BEGIN IMMEDIATE`. After `COMMIT`, sends events to the `session.event` hook. On `Close`, rejects new requests with `ErrStoreClosed`.
 - **Migrator** (`store/migrate.go`) — reads `user_version`, then runs SQL files in order from `embed.FS`. Each migration in one transaction.
 - **Projection** (`store/projection.go`) — updates `sessions` rows in the same transaction as the events. `RebuildProjections` rebuilds from `session_events`.
@@ -191,7 +191,7 @@ The layout follows ADR 0013 and ARCHITECTURE §4. One new package outside the la
 - **Evaluator** (`tools/permission/evaluator.go`) — listener on `tools.pre_execute`. Follows steps 1 to 7 in the [Permission decision](#permission-decision) diagram. Stateless; safe for parallel use for `Read` tools.
 - **Grant and policy** (`tools/permission/grant.go`) — pure functions over `ChainEvents`: `EffectivePolicy(events, default)`, `Grants(events)`. Grants are computed from the `tool/call` referenced by `call_id`.
 - **Approval service** (`tools/permission/approval.go`) — implementation of `core.ApprovalService`. Writes audit through `Append`, calls the `approval.request` hook, and manages timeout and cancel.
-- **Library answerer** (`tools/permission/library.go`, installed through `lana.ApproveWith`) — `approval.request` listener for channel `library` sessions. Sessions on other channels call `next` (`API-APPR-005`, `DQ-014`).
+- **Library answerer** (`tools/permission/library.go`, installed through `panda.ApproveWith`) — `approval.request` listener for channel `library` sessions. Sessions on other channels call `next` (`API-APPR-005`, `DQ-014`).
 - **Subagent permission bound** (`tools/permission/grant.go`) — `ChildPolicy(parent, child)`, `MergeDeny(parent, child)`. Used by the `task` tool in M4.
 - **Compaction** (`agent/compaction/compaction.go`) — implementation of `core.Compactor`. `CompactNow`, threshold check, and `ErrContextTooLong` retry.
 - **Modules** — `sqlite_store` (`store/module.go`), `approval` and `permission` (`tools/permission/module.go`), `compaction` (`agent/compaction/module.go`). Install order: `sqlite_store`, `approval`, `permission`, `compaction`. All four are in the base profile (`API-CONF-009` of spec #2).
@@ -270,7 +270,7 @@ The layout follows ADR 0013 and ARCHITECTURE §4. One new package outside the la
 - **Deny rules are matched twice** for paths: the lexical path and the path returned by `EvalSymlinks`. If either matches, reject. Allow rules must match both.
 - **Fail-closed**: store read errors, `EvalSymlinks` errors, audit errors, answerer errors, and unknown outcomes all produce not allowed.
 - **Audit without arguments**: `approval/asked` and `approval/decided` do not store arguments. The answerer gets arguments from `tool/call` through `call_id`.
-- **Files**: `lana.db`, `-wal`, and `-shm` have mode `0600` (`Q-019`).
+- **Files**: `panda.db`, `-wal`, and `-shm` have mode `0600` (`Q-019`).
 - **Secrets**: not stored in the database (ADR 0005). Tool arguments containing secrets still appear in `tool/call` (see risks).
 
 ### Observability
@@ -407,7 +407,7 @@ Every acceptance criterion appears exactly once. Test names are the planned name
 | `DQ-011` | Location of `DeriveMessages` and the fork cut | `REQ-STORE-011`, `CQ-013`, `CQ-028` of spec #2 | Ridho | Resolved | Agent recommendation (reconciliation): `core.DeriveMessages` in `core` (`API-CORE-015`). The store wraps it: `ChainEvents` cuts the parent at `inherited_seq`, then that function runs. Compaction rules live in the core function. Golden fixtures in `core/testdata/derive/`. |
 | `DQ-012` | `SessionStore` signature and `Fork` | `API-STORE-002` to `API-STORE-009`, `CQ-012` | Ridho | Resolved | Agent recommendation (reconciliation): signatures in `API-CORE-009` (spec #2). `Fork` without an agent argument. A subagent child (M4) uses `Create` with `ParentSessionID` and `ParentCallID`. |
 | `DQ-013` | Location of the `rules` pattern grammar | `API-PERM-001`, `API-PERM-002`, `CQ-017` | Ridho | Resolved | Agent recommendation (reconciliation): package `internal/pattern`. The import rule for `config` (spec #2) allows `internal/...`. `tools/permission` also uses it. The grammar does not change. |
-| `DQ-014` | Shape of the library answerer | `API-APPR-005`, `CQ-019` | Ridho | Resolved | Agent recommendation (reconciliation): function `ApproveWith(fn)` in package `lana` becomes an `Option` (spec #3). This answerer is an `approval.request` listener that answers only channel `library`. |
+| `DQ-014` | Shape of the library answerer | `API-APPR-005`, `CQ-019` | Ridho | Resolved | Agent recommendation (reconciliation): function `ApproveWith(fn)` in package `panda` becomes an `Option` (spec #3). This answerer is an `approval.request` listener that answers only channel `library`. |
 | `DQ-015` | `system/message` in model history | `REQ-STORE-011`, `Q-028`, `CQ-013` | Ridho | Resolved | Agent recommendation (reconciliation): `system/message` is not in `DeriveMessages`. Its last message is used as `ChatRequest.System` by spec #3. This is consistent with `Q-028` of spec #3 and fixes the example in the event table (previously "Yes, only the last one"). |
 
 None.

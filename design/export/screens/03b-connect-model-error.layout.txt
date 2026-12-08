@@ -57,7 +57,7 @@ frame "03b Connect model – error" row gap=0 f1440xf960 bg=--bg-primary
       frame "Heading" col gap=12 f440xh130
         text "Step 3 of 5" 14/20 Semibold color=--text-brand-secondary
         text "Connect OpenAI" 30/38 Semibold color=--text-primary
-        text "Add the API key and pick the default model. lana tests the connection before it saves." 16/24 Regular color=--text-tertiary
+        text "Add the API key and pick the default model. panda tests the connection before it saves." 16/24 Regular color=--text-tertiary
       frame "Form" col gap=20 f440xh366
         <Input field/State=Error> {"Hint": "The provider rejected this key (401).", "Label": "API key", "Value": "sk-proj-••••••••••••3f9a"} col gap=6 f440xh98
           text "API key" 14/20 Medium color=--text-secondary

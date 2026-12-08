@@ -1,10 +1,10 @@
-// Package agenthome manages the per-agent folder under $LANA_HOME/agents/<name>/:
-// the persona file, the memory file, the shared user file under $LANA_HOME, and
+// Package agenthome manages the per-agent folder under $PANDA_HOME/agents/<name>/:
+// the persona file, the memory file, the shared user file under $PANDA_HOME, and
 // the entry format they share.
 package agenthome
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/osfile"
+	"github.com/danielpanda/panda-ramen/internal/panda/osfile"
 
 	"errors"
 	"fmt"
@@ -78,9 +78,9 @@ type Home struct {
 	AvatarBlob string
 }
 
-// Paths returns the paths of agent name under lanaHome.
-func Paths(lanaHome, name string) Home {
-	dir := filepath.Join(lanaHome, "agents", name)
+// Paths returns the paths of agent name under pandaHome.
+func Paths(pandaHome, name string) Home {
+	dir := filepath.Join(pandaHome, "agents", name)
 	return Home{
 		Dir:        dir,
 		Agent:      filepath.Join(dir, "AGENT.md"),
@@ -91,9 +91,9 @@ func Paths(lanaHome, name string) Home {
 	}
 }
 
-// SharedUser returns the path of the install-wide user file under lanaHome.
+// SharedUser returns the path of the install-wide user file under pandaHome.
 // Every agent reads the same file.
-func SharedUser(lanaHome string) string { return filepath.Join(lanaHome, "USER.md") }
+func SharedUser(pandaHome string) string { return filepath.Join(pandaHome, "USER.md") }
 
 // ValidName reports whether name is a valid agent name.
 func ValidName(name string) bool { return nameRE.MatchString(name) }

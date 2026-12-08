@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/toolfmt"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/toolfmt"
 )
 
 // hardlineArgLimit caps the argument shown for a hardline request, so the

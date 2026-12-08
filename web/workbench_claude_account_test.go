@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench"
+	"github.com/danielpanda/panda-ramen/internal/workbench"
 )
 
 func decodeWorkbenchClaudeAccount(t *testing.T, code int, body []byte) workbenchClaudeAccountResponse {

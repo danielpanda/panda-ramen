@@ -22,7 +22,7 @@ type acpHeader struct {
 }
 
 // convertMCP turns RuntimeTurn.OpenMCP's Claude-shaped JSON
-// ({"mcpServers":{"lana":{"type":"http","url":…,"headers":{…}}}}) into the ACP
+// ({"mcpServers":{"panda":{"type":"http","url":…,"headers":{…}}}}) into the ACP
 // mcpServers array: a list of servers whose headers are name/value pairs. It
 // returns nil for an empty or unreadable config; the caller then sends [].
 func convertMCP(config string) []acpMCPServer {

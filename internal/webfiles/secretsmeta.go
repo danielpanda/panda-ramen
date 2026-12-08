@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	// SecretsMetaFileName is the secret update-time file under $LANA_HOME.
+	// SecretsMetaFileName is the secret update-time file under $PANDA_HOME.
 	SecretsMetaFileName = "secrets.meta.json"
 	// SecretsMetaFileMode is the only accepted mode for secrets.meta.json.
 	SecretsMetaFileMode os.FileMode = 0o600
@@ -17,7 +17,7 @@ const (
 	SecretsMetaVersion = 1
 )
 
-// SecretsMeta is the on-disk form of $LANA_HOME/secrets.meta.json. It holds
+// SecretsMeta is the on-disk form of $PANDA_HOME/secrets.meta.json. It holds
 // names and set times only, never a secret value.
 type SecretsMeta struct {
 	Version   int              `json:"version"`

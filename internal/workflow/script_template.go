@@ -3,7 +3,7 @@ package workflow
 import (
 	"math"
 
-	"github.com/ridhomujizat/lana-harness/internal/scriptrt"
+	"github.com/danielpanda/panda-ramen/internal/scriptrt"
 )
 
 // TemplateParams returns the params that are rendered as templates (REQ-SP-001,

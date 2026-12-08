@@ -528,7 +528,7 @@ func TestGooglePullNewEvents(t *testing.T) {
 	}
 }
 
-// AC-CAL-021: a new lana event is inserted with lana_item; moving it patches
+// AC-CAL-021: a new panda event is inserted with panda_item; moving it patches
 // the Google event with the new time and the stored etag.
 func TestGooglePushInsertAndMove(t *testing.T) {
 	h := newGoogleHarness(t)
@@ -545,13 +545,13 @@ func TestGooglePushInsertAndMove(t *testing.T) {
 	}
 	ev := h.fake.event(fakePrimary, got.Google.EventID)
 	props := ev["extendedProperties"].(map[string]any)["private"].(map[string]any)
-	if props[googleLanaProp] != it.ID || ev["summary"] != "Review" {
+	if props[googlePandaProp] != it.ID || ev["summary"] != "Review" {
 		t.Fatalf("inserted event %+v", ev)
 	}
 	if s := ev["start"].(map[string]any); s["dateTime"] != "2026-11-06T10:00:00Z" || s["timeZone"] != "UTC" {
 		t.Fatalf("start %+v", s)
 	}
-	// The pulled copy of lana's own event is not shown twice.
+	// The pulled copy of panda's own event is not shown twice.
 	if hasEntry(h.entries(), SourceGoogle, "Review") {
 		t.Fatal("own event cached as a google entry")
 	}
@@ -579,7 +579,7 @@ func TestGooglePushInsertAndMove(t *testing.T) {
 	if after.Google.Sync != SyncSynced || after.Google.ETag != ev["etag"] {
 		t.Fatalf("ref after patch %+v", after.Google)
 	}
-	// The next pull sees lana's own write and changes nothing.
+	// The next pull sees panda's own write and changes nothing.
 	h.sync()
 	if again := h.item(it.ID); again.UpdatedAt != after.UpdatedAt || again.UpdatedBy != Owner {
 		t.Fatalf("own write echoed: %+v", again)
@@ -644,35 +644,35 @@ func TestGoogleConflictOn412(t *testing.T) {
 	h.link()
 	start := time.Date(2026, 11, 6, 10, 0, 0, 0, time.UTC)
 
-	// lana changed later: lana wins and overwrites Google.
+	// panda changed later: panda wins and overwrites Google.
 	a := h.createEvent("Plan", start)
 	h.sync()
 	evA := h.item(a.ID).Google.EventID
 	h.advance(time.Minute)
 	h.fake.edit(fakePrimary, evA, func(d map[string]any) { d["summary"] = "Plan (google)" })
 	h.advance(time.Minute)
-	if _, err := h.svc.UpdateItem(h.ctx, a.ID, json.RawMessage(`{"title":"Plan (lana)"}`), Owner); err != nil {
+	if _, err := h.svc.UpdateItem(h.ctx, a.ID, json.RawMessage(`{"title":"Plan (panda)"}`), Owner); err != nil {
 		t.Fatal(err)
 	}
 	if err := h.g.push(h.ctx); err != nil {
 		t.Fatal(err)
 	}
-	if got := h.fake.event(fakePrimary, evA)["summary"]; got != "Plan (lana)" {
+	if got := h.fake.event(fakePrimary, evA)["summary"]; got != "Plan (panda)" {
 		t.Fatalf("google summary %v", got)
 	}
-	if it := h.item(a.ID); it.Title != "Plan (lana)" || it.Google.Sync != SyncSynced {
+	if it := h.item(a.ID); it.Title != "Plan (panda)" || it.Google.Sync != SyncSynced {
 		t.Fatalf("item %+v", it)
 	}
-	if !historyHas(t, h, a.ID, "kept the lana version", "Plan (google)") {
+	if !historyHas(t, h, a.ID, "kept the panda version", "Plan (google)") {
 		t.Fatal("google loser not in history")
 	}
 
-	// Google changed later: Google wins and the lana side goes to history.
+	// Google changed later: Google wins and the panda side goes to history.
 	b := h.createEvent("Gym", start)
 	h.sync()
 	evB := h.item(b.ID).Google.EventID
 	h.advance(time.Minute)
-	if _, err := h.svc.UpdateItem(h.ctx, b.ID, json.RawMessage(`{"title":"Gym (lana)"}`), Owner); err != nil {
+	if _, err := h.svc.UpdateItem(h.ctx, b.ID, json.RawMessage(`{"title":"Gym (panda)"}`), Owner); err != nil {
 		t.Fatal(err)
 	}
 	h.advance(time.Minute)
@@ -687,8 +687,8 @@ func TestGoogleConflictOn412(t *testing.T) {
 	if got := h.fake.event(fakePrimary, evB)["summary"]; got != "Gym (google)" {
 		t.Fatalf("google overwritten: %v", got)
 	}
-	if !historyHas(t, h, b.ID, "kept the Google version", "Gym (lana)") {
-		t.Fatal("lana loser not in history")
+	if !historyHas(t, h, b.ID, "kept the Google version", "Gym (panda)") {
+		t.Fatal("panda loser not in history")
 	}
 }
 
@@ -706,8 +706,8 @@ func historyHas(t *testing.T, h *googleHarness, itemID, summary, snapshot string
 	return false
 }
 
-// A cancelled Google event deletes its lana item; a cancelled instance of a
-// lana repeating event skips that occurrence.
+// A cancelled Google event deletes its panda item; a cancelled instance of a
+// panda repeating event skips that occurrence.
 func TestGoogleCancelledEvents(t *testing.T) {
 	h := newGoogleHarness(t)
 	h.link()
@@ -743,11 +743,11 @@ func TestGoogleCancelledEvents(t *testing.T) {
 		"id": master + "_20261107T100000Z", "status": "cancelled", "recurringEventId": master,
 		"originalStartTime": timed(occ),
 	})
-	// A changed instance of a lana event is not shown as a Google entry.
+	// A changed instance of a panda event is not shown as a Google entry.
 	h.fake.put(fakePrimary, map[string]any{
 		"id": master + "_20261108T100000Z", "recurringEventId": master, "summary": "Walk",
 		"start": timed(occ.Add(25 * time.Hour)), "end": timed(occ.Add(26 * time.Hour)),
-		"extendedProperties": map[string]any{"private": map[string]any{googleLanaProp: daily.ID}},
+		"extendedProperties": map[string]any{"private": map[string]any{googlePandaProp: daily.ID}},
 	})
 	h.sync()
 	overrides, _ := h.st.ListOverrides(h.ctx)
@@ -755,11 +755,11 @@ func TestGoogleCancelledEvents(t *testing.T) {
 		t.Fatalf("overrides %+v", overrides)
 	}
 	if hasEntry(h.entries(), SourceGoogle, "Walk") {
-		t.Fatal("lana instance cached as a google entry")
+		t.Fatal("panda instance cached as a google entry")
 	}
 }
 
-// API-CAL-005: deleting a synced lana item deletes the Google event, then
+// API-CAL-005: deleting a synced panda item deletes the Google event, then
 // the item is purged.
 func TestGoogleDeleteItemDeletesEvent(t *testing.T) {
 	h := newGoogleHarness(t)
@@ -792,7 +792,7 @@ func TestGoogleDeleteItemDeletesEvent(t *testing.T) {
 	}
 }
 
-// AC-CAL-022: an auth error makes the link needs_reauth and keeps every lana
+// AC-CAL-022: an auth error makes the link needs_reauth and keeps every panda
 // item; the loop stays idle until the owner connects again.
 func TestGoogleInvalidGrantNeedsReauth(t *testing.T) {
 	h := newGoogleHarness(t)

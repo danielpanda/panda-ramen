@@ -82,7 +82,7 @@ func MatchHardline(tool string, input json.RawMessage, workspace, home string) *
 
 - `ApprovalRequest.Hardline *HardlineMatch`
 - `OutcomeAllowedVerified ApprovalOutcome = "allowed_verified"`, added to `validOutcome` and to
-  `lana.go validApprovalOutcome`
+  `panda.go validApprovalOutcome`
 - `ApprovalAsked.Hardline *HardlineMatch` with JSON tag `hardline,omitempty` (API-HLF-001)
 - `KindPermissionHardline = "permission/hardline"` and the `PermissionHardline` payload (API-HLF-003)
 
@@ -146,7 +146,7 @@ can point it at a temp dir.
   is `rejected`. Either way, the text is not forwarded to the agent.
 - The approval timeout is unchanged.
 
-### 7. CLI — `channels/cli/tui/model.go`, `cmd/lana/main.go lineAnswerer`
+### 7. CLI — `channels/cli/tui/model.go`, `cmd/panda/main.go lineAnswerer`
 
 - TUI, Block request: after "Allow once", show a 4-digit challenge and an input. A matching entry
   returns `allowed_verified`. A wrong entry returns `rejected`.
@@ -155,9 +155,9 @@ can point it at a temp dir.
   `allowed_verified`; anything else returns `rejected`. For a hardline request, `a` (session) is
   treated as `y` (once).
 
-### 8. Rollout replay — `cmd/lana-eval hardline-replay`
+### 8. Rollout replay — `cmd/panda-eval hardline-replay`
 
-`lana-eval hardline-replay --db ~/.lana/lana.db` reads every `tool/call` event of `bash`, `write_file`,
+`panda-eval hardline-replay --db ~/.panda/panda.db` reads every `tool/call` event of `bash`, `write_file`,
 `edit_file`, and `read_file`, runs `MatchHardline` with the session's workspace, and prints one line per
 match: time, agent, rule, and the shortened argument. Then it prints totals per rule. It is read-only;
 the DB is opened with `mode=ro`.

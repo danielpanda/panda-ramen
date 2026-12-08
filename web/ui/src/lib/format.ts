@@ -470,7 +470,7 @@ export function buildHistory(
           });
           break;
         }
-        // REQ-MEM-021: a runtime note is lana's own text, not an owner message.
+        // REQ-MEM-021: a runtime note is panda's own text, not an owner message.
         if (payload.runtime === true) {
           break;
         }

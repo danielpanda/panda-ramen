@@ -41,7 +41,7 @@ var diagnosisActions = []string{"retry_fix", "skip", "fallback", "ask", "stop"}
 // locked tools, the five actions, and the exact reply shape (REQ-WF-008).
 func BuildDiagnosisPrompt(in DiagnosisInput) string {
 	var b strings.Builder
-	b.WriteString("You are the guardian of a lana workflow. A node failed during a run and you must choose what to do next.\n\n")
+	b.WriteString("You are the guardian of a panda workflow. A node failed during a run and you must choose what to do next.\n\n")
 
 	goal := in.Workflow.Description
 	if strings.TrimSpace(goal) == "" {

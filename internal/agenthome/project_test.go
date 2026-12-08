@@ -8,7 +8,7 @@ import (
 // projectText is a rendered project section (REQ-PCX-002).
 const projectText = "# Project instructions\n" +
 	"These are project instructions written for coding agents. Follow the ones that apply to your tools.\n\n" +
-	"<project-context path=\"/home/me/lana/AGENTS.md\">\nrepo instructions\n</project-context>"
+	"<project-context path=\"/home/me/panda/AGENTS.md\">\nrepo instructions\n</project-context>"
 
 // REQ-PCX-002: the project section sits after the skills section and before
 // the tool notes, and its text is used as-is.

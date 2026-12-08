@@ -8,14 +8,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 const (
 	// usageProbeTimeout bounds one `agy -p /usage` probe (API-AGY-012).
 	usageProbeTimeout = 45 * time.Second
 	// unknownReset is the reset time agy reports for a window that has not
-	// started: lana stores no reset time for it.
+	// started: panda stores no reset time for it.
 	unknownReset = "1970-01-01T00:00:00Z"
 )
 
@@ -24,7 +24,7 @@ var usageArgs = []string{"-p", "/usage", "--output-format", "json", "--print-tim
 
 // UsageProbe runs `agy -p /usage --output-format json` for the account and
 // returns its plan windows (REQ-AGY-009, API-AGY-012). /usage is a local
-// command: it makes no model call, and lana treats any input or output token
+// command: it makes no model call, and panda treats any input or output token
 // in the answer as a model call and fails the probe. The probe runs with the
 // account's HOME, stdin closed, in a new empty folder that is removed
 // afterwards, and never reads a credential.
@@ -34,7 +34,7 @@ func (r *Runtime) UsageProbe(ctx context.Context, account core.RuntimeAccount) (
 		return core.RuntimeUsageReport{}, err
 	}
 	env := buildEnv(r.opts.Environ(), core.RuntimeConfig{Home: account.Home})
-	dir, err := os.MkdirTemp("", "lana-usage-")
+	dir, err := os.MkdirTemp("", "panda-usage-")
 	if err != nil {
 		return core.RuntimeUsageReport{}, fmt.Errorf("usage probe folder: %w", err)
 	}
@@ -48,7 +48,7 @@ func (r *Runtime) UsageProbe(ctx context.Context, account core.RuntimeAccount) (
 
 var _ core.RuntimeUsageProber = (*Runtime)(nil)
 
-// usageJSON is the part of the /usage answer lana reads (API-AGY-012).
+// usageJSON is the part of the /usage answer panda reads (API-AGY-012).
 type usageJSON struct {
 	Status string `json:"status"`
 	Usage  struct {

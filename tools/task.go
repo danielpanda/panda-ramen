@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 var taskSpec = json.RawMessage(`{"type":"object","required":["agent","prompt"],"properties":{"agent":{"type":"string","description":"Name of an agent from the roster"},"prompt":{"type":"string","description":"Complete instructions. The agent sees nothing else from this conversation"},"title":{"type":"string","description":"Short label for the task"},"context":{"type":"array","items":{"type":"string"},"description":"Session ids from earlier task results whose answers this agent should build on"}}}`)

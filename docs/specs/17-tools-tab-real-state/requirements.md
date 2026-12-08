@@ -9,8 +9,8 @@
 
 | Source | Reference | Used for |
 |---|---|---|
-| Owner report 2026-10-31 | "si lana ask_user on di dashboard kenapa ga bisa gunakan ya?" | problem |
-| Diagnosis 2026-10-31 | `agents.lana.tools` has no `ask_user`; the catalog sets `enabled = !disabled` (`lana.go:936`), ignoring `tools`; the switch only writes `disabled_tools` (spec #9 REQ-WEB-047) | cause |
+| Owner report 2026-10-31 | "si panda ask_user on di dashboard kenapa ga bisa gunakan ya?" | problem |
+| Diagnosis 2026-10-31 | `agents.panda.tools` has no `ask_user`; the catalog sets `enabled = !disabled` (`panda.go:936`), ignoring `tools`; the switch only writes `disabled_tools` (spec #9 REQ-WEB-047) | cause |
 | Owner decision 2026-10-31 | Fix the Tools tab; do not auto-offer `ask_user` ("saya mau nambahin sendiri") | scope |
 
 ## Goal

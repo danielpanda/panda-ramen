@@ -67,7 +67,7 @@ func outside(w, workspace, home string) bool {
 }
 
 // Confine is the path jail: it returns why a file path may not be used from
-// workspace (a secret, or outside workspace and $LANA_HOME/spill), or "".
+// workspace (a secret, or outside workspace and $PANDA_HOME/spill), or "".
 // A relative p is taken from workspace. read also allows $PANDA_READ_ROOTS.
 func Confine(p, workspace, home string, read bool) string {
 	if secretPath(p) {
@@ -128,12 +128,11 @@ func resolved(p string) string {
 	return p
 }
 
-// inSpill reports whether p is under a spill folder, where lana saves large
+// inSpill reports whether p is under a spill folder, where panda saves large
 // tool outputs (agent/toolrunner.go) and tells the model to read them back:
-// $PANDA_HOME/spill, $LANA_HOME/spill, ~/.panda/spill or the legacy
-// ~/.lana/spill.
+// $PANDA_HOME/spill, ~/.panda/spill or the legacy ~/.lana/spill.
 func inSpill(home, p string) bool {
-	for _, h := range []string{os.Getenv("PANDA_HOME"), os.Getenv("LANA_HOME"), home + "/.panda", home + "/.lana"} {
+	for _, h := range []string{os.Getenv("PANDA_HOME"), home + "/.panda", home + "/.lana"} {
 		if h != "" && within(slashRoot(h)+"/spill", p) {
 			return true
 		}

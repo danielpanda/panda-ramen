@@ -44,7 +44,7 @@ const local = (h = 0, min = 0) => new Date(2026, 10, 5, h, min).getTime();
 const day = parseDay("2026-11-05");
 
 function wf(id: string, name: string): Entry["workflow"] {
-  return { id, name, guardian: "lana", node_id: "", trigger: "schedule", every_minutes: 0, run_number: 1, run_status: "" };
+  return { id, name, guardian: "panda", node_id: "", trigger: "schedule", every_minutes: 0, run_number: 1, run_status: "" };
 }
 
 function run(key: string, workflow: Entry["workflow"], start: number, status = "succeeded"): Entry {
@@ -56,7 +56,7 @@ function run(key: string, workflow: Entry["workflow"], start: number, status = "
     start,
     end: start + 10000,
     status,
-    created_by: "agent:lana",
+    created_by: "agent:panda",
     workflow,
   });
 }
@@ -78,7 +78,7 @@ describe("DayView cards", () => {
 
   it("draws a 45-minute event as one compact line", () => {
     const { container } = renderDay([
-      entry({ kind: "event", title: "Mandi & sarapan", start: local(6, 30), end: local(7, 15), created_by: "agent:lana" }),
+      entry({ kind: "event", title: "Mandi & sarapan", start: local(6, 30), end: local(7, 15), created_by: "agent:panda" }),
     ]);
     const card = container.querySelector<HTMLElement>(".cday-slot .wcard")!;
     expect(card.classList.contains("compact")).toBe(true);
@@ -87,7 +87,7 @@ describe("DayView cards", () => {
 
   it("keeps a 60-minute event as two rows", () => {
     const { container } = renderDay([
-      entry({ kind: "event", title: "Deep work", start: local(9), end: local(10), created_by: "agent:lana" }),
+      entry({ kind: "event", title: "Deep work", start: local(9), end: local(10), created_by: "agent:panda" }),
     ]);
     const card = container.querySelector<HTMLElement>(".cday-slot .wcard")!;
     expect(card.classList.contains("compact")).toBe(false);
@@ -96,7 +96,7 @@ describe("DayView cards", () => {
 
   it("grows the grid beyond 24 fixed hours when a stack overflows its hour", () => {
     const { container } = renderDay([
-      entry({ key: "mandi", title: "Mandi", start: local(6, 30), end: local(7, 15), created_by: "agent:lana" }),
+      entry({ key: "mandi", title: "Mandi", start: local(6, 30), end: local(7, 15), created_by: "agent:panda" }),
       entry({ key: "github", title: "Github", source: "workflow_slot", start: local(7), end: local(7) }),
       entry({ key: "berangkat", title: "Berangkat", start: local(7, 15), end: local(7, 15) }),
     ]);

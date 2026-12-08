@@ -338,7 +338,7 @@ func discussionGuide(d DiscussionPrompt) string {
 	if d.Purpose != "" {
 		fmt.Fprintf(&b, "Purpose: %s\n", d.Purpose)
 	}
-	b.WriteString("You lead this group room. The owner reads it like a group chat. The discussion tools may appear with a prefix (for example mcp__lana__discuss_start).\n\n## Discussions\n")
+	b.WriteString("You lead this group room. The owner reads it like a group chat. The discussion tools may appear with a prefix (for example mcp__panda__discuss_start).\n\n## Discussions\n")
 	if d.Mode == "ask" {
 		b.WriteString("Open a discussion only when the owner asks for one (Discuss is on, or they say so, for example \"diskusikan\"). Otherwise answer yourself or delegate with task.\n")
 	} else {

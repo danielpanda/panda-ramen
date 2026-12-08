@@ -8,7 +8,7 @@
 // call one headless run of the account's official CLI.
 //
 // The handler routes on the path left after its prefix. Mount it either with
-// http.StripPrefix or with WithPrefix, not both. Lana's web server mounts it at
+// http.StripPrefix or with WithPrefix, not both. Panda's web server mounts it at
 // /router/v1/ like this:
 //
 //	mux.Handle("/router/v1/", http.StripPrefix("/router/v1", openaiproxy.NewHandler(rt, keys.Check)))
@@ -33,10 +33,10 @@
 //		"net/http"
 //		"os"
 //
-//		"github.com/ridhomujizat/lana-harness/core"
-//		_ "github.com/ridhomujizat/lana-harness/providers/openai" // registers the openai, deepseek, openrouter, openai_compat kinds
-//		"github.com/ridhomujizat/lana-harness/router"
-//		"github.com/ridhomujizat/lana-harness/router/openaiproxy"
+//		"github.com/danielpanda/panda-ramen/core"
+//		_ "github.com/danielpanda/panda-ramen/providers/openai" // registers the openai, deepseek, openrouter, openai_compat kinds
+//		"github.com/danielpanda/panda-ramen/router"
+//		"github.com/danielpanda/panda-ramen/router/openaiproxy"
 //	)
 //
 //	func main() {

@@ -78,7 +78,7 @@ func TestCutTextRuneSafe(t *testing.T) {
 // past the header boilerplate is still shown, and the excerpt stays bounded.
 func TestSampleExcerptFindsEntry(t *testing.T) {
 	const budget = 24 << 10
-	name := "lana-harness"
+	name := "panda-ramen"
 	entry := `<a href="/` + name + `">` + name + `</a>`
 	sample := strings.Repeat("navigation boilerplate ", 1400) + entry + strings.Repeat("tail bytes ", 4000)
 	expected := map[string]any{"repos": []any{map[string]any{"name": name}}}
@@ -129,7 +129,7 @@ func TestSampleExcerptThousands(t *testing.T) {
 // TestSampleExcerptMultibyte cuts multibyte text on rune boundaries.
 func TestSampleExcerptMultibyte(t *testing.T) {
 	const budget = 24 << 10
-	name := "lana-harness"
+	name := "panda-ramen"
 	sample := strings.Repeat("中", 12<<10) + name + strings.Repeat("🌸", 4<<10)
 	got := SampleExcerpt(sample, map[string]any{"name": name}, budget)
 	if !utf8.ValidString(got) {
@@ -146,7 +146,7 @@ func TestSampleExcerptMultibyte(t *testing.T) {
 // TestBuildScriptPromptSampleExcerpt covers REQ-SP-007 in BuildScriptPrompt: the
 // full-size header, the entry in the excerpt and the new sandbox line.
 func TestBuildScriptPromptSampleExcerpt(t *testing.T) {
-	name := "lana-harness"
+	name := "panda-ramen"
 	sample := strings.Repeat("nav\n", 20<<10) + name + strings.Repeat("x", 20<<10)
 	got := BuildScriptPrompt(ScriptPromptInput{
 		Goal:     "Extract the trending repositories",
@@ -203,7 +203,7 @@ func TestBuildScriptPromptGenerate(t *testing.T) {
 		Input:  map[string]any{"html": "<html></html>"},
 	})
 	for _, want := range []string{
-		"You write a deterministic JavaScript parser for a lana workflow step.",
+		"You write a deterministic JavaScript parser for a panda workflow step.",
 		"function parse(input, ctx)",
 		scriptReplyContract,
 		"Do not call tools.",

@@ -18,9 +18,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/attach"
-	"github.com/ridhomujizat/lana-harness/internal/sqlitex"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/attach"
+	"github.com/danielpanda/panda-ramen/internal/sqlitex"
 )
 
 // Index sizing and schema constants (design §3).
@@ -259,7 +259,7 @@ func (i *Index) SetEmbedder(embedder core.Embedder, model string) {
 }
 
 // Sync re-indexes the vault, at most once per 10 s (REQ-KNW-030). Files the
-// owner adds, edits, or deletes outside lana are picked up on the next run.
+// owner adds, edits, or deletes outside panda are picked up on the next run.
 func (i *Index) Sync(ctx context.Context) error {
 	i.syncMu.Lock()
 	defer i.syncMu.Unlock()
@@ -271,7 +271,7 @@ func (i *Index) Sync(ctx context.Context) error {
 	return i.syncAll(ctx)
 }
 
-// SyncFile re-indexes one file immediately; a lana write calls it instead of
+// SyncFile re-indexes one file immediately; a panda write calls it instead of
 // waiting for the throttle (design §3). path is absolute or vault-relative. A
 // missing file drops its rows.
 func (i *Index) SyncFile(path string) error {
@@ -963,7 +963,7 @@ type ScopeStat struct {
 // ScopeStats returns one row per scope with a file, shared first (always
 // present, even with zero pages) and the other scopes in name order
 // (design §2). UpdatedAt is the newest file mtime in milliseconds. It runs
-// Sync first, like Pages, so files added outside lana and fresh lana writes
+// Sync first, like Pages, so files added outside panda and fresh panda writes
 // are seen.
 func (i *Index) ScopeStats() ([]ScopeStat, error) {
 	if err := i.Sync(context.Background()); err != nil {
@@ -1028,7 +1028,7 @@ type PageRow struct {
 // Pages returns the pages of one scope, newest first, with the total count
 // before the limit (design §2). scope "" or "all" means every scope; q is a
 // case-insensitive substring of the title, aliases, or description. It runs
-// Sync first, like Search, so files added outside lana are seen.
+// Sync first, like Search, so files added outside panda are seen.
 func (i *Index) Pages(scope, q string, limit int) ([]PageRow, int, error) {
 	if err := i.Sync(context.Background()); err != nil {
 		return nil, 0, err

@@ -20,9 +20,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/models"
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/models"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 const (
@@ -229,7 +229,7 @@ func (a *Adapter) ListModels(ctx context.Context) ([]router.ModelInfo, error) {
 
 // effortFor returns the reasoning_effort a request for model sends (spec 76
 // REQ-MES-003): a level the model lists as is, else nothing (the model's
-// default). "off" is lana's switch and is always sent (REQ-KBG-001). Before
+// default). "off" is panda's switch and is always sent (REQ-KBG-001). Before
 // the model list was read, any level the wire takes is sent.
 func (a *Adapter) effortFor(model, effort string) string {
 	if effort == "" || effort == "off" {

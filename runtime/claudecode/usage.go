@@ -1,7 +1,7 @@
 package claudecode
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 
 	"bufio"
 	"bytes"
@@ -17,18 +17,18 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // The usage probe of a Claude Code account (spec 39 Revision 4, ADR 0020
-// amendment 2026-11-08). lana runs
+// amendment 2026-11-08). panda runs
 //
 //	claude -p /usage --output-format stream-json --verbose
 //	       --no-session-persistence --setting-sources project
 //
 // with the account's environment, stdin closed, in a new empty folder. /usage
 // is a local command: Claude Code answers it without a model call (the result
-// reports 0 input and 0 output tokens), and lana treats any other answer as a
+// reports 0 input and 0 output tokens), and panda treats any other answer as a
 // failed probe. --setting-sources project in the empty folder skips the
 // owner's user settings, so no hook or plugin runs; --bare is not used
 // because it never reads the OAuth login. Only the plan lines of the text are
@@ -88,7 +88,7 @@ func (r *Runtime) UsageProbe(ctx context.Context, account core.RuntimeAccount) (
 	if err != nil {
 		return core.RuntimeUsageReport{}, err
 	}
-	dir, err := os.MkdirTemp(r.opts.TempDir, "lana-usage-")
+	dir, err := os.MkdirTemp(r.opts.TempDir, "panda-usage-")
 	if err != nil {
 		return core.RuntimeUsageReport{}, fmt.Errorf("usage probe folder: %w", err)
 	}

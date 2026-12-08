@@ -2,9 +2,9 @@
 
 - **Requirements**: [requirements.md](requirements.md) (revision 1)
 - **Contract**: [api-contract.md](api-contract.md) (revision 1)
-- **Design**: FigCraft page "Workbench · FigCraft viewer" in `design/lana-design-system.figcraft`; PNGs `design/export/figcraft-viewer-*.png`
+- **Design**: FigCraft page "Workbench · FigCraft viewer" in `design/panda-design-system.figcraft`; PNGs `design/export/figcraft-viewer-*.png`
 - **Status**: Done, merged into development 2026-11-22
-- **Branch**: `feature/figcraft-viewer`, worktree `../lana-harness-worktree/figcraft-viewer`, from origin/development 5637bd5
+- **Branch**: `feature/figcraft-viewer`, worktree `../panda-ramen-worktree/figcraft-viewer`, from origin/development 5637bd5
 
 Go code goes through the `dsh-coder` implementer, one task per run. Web code (`web/ui`) is written in the main session.
 
@@ -39,5 +39,5 @@ Go code goes through the `dsh-coder` implementer, one task per run. Web code (`w
   - Scope: `web/ui/src/api/workbench.ts`, new `web/ui/src/views/workbench-figcraft.tsx`, `workbench-figcraft-model.ts` (+ test), `workbench-files.tsx`, styles
   - Evidence: 2026-11-22, written in the main session; vitest 798 pass, `tsc` and eslint clean, build passes.
 - [x] `T-005` Live check
-  - The real `design/lana-design-system.figcraft`, in file mode and in live mode against FigCraft on :47810, on a scratch daemon. Desktop and phone width screenshots.
-  - Evidence: 2026-11-22, scratch daemon ~/.lana-fv :18477 behind `tailscale serve` :8444; file and live mode, a half-written file (stale fallback), desktop and phone width screenshots in the real Workbench. figcraft-cli updated to 0.18.1 on the Mac.
+  - The real `design/panda-design-system.figcraft`, in file mode and in live mode against FigCraft on :47810, on a scratch daemon. Desktop and phone width screenshots.
+  - Evidence: 2026-11-22, scratch daemon ~/.panda-fv :18477 behind `tailscale serve` :8444; file and live mode, a half-written file (stale fallback), desktop and phone width screenshots in the real Workbench. figcraft-cli updated to 0.18.1 on the Mac.

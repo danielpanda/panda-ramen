@@ -15,10 +15,10 @@
 | Public interface | spec #9 web contract | this contract | create `/v1/workflows*`, `/hooks/{id}` |
 | Persistence | `store/migrations` | this design | migration `0006_workflows.sql`, 7 tables |
 | Domain logic | none | `internal/workflow` | create: model, validation, templates, cron, engine, service |
-| Agent runs | `Runtime.Run`, `CreateChannelSession` | `lana_workflow.go` | reuse with channel `workflow` |
-| Permissions | `ToolsPreExecute` waterfall, `ApprovalRouter` | `lana_workflow.go`, `cmd/lana/daemon.go` | prepend a workflow hook; route channel `workflow` to the web broker |
+| Agent runs | `Runtime.Run`, `CreateChannelSession` | `panda_workflow.go` | reuse with channel `workflow` |
+| Permissions | `ToolsPreExecute` waterfall, `ApprovalRouter` | `panda_workflow.go`, `cmd/panda/daemon.go` | prepend a workflow hook; route channel `workflow` to the web broker |
 | Telegram | `channels/telegram` | `channels/telegram/workflow.go` | add owner notice with buttons, `w:` callbacks, command hook |
-| Dependency direction | archtest | unchanged | `internal/workflow` imports only `core`/`internal`; `store`, `web`, `lana` import it; `cmd/lana` wires Telegram |
+| Dependency direction | archtest | unchanged | `internal/workflow` imports only `core`/`internal`; `store`, `web`, `panda` import it; `cmd/panda` wires Telegram |
 
 ## Feature-local view
 
@@ -27,11 +27,11 @@ flowchart LR
   UI["web/ui Workflows pages"] -->|/v1/workflows*| WEB["web/workflows.go"]
   HOOK["POST /hooks/{id}"] --> WEB
   WEB -->|WorkflowBackend| SVC["internal/workflow.Service"]
-  TG["channels/telegram (notice, w: callbacks, /command)"] -->|cmd/lana wiring| SVC
+  TG["channels/telegram (notice, w: callbacks, /command)"] -->|cmd/panda wiring| SVC
   SVC --> ENG["Engine (one goroutine per live run)"]
   SVC --> SCH["Scheduler (30 s tick: cron, interval, wake, expiry)"]
   ENG --> ST["workflow.Store (store/workflow.go SQLite | MemStore)"]
-  ENG -->|Deps| RT["lana.Runtime (lana_workflow.go)"]
+  ENG -->|Deps| RT["panda.Runtime (panda_workflow.go)"]
   RT -->|Run / tools / knowledge / obscura| AG["agents, tools"]
   RT -->|ToolsPreExecute hook| PERM["lock check → approval queue"]
 ```
@@ -334,7 +334,7 @@ All methods are safe for concurrent use.
 ### Dependencies (`deps.go`)
 
 ```go
-// Deps is what the engine needs from the runtime. lana.Runtime implements it.
+// Deps is what the engine needs from the runtime. panda.Runtime implements it.
 type Deps interface {
 	// RunAgent runs one prompt in a fresh session on channel "workflow",
 	// address = WorkflowID, and blocks until the turn ends.
@@ -395,7 +395,7 @@ type KnowledgeRequest struct {
 	WorkflowID, Agent, Title, Folder, Text string
 }
 
-// Notifier tells the owner. cmd/lana sets a Telegram notifier; nil = no-op.
+// Notifier tells the owner. cmd/panda sets a Telegram notifier; nil = no-op.
 type Notifier interface {
 	Notify(ctx context.Context, n Notice)
 	SendOwner(ctx context.Context, text string) error // message node
@@ -623,7 +623,7 @@ CREATE TABLE workflow_chat (
 `schemaVersion` becomes 6 and `names[6] = "workflows"`. `*store.Store` implements `workflow.Store` in
 `store/workflow.go`. The runtime uses it when `rt.store` implements `workflow.Store`, else `workflow.NewMemStore()`.
 
-## Runtime glue (`lana_workflow.go`)
+## Runtime glue (`panda_workflow.go`)
 
 - `Runtime.Workflows() *workflow.Service`, created in `New`, started by `Runtime.StartWorkflows(ctx)` (like
   `StartKnowledgeUpkeep`), closed in `Close` before the registry closes.
@@ -634,15 +634,15 @@ CREATE TABLE workflow_chat (
   tool not in `tools` (when set) → `Allowed:false, Status: rejected, Reason: "not in this worker's tools"`; steps over
   `maxSteps` → rejected with "step budget used"; tool in `lock` → `Allowed:true`; else `next` (normal engine; it asks
   through the approval router).
-- `CallTool`: `coreCtx.Tools.Get(name)` and `tool.Call` with `ToolCtx{Workspace: $LANA_HOME/workspaces/<guardian>,
+- `CallTool`: `coreCtx.Tools.Get(name)` and `tool.Call` with `ToolCtx{Workspace: $PANDA_HOME/workspaces/<guardian>,
   Home, Jobs, Knowledge…}`. `Bash`: `exec.CommandContext("bash", "-lc", cmd)` in that workspace. `WebFetch`:
   `tools.FetchMarkdown`. `Browse`: `obscura fetch --dump <format> [--stealth] [--selector s] --storage-dir
-  $LANA_HOME/workflows/<id>/browser <url>` with the timeout. `SaveKnowledge`: `rt.IngestKnowledge` with
+  $PANDA_HOME/workflows/<id>/browser <url>` with the timeout. `SaveKnowledge`: `rt.IngestKnowledge` with
   `Channel: "workflow"`, `Text`, title `<folder>/<title>`.
 - Event triggers: subscribe `Hooks.SessionEvent`, skip sessions on channel `workflow`, pass the rest to
   `Service.HandleEvent`.
 
-## Wiring (`cmd/lana`)
+## Wiring (`cmd/panda`)
 
 - `daemon.go`: `ApproveChannels("telegram", "web", "workflow")`; the router sends channel `workflow` to the web broker
   and, when Telegram is on, a plain Telegram notice "Workflow <id> asks to run <tool>" (the answer happens on the web).
@@ -676,6 +676,6 @@ The attention list adds open approvals from `s.approvals.openRequests()` whose s
 - `internal/workflow`: unit tests per file with `MemStore` and a fake `Deps` (AC-WF-001..015).
 - `store`: workflow store round trip, cascade delete, version conflict, run numbering.
 - `web`: handler tests with a fake backend (AC-WF-004, -005, -019 server side).
-- `lana`: hook test (AC-WF-016) with a fake tool.
+- `panda`: hook test (AC-WF-016) with a fake tool.
 - `web/ui`: vitest for list, canvas editing (AC-WF-020), runs live refresh (AC-WF-021).
-- Runtime smoke on a copy of `LANA_HOME` (port 18399, Telegram off).
+- Runtime smoke on a copy of `PANDA_HOME` (port 18399, Telegram off).

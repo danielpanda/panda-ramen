@@ -66,7 +66,7 @@ describe("TeamFace (REQ-ROOM-001)", () => {
      text beside them; at most two faces render inside the fixed box. */
   it("renders the faces inside a box of the requested size", () => {
     const { container } = render(
-      <TeamFace faces={[{ name: "lana" }, { name: "rasya" }, { name: "cody" }]} size={44} />
+      <TeamFace faces={[{ name: "panda" }, { name: "rasya" }, { name: "cody" }]} size={44} />
     );
 
     const box = container.querySelector(".team-face") as HTMLElement;
@@ -103,7 +103,7 @@ describe("SkeletonRows (REQ-ROOM-013)", () => {
 describe("sortRooms (API-ROOM-001)", () => {
   it("puts the most recently active room first and idle rooms last", () => {
     const rows = [
-      room({ name: "lana", last_active_at: 300 }),
+      room({ name: "panda", last_active_at: 300 }),
       room({ name: "zed", last_active_at: 0 }),
       room({ name: "omnix", last_active_at: 100 }),
       room({ name: "alpha", last_active_at: 0 }),
@@ -111,7 +111,7 @@ describe("sortRooms (API-ROOM-001)", () => {
     ];
     expect(sortRooms(rows).map((r) => r.name)).toEqual([
       "example",
-      "lana",
+      "panda",
       "omnix",
       "alpha",
       "zed",

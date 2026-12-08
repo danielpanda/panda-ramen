@@ -9,8 +9,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/store/memstore"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/store/memstore"
 )
 
 // fakeRouter is a core.LLMRouter that records the chain, request, and call
@@ -137,7 +137,7 @@ func waitTitle(t *testing.T, store *memstore.Store, svc *Service, id string) cor
 func TestClean(t *testing.T) {
 	cases := map[string]string{
 		`"Fix the Telegram webhook"`:                       "Fix the Telegram webhook",
-		"Title: Deploy lana to the VPS.":                   "Deploy lana to the VPS",
+		"Title: Deploy panda to the VPS.":                  "Deploy panda to the VPS",
 		"**Rencana liburan ke Bali**\n\nExtra line here":   "Rencana liburan ke Bali",
 		"\n\n  “Plan the week”  \n":                        "Plan the week",
 		"<think>let me think</think>\nRefactor the router": "Refactor the router",
@@ -212,13 +212,13 @@ func TestOwnerTitleAndFixed(t *testing.T) {
 // REQ-RPR-009: the chain keeps its Claude Code targets.
 func TestTurnEndedUsesBackgroundChain(t *testing.T) {
 	store := memstore.New()
-	router := &fakeRouter{text: `"Deploy lana to the VPS."`}
+	router := &fakeRouter{text: `"Deploy panda to the VPS."`}
 	svc := newService(store, router, nil)
-	id := newSession(t, store, "How do I deploy lana on my VPS?", "Use the install script, then systemd.")
+	id := newSession(t, store, "How do I deploy panda on my VPS?", "Use the install script, then systemd.")
 	svc.TurnEnded(core.TitleRequest{SessionID: id, AgentName: "assistant", Requested: "combo",
 		Targets: []core.LLMTarget{{Provider: "claude-code", Model: "opus"}, {Provider: "ds", Model: "chat"}}})
 	info := waitTitle(t, store, svc, id)
-	if info.Title != "Deploy lana to the VPS" || info.TitleSource != core.TitleSourceAuto {
+	if info.Title != "Deploy panda to the VPS" || info.TitleSource != core.TitleSourceAuto {
 		t.Fatalf("title = %q source = %q", info.Title, info.TitleSource)
 	}
 	calls, chain, req, meta := router.snapshot()
@@ -231,7 +231,7 @@ func TestTurnEndedUsesBackgroundChain(t *testing.T) {
 	if req.MaxTokens > 64 || req.ReasoningEffort != "off" || len(req.Tools) != 0 {
 		t.Fatalf("request = %+v", req)
 	}
-	if got := req.Messages[0].Content[0].Text; !strings.Contains(got, "How do I deploy lana") || strings.Contains(got, "<context>") || !strings.Contains(got, "install script") {
+	if got := req.Messages[0].Content[0].Text; !strings.Contains(got, "How do I deploy panda") || strings.Contains(got, "<context>") || !strings.Contains(got, "install script") {
 		t.Fatalf("prompt = %q", got)
 	}
 }

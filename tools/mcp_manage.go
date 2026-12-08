@@ -15,10 +15,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/config"
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/mcpconfig"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/config"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/mcpconfig"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 const mcpManageDescription = "Lists, adds, or removes MCP servers for you. add and remove need the owner's approval every time. Put secrets as ${NAME} references; the owner sets the values in Settings → Secrets. New tools are available from the next turn."

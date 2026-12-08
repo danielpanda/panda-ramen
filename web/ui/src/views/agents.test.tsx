@@ -93,7 +93,7 @@ describe("Agents roster (AC-ROOM-019)", () => {
       agents: [
         agent({ name: "dana", title: "Finance", color: "success" }),
         agent({ name: "cody", title: "Coding", color: "blue" }),
-        agent({ name: "lana", title: "Assistant", color: "brand", default: true }),
+        agent({ name: "panda", title: "Assistant", color: "brand", default: true }),
         agent({ name: "opi", title: "Ops", color: "gray" }),
       ],
     });
@@ -119,7 +119,7 @@ describe("Agents roster (AC-ROOM-019)", () => {
         turns_7d: 23,
       }),
       room({
-        name: "lana",
+        name: "panda",
         presence: {
           state: "online",
           label: "Active 2 min ago",
@@ -232,7 +232,7 @@ describe("Claude Code models", () => {
     });
   });
 
-  it("creates a lana agent with a Claude Code model and no runtime or provider", async () => {
+  it("creates a panda agent with a Claude Code model and no runtime or provider", async () => {
     vi.mocked(createAgent).mockResolvedValue({ name: "claude", restart_required: false });
     const onCreated = vi.fn();
     render(<CreateAgentDialog onClose={() => {}} onCreated={onCreated} />);

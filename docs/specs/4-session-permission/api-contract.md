@@ -1,6 +1,6 @@
 # Contract: Session event log, permission, approval
 
-- **Issue**: [`#4`](https://github.com/ridhomujizat/lana-harness/issues/4)
+- **Issue**: [`#4`](https://github.com/danielpanda/panda-ramen/issues/4)
 - **Requirements**: [requirements.md](requirements.md)
 - **Requirements revision**: 3 (revision 3: session grant covers the whole tool; revision 2: REQ-APPR-007 and AC-APPR-017 added)
 - **Requirements status**: Approved
@@ -17,8 +17,8 @@ This file defines the exact shape of storage, events, config, and the Go API. Be
 |---|---|
 | CLI exit code | Not applicable. Spec #1 maps errors to exit codes |
 | stdout and stderr output | Not applicable. No direct output |
-| Config format | `$LANA_HOME/config.toml` and profiles. See [Config](#config). Loader and validation are owned by spec #2 |
-| Authentication | Not applicable. Access is through the OS user's process. File `lana.db` has mode `0600` (`REQ-STORE-001`) |
+| Config format | `$PANDA_HOME/config.toml` and profiles. See [Config](#config). Loader and validation are owned by spec #2 |
+| Authentication | Not applicable. Access is through the OS user's process. File `panda.db` has mode `0600` (`REQ-STORE-001`) |
 | Schema version | `PRAGMA user_version`, sequential migration numbers starting from 1. Migrations only add, they do not rewrite data |
 | Payload version | Integer field `v` in every event payload, starting from 1. Older versions are decoded to the current version in memory (`REQ-STORE-013`) |
 | Session ID | 26-character ULID, uppercase (spec #1 convention) |
@@ -138,7 +138,7 @@ Read by the spec #2 loader. Validation here follows rule `REQ-CONF-003` of spec 
 
 | Key | Type | Default | Validation |
 |---|---|---|---|
-| `[[modules]]` row `id = "store"`, `module = "sqlite_store"`, `config.path` | string | `lana.db` | Not empty. Relative to `LANA_HOME` if not absolute |
+| `[[modules]]` row `id = "store"`, `module = "sqlite_store"`, `config.path` | string | `panda.db` | Not empty. Relative to `PANDA_HOME` if not absolute |
 | `[agents.<name>] permission` | enum | `ask` | `trust`, `ask`, or `never`. Any other value is a validation error with the closest suggestion |
 | `[agents.<name>.rules] allow` | string array | empty | Each item must pass `ParsePattern` (`API-PERM-002`) |
 | `[agents.<name>.rules] deny` | string array | empty | Same as `allow` |
@@ -280,11 +280,11 @@ type Service struct{ /* ... */ }
 func (s *Service) CompactNow(ctx context.Context, sessionID string) (core.CompactionResult, error)
 ```
 
-### Library answerer (package `lana`)
+### Library answerer (package `panda`)
 
 ```go
 // See API-APPR-005.
-func ApproveWith(fn func(ctx context.Context, req core.ApprovalRequest) core.ApprovalOutcome) lana.Option
+func ApproveWith(fn func(ctx context.Context, req core.ApprovalRequest) core.ApprovalOutcome) panda.Option
 ```
 
 ## Operation Index
@@ -311,23 +311,23 @@ func ApproveWith(fn func(ctx context.Context, req core.ApprovalRequest) core.App
 | `API-APPR-002` | Go | `Request` (audit, timeout, cancel, fail-closed) | `REQ-APPR-002`, `REQ-APPR-004`, `REQ-APPR-005` | `AC-APPR-005`, `AC-APPR-006`, `AC-APPR-011` to `AC-APPR-014` |
 | `API-APPR-003` | Go | Hook `approval.request` (answerer) | `REQ-APPR-003` | `AC-APPR-007` to `AC-APPR-010` |
 | `API-APPR-004` | Go | Subagent permission bound function | `REQ-APPR-006` | `AC-APPR-015`, `AC-APPR-016` |
-| `API-APPR-005` | Go | `lana.ApproveWith` (library answerer) | `REQ-APPR-007` | `AC-APPR-017` |
+| `API-APPR-005` | Go | `panda.ApproveWith` (library answerer) | `REQ-APPR-007` | `AC-APPR-017` |
 | `API-COMP-001` | Go | `CompactNow` | `REQ-COMP-002` | `AC-COMP-004`, `AC-COMP-005` |
 | `API-COMP-002` | Go | Automatic compaction and retry | `REQ-COMP-001`, `REQ-COMP-003` | `AC-COMP-001` to `AC-COMP-003`, `AC-COMP-006`, `AC-COMP-007` |
 
 ## API-STORE-001: Open store, migrations, DDL, triggers
 
-- **Purpose**: open `lana.db`, run migrations, and install the writer and read pool.
+- **Purpose**: open `panda.db`, run migrations, and install the writer and read pool.
 - **Requirements**: `REQ-STORE-001`, `REQ-STORE-002`, `REQ-STORE-004`, `REQ-STORE-016`
 - **Acceptance criteria**: `AC-STORE-001` to `AC-STORE-004`, `AC-STORE-007`, `AC-STORE-008`, `AC-STORE-038`
 - **Stability**: New
-- **Authorization**: Process that owns `LANA_HOME`. No additional authentication.
+- **Authorization**: Process that owns `PANDA_HOME`. No additional authentication.
 
 ### Input
 
 | Location | Name | Type | Required | Validation and meaning |
 |---|---|---|---:|---|
-| Config | `[[modules]]` `store` `config.path` | string | No | Default `lana.db`. Relative to `LANA_HOME` |
+| Config | `[[modules]]` `store` `config.path` | string | No | Default `panda.db`. Relative to `PANDA_HOME` |
 
 ### Success
 
@@ -1032,16 +1032,16 @@ Matching rules (`REQ-PERM-001`):
 - **Concurrency**: Not applicable.
 - **Data exposure**: None.
 
-## API-APPR-005: `lana.ApproveWith` (library answerer)
+## API-APPR-005: `panda.ApproveWith` (library answerer)
 
 - **Purpose**: give approval answers for `library` channel sessions through a Go function.
 - **Requirements**: `REQ-APPR-007`
 - **Acceptance criteria**: `AC-APPR-017`
 - **Stability**: New. Security-sensitive
-- **Authorization**: Installed through the `lana.New` option (spec #3 `API-LIB-001`). Answers only sessions with channel `library`. Sessions on other channels are passed on with `next`.
+- **Authorization**: Installed through the `panda.New` option (spec #3 `API-LIB-001`). Answers only sessions with channel `library`. Sessions on other channels are passed on with `next`.
 
 ```go
-package lana
+package panda
 
 // ApproveWith registers an answerer for the library channel on the core.ApprovalRequest hook.
 // This option is installed through New(ctx, opts, ApproveWith(fn)).
@@ -1177,7 +1177,7 @@ func ApproveWith(fn func(ctx context.Context, req core.ApprovalRequest) core.App
 | `API-APPR-002` | `REQ-APPR-002`, `REQ-APPR-004`, `REQ-APPR-005` | `AC-APPR-005`, `AC-APPR-006`, `AC-APPR-011` to `AC-APPR-014` | approval service | Test with fake clock |
 | `API-APPR-003` | `REQ-APPR-003` | `AC-APPR-007` to `AC-APPR-010` | waterfall | Hook test |
 | `API-APPR-004` | `REQ-APPR-006` | `AC-APPR-015`, `AC-APPR-016` | bound function | Unit and integration tests |
-| `API-APPR-005` | `REQ-APPR-007` | `AC-APPR-017` | library answerer (`lana`) | Integration test with `lana.New` and MockLlm |
+| `API-APPR-005` | `REQ-APPR-007` | `AC-APPR-017` | library answerer (`panda`) | Integration test with `panda.New` and MockLlm |
 | `API-COMP-001` | `REQ-COMP-002` | `AC-COMP-004`, `AC-COMP-005` | compaction service | Test with fake `llm` |
 | `API-COMP-002` | `REQ-COMP-001`, `REQ-COMP-003` | `AC-COMP-001` to `AC-COMP-003`, `AC-COMP-006`, `AC-COMP-007` | compaction listener | Test with fake `llm` |
 
@@ -1203,7 +1203,7 @@ func ApproveWith(fn func(ctx context.Context, req core.ApprovalRequest) core.App
 | `CQ-016` | Owner of payload fields and `workspace`, `agent` | `API-STORE-002`, event table | Ridho | Resolved | Agent recommendation (reconciliation): field table in `API-CORE-008` (spec #2, `CQ-029`). `session/created.workspace` and `model/selection.agent` are approved. |
 | `CQ-017` | Location of the `rules` pattern grammar | `API-PERM-001`, `API-PERM-002` | Ridho | Resolved | Agent recommendation (reconciliation): package `internal/pattern` (`DQ-015` of spec #2). Used by `config` for validating `rules` and by `tools/permission` for evaluation. Grammar unchanged. |
 | `CQ-018` | Contents of the base profile | `API-PERM-003`, `API-APPR-001`, `API-COMP-002` | Ridho | Resolved | Agent recommendation (reconciliation): `sqlite_store`, `permission`, `approval`, and `compaction` are in base (`API-CONF-009` of spec #2, `CQ-031`). `minimal` equals base. Revises `CQ-010`: `chat` and `run` load them through base. |
-| `CQ-019` | Library answerer `lana.ApproveWith` | `API-APPR-005`, `REQ-APPR-007` | Ridho | Resolved | Agent recommendation (reconciliation): `lana.ApproveWith(fn)` is an `Option` (spec #3 `API-LIB-001`). Answerer specific to the `library` channel. Added as `REQ-APPR-007`, `AC-APPR-017`, `API-APPR-005`, and `T-021`. |
+| `CQ-019` | Library answerer `panda.ApproveWith` | `API-APPR-005`, `REQ-APPR-007` | Ridho | Resolved | Agent recommendation (reconciliation): `panda.ApproveWith(fn)` is an `Option` (spec #3 `API-LIB-001`). Answerer specific to the `library` channel. Added as `REQ-APPR-007`, `AC-APPR-017`, `API-APPR-005`, and `T-021`. |
 | `CQ-020` | Input of hook `tools.pre_execute` | `API-PERM-003` | Ridho | Resolved | Agent recommendation (reconciliation): input `core.ToolsPreExecuteInput` (spec #2, `CQ-017`), output `core.ToolDecision`. `Label` is computed from `AgentName` if the session has a parent. |
 | `CQ-021` | Sentinels that moved to `core` | `API-STORE-007`, `API-STORE-009` | Ridho | Resolved | Agent recommendation (reconciliation): `ErrPrefixTooShort` and `ErrAmbiguousPrefix` moved to `core` (`core.ResolvePrefix`). `ErrLeaseHeld` becomes `*core.LeaseHeldError` used with `errors.As`. `ErrUnknownPayloadVersion` is in `core`. Behavior unchanged. |
 | `CQ-022` | Limit on the session list | `API-STORE-006` | Ridho | Resolved | Agent recommendation (reconciliation): `SessionFilter.Limit` 0 = no limit (spec #2). The 1 to 200 limit from revision 1 is removed from the contract. Requirements do not mention that limit, so requirements are unchanged. |

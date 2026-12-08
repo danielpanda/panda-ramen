@@ -1,0 +1,779 @@
+/* Panda additions to the Gr8r layer. Keep this small; prefer Gr8r classes. */
+
+/* Neutralise the legacy element rules (button/a/input) that would otherwise
+   leak into Gr8r components on properties Gr8r does not set. A later layer wins
+   over the legacy layer regardless of specificity, so this zero-specificity
+   reset (gr8r layer) drops those inherited values and lets the Gr8r component
+   rules — same layer, higher specificity — take over. Extend the class list
+   whenever a Gr8r class is applied to a <button>/<a>/<input>. */
+:where(.btn, .ibtn, .sitem, .ws, .topsearch, .seg button, .tab, .pillbtn, .mi, .chip, .crumbs button, .bottomnav button, .lbl, .badge, .panel) {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  border-radius: 0;
+  font-weight: inherit;
+  color: inherit;
+  box-shadow: none;
+}
+
+/* The search wrapper is a plain <div>, so legacy wrapper classes would leak
+   their padding/min-height onto it and push the icon out of the field. Drop
+   those here so SearchInput stays one Gr8r box. */
+:where(.input, .select, .textarea, .check, .radio, .toggle, .inwrap) {
+  padding: 0;
+  min-height: 0;
+  max-width: none;
+}
+
+:where(.input, .select, .textarea) {
+  margin: 0;
+  width: 100%;
+}
+
+/* panda: the shell port puts pages inside Gr8r's .content scroll box. The
+   full-height Panda workspaces (Chats, the sessions workspace, the session
+   chat) used to size themselves against the viewport via .app-content; size
+   them against .content instead, so they fill it and scroll internally. */
+.content:has(> .rooms-page),
+.content:has(> .wb-page) {
+  overflow: hidden;
+}
+
+.content > .rooms-page,
+.content > .wb-page {
+  height: 100%;
+  min-height: 0;
+}
+
+@media (min-width: 40.01rem) {
+  .content > .sessions-workspace {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .content > .sessions-workspace .sessions-pane,
+  .content > .sessions-workspace .sessions-chat-pane,
+  .content > .sessions-workspace .chat-view {
+    height: 100%;
+  }
+}
+
+/* panda: the sidebar brand carries the daemon address as a faint second line. */
+.ws-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  overflow: hidden;
+}
+
+.ws-sub {
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+}
+
+.collapsed .ws-text {
+  display: none;
+}
+
+/* panda: brand mark and wordmark, as in the pre-Gr8r sidebar. */
+.panda-mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .panda-mark {
+  filter: invert(1);
+}
+
+.panda-word {
+  letter-spacing: 0.45em;
+  font-weight: 500;
+}
+
+/* panda: keep Panda's own button colour instead of the Gr8r indigo. These are
+   the pre-Gr8r brand values (bg-brand-solid / -hover); Gr8r derives --accent,
+   --accent-soft and --accent-line from --acc-l / --acc-d. */
+:root {
+  --acc-l: #1a1831;
+  --acc-d: #49447e;
+  --bg-brand-solid: #1a1831;
+  --bg-brand-solid-hover: #262348;
+}
+
+:root[data-theme="dark"] {
+  --on-accent: #ffffff;
+  --bg-brand-solid: #49447e;
+  --bg-brand-solid-hover: #625ca3;
+}
+
+/* panda: breadcrumb links share the Gr8r crumb-button styling. */
+.crumbs a {
+  padding: 3px 0;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  text-decoration: none;
+  transition: color var(--dur);
+}
+
+.crumbs a:hover {
+  color: var(--text);
+}
+
+/* panda: the topbar menu button opens the mobile sidebar drawer (Gr8r hides it
+   with an inline style/media query; here it is a class). */
+.mnav-btn {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .mnav-btn {
+    display: inline-flex;
+  }
+}
+
+/* panda: the legacy `button` / `a` base rules (legacy layer) set height,
+   white-space, line-height, flex alignment and font size. Gr8r components put on
+   <button>/<a> do not always set those, so the legacy values leaked (stat tiles
+   clipped to 30px, add-card text on one line). This list is every Gr8r class the
+   Gr8r source puts on an interactive element; :where keeps it zero-specificity so
+   each component's own rules (same layer) still win. */
+:where(
+    .btn, .ibtn, .sitem, .ws, .topsearch, .seg button, .tab, .pillbtn, .mi,
+    .chip, .crumbs button, .crumbs a, .bottomnav button, .stat, .addcard,
+    .addrow, .cev, .cmore, .dropzone, .react, .tcard, .wcard, .valbtn, .skip,
+    .pcard, .kcard, .trow, .mini, .select-btn, .lbl, .badge, .panel, .picon,
+    .pfile
+  ) {
+  height: auto;
+  min-height: 0;
+  line-height: inherit;
+  white-space: normal;
+  justify-content: normal;
+  align-items: normal;
+  gap: normal;
+  font-size: inherit;
+  text-align: inherit;
+  display: revert;
+  margin: 0;
+}
+
+/* panda: an empty or error state fills its container, so it centres even when
+   the parent panel is a flex row (Skills, MCP and other list panels). */
+.empty-state {
+  flex: 1 1 auto;
+  width: 100%;
+  /* The legacy sheet caps it at 360px, which pinned it to the left edge. */
+  max-width: none;
+  align-self: stretch;
+}
+
+/* panda: the Router tree at the top of Configure (owner request 2026-11-08).
+   The parent row is a link plus a chevron button; the router pages hang below
+   it as a Gr8r .sub list with a thin guide line under the parent's icon. */
+.stree-row {
+  position: relative;
+}
+
+.stree-parent {
+  padding-right: 30px;
+}
+
+.stree-parent.anc {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.stree-parent.anc .i {
+  color: var(--text-2);
+}
+
+.stree-chev {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-4);
+}
+
+.stree-chev:hover {
+  color: var(--text);
+}
+
+.stree-chev .chev {
+  transition: transform var(--dur);
+}
+
+.stree-chev .chev.open {
+  transform: rotate(90deg);
+}
+
+.stree-sub {
+  list-style: none;
+  margin: 2px 0 4px 15px;
+  padding: 0 0 0 8px;
+  border-left: 1px solid var(--border);
+}
+
+.stree-sub > li {
+  margin: 0;
+  padding: 0;
+}
+
+.stree-sub > li + li {
+  margin-top: 1px;
+}
+
+.stree-item {
+  height: calc(var(--side-row) - 4px);
+  font-size: var(--fs-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stree-chev .chev {
+    transition: none;
+  }
+}
+
+:root[data-motion="reduce"] .stree-chev .chev {
+  transition: none;
+}
+
+/* panda: the collapsed rail's Router flyout (a Gr8r .pop with .mi rows). */
+.side-fly {
+  min-width: 168px;
+}
+
+.side-fly-h {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 8px;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.side-fly .mi {
+  min-height: 28px;
+  text-decoration: none;
+}
+
+.side-fly .mi.on {
+  background: var(--surface-2);
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  /* Touch rows in the drawer keep the full row height. */
+  .stree-item {
+    height: var(--side-row);
+  }
+
+  /* The drawer is always the full sidebar, even when the desktop rail was
+     left collapsed: undo Gr8r's icon-only hiding there. */
+  .shell.collapsed .side .sitem > span:not(.pico) {
+    display: block !important;
+  }
+
+  .shell.collapsed .side .sgroup-h {
+    display: flex !important;
+  }
+
+  .shell.collapsed .side .sub.open {
+    display: block !important;
+  }
+
+  .shell.collapsed .side .ws-text {
+    display: flex;
+  }
+
+  .shell.collapsed .side .sgroup {
+    margin-top: 14px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .shell.collapsed .side .ws {
+    justify-content: flex-start;
+    padding: 5px 6px;
+  }
+}
+
+/* The server-rendered avatar (GET /v1/agents/{name}/avatar.svg) for names the
+   avatar store has not seen yet (spec 62: frame 0 of the pixel sprite). */
+.av-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+/* An agent name with its avatar (logs, history rows, detail lists). */
+.agent-name-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.agent-name-chip > .av {
+  flex: 0 0 auto;
+}
+.hc-bars-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* A bot node of the workflow canvas shows the agent's avatar as its icon. */
+.wf-ico.wf-ico-agent {
+  background: transparent;
+}
+.setup-agent-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Spec 52: the Panda.app window has no title bar. html[data-shell="macos-app"]
+   is set by the app before the page loads; the macOS traffic lights sit at the
+   top left, in a row as tall as the topbar. --shell-lights-w is the width the
+   lights need (the app sets it from the real buttons). In full screen the
+   lights hide (data-shell-fullscreen) and the inset goes away. A browser has
+   none of these attributes, so nothing below applies there. */
+.side-chrome {
+  display: none;
+}
+
+/* In the app the topbar wears the sidebar colour, so the traffic-light row
+   and the topbar read as one band with no seam. A browser keeps --surface. */
+html[data-shell="macos-app"] .topbar {
+  background: var(--bg-side);
+}
+
+html[data-shell="macos-app"] .side-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  height: var(--topbar-h);
+  padding: 0 8px 0 var(--shell-lights-w, 78px);
+}
+
+html[data-shell="macos-app"] .side-top {
+  padding-top: 0;
+}
+
+/* The collapsed rail (52px) is narrower than the lights: the topbar makes
+   room for the rest of them and carries the expand toggle instead. */
+html[data-shell="macos-app"] .shell.collapsed .topbar {
+  padding-left: max(12px, calc(var(--shell-lights-w, 78px) - 52px));
+}
+
+/* The collapsed rail in the app starts with the nav right under the
+   traffic-light row: no brand mark and no divider above the first group
+   (owner report 2026-11-21). The narrow-window drawer keeps the brand. */
+@media (min-width: 901px) {
+  html[data-shell="macos-app"] .shell.collapsed .side-top {
+    display: none;
+  }
+
+  html[data-shell="macos-app"] .shell.collapsed .side-scroll > .sgroup:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+html[data-shell="macos-app"] .topbar-toggle {
+  margin-right: 6px;
+}
+
+/* The app window reads as one chrome (sidebar + topbar, sidebar colour, no
+   dividing lines) holding the page as a card with rounded corners (owner
+   report 2026-11-21). */
+html[data-shell="macos-app"] .side {
+  border-right: 0;
+}
+
+html[data-shell="macos-app"] .main {
+  background: var(--bg-side);
+}
+
+html[data-shell="macos-app"] .topbar {
+  border-bottom: 0;
+}
+
+html[data-shell="macos-app"] .main > .content {
+  margin: 0 8px 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  /* A real border: an outer box-shadow ring sat under the topbar (z-index 5)
+     and lost its top edge. */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* Workbench in the app (option B of the figcraft page "Window chrome ·
+   traffic lights", owner pick 2026-11-21): the top 46px row is chrome, as on
+   every page. It holds the traffic lights, the sidebar toggle (the shell
+   topbar, laid over the row's left end) and the Workbench tab strip; the card
+   below it holds the Spaces panel and the terminals. */
+html[data-shell="macos-app"] .main.is-bare {
+  position: relative;
+}
+
+html[data-shell="macos-app"] .main.is-bare > .content {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-shell="macos-app"] .main.is-bare > .topbar {
+  display: flex;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  width: auto;
+  background: transparent;
+}
+
+html[data-shell="macos-app"] .main.is-bare > .topbar > :not(.topbar-toggle):not(.mnav-btn) {
+  display: none;
+}
+
+/* With the sidebar open the toggle lives in the sidebar, so the overlay would
+   be an empty strip over the Workbench's own buttons (the "show panel"
+   button could not be clicked): drop it. A narrow window keeps it for the
+   menu button. */
+@media (min-width: 901px) {
+  html[data-shell="macos-app"] .main.is-bare > .topbar:not(:has(> .topbar-toggle)) {
+    display: none;
+  }
+}
+
+html[data-shell="macos-app"] .wb-page:not(.wb-phone) {
+  position: relative;
+  padding: var(--topbar-h) 8px 8px 0;
+  background: transparent;
+}
+
+/* The card: behind the panel and the terminals, under the chrome row. */
+html[data-shell="macos-app"] .wb-page:not(.wb-phone)::before {
+  content: "";
+  position: absolute;
+  top: var(--topbar-h);
+  right: 8px;
+  bottom: 8px;
+  left: 0;
+  z-index: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--wb-bg);
+  pointer-events: none;
+}
+
+html[data-shell="macos-app"] .wb-page:not(.wb-phone) > .wb-panel,
+html[data-shell="macos-app"] .wb-page:not(.wb-phone) > .wb-main {
+  z-index: 1;
+}
+
+html[data-shell="macos-app"] .wb-page:not(.wb-phone) > .wb-main {
+  position: relative;
+  margin-top: calc(-1 * var(--topbar-h));
+}
+
+/* The tab strip is the chrome row. */
+html[data-shell="macos-app"] .wb-page:not(.wb-phone) .wb-tabs {
+  height: var(--topbar-h);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* The strip scrolls sideways, so it clips a tooltip below its buttons; in the
+   taller row a sliver of it showed as a light line under a hovered button.
+   No tooltips in the strip, as before (they were clipped away entirely). */
+html[data-shell="macos-app"] .wb-page:not(.wb-phone) .wb-tabs [data-tip]::after {
+  display: none;
+}
+
+/* With the Spaces panel hidden the strip starts at the rail: it clears the
+   traffic lights and the sidebar toggle. */
+html[data-shell="macos-app"] .shell.collapsed .wb-page:not(.wb-phone):not(:has(> .wb-panel)) .wb-tabs {
+  padding-left: calc(var(--shell-lights-w, 84px) - 52px + 36px);
+}
+
+/* A divider between the app's sidebar toggle and the Workbench's own
+   "show panel" button (both panel-left) when the rail is collapsed. */
+html[data-shell="macos-app"] .shell.collapsed .wb-page:not(.wb-phone) .wb-panel-toggle {
+  position: relative;
+  margin-left: 10px;
+}
+
+html[data-shell="macos-app"] .shell.collapsed .wb-page:not(.wb-phone) .wb-panel-toggle::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -9px;
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  transform: translateY(-50%);
+}
+
+@media (max-width: 900px) {
+  html[data-shell="macos-app"] .wb-page:not(.wb-phone) {
+    padding-left: 8px;
+  }
+
+  html[data-shell="macos-app"] .wb-page:not(.wb-phone)::before {
+    left: 8px;
+  }
+
+  html[data-shell="macos-app"] .wb-page:not(.wb-phone):not(:has(> .wb-panel)) .wb-tabs {
+    padding-left: calc(var(--shell-lights-w, 84px) + 40px);
+  }
+}
+
+/* A narrow window has no sidebar beside the card: inset it on the left too. */
+@media (max-width: 900px) {
+  html[data-shell="macos-app"] .main > .content {
+    margin-left: 8px;
+  }
+
+  html[data-shell="macos-app"] .main.is-bare > .content {
+    margin-left: 0;
+  }
+}
+
+html[data-shell="macos-app"][data-shell-fullscreen] .side-chrome {
+  padding-left: 8px;
+}
+
+html[data-shell="macos-app"][data-shell-fullscreen] .shell.collapsed .topbar {
+  padding-left: var(--gutter);
+}
+
+/* A narrow window turns the sidebar into a drawer: the topbar holds the
+   lights and the menu button. */
+@media (max-width: 900px) {
+  html[data-shell="macos-app"] .topbar {
+    padding-left: var(--shell-lights-w, 78px);
+  }
+
+  html[data-shell="macos-app"][data-shell-fullscreen] .topbar {
+    padding-left: 12px;
+  }
+}
+
+/* panda: installed phone app (spec 68). The page uses viewport-fit=cover, so
+   on a phone the bottom of the screen sits under the home indicator. Bottom
+   bars and composers pad themselves by --safe-bottom. While the keyboard is
+   open the app already ends above the keyboard, so lib/viewport.ts sets
+   html.kb-open and the padding drops to 0. */
+:root {
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html.kb-open {
+  --safe-bottom: 0px;
+}
+
+/* panda: phone viewport (owner report 2026-11-19). The app is pinned to the
+   visual viewport, the part of the screen the user can see. iOS Safari keeps
+   the layout viewport full height when the keyboard opens and pans the visible
+   area down inside it instead, so a full-height app leaves the chat composer
+   under the keyboard. lib/viewport.ts writes the visible height (--app-h) and
+   the pan offset (--app-top) from window.visualViewport; without them the app
+   fills the dynamic viewport height.
+   Chrome on iOS draws its bottom toolbar over the page and reports the visual
+   viewport as if the toolbar were hidden, so the height is capped at 100svh
+   (the height with every browser bar shown). */
+#app {
+  position: fixed;
+  left: env(safe-area-inset-left, 0px);
+  right: env(safe-area-inset-right, 0px);
+  top: var(--app-top, 0px);
+  height: 100dvh;
+  height: min(var(--app-h, 100dvh), 100svh);
+}
+
+/* panda: the sidebar badge centres its digits on their cap height, not on
+   Geist's line box (which sat them ~2px low in the 16px circle). */
+.sitem .ct.dotc {
+  display: block;
+  box-sizing: border-box;
+  height: 16px;
+  padding: calc((16px - 1cap) / 2) 4px;
+  line-height: 1;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
+}
+
+/* panda: the sidebar slides between the full width and the 52px rail. The
+   rail's content takes its final width at once (icons do not drift) and the
+   expanded content keeps the full width, so the column edge reveals it. */
+@media (min-width: 901px) {
+  .shell {
+    transition: grid-template-columns 220ms var(--ease-drawer);
+  }
+
+  .shell:not(.collapsed) .side > * {
+    min-width: var(--side-w);
+  }
+
+  .shell.collapsed .side > * {
+    width: 52px;
+  }
+
+  /* Rail items stack with no gap, so a hovered item's background square
+     touches the active item's above or below (owner report 2026-11-21). */
+  .shell.collapsed .side .sitem {
+    margin-block: 2px;
+  }
+
+  .shell:not(.collapsed) .side .sitem > span:not(.pico),
+  .shell:not(.collapsed) .side .sgroup-h,
+  .shell:not(.collapsed) .side .ws-text {
+    animation: fade 200ms ease-out both;
+  }
+
+  html[data-shell="macos-app"] .topbar,
+  html[data-shell="macos-app"] .wb-page:not(.wb-phone) .wb-tabs {
+    transition: padding-left 220ms var(--ease-drawer);
+  }
+}
+
+/* panda: the Workbench panel grows from zero when shown and shrinks to zero
+   when hidden; its sections keep their width and are clipped meanwhile. */
+@keyframes wbPanelIn {
+  from {
+    width: 0;
+    flex-basis: 0;
+  }
+}
+
+@keyframes wbPanelOut {
+  to {
+    width: 0;
+    flex-basis: 0;
+  }
+}
+
+.wb-panel.is-entering,
+.wb-panel.is-leaving {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.wb-panel.is-entering > :not(.wb-resizer),
+.wb-panel.is-leaving > :not(.wb-resizer) {
+  min-width: var(--wb-panel-w, 288px);
+}
+
+.wb-panel.is-entering {
+  animation: wbPanelIn 220ms var(--ease-drawer);
+}
+
+.wb-panel.is-leaving {
+  animation: wbPanelOut 220ms var(--ease-drawer) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  html[data-shell="macos-app"] .topbar,
+  html[data-shell="macos-app"] .wb-page:not(.wb-phone) .wb-tabs {
+    transition: none !important;
+  }
+
+  .shell .side .sitem > span:not(.pico),
+  .shell .side .sgroup-h,
+  .shell .side .ws-text,
+  .wb-panel.is-entering,
+  .wb-panel.is-leaving {
+    animation: none !important;
+  }
+}
+
+/* The collapsed rail: each icon is its own rounded tile with a small gap, so
+   the hover and the active tile never touch (owner report 2026-11-22). */
+@media (min-width: 901px) {
+  .shell.collapsed .side .sitem {
+    width: 36px;
+    height: 34px;
+    margin: 4px auto;
+    border-radius: 9px;
+  }
+}
+
+/* The collapsed rail's foot: Settings and the owner avatar sit centred in the
+   same column as the nav tiles, with room below the avatar (owner report
+   2026-11-22). The name and Log out live in the expanded sidebar. */
+@media (min-width: 901px) {
+  .shell.collapsed .side-bot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0 12px;
+  }
+
+  .shell.collapsed .side-bot .sitem {
+    margin: 0 auto;
+  }
+
+  .shell.collapsed .side-bot .row {
+    display: flex;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    gap: 0;
+  }
+
+  .shell.collapsed .side-bot .row > :not(.av) {
+    display: none;
+  }
+
+  .shell.collapsed .side-bot .row > .av {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+}
+
+/* The expanded sidebar's foot: the avatar is centred on the icon column and
+   the name starts where the nav labels start; room below for the window's
+   rounded corner (owner report 2026-11-22). */
+.side-bot {
+  padding-bottom: 12px;
+}
+
+.side-bot .row {
+  height: var(--side-row);
+  padding: 0 8px 0 4px;
+  gap: 5px;
+}
+
+.side-bot .row > .av {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
+/* Panda.app, narrow window: the phone Workbench has no topbar, so its own
+   header makes room for the traffic lights (owner report 2026-11-22). */
+html[data-shell="macos-app"]:not([data-shell-fullscreen]) .wb-phone .wb-phone-head,
+html[data-shell="macos-app"]:not([data-shell-fullscreen]) .wb-phone .wb-phone-top {
+  padding-left: var(--shell-lights-w, 78px);
+}

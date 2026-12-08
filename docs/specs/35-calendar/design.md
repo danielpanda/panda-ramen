@@ -51,7 +51,7 @@ flowchart LR
   SVC --> SCH["Scheduler (30 s tick: firings, moved slots, agenda, missed)"]
   SVC -->|WorkflowSource| WF["internal/workflow.Service"]
   WF -->|SlotFilter| SVC
-  SVC -->|Actions| RT["lana.Runtime (lana_calendar.go): room turn, StartRun, owner message"]
+  SVC -->|Actions| RT["panda.Runtime (panda_calendar.go): room turn, StartRun, owner message"]
   SVC --> G["google sync (pull 5 min, push 1 min)"]
   G -->|HTTPS| GAPI["Google Calendar API v3"]
 ```
@@ -94,7 +94,7 @@ stateDiagram-v2
   scheduler loop, no imports outside stdlib + `core` + `internal/*`.
 - `internal/workflow` gets one optional hook (`SetSlotFilter`) and an exported slot expander reused by the
   calendar (`(*Service) Slots(ctx, from, to) []Slot`), so cron logic stays in one place (`cron.go`).
-- Runtime glue `lana_calendar.go` like `lana_workflow.go`.
+- Runtime glue `panda_calendar.go` like `panda_workflow.go`.
 - Web handlers `web/calendar.go` with a `CalendarBackend` interface, like `web/workflows.go`.
 
 ## Package `internal/calendar`
@@ -163,8 +163,8 @@ Google tokens and the OAuth client are in the secret store (`calendar.google.cli
 ## Google sync
 
 - Pull every 5 min and on "Sync now": per selected calendar, `events.list(syncToken)`; on 410 do a full list
-  (window −30 d … +365 d). Events with `extendedProperties.private.lana_item` map to that item; others are cached in
-  `calendar_google_events` and shown as `google` entries. A cached event the owner edits in lana becomes an item
+  (window −30 d … +365 d). Events with `extendedProperties.private.panda_item` map to that item; others are cached in
+  `calendar_google_events` and shown as `google` entries. A cached event the owner edits in panda becomes an item
   (`created_by: google`) linked to it.
 - Push within 1 min of a change: items with `google_sync = pending` → insert/patch/delete with `If-Match`. 412 →
   re-read, compare `updated` (REQ-CAL-012), write the loser into `calendar_history.snapshot`.
@@ -172,7 +172,7 @@ Google tokens and the OAuth client are in the secret store (`calendar.google.cli
 - Repeats map to `RRULE` (`FREQ`, `BYDAY`, `UNTIL`); a moved occurrence of a synced repeating item is written as a
   Google instance exception.
 
-## Runtime glue (`lana_calendar.go`)
+## Runtime glue (`panda_calendar.go`)
 
 - `Runtime.Calendar() *calendar.Service`, started by `StartCalendar(ctx)` after `StartWorkflows`.
 - Actions: `agent_prompt` → the room turn path of spec #32 for that agent, with origin `calendar` and a header line
@@ -180,7 +180,7 @@ Google tokens and the OAuth client are in the secret store (`calendar.google.cli
   Telegram owner chat or a web toast notice.
 - Tool `calendar` registered in `tools/calendar.go`, risk `low`, caller identity from `ToolCtx.Agent`.
 
-## Wiring (`cmd/lana`)
+## Wiring (`cmd/panda`)
 
 - `daemon.go`: `rt.StartCalendar(runCtx)`; Telegram command `/agenda`; notifier for missed/failed notices.
 - `web.go`: `webBackend` exposes `Calendar() web.CalendarBackend`.
@@ -215,7 +215,7 @@ The stream follows the workflows SSE loop.
 
 - Header: title "Calendar", subtitle "Your plans, agents' plans and every workflow run in one place.", actions:
   `New` (menu: Event, Task, Reminder, Note, Habit), settings icon button.
-- Missed banner when `missed > 0`: "N actions were missed while lana was off" + "Review" (switches to Agenda filtered
+- Missed banner when `missed > 0`: "N actions were missed while panda was off" + "Review" (switches to Agenda filtered
   to missed).
 - Fallback banner when the backend is absent: "Calendar service is not running in this daemon yet. Showing workflow
   schedules and runs only."

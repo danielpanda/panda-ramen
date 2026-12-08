@@ -6,8 +6,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 // ownerTurnProbe records the ToolCtx fields a tool call sees.
@@ -92,7 +92,7 @@ func TestToolCtxOwnerTurn(t *testing.T) {
 	}
 }
 
-// REQ-DKN-021, REQ-DKN-032: a lana tool called from a Claude Code turn carries
+// REQ-DKN-021, REQ-DKN-032: a panda tool called from a Claude Code turn carries
 // the same OwnerTurn as a native turn: true for a root owner turn, false for a
 // child turn.
 func TestExternalToolCtxOwnerTurn(t *testing.T) {
@@ -100,11 +100,11 @@ func TestExternalToolCtxOwnerTurn(t *testing.T) {
 	script := func(ctx context.Context, _ *fakeRuntime, turn core.RuntimeTurn) error {
 		call := host.bound()
 		if call == nil {
-			return end(turn, core.RuntimeEvent{StopReason: core.RuntimeStopError, IsError: true, ErrorText: "no bound lana tool"})
+			return end(turn, core.RuntimeEvent{StopReason: core.RuntimeStopError, IsError: true, ErrorText: "no bound panda tool"})
 		}
 		input := json.RawMessage(`{}`)
 		out := call(ctx, "c1", "probe", input)
-		turn.Emit(core.RuntimeEvent{Kind: core.RuntimeToolCall, ID: "c1", Name: "mcp__lana__probe", Input: input, Risk: core.RiskRead})
+		turn.Emit(core.RuntimeEvent{Kind: core.RuntimeToolCall, ID: "c1", Name: "mcp__panda__probe", Input: input, Risk: core.RiskRead})
 		turn.Emit(core.RuntimeEvent{Kind: core.RuntimeToolResult, ID: "c1", Output: out.Output, IsError: out.Status != core.ToolStatusSuccess})
 		turn.Emit(core.RuntimeEvent{Kind: core.RuntimeAssistantMessage, Text: "done"})
 		return end(turn, core.RuntimeEvent{StopReason: core.RuntimeStopEndTurn})

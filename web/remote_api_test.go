@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/notify"
-	"github.com/ridhomujizat/lana-harness/internal/tailscale"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/notify"
+	"github.com/danielpanda/panda-ramen/internal/tailscale"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // The remote access settings tests of REQ-RA-060..064 and the sign-in

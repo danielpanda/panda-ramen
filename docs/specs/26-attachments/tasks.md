@@ -24,9 +24,9 @@ Test command: `nix develop -c go vet ./... && nix develop -c golangci-lint run .
 
 ### T-003 Agent and library
 
-- Status: Done 2026-11-01. Evidence: agent, compaction, memcapture, lana tests ok (race).
+- Status: Done 2026-11-01. Evidence: agent, compaction, memcapture, panda tests ok (race).
 - Files: `agent/turn.go`, `agent/registry.go`, new `agent/attachments.go`, `agent/compaction/*.go`,
-  `agent/memcapture/*.go`, `lana.go`, their tests.
+  `agent/memcapture/*.go`, `panda.go`, their tests.
 - Covers: REQ-ATT-002, -003 (placeholder), -007 (compaction, capture), -008. Design §4–§6.
 
 ### T-004 `read_file` on images and PDFs
@@ -41,14 +41,14 @@ Test command: `nix develop -c go vet ./... && nix develop -c golangci-lint run .
 ### T-005 Telegram
 
 - Status: Done 2026-11-01. Evidence: telegram tests ok (race x3); album race regression test fails 27/50 on the old code, passes 50/50.
-- Files: `channels/telegram/*.go`, `cmd/lana/daemon.go` (Send), tests.
+- Files: `channels/telegram/*.go`, `cmd/panda/daemon.go` (Send), tests.
 - Covers: REQ-ATT-005. Design §8.
 
 ### T-006 Web
 
-- Status: Done 2026-11-01. Evidence: web and cmd/lana tests ok; vitest 135/135; tsc, eslint clean; make web-check ok.
+- Status: Done 2026-11-01. Evidence: web and cmd/panda tests ok; vitest 135/135; tsc, eslint clean; make web-check ok.
 - Files: new `web/attachments.go`, `web/turns.go`, `web/sessions.go` (backend interface, event
-  filter), `cmd/lana/web.go`, `web/ui/src/**`, `web/dist`, tests.
+  filter), `cmd/panda/web.go`, `web/ui/src/**`, `web/dist`, tests.
 - Covers: REQ-ATT-006, API-ATT-001–004. Design §9.
 
 ### T-007 TUI history
@@ -61,6 +61,6 @@ Test command: `nix develop -c go vet ./... && nix develop -c golangci-lint run .
 
 gofmt clean, go vet ok, golangci-lint 0 issues, `CGO_ENABLED=1 go test -race ./...` 31 packages ok,
 `CGO_ENABLED=0 go build ./...` ok, `make web-check` ok, vitest 135/135, tsc clean. Real model
-(`deepseek-flash`): one owner message with 3 images and 1 PDF through `lana.Request.Attachments`;
+(`deepseek-flash`): one owner message with 3 images and 1 PDF through `panda.Request.Attachments`;
 every value read correctly (invoice Rp 1.275.000, receipt Rp 58.000, menu prices, PDF receipt
 Rp 2.500.000); 5 796 input tokens.

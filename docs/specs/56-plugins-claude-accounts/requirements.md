@@ -7,7 +7,7 @@
 
 ## Decisions
 
-1. A **plugin** adds a feature to a Lana page. It needs one tool from the Toolbox (spec 34) and turns on by itself once that tool is installed. No separate enable switch.
+1. A **plugin** adds a feature to a Panda page. It needs one tool from the Toolbox (spec 34) and turns on by itself once that tool is installed. No separate enable switch.
 2. The Tools page becomes **Tools & plugins**: a Plugins section above the installed and available tools.
 3. First plugin: **Claude accounts** in the Workbench, built on the tool **claude-swap** (`cswap`).
 

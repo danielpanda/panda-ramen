@@ -6,9 +6,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
-	"github.com/ridhomujizat/lana-harness/tools"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
+	"github.com/danielpanda/panda-ramen/tools"
 )
 
 // fakeCapturer records the capture requests a turn makes.

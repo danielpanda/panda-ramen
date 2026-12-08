@@ -312,8 +312,8 @@ export function FilePreview({
       <div className="fp-empty">
         <p>
           {file.status === "error"
-            ? "Lana could not read this file" + (file.note ? ": " + file.note + "." : ".")
-            : "Lana saved this file but cannot show this type."}
+            ? "Panda could not read this file" + (file.note ? ": " + file.note + "." : ".")
+            : "Panda saved this file but cannot show this type."}
         </p>
         <p className="muted">Download it to open it on this device.</p>
       </div>

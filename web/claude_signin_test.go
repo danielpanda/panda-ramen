@@ -328,7 +328,7 @@ func TestClaudeAccountLabel(t *testing.T) {
 
 // REQ-CCT-012: DELETE /v1/providers/{name}?remove_folder=1 signs the account
 // out, deletes its folder, then the table, but only for a folder inside
-// $LANA_HOME/claude/; in-use rules are unchanged.
+// $PANDA_HOME/claude/; in-use rules are unchanged.
 func TestClaudeAccountRemoveFolder(t *testing.T) {
 	s, store, auth, cookie, csrf := newClaudeAuthServer(t)
 	created := serveMCP(t, s, http.MethodPost, "/v1/router/claude-code/accounts", "", cookie, csrf)
@@ -372,10 +372,10 @@ func TestClaudeAccountRemoveFolder(t *testing.T) {
 		t.Fatalf("forgot = %v", auth.forgot)
 	}
 
-	// A folder outside $LANA_HOME/claude/ is never deleted: the whole delete
+	// A folder outside $PANDA_HOME/claude/ is never deleted: the whole delete
 	// is refused before the sign-out.
 	outside := filepath.Join(t.TempDir(), "mine")
-	escape := "$LANA_HOME/claude/../escape"
+	escape := "$PANDA_HOME/claude/../escape"
 	for name, folder := range map[string]string{"claude-x": outside, "claude-y": escape} {
 		saved := serveMCP(t, s, http.MethodPut, "/v1/providers/"+name,
 			`{"kind":"claude-code","config_dir":"`+folder+`","expected_version":"`+configVersion(t, store)+`"}`, cookie, csrf)

@@ -1,20 +1,20 @@
 # Spec 67: FigCraft viewer in Workbench Files
 
-Status: Approved r1, 2026-11-22. Owner: approved in chat ("ya boleh lanjut kerjakan"), including the live mode. Design: FigCraft page "Workbench · FigCraft viewer" (id 74177) in `design/lana-design-system.figcraft`, PNGs `design/export/figcraft-viewer-*.png`.
+Status: Approved r1, 2026-11-22. Owner: approved in chat ("ya boleh lanjut kerjakan"), including the live mode. Design: FigCraft page "Workbench · FigCraft viewer" (id 74177) in `design/panda-design-system.figcraft`, PNGs `design/export/figcraft-viewer-*.png`.
 
 ## Problem
 
-The owner designs Lana in FigCraft (`.figcraft` files in the repo), often with an agent editing the file. They want to see those designs from Lana web, Lana Desktop and the phone over Tailscale. Today the Workbench Files tab shows a `.figcraft` file as "binary".
+The owner designs Panda in FigCraft (`.figcraft` files in the repo), often with an agent editing the file. They want to see those designs from Panda web, Panda Desktop and the phone over Tailscale. Today the Workbench Files tab shows a `.figcraft` file as "binary".
 
 They only need the canvas and the page and layer lists. They do not need the properties panel or editing.
 
 ## Decisions (owner, 2026-11-22)
 
-1. **A read-only viewer in Lana, not the FigCraft web build.**
+1. **A read-only viewer in Panda, not the FigCraft web build.**
    - The web build was checked and works in host mode. It was rejected for three reasons:
      - it always shows its full editor UI;
      - it is a 25 MB wasm download;
-     - running third-party code on the Lana origin would reach the Lana API.
+     - running third-party code on the Panda origin would reach the Panda API.
    - Instead, the daemon renders with `figcraft-cli`, and the browser only shows PNGs and lists.
 2. **Location.** The viewer replaces the code viewer when a `.figcraft` file is selected in Workbench Files (spec 66). It has two layouts:
    - **Compact** (normal panel): canvas plus a page dropdown. A Layers button opens the Pages + Layers column.
@@ -100,7 +100,7 @@ They only need the canvas and the page and layer lists. They do not need the pro
 
 ### Settings
 
-- **REQ-FV-050** The settings live in `<LANA_HOME>/workbench-figcraft.json`: `{cli_path, live, live_ports}`. `GET` and `PUT /v1/workbench/figcraft/settings` read and write them. The defaults are `"" , true, []`. A `cli_path` that is set must be an absolute path to an executable file (400 `invalid_cli_path`).
+- **REQ-FV-050** The settings live in `<PANDA_HOME>/workbench-figcraft.json`: `{cli_path, live, live_ports}`. `GET` and `PUT /v1/workbench/figcraft/settings` read and write them. The defaults are `"" , true, []`. A `cli_path` that is set must be an absolute path to an executable file (400 `invalid_cli_path`).
 
 ### Web (TypeScript)
 

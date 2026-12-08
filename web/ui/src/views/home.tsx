@@ -53,7 +53,7 @@ export function HomePage() {
     <main id="main" className="page home-page">
       <header className="ph">
         <div>
-          <h1>{greeting()}, Lana</h1>
+          <h1>{greeting()}, Panda</h1>
           <p>
             <span className="num">{todayLabel()}</span> · Here's what's happening across your workspace.
           </p>

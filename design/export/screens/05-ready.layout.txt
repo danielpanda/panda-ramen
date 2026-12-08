@@ -56,7 +56,7 @@ frame "05 Ready" row gap=0 f1440xf960 bg=--bg-primary
     frame "Content" col gap=32 f440xh520
       frame "Heading" col gap=12 f440xh130
         text "Step 5 of 5" 14/20 Semibold color=--text-brand-secondary
-        text "lana is ready" 30/38 Semibold color=--text-primary
+        text "panda is ready" 30/38 Semibold color=--text-primary
         text "Your agent is set up. Start a session here or from the CLI. Connect Telegram and other channels later in Channels." 16/24 Regular color=--text-tertiary
       frame "Summary" col gap=0 f440xh226 bg=--bg-primary border=--border-secondary radius=12 shadow
         frame "Provider" row gap=0 pad=12,16,12,16 main=spaceBetween cross=center f438xh44
@@ -77,7 +77,7 @@ frame "05 Ready" row gap=0 f1440xf960 bg=--bg-primary
         rectangle 438x1 bg=--border-secondary
         frame "Workspace" row gap=0 pad=12,16,12,16 main=spaceBetween cross=center f438xh44
           text "Workspace" 14/20 Regular color=--text-tertiary
-          text "~/lana/workspace" 14/20 Medium color=--text-primary
+          text "~/panda/workspace" 14/20 Medium color=--text-primary
       frame "Actions" col gap=12 f440xh100
         <Button/Hierarchy=Primary, Size=lg> {"Label": "Start your first session"} row gap=6 pad=10,16,10,16 main=center cross=center f440xh44 bg=--bg-brand-solid radius=8 shadow
           text "Start your first session" 16/24 Semibold color=--text-white

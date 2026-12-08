@@ -240,7 +240,7 @@ export function ChatsPage({ roomName, draft, archived = false }: ChatsPageProps)
                   New group room
                 </MenuItem>
               </Menu>
-              {creating ? <NewGroupRoom rows={rows} defaultLead="lana" onClose={() => setCreating(false)} /> : null}
+              {creating ? <NewGroupRoom rows={rows} defaultLead="panda" onClose={() => setCreating(false)} /> : null}
             </header>
             <SearchInput
               wrapClassName="rooms-search"

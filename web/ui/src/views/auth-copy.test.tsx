@@ -48,7 +48,7 @@ const daemon: DaemonInfo = {
   started_at: 1,
   uptime_ms: 60000,
   addr: "127.0.0.1:18300",
-  home: "/home/lana",
+  home: "/home/panda",
   version: "0.1.0",
   go_version: "go1.23",
   os: "linux",

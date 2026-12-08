@@ -296,7 +296,7 @@
   color: var(--green);
 }
 
-/* lana: the tick pops in when the step is done (Gr8r popCheck). */
+/* panda: the tick pops in when the step is done (Gr8r popCheck). */
 .chan-step.is-done .chan-step-ic .i {
   animation: popCheck 0.42s var(--spring) both;
 }

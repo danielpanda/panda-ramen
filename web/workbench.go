@@ -15,8 +15,8 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
-	"github.com/ridhomujizat/lana-harness/internal/workbench"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/workbench"
 )
 
 // Attach modes of REQ-WB-041.

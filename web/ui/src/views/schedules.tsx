@@ -43,11 +43,11 @@ function triggerText(
     case "trigger.interval":
       return { title: "Every " + String(p.minutes) + " min", detail: "Interval" };
     case "trigger.webhook":
-      return { title: "POST " + workflow.webhook.path, detail: "Webhook · X-Lana-Token" };
+      return { title: "POST " + workflow.webhook.path, detail: "Webhook · X-Panda-Token" };
     case "trigger.chat":
       return { title: "/" + String(p.command || ""), detail: "Web chat and Telegram owner chat" };
     case "trigger.event":
-      return { title: String(p.kind || ""), detail: "Lana event" + (p.agent ? " · " + label(String(p.agent)) : "") };
+      return { title: String(p.kind || ""), detail: "Panda event" + (p.agent ? " · " + label(String(p.agent)) : "") };
     default:
       return { title: "Run button", detail: "Manual" };
   }
@@ -301,7 +301,7 @@ export function SchedulesPage() {
             title={filter === "listening" ? "Nothing is listening" : "Nothing scheduled"}
             text={
               filter === "listening"
-                ? "Add a Webhook, Chat command or Lana event trigger to an active workflow."
+                ? "Add a Webhook, Chat command or Panda event trigger to an active workflow."
                 : "Add a Schedule or Interval trigger to a workflow and activate it."
             }
           />

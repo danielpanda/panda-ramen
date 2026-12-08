@@ -3,7 +3,7 @@
 - **Status**: Accepted
 - **Date**: 2026-11-26
 - **Deciders**: Ridho
-- **Related ADRs**: [0020](0020-claude-code-as-router-target-with-lana-context.md) (superseded in part), [0022](0022-antigravity-as-router-target-through-agy-acp.md) (superseded in part), [0019](0019-llm-router-as-embeddable-core.md), [0018](0018-claude-code-as-external-agent-runtime.md)
+- **Related ADRs**: [0020](0020-claude-code-as-router-target-with-panda-context.md) (superseded in part), [0022](0022-antigravity-as-router-target-through-agy-acp.md) (superseded in part), [0019](0019-llm-router-as-embeddable-core.md), [0018](0018-claude-code-as-external-agent-runtime.md)
 - **Spec**: [78](../specs/78-router-proxy-runtimes/requirements.md)
 
 ## Context
@@ -22,12 +22,12 @@ owner asked for avatar generation and all background work to use those models to
 ## Decision
 
 1. **A router call on a Claude Code or Antigravity account runs one headless CLI process.** The router
-   gets a `RuntimeStreamer` from lana. For every call source (the proxy endpoint, avatars, background
+   gets a `RuntimeStreamer` from panda. For every call source (the proxy endpoint, avatars, background
    passes) a Claude Code target runs `claude -p --output-format stream-json --verbose
    --include-partial-messages --model <m> --tools "" --strict-mcp-config --no-session-persistence`
    (plus `--system-prompt`, `--effort`), and an Antigravity target runs `agy -p --output-format
    stream-json --model <m> --sandbox` (plus `--effort`). The prompt goes in on stdin; the working
-   directory is a new empty folder under `<LANA_HOME>/router/proxy-work/`, removed afterwards; the
+   directory is a new empty folder under `<PANDA_HOME>/router/proxy-work/`, removed afterwards; the
    process group is killed when the caller goes away. Never `--dangerously-skip-permissions`.
 2. **Text only.** Messages become one prompt (system text apart for Claude Code, a "System
    instructions:" block for Antigravity, a `User:`/`Assistant:` transcript for a conversation). A request
@@ -46,7 +46,7 @@ owner asked for avatar generation and all background work to use those models to
    guardian's structured call (spec 39 API-CCT-028) runs as an ordinary turn on the guardian's chain,
    in Claude Code or Antigravity when the chain starts there, with the workflow tool gate; it is not a
    scheduled run. Workflow node runs keep `allow_scheduled`.
-6. **Agent turns are unchanged.** They still run in their runtimes with lana's context and tools (ADR
+6. **Agent turns are unchanged.** They still run in their runtimes with panda's context and tools (ADR
    0020 items 1 to 5, ADR 0022 items 1 to 4 and 6).
 
 This supersedes ADR 0020 item 6 (background passes never use Claude Code) and the proxy clause of ADR
@@ -68,12 +68,12 @@ stay.
 - Compaction and memory capture send tools and tool blocks, so a Claude Code or Antigravity target
   refuses them; an agent whose chain has only such targets gets no compaction summary or memory capture
   from that chain.
-- agy's stream-json event shapes are not documented in detail; lana reads the terminal result event and
+- agy's stream-json event shapes are not documented in detail; panda reads the terminal result event and
   any step text deltas it recognizes, so streaming may arrive as one chunk at the end.
 
 ## Alternatives considered
 
-- **Call Anthropic and Google endpoints with the CLI's tokens.** Faster, but lana would read and send
+- **Call Anthropic and Google endpoints with the CLI's tokens.** Faster, but panda would read and send
   subscription credentials, which ADR 0018, 0020, and 0022 rule out.
 - **An opt-in per account.** The owner declined it.
 - **Keep background work off the CLIs.** Kept the API-model requirement the owner asked to drop.

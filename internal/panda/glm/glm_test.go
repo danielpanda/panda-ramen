@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	_ "github.com/ridhomujizat/lana-harness" // registers the modules config.Check validates
-	"github.com/ridhomujizat/lana-harness/config"
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/openai"
+	_ "github.com/danielpanda/panda-ramen" // registers the modules config.Check validates
+	"github.com/danielpanda/panda-ramen/config"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/openai"
 )
 
 const examplePath = "../../../configs/panda.example.toml"

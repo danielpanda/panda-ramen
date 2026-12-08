@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/notify"
-	"github.com/ridhomujizat/lana-harness/internal/workflow"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/notify"
+	"github.com/danielpanda/panda-ramen/internal/workflow"
 )
 
 // The notification side of the web server (spec #42): the brokers publish
@@ -162,7 +162,7 @@ func (s *Server) registerNotifyRoutes() {
 }
 
 // checkLocal applies the local control checks of API-WLG-008: the daemon
-// secret in X-Lana-Local-Secret (401) and a loopback caller (403).
+// secret in X-Panda-Local-Secret (401) and a loopback caller (403).
 func (s *Server) checkLocal(w http.ResponseWriter, r *http.Request) bool {
 	secret := s.localSecretValue()
 	got := r.Header.Get(LocalSecretHeader)
@@ -314,9 +314,9 @@ func (s *Server) handleLocalApproval(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A block request cannot be allowed from a notification: it needs the
-	// step-up confirmation in Lana (API-HLF-007). A rejection still works.
+	// step-up confirmation in Panda (API-HLF-007). A rejection still works.
 	if hardline := pending.event.Hardline; hardline != nil && hardline.Tier == core.HardlineBlock && outcome == core.OutcomeAllowedOnce {
-		writeAPIError(w, http.StatusConflict, "step_up_required", "open Lana to confirm this call")
+		writeAPIError(w, http.StatusConflict, "step_up_required", "open Panda to confirm this call")
 		return
 	}
 	err = s.approvals.answer(id, outcome)

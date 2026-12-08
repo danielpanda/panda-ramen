@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // poolRegistry is a stub registry that knows the subscription pools.
@@ -46,8 +46,8 @@ func TestPool(t *testing.T) {
 	}
 }
 
-// REQ-AGY-001: a named account's HOME is home with ~ and $LANA_HOME expanded,
-// else $LANA_HOME/antigravity/<name>; the built-in account keeps the daemon's.
+// REQ-AGY-001: a named account's HOME is home with ~ and $PANDA_HOME expanded,
+// else $PANDA_HOME/antigravity/<name>; the built-in account keeps the daemon's.
 func TestAntigravityHomeDir(t *testing.T) {
 	home := t.TempDir()
 	if got := AntigravityHomeDir(home, Antigravity, core.ProviderConfig{Home: "/x"}); got != "" {
@@ -56,8 +56,8 @@ func TestAntigravityHomeDir(t *testing.T) {
 	if got := AntigravityHomeDir(home, "agy-2", core.ProviderConfig{}); got != filepath.Join(home, "antigravity", "agy-2") {
 		t.Fatalf("default = %q", got)
 	}
-	if got := AntigravityHomeDir(home, "agy-2", core.ProviderConfig{Home: "$LANA_HOME/h/2"}); got != filepath.Join(home, "h", "2") {
-		t.Fatalf("lana home = %q", got)
+	if got := AntigravityHomeDir(home, "agy-2", core.ProviderConfig{Home: "$PANDA_HOME/h/2"}); got != filepath.Join(home, "h", "2") {
+		t.Fatalf("panda home = %q", got)
 	}
 	if got := AntigravityHomeDir(home, "agy-2", core.ProviderConfig{Home: "rel"}); got != filepath.Join(home, "rel") {
 		t.Fatalf("relative = %q", got)

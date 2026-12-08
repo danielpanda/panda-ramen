@@ -33,7 +33,7 @@ type Model struct {
 	// "anthropic", or "" for a model without thinking).
 	Thinking string
 	// DefaultEffort is the effort sent when the agent sets none (REQ-MDL-001):
-	// lana fills it into the request. Only the models that had it before spec
+	// panda fills it into the request. Only the models that had it before spec
 	// 76 (DeepSeek thinking) set it.
 	DefaultEffort string
 	// DisplayDefault is the provider's own default level, shown in the picker
@@ -74,7 +74,7 @@ var (
 	gpt51Efforts = []string{"none", "low", "medium", "high"}
 	// Claude adaptive effort (output_config.effort) on the models with xhigh
 	// (Opus 4.7 and later, Sonnet 5 and later, Haiku 5.5, Fable). Haiku 4.5
-	// takes no effort; lana maps these levels to budget_tokens there.
+	// takes no effort; panda maps these levels to budget_tokens there.
 	claudeEfforts = []string{"low", "medium", "high", "xhigh", "max"}
 	// Claude Opus 4.6 and Sonnet 4.6: no xhigh (it arrived with Opus 4.7).
 	claude46Efforts = []string{"low", "medium", "high", "max"}

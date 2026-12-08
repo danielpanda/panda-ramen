@@ -55,14 +55,14 @@ describe("api/update", () => {
     const result = await getUpdate();
     expect(result.available?.version).toBe("0.1.0");
     expect(call()).toMatchObject({ method: "GET", path: "/v1/update", body: undefined });
-    expect(call().headers["X-Lana-CSRF"]).toBeUndefined();
+    expect(call().headers["X-Panda-CSRF"]).toBeUndefined();
   });
 
   it("checks now with POST /v1/update/check", async () => {
     fetchMock.mockResolvedValueOnce(response(200, status));
     await checkUpdate();
     expect(call()).toMatchObject({ method: "POST", path: "/v1/update/check" });
-    expect(call().headers["X-Lana-CSRF"]).toBe("csrf-1");
+    expect(call().headers["X-Panda-CSRF"]).toBe("csrf-1");
   });
 
   it("applies with confirm and force", async () => {

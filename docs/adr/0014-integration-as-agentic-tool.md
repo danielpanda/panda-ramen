@@ -1,4 +1,4 @@
-# 0014. Provide lana as an agentic tool for other services
+# 0014. Provide panda as an agentic tool for other services
 
 - **Status**: Accepted
 - **Date**: 2026-10-29
@@ -7,8 +7,8 @@
 
 ## Context
 
-The owner wants `lana` to be used not only directly, but also to be called by other services as an
-**agentic tool**: a service sends a task, `lana` runs an agent with its tools and permissions,
+The owner wants `panda` to be used not only directly, but also to be called by other services as an
+**agentic tool**: a service sends a task, `panda` runs an agent with its tools and permissions,
 and returns the result. The users envisioned:
 
 - The owner's Go services that want an agent inside their own process.
@@ -21,34 +21,34 @@ the users above.
 
 ## Decision
 
-`lana` provides **four integration surfaces** on top of the same `Context`. There is no separate execution path;
+`panda` provides **four integration surfaces** on top of the same `Context`. There is no separate execution path;
 all surfaces use the same agent loop, event log, and permissions.
 
 | Order | Surface | Form | Profile |
 |---|---|---|---|
-| 1 | **Go library** | Public packages `lana` and `core` | — (used inside the service process) |
-| 2 | **MCP server** | `lana mcp`, stdio and streamable HTTP transports | `mcp` |
+| 1 | **Go library** | Public packages `panda` and `core` | — (used inside the service process) |
+| 2 | **MCP server** | `panda mcp`, stdio and streamable HTTP transports | `mcp` |
 | 3 | **REST + SSE API** | Part of the daemon's HTTP server (ADR 0008) | `daemon` |
 | 4 | **A2A** | Agent card and A2A endpoints | `daemon` + build tag `a2a` |
 
 **1. Go library.**
 
 ```go
-rt, err := lana.New(ctx, lana.Options{
-    Home:    "/var/lib/myservice/lana",   // or Config directly, without a file
+rt, err := panda.New(ctx, panda.Options{
+    Home:    "/var/lib/myservice/panda",   // or Config directly, without a file
     Profile: "headless",
     Tools:   []core.Tool{myservice.LookupOrderTool()},  // the service's own tools
-    Approval: lana.ApproveWith(myApprover),            // or lana.PolicyNever
+    Approval: panda.ApproveWith(myApprover),            // or panda.PolicyNever
 })
 defer rt.Close()
 
-res, err := rt.Run(ctx, lana.Request{Agent: "ops", Prompt: "check order 123"})
+res, err := rt.Run(ctx, panda.Request{Agent: "ops", Prompt: "check order 123"})
 // res.Text, res.SessionID, res.Usage, res.StopReason
 
-stream, err := rt.Stream(ctx, lana.Request{...})  // event iterator
+stream, err := rt.Stream(ctx, panda.Request{...})  // event iterator
 ```
 
-- Public API: package `lana` (facade) and `core` (types `Tool`, `Module`, hooks, events). Other packages
+- Public API: package `panda` (facade) and `core` (types `Tool`, `Module`, hooks, events). Other packages
   may be imported but are not guaranteed to be stable before v1.0.0.
 - A service can register its own tools and modules; those tools go through the same permission engine.
 - Approval in the library is the service's responder function (`approval.request`). Without a responder, the result is `unavailable` (fail-closed).
@@ -58,9 +58,9 @@ stream, err := rt.Stream(ctx, lana.Request{...})  // event iterator
 
 | MCP tool | Input | Output |
 |---|---|---|
-| `lana_run` | `agent?`, `prompt`, `session_id?` | Final answer text, `session_id`, `stop_reason` |
-| `lana_agents` | — | List of agents and their descriptions |
-| `lana_sessions` | `limit?` | List of sessions belonging to this MCP client |
+| `panda_run` | `agent?`, `prompt`, `session_id?` | Final answer text, `session_id`, `stop_reason` |
+| `panda_agents` | — | List of agents and their descriptions |
+| `panda_sessions` | `limit?` | List of sessions belonging to this MCP client |
 
 - Progress is sent as MCP progress notifications while a turn is running.
 - Approval: if the client supports **elicitation**, approval is sent as an elicitation. If not, the session policy is `never`.
@@ -83,9 +83,9 @@ stream, err := rt.Stream(ctx, lana.Request{...})  // event iterator
 - Bearer token authentication per client (`[[api.tokens]]` with a name and the list of agents it may use).
 - SDK JSON-RPC methods (ADR 0012) map to the same handlers.
 
-**4. A2A.** `lana` as an A2A server: agent card at `/.well-known/agent-card.json` (one skill per
+**4. A2A.** `panda` as an A2A server: agent card at `/.well-known/agent-card.json` (one skill per
 exposed agent), tasks mapped to sessions, task status mapped to `turn/*`, and artifacts mapped to the final answer.
-Approval maps to the `input-required` status. `lana` as an A2A client (calling other agents) is added afterward
+Approval maps to the `input-required` status. `panda` as an A2A client (calling other agents) is added afterward
 as the tool `a2a_call`.
 
 **Shared rules:**
@@ -100,12 +100,12 @@ as the tool `a2a_call`.
 
 **Positive**
 - One agent can be used from the terminal, chat, editors, Go services, other harnesses, and other agents.
-- MCP lets Claude Code and other MCP-capable harnesses use `lana` directly.
+- MCP lets Claude Code and other MCP-capable harnesses use `panda` directly.
 - The event log makes it easy to audit actions triggered by other services.
 
 **Negative / tradeoffs**
 - Four surfaces mean four contracts that must be maintained.
-- A public library limits how freely the `lana` and `core` packages can be refactored.
+- A public library limits how freely the `panda` and `core` packages can be refactored.
 - A2A and MCP elicitation are still evolving; upgrading the libraries may force changes.
 
 **Neutral**

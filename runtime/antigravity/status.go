@@ -1,7 +1,7 @@
 package antigravity
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 
 	"bytes"
 	"context"
@@ -16,11 +16,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // MinVersion is the oldest Antigravity CLI whose ACP extensions and /usage JSON
-// lana relies on (ADR 0022).
+// panda relies on (ADR 0022).
 const MinVersion = "1.5.17"
 
 const probeTimeout = 15 * time.Second

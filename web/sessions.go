@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/attach"
-	"github.com/ridhomujizat/lana-harness/internal/toolfmt"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/attach"
+	"github.com/danielpanda/panda-ramen/internal/toolfmt"
 )
 
 const (
@@ -184,7 +184,7 @@ type Holder struct {
 }
 
 // Backend is the runtime port used by the session handlers. It follows the
-// channels/telegram port pattern: the web package never imports lana.
+// channels/telegram port pattern: the web package never imports panda.
 type Backend interface {
 	Sessions(ctx context.Context, filter SessionFilter) (SessionPage, error)
 	Session(ctx context.Context, id string) (Session, error)
@@ -805,7 +805,7 @@ func (s *Server) writeBackendError(w http.ResponseWriter, operation string, err 
 		writeAPIError(w, http.StatusConflict, "invalid_state", "the operation is not allowed while a turn is running")
 	case errors.Is(err, ErrDraining):
 		// API-TFB-008: the daemon is shutting down and starts no turn.
-		writeAPIError(w, http.StatusServiceUnavailable, "daemon_draining", "lana is restarting. Try again in a moment.")
+		writeAPIError(w, http.StatusServiceUnavailable, "daemon_draining", "panda is restarting. Try again in a moment.")
 	case errors.Is(err, ErrTurnRunning):
 		// API-TFB-003: Continue is refused while a turn runs.
 		writeAPIError(w, http.StatusConflict, "turn_running", "a turn is already running")

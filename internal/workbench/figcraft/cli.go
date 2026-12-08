@@ -189,13 +189,13 @@ func (s *Service) run(ctx context.Context, abs, tmp string, args []string) ([]by
 }
 
 // newRunDir makes a private run temp folder under TempDir with prefix
-// "lana-figcraft-" and returns a cleanup that removes it (REQ-FV-003).
+// "panda-figcraft-" and returns a cleanup that removes it (REQ-FV-003).
 func (s *Service) newRunDir() (string, func(), error) {
 	root := s.opts.TempDir
 	if root == "" {
 		root = os.TempDir()
 	}
-	dir, err := os.MkdirTemp(root, "lana-figcraft-")
+	dir, err := os.MkdirTemp(root, "panda-figcraft-")
 	if err != nil {
 		return "", nil, err
 	}

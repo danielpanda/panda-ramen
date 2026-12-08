@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 // The usage endpoints the official CLI reads for `/usage` (spec 79).

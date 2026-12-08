@@ -94,7 +94,7 @@ const builtin = account({
 });
 const work = account({
   name: "claude-work",
-  config_dir: "/Users/me/.lana/claude/work",
+  config_dir: "/Users/me/.panda/claude/work",
   display_name: "Work",
   email: "me@work.dev",
   plan: "team",
@@ -103,10 +103,10 @@ const work = account({
 });
 const spare = account({
   name: "claude-spare",
-  config_dir: "/Users/me/.lana/claude/spare",
+  config_dir: "/Users/me/.panda/claude/spare",
   display_name: "Spare",
   logged_in: false,
-  login_command: "CLAUDE_CONFIG_DIR=/Users/me/.lana/claude/spare claude auth login",
+  login_command: "CLAUDE_CONFIG_DIR=/Users/me/.panda/claude/spare claude auth login",
   priority: 50,
   cooling_until: new Date(Date.now() + hour).toISOString(),
 });
@@ -172,7 +172,7 @@ const agyLab = agyAccount({
   name: "agy-2",
   display_name: "Agy Lab",
   email: "lab@gmail.com",
-  home: "/Users/me/.lana/agy/agy-2",
+  home: "/Users/me/.panda/agy/agy-2",
   tier: "Ultra",
   label: "research",
   windows: [agyWin("Gemini", "5h", 0.1), agyWin("Claude", "weekly", 0.75)],
@@ -181,7 +181,7 @@ const agyLab = agyAccount({
 const agyOff = agyAccount({
   name: "agy-3",
   display_name: "Agy Off",
-  home: "/Users/me/.lana/agy/agy-3",
+  home: "/Users/me/.panda/agy/agy-3",
   signed_in: false,
   priority: 20,
 });
@@ -285,7 +285,7 @@ describe("AccountsPanel: Claude Code", () => {
 
     fireEvent.click(within(row("Work")).getByRole("button", { name: /New tab/ }));
     expect(a.newTab).toHaveBeenLastCalledWith(
-      "env CLAUDE_CONFIG_DIR='/Users/me/.lana/claude/work' CLAUDE_SECURESTORAGE_CONFIG_DIR='/Users/me/.lana/claude/work' claude",
+      "env CLAUDE_CONFIG_DIR='/Users/me/.panda/claude/work' CLAUDE_SECURESTORAGE_CONFIG_DIR='/Users/me/.panda/claude/work' claude",
       undefined,
       "claude-work",
     );
@@ -638,7 +638,7 @@ describe("AccountsPanel: groups, search, Antigravity", () => {
     fireEvent.click(within(row("Agy Main")).getByRole("button", { name: /New tab/ }));
     expect(a.newTab).toHaveBeenLastCalledWith("/opt/bin/agy", undefined, undefined, "antigravity");
 
-    const lab = "env HOME='/Users/me/.lana/agy/agy-2' SSH_CONNECTION='127.0.0.1 0 127.0.0.1 0' /opt/bin/agy";
+    const lab = "env HOME='/Users/me/.panda/agy/agy-2' SSH_CONNECTION='127.0.0.1 0 127.0.0.1 0' /opt/bin/agy";
     fireEvent.click(within(row("Agy Lab")).getByRole("button", { name: /New tab/ }));
     expect(a.newTab).toHaveBeenLastCalledWith(lab, undefined, undefined, "agy-2");
     expect(onClose).toHaveBeenCalledTimes(2);
@@ -685,7 +685,7 @@ describe("AccountsPanel: groups, search, Antigravity", () => {
     expect(await within(row("Agy Lab")).findByText("Restart the Workbench to switch accounts in place")).toBeTruthy();
     fireEvent.click(within(row("Agy Lab")).getByRole("button", { name: /Open in a new tab/ }));
     expect(a.newTab).toHaveBeenLastCalledWith(
-      "env HOME='/Users/me/.lana/agy/agy-2' SSH_CONNECTION='127.0.0.1 0 127.0.0.1 0' /opt/bin/agy",
+      "env HOME='/Users/me/.panda/agy/agy-2' SSH_CONNECTION='127.0.0.1 0 127.0.0.1 0' /opt/bin/agy",
       undefined,
       undefined,
       "agy-2",
@@ -802,7 +802,7 @@ describe("account helpers", () => {
     expect(agyLine(agyMain)).toBe("agy");
     expect(agyLine({ ...agyMain, binary: "/x/agy" }, "/opt/bin/agy")).toBe("/x/agy");
     expect(agyLine(agyLab, "/opt/bin/agy")).toBe(
-      "env HOME='/Users/me/.lana/agy/agy-2' SSH_CONNECTION='127.0.0.1 0 127.0.0.1 0' /opt/bin/agy",
+      "env HOME='/Users/me/.panda/agy/agy-2' SSH_CONNECTION='127.0.0.1 0 127.0.0.1 0' /opt/bin/agy",
     );
     /* Spec 77 revision 4: agy uses its file token storage, no Keychain dialog. */
     expect(AGY_FILE_TOKEN_ENV).toBe("SSH_CONNECTION=127.0.0.1 0 127.0.0.1 0");

@@ -73,7 +73,7 @@ func (s *Store) Run(ctx context.Context, m Manifest, cmdName string, input map[s
 	files := command.OutputFrom == outputFromFiles
 	var outDir string
 	if files {
-		outDir, err = os.MkdirTemp("", "lana-"+m.ID+"-out-*")
+		outDir, err = os.MkdirTemp("", "panda-"+m.ID+"-out-*")
 		if err != nil {
 			return RunResult{}, err
 		}

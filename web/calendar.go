@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/calendar"
+	"github.com/danielpanda/panda-ramen/internal/calendar"
 )
 
 const (
@@ -719,7 +719,7 @@ func (s *Server) handleCalendarGoogleCallback(w http.ResponseWriter, r *http.Req
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusOK)
-	_, _ = fmt.Fprintf(w, "<!doctype html><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"0;url=%s\"><title>lana</title><a href=\"%s\">Continue</a>\n", target, target)
+	_, _ = fmt.Fprintf(w, "<!doctype html><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"0;url=%s\"><title>panda</title><a href=\"%s\">Continue</a>\n", target, target)
 }
 
 // handleCalendarGoogleFinish completes API-CAL-013. It consumes the state,

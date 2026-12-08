@@ -22,8 +22,8 @@ Go tasks run through `dsh-coder`; the web UI is coded directly. Test command per
 ### T-002 Service, runtime, and web API
 
 - Status: Done 2026-11-11 (4652c66). Evidence: activity and health tests on the real log and lint formats, minute-tie paging, handler tests with 400 `invalid_request`, decided review and `old_text`.
-- Files: `core/knowledge.go`; `agent/knowledge/service.go`, new `activity.go` + tests; `lana.go`;
-  `web/knowledge.go` + tests; `cmd/lana/web.go`, `cmd/lana/daemon.go`.
+- Files: `core/knowledge.go`; `agent/knowledge/service.go`, new `activity.go` + tests; `panda.go`;
+  `web/knowledge.go` + tests; `cmd/panda/web.go`, `cmd/panda/daemon.go`.
 - Covers: REQ-KGR-010–012, -020, -030, -040, -041. API-KGR-001–005. Design §2, §3.
 - Acceptance: AC-KGR-002–005.
 
@@ -42,16 +42,16 @@ Go tasks run through `dsh-coder`; the web UI is coded directly. Test command per
 ### T-004 Live smoke
 
 - Status: Done 2026-11-11. Evidence below.
-- Scratch `LANA_HOME` with two agents and cross links, and a copy of the owner's `~/.lana`;
+- Scratch `PANDA_HOME` with two agents and cross links, and a copy of the owner's `~/.panda`;
   screenshots 1440 and 390 px, light and dark.
 
 ## Live smoke 2026-11-11
 
-Scratch `LANA_HOME` built from the owner's real vault and `knowledge.db` (schema 3, no `lana.db`,
+Scratch `PANDA_HOME` built from the owner's real vault and `knowledge.db` (schema 3, no `panda.db`,
 port 18399), plus seeded domain pages for `dana` and `karin` and shared pages with cross links.
 
 - The index migrated 3 → 4 on start and backfilled 44 links; no reindex of chunks or vectors.
-- `GET /v1/knowledge/graph`: 4 hubs (dana, karin, lana, shared), 18 pages, 18 links; the broken
+- `GET /v1/knowledge/graph`: 4 hubs (dana, karin, panda, shared), 18 pages, 18 links; the broken
   count listed only real misses after seed journals were added.
 - Page detail: links out, `unresolved: ["Slip Gaji"]`, three backlinks with context.
 - Activity: `limit=2` returned six entries sharing one minute and a `next_before`; review

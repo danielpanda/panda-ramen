@@ -7,14 +7,14 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // v8Database builds a schema-version-8 database the way the previous binary
 // left it: migrations 0001-0008 applied and user_version set to 8.
 func v8Database(t *testing.T) (*sql.DB, string) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "lana.db")
+	path := filepath.Join(t.TempDir(), "panda.db")
 	dsn := "file:" + path + "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
@@ -49,7 +49,7 @@ func TestMigrateV8ToV9SessionTitle(t *testing.T) {
 	ctx := context.Background()
 	db, path := v8Database(t)
 	for _, row := range []struct{ id, title string }{{"s-titled", "Old title"}, {"s-untitled", ""}} {
-		if _, err := db.Exec("INSERT INTO sessions (id, agent, channel, address, workspace, title, status, last_seq, created_at, updated_at) VALUES (?, 'lana', 'web', 'owner', '/tmp', ?, 'idle', 1, 1, 1)", row.id, row.title); err != nil {
+		if _, err := db.Exec("INSERT INTO sessions (id, agent, channel, address, workspace, title, status, last_seq, created_at, updated_at) VALUES (?, 'panda', 'web', 'owner', '/tmp', ?, 'idle', 1, 1, 1)", row.id, row.title); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -93,7 +93,7 @@ func TestMigrateV8ToV9SessionTitle(t *testing.T) {
 func TestSetSessionTitle(t *testing.T) {
 	ctx := context.Background()
 	s, _ := openTest(t)
-	info, err := s.Create(ctx, core.NewSession{Agent: "lana", Channel: "web", Workspace: t.TempDir()})
+	info, err := s.Create(ctx, core.NewSession{Agent: "panda", Channel: "web", Workspace: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +142,7 @@ func TestSetSessionTitle(t *testing.T) {
 func TestCreateWithTitleAndFork(t *testing.T) {
 	ctx := context.Background()
 	s, _ := openTest(t)
-	info, err := s.Create(ctx, core.NewSession{Agent: "lana", Channel: "workflow", Workspace: t.TempDir(), Title: "Workflow · Digest", TitleSource: core.TitleSourceSystem})
+	info, err := s.Create(ctx, core.NewSession{Agent: "panda", Channel: "workflow", Workspace: t.TempDir(), Title: "Workflow · Digest", TitleSource: core.TitleSourceSystem})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,7 +168,7 @@ func TestCreateWithTitleAndFork(t *testing.T) {
 		t.Fatalf("fork = %q/%q", fork.Title, fork.TitleSource)
 	}
 	// A title without a source is ignored.
-	plain, err := s.Create(ctx, core.NewSession{Agent: "lana", Channel: "web", Workspace: t.TempDir(), Title: "ignored"})
+	plain, err := s.Create(ctx, core.NewSession{Agent: "panda", Channel: "web", Workspace: t.TempDir(), Title: "ignored"})
 	if err != nil || plain.Title != "" || plain.TitleSource != "" {
 		t.Fatalf("plain = %+v err=%v", plain, err)
 	}

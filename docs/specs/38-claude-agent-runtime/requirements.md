@@ -18,9 +18,9 @@
 
 ## Goal
 
-The owner runs a lana agent backed by their own logged-in Claude Code, from the CLI, Telegram, and the
-dashboard, like any other agent. lana shows its replies, tool calls, and approvals in the same session
-timeline, and the Router page shows its usage and the plan limits Claude Code reports, without lana ever
+The owner runs a panda agent backed by their own logged-in Claude Code, from the CLI, Telegram, and the
+dashboard, like any other agent. panda shows its replies, tool calls, and approvals in the same session
+timeline, and the Router page shows its usage and the plan limits Claude Code reports, without panda ever
 touching Claude credentials.
 
 ## Actors
@@ -30,8 +30,8 @@ touching Claude credentials.
 
 ## Definitions
 
-- **Claude Agent** — a lana agent with `runtime = "claude-code"`. UI label "Claude Agent".
-- **Claude process** — one `claude -p` child process serving one lana session.
+- **Claude Agent** — a panda agent with `runtime = "claude-code"`. UI label "Claude Agent".
+- **Claude process** — one `claude -p` child process serving one panda session.
 - **Plan window** — a usage window Claude Code reports in `rate_limit_event` (for example five-hour or
   weekly).
 
@@ -42,15 +42,15 @@ touching Claude credentials.
 - `runtime`, `auth`, `binary`, `allow_scheduled`, `model`, `reasoning_effort`, `workspace`, `permission`,
   `rules`, `description`, `title`, `color` on a Claude Agent.
 - Process lifecycle, resume after restart, cancel, idle exit, concurrency cap of 2 with a queue.
-- Event mapping, approvals through lana's permission engine, usage and cost records.
+- Event mapping, approvals through panda's permission engine, usage and cost records.
 - Plan windows on the Router page, and a Claude Agent status card (binary, version, logged in).
-- Delegation from lana agents through `task` (child sessions) and use from Telegram and the dashboard.
+- Delegation from panda agents through `task` (child sessions) and use from Telegram and the dashboard.
 - Creating and editing a Claude Agent in the dashboard.
 
 ### Not included
 
-- lana tools, memory, knowledge, compaction, loop guard, and `max_steps` inside the runtime (ADR 0018).
-- `lana mcp-serve`, ACP runtimes, login flows, reading credentials.
+- panda tools, memory, knowledge, compaction, loop guard, and `max_steps` inside the runtime (ADR 0018).
+- `panda mcp-serve`, ACP runtimes, login flows, reading credentials.
 - Attachments other than images (images are passed as stream-json image blocks).
 
 ## Behavior rules
@@ -70,7 +70,7 @@ compaction keys, `memory_capture`, `context_window`, `vision`) are validation er
 
 ### REQ-CCR-002: Process and session
 
-For a turn, lana shall start (or reuse) one Claude process per lana session with `claude -p
+For a turn, panda shall start (or reuse) one Claude process per panda session with `claude -p
 --input-format stream-json --output-format stream-json --verbose --include-partial-messages
 --permission-prompts host --permission-prompt-tool stdio`, plus `--model`, `--effort`, and
 `--session-id <uuid>` on the first turn or `--resume <uuid>` when the session already has one, with
@@ -85,7 +85,7 @@ daemon shutdown.
 
 ### REQ-CCR-003: Credentials
 
-lana shall not read, copy, or store Claude credentials, call Anthropic endpoints for this runtime, or set
+panda shall not read, copy, or store Claude credentials, call Anthropic endpoints for this runtime, or set
 identity headers. With `auth = "subscription"` the child environment drops `ANTHROPIC_API_KEY`,
 `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, and `ANTHROPIC_BASE_URL`; with `api_key` it sets
 `ANTHROPIC_API_KEY` from `api_key_env`. A not-logged-in result fails the turn with "Claude Code is not
@@ -112,7 +112,7 @@ Claude Code is not shown as the main reply.
 
 ### REQ-CCR-005: Approvals
 
-`can_use_tool` control requests shall go through lana's permission engine with the tool class map of ADR
+`can_use_tool` control requests shall go through panda's permission engine with the tool class map of ADR
 0018 and the agent's `rules`. `ask` asks the owner through the existing approval flow (dashboard,
 Telegram, CLI); allow answers `{"behavior":"allow","updatedInput":<input>}`, deny answers
 `{"behavior":"deny","message":…}`. With no approver reachable the request is denied (fail-closed).
@@ -120,7 +120,7 @@ Telegram, CLI); allow answers `{"behavior":"allow","updatedInput":<input>}`, den
 #### Acceptance criteria
 
 - `AC-CCR-005`: Given `permission = "ask"` and `rules.deny = ["bash(rm *)"]`, when Claude Code asks to
-  run `rm -rf x`, then lana denies without asking; when it asks to run `ls`, lana shows an approval and
+  run `rm -rf x`, then panda denies without asking; when it asks to run `ls`, panda shows an approval and
   answers allow after the owner approves.
 
 ### REQ-CCR-006: Cancel
@@ -137,7 +137,7 @@ ended the turn after 5 seconds. The turn ends with reason `cancelled`.
 
 At most 2 Claude processes run at once across the daemon; more turns wait in order. Background passes
 never use a Claude Agent. Calendar items and workflow nodes may target a Claude Agent only when it sets
-`allow_scheduled = true`; otherwise the run fails with a clear message. lana's UI never says "Login with
+`allow_scheduled = true`; otherwise the run fails with a clear message. panda's UI never says "Login with
 Claude".
 
 #### Acceptance criteria
@@ -163,7 +163,7 @@ subscription auth.
 
 ### REQ-CCR-009: Dashboard
 
-The agent create and edit form shall offer a runtime choice ("lana" or "Claude Agent"). For a Claude
+The agent create and edit form shall offer a runtime choice ("panda" or "Claude Agent"). For a Claude
 Agent it shows only the keys of REQ-CCR-001, with model choices `default`, `opus`, `sonnet`, `haiku`, or a
 custom ID. The agent profile shows "Claude Agent" as its engine.
 
@@ -185,7 +185,7 @@ custom ID. The agent profile shows "Claude Agent" as its engine.
 
 ## Authorization and security
 
-- Approvals follow ADR 0004; fail-closed. Claude Code's own settings may auto-allow tools; lana's deny
+- Approvals follow ADR 0004; fail-closed. Claude Code's own settings may auto-allow tools; panda's deny
   rules are a second line (ADR 0018).
 - No credential access (REQ-CCR-003). stderr is redacted before storing.
 

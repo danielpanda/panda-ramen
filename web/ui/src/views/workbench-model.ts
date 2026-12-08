@@ -458,7 +458,7 @@ export function spaceCwd(space: WbSpace, sessions: Record<string, WorkbenchSessi
 
 const HOME_DIR = /^\/(?:Users|home)\/[^/]+\/?$/;
 
-/* "lana-harness" for /Users/me/code/lana-harness, "~" for the home folder. */
+/* "panda-ramen" for /Users/me/code/panda-ramen, "~" for the home folder. */
 export function folderName(path: string): string {
   const clean = path.replace(/\/+$/, "");
   if (!clean || HOME_DIR.test(clean + "/")) return "~";
@@ -484,11 +484,11 @@ export function locate(layout: WbLayout, sessionId: string): { space: WbSpace; t
 }
 
 /* REQ-WB-052: a session is an agent when its program is a known coding agent
-   or Lana labelled it. */
+   or Panda labelled it. */
 export function isAgent(session: WorkbenchSession): boolean {
   if (session.agent) return true;
   const program = (session.program || "").toLowerCase();
-  return AGENT_PROGRAMS.includes(program) || Boolean(session.labels?.["lana.agent"]);
+  return AGENT_PROGRAMS.includes(program) || Boolean(session.labels?.["panda.agent"]);
 }
 
 /* "done" is herdr's blue state: an agent finished while nobody looked at its
@@ -642,8 +642,8 @@ export function dropText(paths: string[]): string {
   return paths.filter((p) => p !== "").map(shellEscapePath).join(" ");
 }
 
-/* The paths the macOS app read from the drag (window.lanaNativeDrag, set by
-   LanaWebView when the drag enters the window). A browser has none. They are
+/* The paths the macOS app read from the drag (window.pandaNativeDrag, set by
+   PandaWebView when the drag enters the window). A browser has none. They are
    used once, and only while fresh, so a stale value from an earlier drag is
    never typed. */
 export interface NativeDrag {
@@ -652,12 +652,12 @@ export interface NativeDrag {
 }
 
 export function takeNativeDragPaths(
-  holder: { lanaNativeDrag?: NativeDrag | null },
+  holder: { pandaNativeDrag?: NativeDrag | null },
   now: number,
   maxAgeMs = 10 * 60 * 1000,
 ): string[] | null {
-  const drag = holder.lanaNativeDrag;
-  holder.lanaNativeDrag = null;
+  const drag = holder.pandaNativeDrag;
+  holder.pandaNativeDrag = null;
   if (!drag || !Array.isArray(drag.paths) || typeof drag.at !== "number") return null;
   if (now - drag.at > maxAgeMs || now < drag.at - 1000) return null;
   const paths = drag.paths.filter((p): p is string => typeof p === "string" && p !== "");

@@ -103,7 +103,7 @@ export function WelcomePage({ code, onLoggedIn }: WelcomePageProps) {
   return (
     <SetupShell step="unlock" variant={passwordSet ? "door" : "steps"}>
       <h1>{title}</h1>
-      <p className="sub">You will use it to open lana on this computer.</p>
+      <p className="sub">You will use it to open panda on this computer.</p>
 
       <form className="auth-form" onSubmit={submit}>
         <PasswordField

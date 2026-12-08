@@ -33,7 +33,7 @@ const obscura: PackageDetail = {
   category: "Browser",
   mcp: { args: ["--stealth", "--storage-dir", "{{data}}/profile", "mcp"] },
   auto_method: 0,
-  agents: [{ name: "default", enabled: true }, { name: "lana", enabled: false }, { name: "researcher", enabled: false }],
+  agents: [{ name: "default", enabled: true }, { name: "panda", enabled: false }, { name: "researcher", enabled: false }],
   manifest: MANIFEST_TEMPLATE,
   jobs: [
     { id: "j1", package: "obscura", kind: "install", method: 0, label: "Homebrew", status: "succeeded", started_at: NOW - 600000, ended_at: NOW - 540000, error: "" },
@@ -49,7 +49,7 @@ const ytdlp: PackageDetail = {
   icon: "video",
   category: "Media",
   mcp: null,
-  agents: [{ name: "default", enabled: false }, { name: "lana", enabled: false }],
+  agents: [{ name: "default", enabled: false }, { name: "panda", enabled: false }],
   homepage: "https://github.com/yt-dlp/yt-dlp",
   status: "missing",
   version: "",

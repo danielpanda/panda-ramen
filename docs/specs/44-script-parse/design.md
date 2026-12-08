@@ -117,7 +117,7 @@ sets `choice = "revert"`, `resolved_at`.
 - `BuildFallbackPrompt(goal, schema, itemSchema, input)`: role line, goal, input (cut as REQ-SP-005), and
   "Answer with ONE JSON object only matching: <schema>". The item schema appears as "each element of
   <field> has: <schema>".
-- `BuildScriptPrompt(ScriptPromptInput)`: role "You write a deterministic JavaScript parser for a lana
+- `BuildScriptPrompt(ScriptPromptInput)`: role "You write a deterministic JavaScript parser for a panda
   workflow step." Then the goal, the contract, the sandbox rules (ES2020 as goja supports it, `function parse(input, ctx)`,
   no I/O, `html()` and `console.log` available, return an object, never hardcode the sample's values,
   prefer structural anchors such as headings, link patterns, or JSON keys over line numbers), the

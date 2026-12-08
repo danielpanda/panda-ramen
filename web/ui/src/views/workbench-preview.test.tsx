@@ -9,9 +9,9 @@ import { WorkbenchPreview as PreviewPanel, humanSize, shortenHome } from "./work
 
 function fixture(over: Partial<WorkbenchPreview> = {}): WorkbenchPreview {
   return {
-    path: "/Users/me/code/lana/README.md",
+    path: "/Users/me/code/panda/README.md",
     name: "README.md",
-    dir: "/Users/me/code/lana",
+    dir: "/Users/me/code/panda",
     kind: "markdown",
     size: 2048,
     line: 0,
@@ -26,7 +26,7 @@ describe("preview panel", () => {
   it("shows the name, the ~-shortened folder and a sandboxed iframe", () => {
     const { container } = render(<PreviewPanel data={fixture()} onClose={() => {}} />);
     expect(screen.getByText("README.md")).toBeTruthy();
-    expect(screen.getByText("~/code/lana")).toBeTruthy();
+    expect(screen.getByText("~/code/panda")).toBeTruthy();
 
     const frame = container.querySelector("iframe");
     expect(frame).not.toBeNull();

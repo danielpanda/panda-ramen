@@ -1,7 +1,7 @@
-// Package workbench is Lana's terminal session core and its client.
+// Package workbench is Panda's terminal session core and its client.
 //
 // The core owns the pseudo-terminals: shells and coding agents keep running
-// when the Lana daemon stops or is upgraded, and the next launch attaches to
+// when the Panda daemon stops or is upgraded, and the next launch attaches to
 // them again, with what they printed replayed. Clients talk to it over a Unix
 // socket: a control connection of JSON lines (requests and their responses),
 // one connection per attached session that carries the terminal's bytes both
@@ -193,18 +193,18 @@ type Hello struct {
 	// core keeps running across app upgrades until it is empty, so a client
 	// asks before relying on a newer field; an older core sends none.
 	Features []string `json:"features,omitempty"`
-	// AppVersion and Commit are the Lana build of the core, the values
-	// `lana version` shows (spec 84 REQ-WBR-001). Version above stays the
+	// AppVersion and Commit are the Panda build of the core, the values
+	// `panda version` shows (spec 84 REQ-WBR-001). Version above stays the
 	// protocol number. An older core sends neither.
 	AppVersion string `json:"app_version,omitempty"`
 	Commit     string `json:"commit,omitempty"`
 }
 
 // buildVersion and buildCommit are what this core reports as Hello.AppVersion
-// and Hello.Commit; `lana workbench serve` sets them with SetBuild.
+// and Hello.Commit; `panda workbench serve` sets them with SetBuild.
 var buildVersion, buildCommit string
 
-// SetBuild records the Lana build this process serves the core as (spec 84
+// SetBuild records the Panda build this process serves the core as (spec 84
 // REQ-WBR-001). Call it before Serve.
 func SetBuild(version, commit string) {
 	buildVersion, buildCommit = version, commit
@@ -371,13 +371,13 @@ func errorFor(res Response) error {
 	return errors.New(res.Error)
 }
 
-// Dir returns the workbench directory inside a Lana home.
+// Dir returns the workbench directory inside a Panda home.
 func Dir(home string) string { return filepath.Join(home, "workbench") }
 
 // sockPath returns the core's socket path.
 func sockPath(home string) string { return filepath.Join(Dir(home), "core.sock") }
 
-// SocketPath returns the core's socket path inside a Lana home, so a caller
+// SocketPath returns the core's socket path inside a Panda home, so a caller
 // can tell whether a core is running without starting one.
 func SocketPath(home string) string { return sockPath(home) }
 

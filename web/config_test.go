@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/config"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/config"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // testConfigStore is the ConfigStore used by the web handler tests. It reads

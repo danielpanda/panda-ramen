@@ -1,7 +1,7 @@
 package core
 
 // StandardTools is the toolset every agent gets unless its toolset is
-// "custom": every built-in lana tool that works without context (owner
+// "custom": every built-in panda tool that works without context (owner
 // decision 2026-11-12, extending the Hermes-style default of 2026-11-11):
 // files, shell, web, memory and session search, knowledge, skills, asking the
 // owner, sending files, the calendar, workflows and usage stats. Tools that

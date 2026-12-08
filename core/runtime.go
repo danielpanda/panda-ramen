@@ -11,7 +11,7 @@ import (
 )
 
 // AgentRuntime runs whole turns in an external agent, such as the user's
-// installed Claude Code (ADR 0018). lana's own loop, tools, and compaction do
+// installed Claude Code (ADR 0018). panda's own loop, tools, and compaction do
 // not run for these turns: the runtime owns its context and reports what
 // happens through RuntimeTurn.Emit.
 type AgentRuntime interface {
@@ -87,11 +87,11 @@ type RuntimeEarlyError struct {
 
 func (e *RuntimeEarlyError) Error() string { return e.Message }
 
-// RuntimeToolFunc runs one lana tool for an external runtime turn. callID is
+// RuntimeToolFunc runs one panda tool for an external runtime turn. callID is
 // the runtime's tool call ID when it sent one, else a generated one.
 type RuntimeToolFunc func(ctx context.Context, callID, name string, input json.RawMessage) ToolOutput
 
-// RuntimeToolHost serves lana's tools to external runtime turns over a
+// RuntimeToolHost serves panda's tools to external runtime turns over a
 // loopback MCP server (ADR 0020, REQ-CCT-006).
 type RuntimeToolHost interface {
 	// Bind sets the tools and the call handler of a session's running turn.
@@ -132,10 +132,10 @@ type RuntimeConfig struct {
 	// expanded. Empty inherits the daemon's working directory.
 	Workspace string
 	// AppendSystemPrompt is appended to the runtime's system prompt
-	// (--append-system-prompt): lana's prompt head for the agent (REQ-CCT-005).
+	// (--append-system-prompt): panda's prompt head for the agent (REQ-CCT-005).
 	// A change starts a new process that resumes the runtime session.
 	AppendSystemPrompt string
-	// MCPKey names the lana tool set served to the process (REQ-CCT-006). A
+	// MCPKey names the panda tool set served to the process (REQ-CCT-006). A
 	// change starts a new process that resumes the runtime session.
 	MCPKey string
 	// Account is the Claude Code account of the turn (REQ-CCT-010): "" or
@@ -265,8 +265,8 @@ type RuntimeTurn struct {
 	// (fail-closed). message is shown to the agent when the request is denied.
 	Approve func(ctx context.Context, req RuntimeApproval) (allow bool, message string)
 	// OpenMCP, when set, is called once per new runtime process for the MCP
-	// config that serves lana's tools (REQ-CCT-006). release runs when the
-	// process exits. An error starts the process without lana's tools.
+	// config that serves panda's tools (REQ-CCT-006). release runs when the
+	// process exits. An error starts the process without panda's tools.
 	OpenMCP func() (config string, release func(), err error)
 }
 
@@ -278,13 +278,13 @@ type RuntimeApproval struct {
 	ToolName string
 	// Input is the tool input as the runtime sent it.
 	Input json.RawMessage
-	// Risk is the lana risk class of the tool.
+	// Risk is the panda risk class of the tool.
 	Risk Risk
 	// Rule is the rule-match string, for example "bash(ls -la)" or
 	// "read(/etc/hosts)".
 	Rule string
-	// PermTool and PermInput are the equivalent lana tool name and input for
-	// lana's permission engine, so rules such as bash(rm *) or
+	// PermTool and PermInput are the equivalent panda tool name and input for
+	// panda's permission engine, so rules such as bash(rm *) or
 	// read_file(/etc/*) match a Claude tool call like a native one.
 	PermTool  string
 	PermInput json.RawMessage

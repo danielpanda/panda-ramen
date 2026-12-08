@@ -154,8 +154,8 @@ export function browserName(userAgent: string): string {
     browser = "Chrome";
   } else if (/Safari\//.test(ua)) {
     browser = "Safari";
-  } else if (/LanaMenu|Lana\//.test(ua)) {
-    browser = "Lana app";
+  } else if (/PandaMenu|Panda\//.test(ua)) {
+    browser = "Panda app";
   }
   let os = "";
   if (/iPhone/.test(ua)) {

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/routerdb"
+	"github.com/danielpanda/panda-ramen/internal/routerdb"
 )
 
 // Spec 75 REQ-PAF-005: migration 0012 adds a nullable key column to

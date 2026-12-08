@@ -7,7 +7,7 @@
 
 ## Context
 
-ADR 0001 chose Rust for the smallest footprint. The owner now wants `lana` to be integrable with other services as an
+ADR 0001 chose Rust for the smallest footprint. The owner now wants `panda` to be integrable with other services as an
 agentic tool (see [0014](0014-integration-as-agentic-tool.md)), including being embedded as a library by Go
 services. Other factors:
 
@@ -20,13 +20,13 @@ approval, subagents, protocols) do not change. What changes is the language and 
 
 ## Decision
 
-`lana` is written in **Go** as a single module `github.com/ridhomujizat/lana-harness` that produces one `lana`
+`panda` is written in **Go** as a single module `github.com/danielpanda/panda-ramen` that produces one `panda`
 binary and is also used as a library.
 
 **Toolchain.** Go from nixpkgs, pinned by `flake.lock`. `go.mod` declares the `go` directive, and the dev
 shell sets `GOTOOLCHAIN=local` so Go does not download another toolchain.
 
-**Build.** `CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=<v>" ./cmd/lana`.
+**Build.** `CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=<v>" ./cmd/panda`.
 Targets: `darwin/arm64`, `linux/amd64`, `linux/arm64`, all static. Large features (WhatsApp, web
 dashboard, A2A) are selected with build tags, replacing Cargo features.
 
@@ -36,8 +36,8 @@ cold start < 150 ms.
 **Package layout** (replaces the crate layout in ADR 0002):
 
 ```text
-cmd/lana/             main: subcommands and wiring
-lana.go               package lana: public API for embedding (ADR 0014)
+cmd/panda/             main: subcommands and wiring
+panda.go               package panda: public API for embedding (ADR 0014)
 core/                 Context, Module, generic hooks, message and event types, service interfaces
 agent/                agent loop (turn and step), inbox, subagents, compaction
 store/                SQLite: event log, projections, memory, cron, lease
@@ -50,7 +50,7 @@ channels/cli/         TUI and one-shot runner
 channels/telegram/    Telegram channel
 protocol/acp/         ACP server
 protocol/sdk/         SDK JSON-RPC server
-protocol/mcpserver/   lana as an MCP server (ADR 0014)
+protocol/mcpserver/   panda as an MCP server (ADR 0014)
 protocol/a2a/         A2A (ADR 0014)
 web/                  REST + SSE API and dashboard (embed.FS)
 internal/             helpers that are not public
@@ -101,7 +101,7 @@ Additional libraries are chosen in each design spec, with the standard library p
 ## Consequences
 
 **Positive**
-- Other Go services can import `lana` directly (ADR 0014).
+- Other Go services can import `panda` directly (ADR 0014).
 - Development and iteration are faster; compilation takes seconds.
 - Static cross-compilation without a C toolchain.
 - The official MCP SDK is available for both client and server.

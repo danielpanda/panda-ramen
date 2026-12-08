@@ -16,12 +16,12 @@ and a coding agent. The editor acts as the client, the agent acts as the server.
 
 ## Decision
 
-`lana-protocol` provides two server modules. Both are selected through profiles
+`panda-protocol` provides two server modules. Both are selected through profiles
 (see [0010](0010-profile-and-config-patch.md)).
 
-**ACP — `lana acp`.** JSON-RPC 2.0 over stdio using the `agent-client-protocol` crate.
+**ACP — `panda acp`.** JSON-RPC 2.0 over stdio using the `agent-client-protocol` crate.
 
-| Direction | Method | Mapping to `lana` |
+| Direction | Method | Mapping to `panda` |
 |---|---|---|
 | client to agent | `initialize` | Send capabilities: `loadSession`, prompts with images |
 | client to agent | `session/new` | Create a session with the editor's `cwd` as the workspace |
@@ -32,10 +32,10 @@ and a coding agent. The editor acts as the client, the agent acts as the server.
 | agent to client | `session/request_permission` | Responder in the `approval.request` chain |
 | agent to client | `fs/read_text_file`, `fs/write_text_file` | Optional: read files through the editor's buffer if the client supports it |
 
-The agent used by ACP is selected with `lana acp --agent coder`.
+The agent used by ACP is selected with `panda acp --agent coder`.
 
-**SDK — `lana sdk`.** `lana`'s own JSON-RPC 2.0 over stdio (default) or a unix socket
-`~/.lana/lana.sock`. Methods follow the HTTP API so there is one mental model for all entry points:
+**SDK — `panda sdk`.** `panda`'s own JSON-RPC 2.0 over stdio (default) or a unix socket
+`~/.panda/panda.sock`. Methods follow the HTTP API so there is one mental model for all entry points:
 
 | Method | Function |
 |---|---|
@@ -57,8 +57,8 @@ Rules:
 ## Consequences
 
 **Positive**
-- `lana` can be used directly as an agent in Zed and other editors that support ACP.
-- Scripts and other programs can use `lana` without an HTTP server.
+- `panda` can be used directly as an agent in Zed and other editors that support ACP.
+- Scripts and other programs can use `panda` without an HTTP server.
 - `session.subscribe` with `from_seq` uses the event log to reconnect without losing events.
 
 **Negative / tradeoffs**
@@ -71,4 +71,4 @@ Rules:
 ## Alternatives considered
 
 - **HTTP API only** — one surface. Rejected because ACP editors use stdio and local programs do not need a port.
-- **MCP server mode (lana as an MCP server)** — possible later. MCP suits exposing tools, not agents with sessions and approvals.
+- **MCP server mode (panda as an MCP server)** — possible later. MCP suits exposing tools, not agents with sessions and approvals.

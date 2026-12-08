@@ -16,8 +16,8 @@ import (
 
 	"github.com/pelletier/go-toml/v2"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // channelBodyLimit is the largest accepted Telegram form or route body.
@@ -43,7 +43,7 @@ type TelegramCheckResult struct {
 	Message     string
 }
 
-// TelegramChecker is the daemon port for API-WEB-028. The adapter in cmd/lana
+// TelegramChecker is the daemon port for API-WEB-028. The adapter in cmd/panda
 // implements it with channels/telegram Client.GetMe. It stays separate from
 // Backend so the existing session fakes do not grow Telegram methods.
 type TelegramChecker interface {
@@ -61,7 +61,7 @@ type TelegramSeenChat struct {
 }
 
 // TelegramSetup is the daemon port for API-TGC-001 through API-TGC-003. The
-// adapter in cmd/lana implements it with channels/telegram Client calls.
+// adapter in cmd/panda implements it with channels/telegram Client calls.
 type TelegramSetup interface {
 	// TelegramTokenCheck calls getMe with token (not the stored one).
 	TelegramTokenCheck(ctx context.Context, token string) (TelegramCheckResult, error)
@@ -314,7 +314,7 @@ func channelChatID(value any) (int64, bool) {
 	return 0, false
 }
 
-// channelHome returns the LANA_HOME used for secrets.env.
+// channelHome returns the PANDA_HOME used for secrets.env.
 func (s *Server) channelHome() string {
 	if store, ok := s.configStore.(interface{ SettingsHome() string }); ok {
 		if home := store.SettingsHome(); home != "" {

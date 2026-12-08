@@ -2,7 +2,7 @@
   "model": "claude-opus-5-5",
   "max_tokens": 32000,
   "system": [
-    {"type": "text", "text": "You are lana.", "cache_control": {"type": "ephemeral"}}
+    {"type": "text", "text": "You are panda.", "cache_control": {"type": "ephemeral"}}
   ],
   "messages": [
     {"role": "user", "content": [

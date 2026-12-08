@@ -32,8 +32,8 @@ flowchart LR
 | AC-HLF-013, 016 | T-003 | `go test ./web/ -run Approval` |
 | AC-HLF-013 (UI) | T-004 | `npm test` in `web/ui` + manual check |
 | AC-HLF-014 | T-005 | `go test ./channels/telegram/` |
-| AC-HLF-015 (CLI) | T-006 | `go test ./channels/cli/... ./cmd/lana/` |
-| Rollout | T-007 | `lana-eval hardline-replay` report |
+| AC-HLF-015 (CLI) | T-006 | `go test ./channels/cli/... ./cmd/panda/` |
+| Rollout | T-007 | `panda-eval hardline-replay` report |
 
 ## Tasks
 
@@ -51,7 +51,7 @@ flowchart LR
   - Depends on: T-001
   - Requirements: REQ-HLF-001, 006, 008, 009, 010
   - Scope: `core/approval.go` (`ApprovalRequest.Hardline`, `OutcomeAllowedVerified`), `core/event.go`
-    (`ApprovalAsked.Hardline`, `permission/hardline`), `lana.go` (`validApprovalOutcome`),
+    (`ApprovalAsked.Hardline`, `permission/hardline`), `panda.go` (`validApprovalOutcome`),
     `tools/permission/evaluator.go`, `tools/permission/approval.go`, and their tests
   - Verification: `nix develop -c go test ./tools/permission/ ./core/ .`
   - Evidence: 2026-11-21, commit ca4de25 — 1 implementer run plus an orchestrator fix: under the never
@@ -63,17 +63,17 @@ flowchart LR
   - Requirements: REQ-HLF-007; API-HLF-004..007
   - Scope: `web/approvals.go`, `web/notify.go`, new code route, and tests
   - Verification: `nix develop -c go test ./web/`
-  - Evidence: 2026-11-21 — 1 implementer run. `go test ./web/ ./cmd/lana/` pass.
+  - Evidence: 2026-11-21 — 1 implementer run. `go test ./web/ ./cmd/panda/` pass.
   - Deviation: the macOS banner text is built in `internal/notify/events.go` (`ApprovalAsked`), so the
-    "Open Lana to confirm." suffix is follow-up `T-008`. The 409 `step_up_required` answer is in place,
+    "Open Panda to confirm." suffix is follow-up `T-008`. The 409 `step_up_required` answer is in place,
     so the banner cannot allow a Block call.
 
-- [x] `T-008` Say "Open Lana to confirm." on a Block-tier macOS banner
+- [x] `T-008` Say "Open Panda to confirm." on a Block-tier macOS banner
   - Depends on: T-003
   - Requirements: REQ-HLF-007 (notification row)
   - Scope: `internal/notify/events.go` (`ApprovalAsked` gets the tier) and its callers; the macOS app
     may hide "Allow once" for a Block banner
-  - Evidence: 2026-11-21 — Block-tier banners are posted without approval_id, so the macOS app shows no Allow action; body ends with "Open Lana to confirm."
+  - Evidence: 2026-11-21 — Block-tier banners are posted without approval_id, so the macOS app shows no Allow action; body ends with "Open Panda to confirm."
 
 - [x] `T-004` Show the step-up approval card in the web UI
   - Depends on: T-003
@@ -92,15 +92,15 @@ flowchart LR
 - [x] `T-006` Add the typed challenge to the TUI and line answerer
   - Depends on: T-002
   - Requirements: REQ-HLF-007, 008
-  - Scope: `channels/cli/tui/model.go`, `cmd/lana/main.go` (`lineAnswerer`), and tests
-  - Verification: `nix develop -c go test ./channels/cli/... ./cmd/lana/`
-  - Evidence: 2026-11-21, commit d559e62 — 1 implementer run; `go test ./channels/cli/... ./cmd/lana/` pass.
+  - Scope: `channels/cli/tui/model.go`, `cmd/panda/main.go` (`lineAnswerer`), and tests
+  - Verification: `nix develop -c go test ./channels/cli/... ./cmd/panda/`
+  - Evidence: 2026-11-21, commit d559e62 — 1 implementer run; `go test ./channels/cli/... ./cmd/panda/` pass.
 
-- [x] `T-007` Add `lana-eval hardline-replay` and run it on the owner's DB
+- [x] `T-007` Add `panda-eval hardline-replay` and run it on the owner's DB
   - Depends on: T-001
   - Requirements: Rollout
-  - Scope: `cmd/lana-eval`
-  - Verification: the report on `~/.lana/lana.db`, reviewed before release
+  - Scope: `cmd/panda-eval`
+  - Verification: the report on `~/.panda/panda.db`, reviewed before release
   - Evidence: 2026-11-21, commit 47e8422. Replay of 521 recorded calls: no Block-tier match. 15 HL-E-001 matches were all `curl … | python3 -c` JSON parsing, so HL-E-001 was narrowed to interpreters that read their program from stdin (second implementer run); the replay then reports 0 matches.
 
 ## Final verification

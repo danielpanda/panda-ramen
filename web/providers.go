@@ -17,10 +17,10 @@ import (
 
 	"github.com/pelletier/go-toml/v2"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
-	"github.com/ridhomujizat/lana-harness/internal/models"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/internal/models"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // providerBodyLimit is the largest accepted provider form or test body.
@@ -67,7 +67,7 @@ type TestResult struct {
 	Message   string
 }
 
-// ProviderTester is the daemon port for API-WEB-019. The adapter in cmd/lana
+// ProviderTester is the daemon port for API-WEB-019. The adapter in cmd/panda
 // implements it with the same provider package the runtime uses.
 type ProviderTester interface {
 	TestProvider(ctx context.Context, test ProviderTest) (TestResult, error)
@@ -246,7 +246,7 @@ func (s *Server) providerTesterOrError(w http.ResponseWriter) ProviderTester {
 	return nil
 }
 
-// providerHome returns the LANA_HOME used for secrets.env.
+// providerHome returns the PANDA_HOME used for secrets.env.
 func (s *Server) providerHome() string {
 	if store, ok := s.configStore.(interface{ SettingsHome() string }); ok {
 		if home := store.SettingsHome(); home != "" {

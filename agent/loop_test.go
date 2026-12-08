@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
-	"github.com/ridhomujizat/lana-harness/store/memstore"
-	"github.com/ridhomujizat/lana-harness/tools"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
+	"github.com/danielpanda/panda-ramen/store/memstore"
+	"github.com/danielpanda/panda-ramen/tools"
 )
 
 type testLLM struct {

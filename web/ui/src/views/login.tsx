@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { errorMessage, isErrorCode, setCSRF } from "../api/client";
 import { authState, login } from "../api/auth";
 import { useAnnounce } from "../ui/ui";
-import { Ic, LanaMark } from "../ui/icons";
+import { Ic, PandaMark } from "../ui/icons";
 import { Badge, Button, Field, IconButton, Input } from "../ui/gr8r";
 import { SetupShell } from "./setup";
 
@@ -217,7 +217,7 @@ export function LoginLoading() {
       <div className="auth-c">
         <div className="auth-card">
           <span className="auth-mark">
-            <LanaMark size={30} />
+            <PandaMark size={30} />
           </span>
           <h1>panda</h1>
           <p className="sub">Checking your browser session.</p>

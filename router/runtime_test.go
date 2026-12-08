@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // stubStreamer answers every runtime call with "from <account>" and records

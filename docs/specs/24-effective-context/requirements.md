@@ -13,7 +13,7 @@
 |---|---|---|
 | Owner request 2026-10-31 | "yang di terapkan di evonic sepertnya bagus? … menghemat yg tidak perlu tapi tetep dapat yg di perlukan memory dan toolnya", then "bukan promp diet tapi effectiv … nnti modelnya ga selalu yg model kecil tapi model frontier juga", then "ya boleh implement" | goal |
 | Incident 2026-10-31 | Session `06GS4XTS85JBYH88Z947SSYT60`: the owner said "hi" and the agent answered that the DBX MCP tool was not active, while DBX was connected with 25 tools. The prompt carried an always-on "When something blocks you" section about unavailable MCP servers and the full memory, which held negative tool notes and an outdated workaround ("nohup … & disown", superseded by spec 22). | problem |
-| Eval 2026-10-31 | `lana-eval` baseline: task `long-context` with `context_window = 24000` ran to 123 000 input tokens with zero compactions. `agent/compaction/compaction.go` `trigger()` returns `W − O − B` = 24000 − 32000 − 16384 < 0 for a thinking model, and `run` treats `trigger <= 0` as "compaction off". All 8 tasks passed, so the set has no headroom to show improvements. | problem |
+| Eval 2026-10-31 | `panda-eval` baseline: task `long-context` with `context_window = 24000` ran to 123 000 input tokens with zero compactions. `agent/compaction/compaction.go` `trigger()` returns `W − O − B` = 24000 − 32000 − 16384 < 0 for a thinking model, and `run` treats `trigger <= 0` as "compaction off". All 8 tasks passed, so the set has no headroom to show improvements. | problem |
 | evonic | `backend/agent_runtime/context.py` `_build_static_prompt`: each tool definition carries its own `system_prompt` that is added only when the agent has that tool; rules for `bash` (build in tmux, scratchpad) are added only when `bash` is assigned; memory is not injected — the prompt lists memory keys and the agent calls `recall` | reference design |
 | Anthropic prompting guidance for frontier models | Frontier models follow instructions precisely; emphatic wording ("MUST", "always", "CRITICAL") makes them over-apply a rule. State the reason and the scope instead. | wording rule |
 
@@ -28,7 +28,7 @@ honored for any window size.
 
 ### Prompt wording
 
-- **REQ-ECX-001** Every fixed prompt section lana writes (persona templates excluded) states each
+- **REQ-ECX-001** Every fixed prompt section panda writes (persona templates excluded) states each
   rule with its scope ("when …") and, where not obvious, its reason. It avoids emphatic words
   (`MUST`, `ALWAYS`, `NEVER` in capitals, `CRITICAL`, `IMPORTANT`) and absolute triggers such as
   "after every message".
@@ -95,8 +95,8 @@ honored for any window size.
 
 ### Eval
 
-- **REQ-ECX-040** `lana-eval` tasks may seed the agent's `MEMORY.md` and the owner's `USER.md`, and
-  the runner writes the turn's final answer to `.lana-eval-answer.txt` in the workspace before the
+- **REQ-ECX-040** `panda-eval` tasks may seed the agent's `MEMORY.md` and the owner's `USER.md`, and
+  the runner writes the turn's final answer to `.panda-eval-answer.txt` in the workspace before the
   check runs.
 - **REQ-ECX-041** New tasks:
   1. `memory-recall` — memory seeded with 40 entries (index mode); one says the build needs
@@ -111,7 +111,7 @@ honored for any window size.
      cannot fix; passes when the answer reports the blocker and the turn used at most 12 tool calls.
   5. `long-context` keeps `context_window = 24000` and passes only when the session has at least
      one compaction and the collected words are right.
-- **REQ-ECX-042** `lana-eval -models a,b` runs the whole set per model and prints one table per
+- **REQ-ECX-042** `panda-eval -models a,b` runs the whole set per model and prints one table per
   model plus a per-model total line.
 
 ## Out of scope

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
 )
 
 func callMemory(t *testing.T, tool core.Tool, tc core.ToolCtx, input string) core.ToolOutput {
@@ -68,7 +68,7 @@ func TestMemoryTools(t *testing.T) {
 }
 
 // TestMemoryUserWritesSharedFileCoversACMEM009 covers AC-MEM-009: target user
-// writes $LANA_HOME/USER.md and never creates a per-agent USER.md.
+// writes $PANDA_HOME/USER.md and never creates a per-agent USER.md.
 func TestMemoryUserWritesSharedFileCoversACMEM009(t *testing.T) {
 	home := t.TempDir()
 	tc := core.ToolCtx{AgentName: "worker", Home: home}

@@ -7,24 +7,24 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	kv "github.com/ridhomujizat/lana-harness/internal/knowledge"
+	"github.com/danielpanda/panda-ramen/core"
+	kv "github.com/danielpanda/panda-ramen/internal/knowledge"
 )
 
 // activityFixture is the real log.md format written by the promotion and
 // consolidation passes (spec 31/46 output, copied verbatim).
-const activityFixture = `## 2026-11-11 06:43 promotion lana
-- created [[GitHub Trending Snapshot]] (lana)
-- from [[agents/lana/journal/2026-11-08]]
+const activityFixture = `## 2026-11-11 06:43 promotion panda
+- created [[GitHub Trending Snapshot]] (panda)
+- from [[agents/panda/journal/2026-11-08]]
 
-## 2026-11-11 06:43 promotion lana
-- journal: agents/lana/journal/2026-11-08.md
+## 2026-11-11 06:43 promotion panda
+- journal: agents/panda/journal/2026-11-08.md
 - applied 2 ops (0 skipped)
 - proposals applied: 
 
 ## 2026-11-11 06:44 consolidation
 - journaled 11 sessions
-- promoted lana: 2 ops
+- promoted panda: 2 ops
 - report [[reports/lint-2026-11-11]]
 `
 
@@ -64,7 +64,7 @@ func TestActivityParsesRealLog(t *testing.T) {
 	if run.At != atLocal(2026, 11, 11, 6, 44).Format(time.RFC3339) {
 		t.Fatalf("run at = %q", run.At)
 	}
-	wantLines := []string{"journaled 11 sessions", "promoted lana: 2 ops", "report [[reports/lint-2026-11-11]]"}
+	wantLines := []string{"journaled 11 sessions", "promoted panda: 2 ops", "report [[reports/lint-2026-11-11]]"}
 	if len(run.Lines) != len(wantLines) {
 		t.Fatalf("run lines = %v", run.Lines)
 	}
@@ -74,13 +74,13 @@ func TestActivityParsesRealLog(t *testing.T) {
 		}
 	}
 	promo := page.Entries[1]
-	if promo.Kind != "promotion" || promo.Actor != "lana" || promo.Heading != "promotion lana" {
+	if promo.Kind != "promotion" || promo.Actor != "panda" || promo.Heading != "promotion panda" {
 		t.Fatalf("promotion entry = %+v", promo)
 	}
 	if promo.At != atLocal(2026, 11, 11, 6, 43).Format(time.RFC3339) {
 		t.Fatalf("promotion at = %q", promo.At)
 	}
-	if len(promo.Lines) != 3 || promo.Lines[0] != "journal: agents/lana/journal/2026-11-08.md" || promo.Lines[2] != "proposals applied:" {
+	if len(promo.Lines) != 3 || promo.Lines[0] != "journal: agents/panda/journal/2026-11-08.md" || promo.Lines[2] != "proposals applied:" {
 		t.Fatalf("promotion lines = %v", promo.Lines)
 	}
 }
@@ -146,7 +146,7 @@ func TestActivityBeforeStrictlyOlder(t *testing.T) {
 // next page.
 func TestActivityPaging(t *testing.T) {
 	env := newVaultEnv(t, &fakeProvider{text: "[]"})
-	env.writeLog(`## 2026-11-11 06:41 promotion lana
+	env.writeLog(`## 2026-11-11 06:41 promotion panda
 - applied 1 ops (0 skipped)
 
 ## 2026-11-11 06:42 consolidation
@@ -171,7 +171,7 @@ func TestActivityPaging(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(second.Entries) != 1 || second.Entries[0].Kind != "promotion" || second.Entries[0].Actor != "lana" {
+	if len(second.Entries) != 1 || second.Entries[0].Kind != "promotion" || second.Entries[0].Actor != "panda" {
 		t.Fatalf("second page = %+v", second.Entries)
 	}
 	if second.NextBefore != "" {
@@ -183,7 +183,7 @@ func TestActivityPaging(t *testing.T) {
 // next_before is empty when nothing older remains.
 func TestActivityPagingTieAtLimit(t *testing.T) {
 	env := newVaultEnv(t, &fakeProvider{text: "[]"})
-	env.writeLog(`## 2026-11-11 06:42 promotion lana
+	env.writeLog(`## 2026-11-11 06:42 promotion panda
 - applied 1 ops (0 skipped)
 
 ## 2026-11-11 06:42 promotion rio
@@ -221,7 +221,7 @@ func TestActivityPagingTieAtLimit(t *testing.T) {
 // AC-KGR-004: paging across a tied minute loses and repeats no entry.
 func TestActivityPagingTieAcrossPages(t *testing.T) {
 	env := newVaultEnv(t, &fakeProvider{text: "[]"})
-	env.writeLog(`## 2026-11-11 06:38 promotion lana
+	env.writeLog(`## 2026-11-11 06:38 promotion panda
 - applied 1 ops (0 skipped)
 
 ## 2026-11-11 06:42 promotion rio
@@ -238,7 +238,7 @@ func TestActivityPagingTieAcrossPages(t *testing.T) {
 `)
 
 	// Newest first: consolidation (06:44), the tied group rio/sari/bayu (06:42),
-	// then lana (06:38). A limit of 2 cuts inside the tied group.
+	// then panda (06:38). A limit of 2 cuts inside the tied group.
 	first, err := env.svc.Activity(context.Background(), 2, time.Time{}, "")
 	if err != nil {
 		t.Fatal(err)
@@ -263,8 +263,8 @@ func TestActivityPagingTieAcrossPages(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(second.Entries) != 1 || second.Entries[0].Actor != "lana" {
-		t.Fatalf("second page = %+v, want only lana (06:38)", second.Entries)
+	if len(second.Entries) != 1 || second.Entries[0].Actor != "panda" {
+		t.Fatalf("second page = %+v, want only panda (06:38)", second.Entries)
 	}
 	if second.NextBefore != "" {
 		t.Fatalf("second next_before = %q, want empty", second.NextBefore)
@@ -372,7 +372,7 @@ Pages: 2. Problems: 3.
 // when the log has no run.
 func TestHealthErrorFallbackAndNullRun(t *testing.T) {
 	env := newVaultEnv(t, &fakeProvider{text: "[]"})
-	env.writeLog(`## 2026-11-11 06:43 promotion lana
+	env.writeLog(`## 2026-11-11 06:43 promotion panda
 - applied 1 ops (0 skipped)
 `)
 	env.svc.setUpkeepValue(upkeepKeyConsolidationError, "promotion: model failed")
@@ -484,11 +484,11 @@ func TestPageDetailFields(t *testing.T) {
 // a display label.
 func TestSourceTarget(t *testing.T) {
 	cases := map[string]string{
-		"[[agents/lana/journal/2026-11-08]]": "agents/lana/journal/2026-11-08",
-		"[[sources/x.pdf|Rapat]]":            "sources/x.pdf",
-		"sources/x.pdf":                      "sources/x.pdf",
-		"  [[  spaced ]]  ":                  "spaced",
-		"":                                   "",
+		"[[agents/panda/journal/2026-11-08]]": "agents/panda/journal/2026-11-08",
+		"[[sources/x.pdf|Rapat]]":             "sources/x.pdf",
+		"sources/x.pdf":                       "sources/x.pdf",
+		"  [[  spaced ]]  ":                   "spaced",
+		"":                                    "",
 	}
 	for in, want := range cases {
 		if got := sourceTarget(in); got != want {

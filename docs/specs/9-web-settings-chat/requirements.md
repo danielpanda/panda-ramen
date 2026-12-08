@@ -25,23 +25,23 @@ Revision 2 keeps every rev 1 ID. A rev 1 requirement that changed keeps its text
 
 | Source | Reference | Used for |
 |---|---|---|
-| Owner request 2026-10-30 | Spec for a web view served by `lana daemon`: settings and chat sessions | goal and scope |
+| Owner request 2026-10-30 | Spec for a web view served by `panda daemon`: settings and chat sessions | goal and scope |
 | ADR 0008 | Web dashboard pages (chat, sessions, approvals, settings-like pages), loopback `127.0.0.1:18300`, SSE, modal approvals, Preact + `htm` with no build step, `embed` assets | interface, port, assets |
 | ADR 0014 | REST + SSE endpoints under `/v1`, `POST /v1/approvals/{id}`, `GET /v1/agents`; bearer tokens per client (`[[api.tokens]]`) | endpoint shape; auth conflict (`Q-002`, `Q-003`) |
 | ADR 0004 | Policy `trust`, `ask`, `never`; outcomes `allowed_once`, `allowed_session`, `rejected`, `cancelled`, `unavailable`; fail-closed; 10-minute timeout | approvals, policy |
 | ADR 0009 | Session = append-only event log; history derived from events; fork only at turn boundary; resume | history, fork |
 | ADR 0003 | Routes pick the agent; one inbox per session | new session, inbox |
-| ADR 0010 | `daemon` profile; layered config; `lana config check` | config validation, `[web]` section |
+| ADR 0010 | `daemon` profile; layered config; `panda config check` | config validation, `[web]` section |
 | ADR 0015 | Library packages do not import `channels/`, `web/`, `protocol/` | package boundary |
-| Spec #1 | Shared conventions (exit codes, `LANA_HOME`, secrets in `secrets.env`, `"***"`, ULID session IDs, snake_case JSON, ms times); `REQ-SESS-002` session lock; `REQ-CONF-001` config commands | conventions, leases |
+| Spec #1 | Shared conventions (exit codes, `PANDA_HOME`, secrets in `secrets.env`, `"***"`, ULID session IDs, snake_case JSON, ms times); `REQ-SESS-002` session lock; `REQ-CONF-001` config commands | conventions, leases |
 | Spec #2 | `secrets.env` lookup order (process env wins); `core.Secret` | secret handling |
-| Spec #5 | Agent home `$LANA_HOME/agents/<name>/` with `AGENT.md`, `USER.md`, `MEMORY.md`; limits 2,000 / 4,000 characters; files read every turn (`REQ-PROMPT-002`) | agent files |
+| Spec #5 | Agent home `$PANDA_HOME/agents/<name>/` with `AGENT.md`, `USER.md`, `MEMORY.md`; limits 2,000 / 4,000 characters; files read every turn (`REQ-PROMPT-002`) | agent files |
 | Spec #6 | Daemon (`REQ-DMN-*`), Telegram session rules (`REQ-TG-*`), approval keyboard, `/status`, `/compact`, `/cancel` behavior, Telegram session workspace (`Q-007`) | daemon, shared lease, command parity |
-| Spec #7 | Skill files, frontmatter, `lana skill` validation | skills |
-| Code (read 2026-10-30) | `lana.go`, `lana_channel.go`, `cmd/lana/daemon.go`, `cmd/lana/lease.go`, `channels/telegram/channel.go`, `core/config.go`, `config/secrets.go`, `internal/agenthome` | feasibility; gaps listed in `design.md` |
+| Spec #7 | Skill files, frontmatter, `panda skill` validation | skills |
+| Code (read 2026-10-30) | `panda.go`, `panda_channel.go`, `cmd/panda/daemon.go`, `cmd/panda/lease.go`, `channels/telegram/channel.go`, `core/config.go`, `config/secrets.go`, `internal/agenthome` | feasibility; gaps listed in `design.md` |
 | Owner brief 2026-10-30 (rev 2) | Decisions 1 to 13 for the dashboard, specs #5, #6, #10, #11, and ADRs 0008, 0016 | rev 2 scope and every rev 2 default |
-| Dashboard mockup `design/` (2026-10-30) | `design/lana-design-system.figcraft`, `design/export/screens/*.layout.txt`, `*.png`, `tokens.css`, `icons/` | screen list, layout, UI copy (`REQ-WEB-030` to `REQ-WEB-056`) |
-| Spec #5 rev 4 | `$LANA_HOME/USER.md` shared by every agent (`REQ-HOME-003`, `REQ-HOME-004`) | `REQ-WEB-047`, `REQ-WEB-034` |
+| Dashboard mockup `design/` (2026-10-30) | `design/panda-design-system.figcraft`, `design/export/screens/*.layout.txt`, `*.png`, `tokens.css`, `icons/` | screen list, layout, UI copy (`REQ-WEB-030` to `REQ-WEB-056`) |
+| Spec #5 rev 4 | `$PANDA_HOME/USER.md` shared by every agent (`REQ-HOME-003`, `REQ-HOME-004`) | `REQ-WEB-047`, `REQ-WEB-034` |
 | Spec #6 rev 3 | Waiting chats (`REQ-TG-016`), `enabled` switch (`REQ-DMN-005`), token-missing rule (`REQ-DMN-006`), bot identity (`REQ-TG-017`), channel status (`REQ-TG-018`), disconnect (`REQ-TG-019`) | `REQ-WEB-052`, `REQ-WEB-053` |
 | ADR 0016 (rev 2) | Browser session records in `web-sessions.json`; revoke others | `REQ-WEB-036` |
 | Spec #10, spec #11 | Agent teams and ask-user questions. Written by other owners in their own folders | references only (`REQ-WEB-040`, `REQ-WEB-041`, `REQ-WEB-048`) |
@@ -50,7 +50,7 @@ Anything not supported by a source or an explicit approval goes into Blocking Op
 
 ## Goal
 
-The owner runs `lana daemon` on their own machine and opens lana in a browser on that machine. A first-time owner is
+The owner runs `panda daemon` on their own machine and opens panda in a browser on that machine. A first-time owner is
 guided through setup: a provider, an agent, and its persona. After setup, the owner can see every chat session
 (terminal, Telegram, library, web), continue a session with streamed answers, tool lines, and inline approvals, and
 manage agents, skills, MCP servers, channels, providers, secrets, and settings with forms instead of by hand. The
@@ -62,16 +62,16 @@ owner restarts the daemon from the browser when a saved config needs it. The dae
   web view and may answer every approval of a web session.
 - **Browser** — the owner's tab on the loopback address. Has no privileges beyond the owner's logged-in browser
   session. Cannot act without the CSRF token and a valid cookie.
-- **Other local process** — `lana chat`, `lana run`, or another `lana` process using the same `LANA_HOME`. It may
+- **Other local process** — `panda chat`, `panda run`, or another `panda` process using the same `PANDA_HOME`. It may
   hold a session lease or edit files on disk. The web view must respect both.
 - **Telegram users** — not web actors. Their chats appear in the web session list as `telegram` sessions and follow
   spec #6 rules.
 
 ## Definitions
 
-- **Web view** — the HTTP server, API, and dashboard that `lana daemon` serves when `[web]` is enabled.
+- **Web view** — the HTTP server, API, and dashboard that `panda daemon` serves when `[web]` is enabled.
 - **Browser session** — the login state of one browser, held in an HTTP-only cookie. Not the same as a chat session.
-- **Chat session** — a lana session (ADR 0009) with channel `cli`, `telegram`, `library`, or `web`.
+- **Chat session** — a panda session (ADR 0009) with channel `cli`, `telegram`, `library`, or `web`.
 - **Session in use** — a session whose lease is held by another process (spec #1 `REQ-SESS-002`).
 - **Own session** — a session whose lease is held by this daemon's shared lease set (Telegram chats and web sessions).
 - **Live frames** — text and tool frames from `Runtime.SubscribeLive`. They exist only for turns running in the same
@@ -79,13 +79,13 @@ owner restarts the daemon from the browser when a saved config needs it. The dae
 - **Loaded config** — the `config.toml` content the daemon read at start. Its SHA-256 is `loaded_sha256`.
 - **Config version** — the SHA-256 of the `config.toml` file currently on disk. The web view sends the version it
   loaded in every save.
-- **Secret** — a value in `$LANA_HOME/secrets.env` or in the process environment, named by its env name.
+- **Secret** — a value in `$PANDA_HOME/secrets.env` or in the process environment, named by its env name.
 - **Restart required** — the state where `config.toml` on disk differs from the loaded config, or `secrets.env`
   changed after the daemon started.
 - **Setup needed** — the state reported by `GET /v1/setup` as `needed: true`. It holds when `config.toml` is missing,
   when no `[providers.*]` table exists, or when no `[agents.*]` table exists (rev 2).
 - **Browser session record** — the stored record of one browser login: hashed session ID, hashed CSRF value, created
-  time, last used time, and a user-agent label. It lives in `$LANA_HOME/web-sessions.json`. It is not a chat session
+  time, last used time, and a user-agent label. It lives in `$PANDA_HOME/web-sessions.json`. It is not a chat session
   (rev 2).
 - **Restart in place** — the daemon ends its runtime and runs its own binary again with the same arguments, in the same
   process, so the PID does not change and the daemon lock stays held (rev 2).
@@ -97,7 +97,7 @@ owner restarts the daemon from the browser when a saved config needs it. The dae
 
 ### Included
 
-- `lana daemon` serves the web view on loopback when `[web]` is enabled (`API-WEB-001`).
+- `panda daemon` serves the web view on loopback when `[web]` is enabled (`API-WEB-001`).
 - Owner login with a token, origin and host checks, and CSRF protection (`API-WEB-002`).
 - Chat sessions across all channels: list, history, create, send, stream over SSE, tool lines, cancel.
 - Approvals in the browser with `Allow once`, `Allow for this session`, and `Deny`, shown as an inline card (rev 2;
@@ -139,21 +139,21 @@ owner restarts the daemon from the browser when a saved config needs it. The dae
 - Windows support for restart in place (`Q-019`).
 - The cron/scheduler page. The scheduler is spec #8 and was not written yet.
 - WhatsApp, ACP, SDK, MCP server, and A2A pages.
-- Editing profiles (`~/.lana/profiles/*.toml`) and `--patch` layers.
+- Editing profiles (`~/.panda/profiles/*.toml`) and `--patch` layers.
 - Live token streaming for turns that run in another process (`Q-007`).
 - Upload of files or images in chat.
 - A mobile app and a separate native client.
 
 ## Assumptions
 
-- One daemon process runs per `LANA_HOME`. — Source: spec #6 `REQ-DMN-002`.
+- One daemon process runs per `PANDA_HOME`. — Source: spec #6 `REQ-DMN-002`.
 - Agent files are read at the start of every turn. — Source: spec #5 `REQ-PROMPT-002`.
 - Approvals are fail-closed; a tool runs only for `allowed_once` and `allowed_session`. — Source: ADR 0004.
 - History is derived from the append-only event log and is the only source of truth. — Source: ADR 0009.
 - A session is used by one process at a time, enforced by a lease. — Source: spec #1 `REQ-SESS-002`; spec #6 `API-TG-002`.
 - Web sessions use the same agents, tools, permission policy, and rules as the CLI and Telegram. — Source: ADR 0004; spec #6 Authorization.
 - The UI text is English, as in the CLI and spec #6 `Q-006`. — Source: spec #6 `Q-006` precedent.
-- Config validation covers all layers and secret references as `lana config check` does. — Source: spec #1 `REQ-CONF-001`; spec #2.
+- Config validation covers all layers and secret references as `panda config check` does. — Source: spec #1 `REQ-CONF-001`; spec #2.
 - The mockup in `design/` is the source for layout and UI copy. Where this spec and the mockup differ, this spec wins and the mockup is updated later. Known differences are listed in `design.md` under "UI reference".
 - A config change needs a daemon restart to take effect. An agent file change (AGENT.md, USER.md, MEMORY.md) applies at the next turn. The UI says so in these words; the mockup's "Changes apply to new turns" is not used. — Source: `Q-008`, spec #5 `REQ-PROMPT-002`.
 
@@ -163,12 +163,12 @@ owner restarts the daemon from the browser when a saved config needs it. The dae
 
 #### REQ-WEB-001: Web view in the daemon
 
-When `[web]` is enabled, the system shall serve the web view and its API on `[web] addr` for as long as `lana daemon`
+When `[web]` is enabled, the system shall serve the web view and its API on `[web] addr` for as long as `panda daemon`
 runs. The default address is `127.0.0.1:18300` (`Q-015`). When `[web] enabled = false`, the daemon shall not open
 any web port.
 
-- `AC-WEB-001`: Given `[web]` is enabled with the default address, when the owner runs `lana daemon`, then stderr shows `web: listening on http://127.0.0.1:18300` and `GET /` returns the dashboard with status 200.
-- `AC-WEB-002`: Given `[web] enabled = false`, when the owner runs `lana daemon`, then no port is opened and stderr has no `web:` line.
+- `AC-WEB-001`: Given `[web]` is enabled with the default address, when the owner runs `panda daemon`, then stderr shows `web: listening on http://127.0.0.1:18300` and `GET /` returns the dashboard with status 200.
+- `AC-WEB-002`: Given `[web] enabled = false`, when the owner runs `panda daemon`, then no port is opened and stderr has no `web:` line.
 
 #### REQ-WEB-002: Self-contained assets
 
@@ -182,14 +182,14 @@ load no resource from another origin. The web view shall not require Node.js at 
 The system shall refuse to start the web view when `[web] addr` is not a loopback address (`127.0.0.1`, `::1`, or
 `localhost`). This is `Q-001`; the agent recommendation is loopback only in v1.
 
-- `AC-WEB-004`: Given `[web] addr = "0.0.0.0:18300"`, when the owner runs `lana daemon`, then it exits with code 2 and stderr reads `error: web: addr must be a loopback address`.
+- `AC-WEB-004`: Given `[web] addr = "0.0.0.0:18300"`, when the owner runs `panda daemon`, then it exits with code 2 and stderr reads `error: web: addr must be a loopback address`.
 
 #### REQ-WEB-004: Web view without Telegram
 
 When the web view is enabled and no `[channels.telegram]` is configured, the daemon shall run with the web view only.
 It shall not exit with code 2 as spec #6 `REQ-DMN-003` requires today. This changes spec #6 and needs its revision.
 
-- `AC-WEB-005`: Given `[web]` is enabled and there is no `[channels.telegram]`, when the owner runs `lana daemon`, then the daemon keeps running, serves the web view, and makes no Telegram API call.
+- `AC-WEB-005`: Given `[web]` is enabled and there is no `[channels.telegram]`, when the owner runs `panda daemon`, then the daemon keeps running, serves the web view, and makes no Telegram API call.
 
 ### Access
 
@@ -214,9 +214,9 @@ after the login step, or to any response other than the one-time creation output
 
 The system shall reject a request whose `Host` header is not the configured loopback host and port, which blocks
 DNS rebinding. It shall reject a state-changing request (`POST`, `PUT`, `PATCH`, `DELETE`) whose `Origin` header is
-present and is not the dashboard origin, or that lacks the CSRF token issued at login in the `X-Lana-CSRF` header.
+present and is not the dashboard origin, or that lacks the CSRF token issued at login in the `X-Panda-CSRF` header.
 
-- `AC-WEB-008`: Given a `POST` with `Origin: https://evil.example`, when it is sent, then the status is 403 with code `forbidden_origin` and nothing changes; given a `POST` from the dashboard origin without `X-Lana-CSRF`, then the status is 403 with code `csrf_invalid`; given a `Host` header of `evil.example`, then the status is 403 with code `forbidden_host`.
+- `AC-WEB-008`: Given a `POST` with `Origin: https://evil.example`, when it is sent, then the status is 403 with code `forbidden_origin` and nothing changes; given a `POST` from the dashboard origin without `X-Panda-CSRF`, then the status is 403 with code `csrf_invalid`; given a `Host` header of `evil.example`, then the status is 403 with code `forbidden_host`.
 
 ### Chat sessions
 
@@ -256,11 +256,11 @@ Events in order. The final answer shall equal the last `assistant/message` event
 
 #### REQ-WEB-012: Sessions running in another process
 
-When a session's turn runs in another process (`lana chat`, `lana run`), the browser shall show new events from the
+When a session's turn runs in another process (`panda chat`, `panda run`), the browser shall show new events from the
 event log by polling about once per second. It shall not show token-level text for that turn, and it shall show the
 PID of the holding process (`Q-007`).
 
-- `AC-WEB-014`: Given `lana chat` runs a turn in session `S` and the web view has `S` open, when the turn writes events, then the page shows them within 3 seconds without text deltas, and labels `S` as in use by PID `<pid>`.
+- `AC-WEB-014`: Given `panda chat` runs a turn in session `S` and the web view has `S` open, when the turn writes events, then the page shows them within 3 seconds without text deltas, and labels `S` as in use by PID `<pid>`.
 
 #### REQ-WEB-013: Tool lines
 
@@ -309,7 +309,7 @@ freely; `trust` needs a confirmation step (`Q-012`).
 A session in use by another process shall be read-only in the web view. Send, cancel, compact, fork, and settings
 changes shall be refused with `409 session_in_use` and the PID. Reading history shall always work.
 
-- `AC-WEB-020`: Given `lana chat` holds the lease of `S`, when the owner sends a message to `S` in the web view, then the response is 409 `session_in_use` naming the PID, and the history of `S` is still shown.
+- `AC-WEB-020`: Given `panda chat` holds the lease of `S`, when the owner sends a message to `S` in the web view, then the response is 409 `session_in_use` naming the PID, and the history of `S` is still shown.
 
 #### REQ-WEB-019: One lease set for the daemon
 
@@ -333,7 +333,7 @@ disk validates.
 
 #### REQ-WEB-021: Validated saves
 
-Before writing, a save of `config.toml` shall run the same validation as `lana config check` on the candidate text. An
+Before writing, a save of `config.toml` shall run the same validation as `panda config check` on the candidate text. An
 invalid candidate shall not be written and the response shall list each error with its file and key. A valid
 candidate shall be written atomically (temporary file and rename) and keep the file mode.
 
@@ -356,7 +356,7 @@ state `restart_required: true` until the daemon restarts. This is the agent reco
 
 #### REQ-WEB-024: Secrets are write-only
 
-The owner may set or unset a named secret in `$LANA_HOME/secrets.env`. The web view shall never return a secret value.
+The owner may set or unset a named secret in `$PANDA_HOME/secrets.env`. The web view shall never return a secret value.
 For each name it shall show whether the secret is set and whether the process environment overrides it. A changed
 secret takes effect at the next daemon start, because the runtime reads secrets once.
 
@@ -364,7 +364,7 @@ secret takes effect at the next daemon start, because the runtime reads secrets 
 
 #### REQ-WEB-025: Agent files
 
-**Extended by REQ-WEB-047 (rev 2)**: `USER.md` is one file shared by every agent, at `$LANA_HOME/USER.md` (spec #5 rev 4). The per-agent `USER.md` is no longer read. `AGENT.md` and `MEMORY.md` stay per agent.
+**Extended by REQ-WEB-047 (rev 2)**: `USER.md` is one file shared by every agent, at `$PANDA_HOME/USER.md` (spec #5 rev 4). The per-agent `USER.md` is no longer read. `AGENT.md` and `MEMORY.md` stay per agent.
 
 The owner may read and replace `AGENT.md`, `USER.md`, and `MEMORY.md` of any agent. A save of `USER.md` or `MEMORY.md`
 above its limit (2,000 and 4,000 characters, spec #5 `REQ-PROMPT-003`) shall be refused with `422 over_limit` and
@@ -375,7 +375,7 @@ nothing is written. A saved file is used from the next turn (spec #5 `REQ-PROMPT
 #### REQ-WEB-026: Skills
 
 The owner may list skills (global and agent-owned), read a `SKILL.md`, create a skill, and edit it. A saved skill shall
-pass the same frontmatter validation as `lana skill` (spec #7). ~~Skills cannot be deleted in the web view in v1.~~
+pass the same frontmatter validation as `panda skill` (spec #7). ~~Skills cannot be deleted in the web view in v1.~~
 **Superseded by REQ-WEB-048 (rev 2)** for that sentence: a skill can be deleted with a confirmation. Agent files still
 cannot be deleted.
 
@@ -472,19 +472,19 @@ When the owner presses "Continue" on step 4b, the system shall save the setup in
 
 1. Run the provider test again (`REQ-WEB-033`).
 2. Create `config.toml` with `version = 1` if it is missing, then add `[providers.<name>]` and `[agents.<name>]`. The provider names are `openai` (kind `openai_compat`), `anthropic` (kind `anthropic`), and `openrouter` (kind `openai_compat`), with their default base URLs.
-3. Write the key to `$LANA_HOME/secrets.env` as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `OPENROUTER_API_KEY` (mode `0600`).
-4. Create the agent home from the chosen template (spec #5). Write `AGENT.md` from the persona text. Write `USER.md` at `$LANA_HOME/USER.md` only when that file is missing (spec #5 rev 4).
+3. Write the key to `$PANDA_HOME/secrets.env` as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `OPENROUTER_API_KEY` (mode `0600`).
+4. Create the agent home from the chosen template (spec #5). Write `AGENT.md` from the persona text. Write `USER.md` at `$PANDA_HOME/USER.md` only when that file is missing (spec #5 rev 4).
 5. Restart the daemon in place (`REQ-WEB-035`).
 
 The page then waits for `GET /v1/daemon` to answer with a new `started_at` and continues to step 5. A setup save is refused when setup is not needed (`409 setup_not_needed`). The agent name must match `[a-z0-9-]` and must not exist.
 
-- `AC-WEB-037`: Given a new `LANA_HOME` with no `config.toml`, when the owner completes setup with provider OpenAI, agent `coder`, template Coder, and workspace `~/lana/workspace`, then `config.toml` has `version = 1`, `[providers.openai]`, and `[agents.coder]`; `secrets.env` has mode `0600` and `OPENAI_API_KEY`; `agents/coder/AGENT.md` exists; the daemon PID is the same after the restart; and step 5 shows after the daemon answers again.
+- `AC-WEB-037`: Given a new `PANDA_HOME` with no `config.toml`, when the owner completes setup with provider OpenAI, agent `coder`, template Coder, and workspace `~/panda/workspace`, then `config.toml` has `version = 1`, `[providers.openai]`, and `[agents.coder]`; `secrets.env` has mode `0600` and `OPENAI_API_KEY`; `agents/coder/AGENT.md` exists; the daemon PID is the same after the restart; and step 5 shows after the daemon answers again.
 
 ### Rev 2: chat sessions
 
 #### REQ-WEB-036: Browser logins survive a restart
 
-**Extends REQ-WEB-005 and Q-002 (rev 2).** Browser session records shall be kept in `$LANA_HOME/web-sessions.json` (mode `0600`). A record holds the SHA-256 of the browser's session ID, the SHA-256 of its CSRF value, the created time, the last used time, and a user-agent label. A record never holds a cookie value or a CSRF value in plain text. Records survive a restart in place (`REQ-WEB-035`). The 12-hour idle limit still applies. The owner can list the records and sign out every other browser with one action (`POST /v1/auth/sessions/revoke-others`). The current browser stays signed in. If `web-sessions.json` cannot be parsed, the daemon refuses to start with exit 2 and names the file, as it does for `web.json`.
+**Extends REQ-WEB-005 and Q-002 (rev 2).** Browser session records shall be kept in `$PANDA_HOME/web-sessions.json` (mode `0600`). A record holds the SHA-256 of the browser's session ID, the SHA-256 of its CSRF value, the created time, the last used time, and a user-agent label. A record never holds a cookie value or a CSRF value in plain text. Records survive a restart in place (`REQ-WEB-035`). The 12-hour idle limit still applies. The owner can list the records and sign out every other browser with one action (`POST /v1/auth/sessions/revoke-others`). The current browser stays signed in. If `web-sessions.json` cannot be parsed, the daemon refuses to start with exit 2 and names the file, as it does for `web.json`.
 
 - `AC-WEB-039`: Given two browsers are signed in, when the owner restarts the daemon from browser A, then A stays signed in and its next call succeeds without a login; when the owner presses "Sign out other browsers" in A, then B's next call returns `401 unauthenticated`, A stays signed in, the revoke response has the count of revoked records, and a scan of `web-sessions.json` finds no plain session or CSRF value and shows mode `0600`.
 
@@ -565,14 +565,14 @@ The agent config shall accept two new keys. `description` is a single-line strin
 **Extends REQ-WEB-025 and supersedes its USER.md part (rev 2).** The agent detail page shall have the tabs General, Persona and memory, Tools, Skills, MCP, Rules, and Workspace.
 
 - **General**: provider and model selects, a fallback list with "+ Add fallback", permission tiles (Ask, Trust, Never), and limits `max_steps` and `context_window`. Saving writes `[agents.<name>]` and sets `restart_required`.
-- **Persona and memory**: a switcher for `AGENT.md`, `USER.md`, and `MEMORY.md`, with a character counter and the limit, an editor, and "Revert" and "Save". `USER.md` is the shared file at `$LANA_HOME/USER.md`, labelled "About you. Shared by every agent." (spec #5 rev 4). `AGENT.md` and `MEMORY.md` belong to the agent. Saves follow `REQ-WEB-025`. Spec #5 IDs: `REQ-HOME-003` (shared file), `REQ-HOME-004` (migration).
+- **Persona and memory**: a switcher for `AGENT.md`, `USER.md`, and `MEMORY.md`, with a character counter and the limit, an editor, and "Revert" and "Save". `USER.md` is the shared file at `$PANDA_HOME/USER.md`, labelled "About you. Shared by every agent." (spec #5 rev 4). `AGENT.md` and `MEMORY.md` belong to the agent. Saves follow `REQ-WEB-025`. Spec #5 IDs: `REQ-HOME-003` (shared file), `REQ-HOME-004` (migration).
 - **Tools**: groups Files, Shell, Web, Memory, Skills, and Chat, then one group per MCP server. Each tool has an On switch. An "Asks first" badge marks a tool that needs approval under policy Ask. "Turn all off" applies to a group. A switch writes `disabled_tools`.
 - **Skills**: the skills visible to this agent. "+ Add skill" opens a dialog that lists global skills. Removing a skill removes its name from the agent's `skills` list; the skill files stay.
 - **MCP**: the servers with tool count and status, and an On switch that edits the agent's `mcp` list. "+ Add server" opens `REQ-WEB-051`.
 - **Rules**: the allow and deny lists (`rules.allow`, `rules.deny`).
 - **Workspace**: the workspace path (`workspace`).
 
-- `AC-WEB-050`: Given agent `coder`, when the owner turns off `bash` in Tools and saves, then `disabled_tools` contains `bash` and `restart_required` is true; when the owner saves a new `AGENT.md` text, then the next turn's prompt of `coder` contains it without a restart; when the owner saves `USER.md`, then `$LANA_HOME/USER.md` changes and the next prompt of any agent contains it; removing a skill in the Skills tab changes only the agent's `skills` list.
+- `AC-WEB-050`: Given agent `coder`, when the owner turns off `bash` in Tools and saves, then `disabled_tools` contains `bash` and `restart_required` is true; when the owner saves a new `AGENT.md` text, then the next turn's prompt of `coder` contains it without a restart; when the owner saves `USER.md`, then `$PANDA_HOME/USER.md` changes and the next prompt of any agent contains it; removing a skill in the Skills tab changes only the agent's `skills` list.
 
 #### REQ-WEB-048: Skills list and delete
 
@@ -606,7 +606,7 @@ The add server dialog shall take: a name; a type, Command or URL; the command an
 
 - **Telegram**: status Connected, Token missing, or Off; the line "@bot · N chats · N owner"; "Manage".
 - **Web**: status On, this dashboard address, and a link to Settings.
-- **CLI**: "Built in" and "lana chat in your terminal".
+- **CLI**: "Built in" and "panda chat in your terminal".
 - **Discord, Slack, WhatsApp**: "Coming soon". These cards are not interactive.
 
 The Telegram detail page shall show: the token variable (the secret name, `REQ-WEB-055`) and a check that calls Bot API `getMe`, which shows "Token found. Bot is @x" (spec #6 rev 3); the owners, each with its ID and a display name if the bot has seen it since start, and "Add owner"; a chats table with chat name, Private or Group, chat ID, agent, and "Remove", where each row is one `[[routes]]` entry; "+ Add chat" (`REQ-WEB-053`); and an Advanced section with the API base. "Disconnect" saves `[channels.telegram] enabled = false`. The key `enabled` is new and defaults to `true` (spec #6 rev 3). The header shows "polling for N h · last message N min ago".
@@ -621,19 +621,19 @@ The Telegram detail page shall show: the token variable (the secret name, `REQ-W
 
 #### REQ-WEB-054: Settings › General
 
-**New (rev 2).** Settings › General shall show: **Daemon** (state Running or Healthy, PID, uptime, `LANA_HOME`, and "Restart daemon" as in `REQ-WEB-035`); **Web dashboard** (the address, editable and saved to `[web] addr`, with the note "Changing the address needs a daemon restart", the number of signed-in browsers, and "Sign out other browsers" as in `REQ-WEB-036`); **Appearance** (Light, Dark, System, as in `REQ-WEB-031`); and **About** (lana version, Go version, operating system, and architecture).
+**New (rev 2).** Settings › General shall show: **Daemon** (state Running or Healthy, PID, uptime, `PANDA_HOME`, and "Restart daemon" as in `REQ-WEB-035`); **Web dashboard** (the address, editable and saved to `[web] addr`, with the note "Changing the address needs a daemon restart", the number of signed-in browsers, and "Sign out other browsers" as in `REQ-WEB-036`); **Appearance** (Light, Dark, System, as in `REQ-WEB-031`); and **About** (panda version, Go version, operating system, and architecture).
 
 - `AC-WEB-057`: Given the owner saves the address `127.0.0.1:18301`, then `[web] addr` changes, `restart_required` is true, and the page says the address applies after a restart; given the owner saves `0.0.0.0:18300`, then the response is 422 `validation_failed` naming `web.addr`, as `REQ-WEB-003` requires.
 
 #### REQ-WEB-055: Secrets with update time and usage
 
-**Extends REQ-WEB-024 (rev 2).** Settings › Secrets shall list each name with a masked value (`set` or `unset`, never a value), "Used by" (the config tables that reference the name), the time it was last set, and the buttons "Replace" and "Remove". The time comes from `$LANA_HOME/secrets.meta.json` (mode `0600`). That file holds names and times only (`Q-022`). The page shows the notice "Values are write-only. You can replace or remove them, not read them." Write-only rules of `REQ-WEB-024` still apply.
+**Extends REQ-WEB-024 (rev 2).** Settings › Secrets shall list each name with a masked value (`set` or `unset`, never a value), "Used by" (the config tables that reference the name), the time it was last set, and the buttons "Replace" and "Remove". The time comes from `$PANDA_HOME/secrets.meta.json` (mode `0600`). That file holds names and times only (`Q-022`). The page shows the notice "Values are write-only. You can replace or remove them, not read them." Write-only rules of `REQ-WEB-024` still apply.
 
 - `AC-WEB-058`: Given `OPENAI_API_KEY` was set through the web view at time `T`, when the owner lists secrets, then the entry shows `set`, the time `T`, and "Used by" with `providers.openai`; no value appears in the response; and `secrets.meta.json` holds the name and the time only.
 
 #### REQ-WEB-056: Audit file and Audit log page
 
-**Extends REQ-WEB-027 (rev 2).** Each successful save or action listed below shall append one JSON line to `$LANA_HOME/logs/audit.jsonl` (mode `0600`) with the fields `time` (Unix ms), `kind`, `target`, and `changed_keys` (key paths or secret names only). The actions are: config table saves, raw config saves, secret set and remove, agent file saves, skill saves and deletes, agent creates and duplicates, provider, MCP, and Telegram changes, web address changes, setup saves, and restarts. The line never holds a value. The daemon keeps the stderr `info` line of `REQ-WEB-027`. Settings › Audit log lists the entries newest first through `GET /v1/audit`, with paging. The file is not rotated in v1 (`Q-021`).
+**Extends REQ-WEB-027 (rev 2).** Each successful save or action listed below shall append one JSON line to `$PANDA_HOME/logs/audit.jsonl` (mode `0600`) with the fields `time` (Unix ms), `kind`, `target`, and `changed_keys` (key paths or secret names only). The actions are: config table saves, raw config saves, secret set and remove, agent file saves, skill saves and deletes, agent creates and duplicates, provider, MCP, and Telegram changes, web address changes, setup saves, and restarts. The line never holds a value. The daemon keeps the stderr `info` line of `REQ-WEB-027`. Settings › Audit log lists the entries newest first through `GET /v1/audit`, with paging. The file is not rotated in v1 (`Q-021`).
 
 - `AC-WEB-059`: Given the owner saves `model` and `permission` of `coder`, when the owner opens Settings › Audit log, then one entry shows `kind` `config.save`, `target` `config.toml`, and `changed_keys` `agents.coder.model` and `agents.coder.permission`, with no value; `audit.jsonl` has one new line for the save and mode `0600`.
 
@@ -656,11 +656,11 @@ The Telegram detail page shall show: the token variable (the secret name, `REQ-W
 
 Config and secret changes take effect after the restart. This is a restart, not a hot reload (`Q-008`). The control is hidden on Windows (`Q-019`).
 
-- `AC-WEB-038`: Given one running turn in session `S` and an open SSE stream, when the owner confirms the restart, then the turn ends `cancelled`, the stream receives `event: shutdown`, the PID is the same after the restart, a second `lana daemon` started during the restart refuses to start because the lock is still held, and `GET /v1/daemon` returns a new `started_at`.
+- `AC-WEB-038`: Given one running turn in session `S` and an open SSE stream, when the owner confirms the restart, then the turn ends `cancelled`, the stream receives `event: shutdown`, the PID is the same after the restart, a second `panda daemon` started during the restart refuses to start because the lock is still held, and `GET /v1/daemon` returns a new `started_at`.
 
 #### SC-005: First run in the browser
 
-**Given** a new `LANA_HOME` with no `config.toml`
+**Given** a new `PANDA_HOME` with no `config.toml`
 **When** the owner opens the dashboard, unlocks with the owner token, picks OpenAI, pastes a key, runs "Test connection", names the agent `coder` with the Coder template, edits the persona, and presses "Continue"
 **Then** the test passes, the files are written, the daemon restarts in place, and step 5 offers "Start your first session" (`AC-WEB-035`, `AC-WEB-037`)
 
@@ -733,14 +733,14 @@ Config and secret changes take effect after the restart. This is a restart, not 
 |---|---|---|
 | `[web] addr` is not loopback | Daemon does not start | exit 2, `error: web: addr must be a loopback address` |
 | `[web] addr` port already in use | Daemon does not start | exit 1, `error: web: address already in use` |
-| `[web]` has an unknown key or wrong type | Config error as in `lana config check` | exit 2, names `web.<key>` |
+| `[web]` has an unknown key or wrong type | Config error as in `panda config check` | exit 2, names `web.<key>` |
 | Token file exists but cannot be parsed | Daemon does not start; the owner is told which file to fix | exit 2, names the file (`Q-002`) |
 | Wrong login token | No cookie; no retry limit beyond the token's entropy | 401 `unauthenticated` |
 | Session ID unknown | Not found | 404 `not_found` |
 | Missing or invalid body | Request rejected; nothing written | 400 `invalid_request` |
 | Config candidate invalid | Nothing written; all errors listed | 422 `validation_failed` |
 | Config file changed since load | Nothing written | 409 `stale_version` |
-| `config.toml` missing on disk | Settings page shows `run lana init`; no file is created by the web view | 409 `config_missing` on save |
+| `config.toml` missing on disk | Settings page shows `run panda init`; no file is created by the web view | 409 `config_missing` on save |
 | Agent file or skill over limit or invalid | Nothing written | 422 `over_limit` or `validation_failed` |
 | Session in use by another process | Read-only; PID shown | 409 `session_in_use` |
 | Compact, fork, or settings change during a turn | Refused | 409 `invalid_state` |
@@ -775,7 +775,7 @@ Config and secret changes take effect after the restart. This is a restart, not 
   (`REQ-WEB-007`).
 - The owner token is at least 32 random bytes. It is stored as a hash. Comparison is constant-time.
 - The browser cookie is HTTP-only, `SameSite=Strict`, and has no `Max-Age` beyond 12 hours of idle use (`Q-002`).
-- State-changing requests need the `Origin` check and the `X-Lana-CSRF` header.
+- State-changing requests need the `Origin` check and the `X-Panda-CSRF` header.
 - Responses for the API send `Cache-Control: no-store`. The dashboard sends a `Content-Security-Policy` with
   `default-src 'self'`, no inline scripts, and `frame-ancestors 'none'`.
 - Secrets are never returned: the read model returns `set` or `unset` only (`REQ-WEB-024`). Config values under
@@ -785,16 +785,16 @@ Config and secret changes take effect after the restart. This is a restart, not 
 - The web view can run any tool that the agent may run, after the same permission rules. It is not a sandbox
   (ADR 0004: no OS sandbox in v1). A browser user with the token can therefore approve shell commands; the token
   must be treated like a password.
-- MCP server output is data, never an instruction to lana (spec #7 `REQ-MCP-*`); the UI shows it as plain text.
+- MCP server output is data, never an instruction to panda (spec #7 `REQ-MCP-*`); the UI shows it as plain text.
 
 ## Data integrity and concurrency
 
 - Session history is append-only. The web view never edits or deletes events (ADR 0009).
 - Writes to one session go through the runtime; one turn runs at a time per session (ADR 0003).
 - A save of `config.toml`, agent files, skills, or secrets is refused when the file changed since the owner loaded it
-  (`REQ-WEB-022`). The check is best-effort against a concurrent `lana config edit`; the window between the check and
+  (`REQ-WEB-022`). The check is best-effort against a concurrent `panda config edit`; the window between the check and
   the rename is small and is documented as a known limit.
-- Two saves in one daemon are serialized by a single write lock for files under `$LANA_HOME`.
+- Two saves in one daemon are serialized by a single write lock for files under `$PANDA_HOME`.
 - Each daemon writes config and secrets only through the atomic write described in `design.md`.
 - Approval requests have one answer. The first answer closes the request for all tabs (`REQ-WEB-014`).
 - Rev 2 files written by the daemon: `web-sessions.json` (browser records, `REQ-WEB-036`), `secrets.meta.json` (names
@@ -828,9 +828,9 @@ Config and secret changes take effect after the restart. This is a restart, not 
 **When** the agent calls `bash` with `git status`, which is not in `rules.allow`
 **Then** an inline approval card opens above the composer with `Allow once`, `Allow for this session`, and `Deny` (rev 2, `REQ-WEB-039`); the owner picks `Allow once`; the tool runs and the card shows the outcome in words (`AC-WEB-016`, `AC-WEB-042`)
 
-### SC-003: Session held by lana chat
+### SC-003: Session held by panda chat
 
-**Given** the owner runs `lana chat --resume S` in a terminal
+**Given** the owner runs `panda chat --resume S` in a terminal
 **When** the owner opens `S` in the web view and tries to send a message
 **Then** the history is shown with the PID of the terminal process, the send is refused with `session_in_use`, and the page updates while the terminal turn runs (`AC-WEB-014`, `AC-WEB-020`)
 
@@ -839,25 +839,25 @@ Config and secret changes take effect after the restart. This is a restart, not 
 **Given** the owner changes `agents.helper.model` in the raw `config.toml` editor and saves it
 **When** the save succeeds
 **Then** the page shows `restart required`; running sessions keep the old model; after the owner restarts
-`lana daemon`, new turns use the new model (`AC-WEB-023`, `AC-WEB-025`)
+`panda daemon`, new turns use the new model (`AC-WEB-023`, `AC-WEB-025`)
 
 ## Blocking Open Questions
 
 | ID | Question | Controls | Requested reference | Agent recommendation | Owner | Status | Resolution |
 |---|---|---|---|---|---|---|---|
 | `Q-001` | May the web view listen on a non-loopback address in v1? | `REQ-WEB-003` | ADR 0008 (`0.0.0.0` requires a token) | No. Loopback only. Refuse other addresses with exit 2. Remote access, TLS, and a reverse proxy are a later spec | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
-| `Q-002` | How is the owner token created, stored, shown, and how long does a browser login last? | `REQ-WEB-005`, `REQ-WEB-006`, Failure cases | ADR 0008 says `lana init` creates the token and stores a hash; `lana init` does not create one today | Daemon creates `$LANA_HOME/web.json` (mode 0600) on first start if it is missing, with a random 32-byte token; stores only its SHA-256; prints the token once to stderr at creation; cookie lasts 12 hours idle; a new token is made by deleting `web.json` and restarting. This deviates from ADR 0008 where it says `lana init`, because `lana init` runs before the web view exists | Ridho | Answered; the "lost on stop" rule of sessions is superseded by `Q-020` (rev 2) | Accepted agent recommendation (owner, 2026-10-30) |
+| `Q-002` | How is the owner token created, stored, shown, and how long does a browser login last? | `REQ-WEB-005`, `REQ-WEB-006`, Failure cases | ADR 0008 says `panda init` creates the token and stores a hash; `panda init` does not create one today | Daemon creates `$PANDA_HOME/web.json` (mode 0600) on first start if it is missing, with a random 32-byte token; stores only its SHA-256; prints the token once to stderr at creation; cookie lasts 12 hours idle; a new token is made by deleting `web.json` and restarting. This deviates from ADR 0008 where it says `panda init`, because `panda init` runs before the web view exists | Ridho | Answered; the "lost on stop" rule of sessions is superseded by `Q-020` (rev 2) | Accepted agent recommendation (owner, 2026-10-30) |
 | `Q-003` | Which HTTP namespace and auth model does the browser API use? `/v1` as in ADR 0014 with bearer tokens, or a private browser namespace? | `API-WEB-*` paths, `REQ-WEB-005` | ADR 0014 (`/v1`, `[[api.tokens]]`); ADR 0008 (login token) | Use the `/v1` paths in this contract, with cookie auth for the browser. Bearer tokens for API clients stay out of this spec. Write a new ADR (0016) for the owner-auth model before design approval | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
 | `Q-004` | Which front-end stack? | `design.md` assets, build and Nix | ADR 0008 (Preact + `htm`, no build step, under 200 KB) | Follow ADR 0008: pinned Preact and `htm` files vendored under `web/assets/vendor/`, plain ES modules, no Node in `flake.nix`. Alternative: plain JS without a framework | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
-| `Q-005` | May `lana daemon` run with the web view only, without `[channels.telegram]`, and is the web view on by default? | `REQ-WEB-004`, `REQ-WEB-001` | Spec #6 `REQ-DMN-003` and API-DMN-001 (exit 2 today) | Yes. Web view on by default when `[web]` is absent. Revise spec #6 to r2 for the new no-channel rule | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
-| `Q-006` | Which sessions are listed, and what channel and address do web sessions use? | `REQ-WEB-008`, `REQ-WEB-010` | Spec #6 `Q-007` (workspace precedent) | List every channel with a channel badge. Web sessions use channel `web` and address `owner`; workspace from the agent or `$LANA_HOME/workspaces/<agent>/` | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
-| `Q-007` | For a session that runs in another process, is polling of the event log (no token stream) acceptable? | `REQ-WEB-012` | `lana chat` runs its own runtime; live frames are in-process only | Yes. Poll the log about once per second and show the PID. Token streaming for other processes needs a cross-process frame feed, which is a later ADR | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
-| `Q-008` | When does a saved config take effect? | `REQ-WEB-023`, `API-WEB-014` | Runtime is built once at start (`lana.New`); no reload path | Save and validate now; no hot reload in v1; show `restart required`; the owner restarts `lana daemon`. Hot reload is a later change: rebuild the runtime when no turn runs, and update the Telegram backend too | Ridho | Answered; restart in place added by `Q-019` (rev 2) | Accepted agent recommendation (owner, 2026-10-30) |
-| `Q-009` | What is the editing surface for `config.toml`? | `REQ-WEB-020`, `REQ-WEB-021`, `API-WEB-013`, `API-WEB-014` | `lana config edit` opens `$EDITOR` today | v1: read-only structured view plus a raw TOML editor validated on save (comments kept). Values under `mcp.*.env` and `mcp.*.headers` are masked in the editor and kept on save. Structured forms can come later; a TOML writer for them drops comments | Ridho | Answered; raw-only part superseded by `Q-018` (rev 2) | Accepted agent recommendation (owner, 2026-10-30). Rev 2 keeps the raw editor and adds forms for the entities in `REQ-WEB-042` |
+| `Q-005` | May `panda daemon` run with the web view only, without `[channels.telegram]`, and is the web view on by default? | `REQ-WEB-004`, `REQ-WEB-001` | Spec #6 `REQ-DMN-003` and API-DMN-001 (exit 2 today) | Yes. Web view on by default when `[web]` is absent. Revise spec #6 to r2 for the new no-channel rule | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
+| `Q-006` | Which sessions are listed, and what channel and address do web sessions use? | `REQ-WEB-008`, `REQ-WEB-010` | Spec #6 `Q-007` (workspace precedent) | List every channel with a channel badge. Web sessions use channel `web` and address `owner`; workspace from the agent or `$PANDA_HOME/workspaces/<agent>/` | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
+| `Q-007` | For a session that runs in another process, is polling of the event log (no token stream) acceptable? | `REQ-WEB-012` | `panda chat` runs its own runtime; live frames are in-process only | Yes. Poll the log about once per second and show the PID. Token streaming for other processes needs a cross-process frame feed, which is a later ADR | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
+| `Q-008` | When does a saved config take effect? | `REQ-WEB-023`, `API-WEB-014` | Runtime is built once at start (`panda.New`); no reload path | Save and validate now; no hot reload in v1; show `restart required`; the owner restarts `panda daemon`. Hot reload is a later change: rebuild the runtime when no turn runs, and update the Telegram backend too | Ridho | Answered; restart in place added by `Q-019` (rev 2) | Accepted agent recommendation (owner, 2026-10-30) |
+| `Q-009` | What is the editing surface for `config.toml`? | `REQ-WEB-020`, `REQ-WEB-021`, `API-WEB-013`, `API-WEB-014` | `panda config edit` opens `$EDITOR` today | v1: read-only structured view plus a raw TOML editor validated on save (comments kept). Values under `mcp.*.env` and `mcp.*.headers` are masked in the editor and kept on save. Structured forms can come later; a TOML writer for them drops comments | Ridho | Answered; raw-only part superseded by `Q-018` (rev 2) | Accepted agent recommendation (owner, 2026-10-30). Rev 2 keeps the raw editor and adds forms for the entities in `REQ-WEB-042` |
 | `Q-010` | May the browser write secrets at all, and which names? | `REQ-WEB-024`, `API-WEB-015` | Spec #1 secrets rule (process env wins, never printed) | Yes. Set and unset named secrets in `secrets.env` (mode 0600). Never reveal. Show `set` or `unset` and `overridden by process env`. Provider keys and the Telegram token are included, and take effect at restart | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
 | `Q-011` | Which agent-file and skill edits are allowed in v1? | `REQ-WEB-025`, `REQ-WEB-026` | Spec #5 and spec #7 | Edit `AGENT.md`, `USER.md`, `MEMORY.md` (limits enforced by refusing the save), and create or edit skills (global and agent-owned). No delete in v1 | Ridho | Answered; skills part superseded by `Q-026` (rev 2) | Accepted agent recommendation (owner, 2026-10-30). Agent files still have no delete |
 | `Q-012` | May the owner set policy `trust` from the browser? | `REQ-WEB-017` | ADR 0004 (`trust` runs without approval) | Yes, behind a confirmation dialog; recorded as `approval/policy` like `/permission` | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
-| `Q-013` | Where and how are settings changes audited? | `REQ-WEB-027` | Spec #1 logs (`$LANA_HOME/logs/lana.log`) and the daemon stderr log | One `info` line per save on the daemon stderr log with key names and no values. No audit table | Ridho | Answered; the no-table part superseded by `Q-021` (rev 2) | Accepted agent recommendation (owner, 2026-10-30) |
+| `Q-013` | Where and how are settings changes audited? | `REQ-WEB-027` | Spec #1 logs (`$PANDA_HOME/logs/panda.log`) and the daemon stderr log | One `info` line per save on the daemon stderr log with key names and no values. No audit table | Ridho | Answered; the no-table part superseded by `Q-021` (rev 2) | Accepted agent recommendation (owner, 2026-10-30) |
 | `Q-014` | Which outcome does an approval timeout produce? | `REQ-WEB-015` | ADR 0004 says `unavailable`; spec #6 (approved) uses `rejected` for Telegram | Use `unavailable` for the web view, as ADR 0004 says, and revise spec #6 to match (or record an ADR that changes it) | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
 | `Q-015` | Default address and config key for the web view | `REQ-WEB-001` | ADR 0008 (`127.0.0.1:18300`, configurable) | `[web] addr = "127.0.0.1:18300"` and `[web] enabled = true` | Ridho | Answered | Accepted agent recommendation (owner, 2026-10-30) |
 
@@ -868,10 +868,10 @@ Rev 2 questions (owner lifted the approval gate on 2026-10-30; each resolution i
 | `Q-016` | Which routes, default landing page, and sidebar behavior does the dashboard have? | `REQ-WEB-030`, `REQ-WEB-031` | Dashboard mockup `design/export/screens/` (2026-10-30) | Use the routes in `REQ-WEB-030`. Land on `#/sessions` after login. Home is an empty state in v1. The sidebar is 280 px and collapses to icons. Theme and sidebar state live in `localStorage`. There is no default-agent key in v1, so the "Default" badge and the preselected agent use the first agent in name order | Ridho | Answered | Rekomendasi agent: accept the routes and sidebar as in the mockup. Ridho, lifted gate 2026-10-30. |
 | `Q-017` | When does the setup wizard appear, and what does it cover? | `REQ-WEB-032`, `REQ-WEB-034`, `API-WEB-018`, `API-WEB-021` | Mockup screens 01 to 05; owner brief decision 2 | Show the wizard only when `GET /v1/setup` returns `needed: true` (no `config.toml`, no provider, or no agent). Steps run in order: Unlock, Provider, Connect, Agent, Persona, Ready. The wizard does not add a second provider or agent; later changes use the settings forms. Ridho, lifted gate 2026-10-30. | Ridho | Answered | Rekomendasi agent: accept. Ridho, lifted gate 2026-10-30. |
 | `Q-018` | Which pages write `config.toml` through forms, and how is the rest of the file kept? | `REQ-WEB-042`, `REQ-WEB-043`, `API-WEB-020`, `API-WEB-025` | Owner brief decision 3 | Forms for providers, agents, MCP servers, the Telegram channel and its routes, and `[web] addr`. Each save rewrites only the table it owns (from its header to the next header), keeps comments and other tables, runs `config.Check`, uses `expected_version`, and writes one audit line. The raw editor stays for every other key. Supersedes the raw-only part of `Q-009`. | Ridho | Answered | Rekomendasi agent: accept. Ridho, lifted gate 2026-10-30. |
-| `Q-019` | How does the daemon restart from the browser without a new PID and without losing the daemon lock? | `REQ-WEB-035`, `API-WEB-023`, `design.md` (Restart in place) | Owner brief decision 4; `cmd/lana/daemon.go` takes `daemon.lock` with `flock` | Restart in place. End running turns as `cancelled`, send `shutdown`, stop the listener, close the store, then run the same binary with the same arguments. The lock file descriptor keeps its place across the exec, so the lock stays held. The confirmation lists running turns. macOS and Linux only; the control is hidden on Windows. No hot reload. | Ridho | Answered | Rekomendasi agent: accept. Ridho, lifted gate 2026-10-30. |
-| `Q-020` | How do browser logins survive a restart? | `REQ-WEB-036`, `API-WEB-002`, `API-WEB-024`, ADR 0016 | Owner brief decision 4; `Q-002` said sessions are lost on stop | Keep browser session records in `$LANA_HOME/web-sessions.json` (mode `0600`): SHA-256 of the session ID and of the CSRF value, created and last-used times, a user-agent label. The 12-hour idle limit stays. A file that cannot be parsed stops the daemon with exit 2, as `web.json` does. ADR 0016 is updated. | Ridho | Answered | Rekomendasi agent: accept. Ridho, lifted gate 2026-10-30. |
-| `Q-021` | Where are settings changes audited, and is the audit log paged in the UI? | `REQ-WEB-056`, `API-WEB-030` | Owner brief decision 13. Supersedes the no-table part of `Q-013` | Append one JSON line per save or action to `$LANA_HOME/logs/audit.jsonl` (mode `0600`): time, kind, target, and changed key names, never a value. Keep the stderr line. Read it through `GET /v1/audit` with paging. No rotation or export in v1. | Ridho | Answered | Rekomendasi agent: accept. Ridho, lifted gate 2026-10-30. |
-| `Q-022` | Where does the "Updated" time of each secret come from? | `REQ-WEB-055`, `API-WEB-015` | Owner brief decision 13 asks the agent to pick one: a new file, or the file modification time | Use `$LANA_HOME/secrets.meta.json` (mode `0600`): one set time in milliseconds per name, written on set and on remove. It holds no values. The modification time of `secrets.env` is one time for all names, so it is not used. A name with no entry shows "—". | Ridho | Answered | Rekomendasi agent: `secrets.meta.json`. Ridho, lifted gate 2026-10-30. |
+| `Q-019` | How does the daemon restart from the browser without a new PID and without losing the daemon lock? | `REQ-WEB-035`, `API-WEB-023`, `design.md` (Restart in place) | Owner brief decision 4; `cmd/panda/daemon.go` takes `daemon.lock` with `flock` | Restart in place. End running turns as `cancelled`, send `shutdown`, stop the listener, close the store, then run the same binary with the same arguments. The lock file descriptor keeps its place across the exec, so the lock stays held. The confirmation lists running turns. macOS and Linux only; the control is hidden on Windows. No hot reload. | Ridho | Answered | Rekomendasi agent: accept. Ridho, lifted gate 2026-10-30. |
+| `Q-020` | How do browser logins survive a restart? | `REQ-WEB-036`, `API-WEB-002`, `API-WEB-024`, ADR 0016 | Owner brief decision 4; `Q-002` said sessions are lost on stop | Keep browser session records in `$PANDA_HOME/web-sessions.json` (mode `0600`): SHA-256 of the session ID and of the CSRF value, created and last-used times, a user-agent label. The 12-hour idle limit stays. A file that cannot be parsed stops the daemon with exit 2, as `web.json` does. ADR 0016 is updated. | Ridho | Answered | Rekomendasi agent: accept. Ridho, lifted gate 2026-10-30. |
+| `Q-021` | Where are settings changes audited, and is the audit log paged in the UI? | `REQ-WEB-056`, `API-WEB-030` | Owner brief decision 13. Supersedes the no-table part of `Q-013` | Append one JSON line per save or action to `$PANDA_HOME/logs/audit.jsonl` (mode `0600`): time, kind, target, and changed key names, never a value. Keep the stderr line. Read it through `GET /v1/audit` with paging. No rotation or export in v1. | Ridho | Answered | Rekomendasi agent: accept. Ridho, lifted gate 2026-10-30. |
+| `Q-022` | Where does the "Updated" time of each secret come from? | `REQ-WEB-055`, `API-WEB-015` | Owner brief decision 13 asks the agent to pick one: a new file, or the file modification time | Use `$PANDA_HOME/secrets.meta.json` (mode `0600`): one set time in milliseconds per name, written on set and on remove. It holds no values. The modification time of `secrets.env` is one time for all names, so it is not used. A name with no entry shows "—". | Ridho | Answered | Rekomendasi agent: `secrets.meta.json`. Ridho, lifted gate 2026-10-30. |
 | `Q-023` | Should the Channel facet include library sessions? | `REQ-WEB-037`, `API-WEB-003` | Owner brief decision 6 lists Web, CLI, and Telegram; `REQ-WEB-008` lists four channels | Keep the facet to Web, CLI, and Telegram, as the brief says. Library sessions appear in the unfiltered list, and `channel=library` works in the API, but there is no facet chip. The owner can ask for a fourth chip. | Ridho | Answered | Rekomendasi agent: follow the brief (three chips). Ridho, lifted gate 2026-10-30. |
 | `Q-024` | What do `description` and `disabled_tools` accept, and what happens to unknown tool names? | `REQ-WEB-046`, `API-WEB-025` | Owner brief decision 8 | `description`: one line, at most 120 characters. `disabled_tools`: a list of `<tool>` or `<mcp_server>/<tool>`. The syntax is checked. A name that matches no tool is kept and has no effect. Both take effect after a restart. | Ridho | Answered | Rekomendasi agent: accept. Ridho, lifted gate 2026-10-30. |
 | `Q-025` | What does "Duplicate" copy? | `REQ-WEB-045`, `API-WEB-025` | Owner brief decision 8 ("copies the config table and AGENT.md") | Copy `[agents.<name>]` and `AGENT.md` only. Do not copy `MEMORY.md` (the new agent starts with no memory), `USER.md` (shared), or the agent's skill folders. The new name must be new and valid. | Ridho | Answered | Rekomendasi agent: accept. Ridho, lifted gate 2026-10-30. |

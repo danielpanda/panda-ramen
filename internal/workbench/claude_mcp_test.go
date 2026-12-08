@@ -36,7 +36,7 @@ func TestNamedClaudeAccountDir(t *testing.T) {
 // AC-SMC-008: a restored claude pane of a named account is mirrored before
 // its resume line is typed; a pane of another config dir is not.
 func TestRestoreMirrorsNamedClaudeAccount(t *testing.T) {
-	home := shortHome(t) // the Lana home
+	home := shortHome(t) // the Panda home
 	userHome := t.TempDir()
 	t.Setenv("HOME", userHome)
 	t.Setenv("SHELL", catScript(t))

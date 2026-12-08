@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // doLoginAs logs in with a specific User-Agent and returns the cookie.

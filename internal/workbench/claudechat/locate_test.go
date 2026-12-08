@@ -208,17 +208,17 @@ func TestLocateSwapBackupDir(t *testing.T) {
 	}
 }
 
-func TestLocateLanaAccountDir(t *testing.T) {
+func TestLocatePandaAccountDir(t *testing.T) {
 	resetCaches(t)
 	home := t.TempDir()
-	lana := filepath.Join(t.TempDir(), "lana")
-	t.Setenv("LANA_HOME", lana)
+	panda := filepath.Join(t.TempDir(), "panda")
+	t.Setenv("PANDA_HOME", panda)
 	t.Setenv("CLAUDE_CONFIG_DIR", "")
 
 	// The account's projects is a symlink to ~/.claude/projects (spec 77).
 	shared := filepath.Join(home, ".claude")
 	writeTranscript(t, shared, uuidC)
-	account := filepath.Join(lana, "claude", "claude-3")
+	account := filepath.Join(panda, "claude", "claude-3")
 	if err := os.MkdirAll(account, 0o755); err != nil {
 		t.Fatalf("mkdir account: %v", err)
 	}
@@ -227,12 +227,12 @@ func TestLocateLanaAccountDir(t *testing.T) {
 	}
 	writeSession(t, filepath.Join(account, "sessions"), 103, uuidC, 1000)
 	// The shared mcp dir is not an account and is never scanned.
-	writeSession(t, filepath.Join(lana, "claude", "mcp", "sessions"), 104, uuidB, 2000)
+	writeSession(t, filepath.Join(panda, "claude", "mcp", "sessions"), 104, uuidB, 2000)
 	stubProcesses(t, map[int]int{103: 100, 104: 100}, map[int]bool{103: true, 104: true})
 
 	conv, ok := Locate(100, home)
 	if !ok || conv.SessionID != uuidC {
-		t.Fatalf("Locate = %+v, %v; want the Lana account session", conv, ok)
+		t.Fatalf("Locate = %+v, %v; want the Panda account session", conv, ok)
 	}
 	if conv.ConfigDir != account {
 		t.Fatalf("ConfigDir = %q, want %q", conv.ConfigDir, account)

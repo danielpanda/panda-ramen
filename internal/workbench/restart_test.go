@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// Spec 84 REQ-WBR-001: the Hello carries the core's Lana build.
+// Spec 84 REQ-WBR-001: the Hello carries the core's Panda build.
 func TestHelloReportsBuild(t *testing.T) {
 	SetBuild("1.2.3", "abc123")
 	t.Cleanup(func() { SetBuild("", "") })

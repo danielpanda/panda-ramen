@@ -58,7 +58,7 @@ export interface ConfigRules {
 
 export interface ConfigAgent {
   /* Spec 38 (API-CCR-001): "claude-code" runs the agent through Claude Code;
-     empty is lana's own loop. */
+     empty is panda's own loop. */
   runtime?: string;
   auth?: string;
   api_key_env?: string;

@@ -35,7 +35,7 @@ variable names, chat IDs, or manual restart to type.
 
 ### Included
 
-- Paste the bot token on the Telegram page; lana checks it and stores it as the token secret.
+- Paste the bot token on the Telegram page; panda checks it and stores it as the token secret.
 - Find chats that wrote to the bot, even while the channel is off.
 - Connect one seen chat in one click: route, owner, enable, save, restart.
 - Plain-language page: a 3-step guide; env variable name and API base move under Advanced.
@@ -74,8 +74,8 @@ The page shall show "Open @<bot> in Telegram and send any message, then press Fi
 
 #### Acceptance criteria
 
-- `AC-TGC-007`: Given seen chat 42 from sender 42, when the owner connects it to agent `lana`, then `config.toml` has `[[routes]] channel = "telegram"`, `match = { chat_id = 42 }`, `agent = "lana"`, `owner_ids` contains 42, `enabled = true`, and one `channel.telegram.save` audit entry.
-- `AC-TGC-008`: Given a successful connect, when the daemon has restarted, then the page shows status On and "Send a message to @<bot> to talk to lana."
+- `AC-TGC-007`: Given seen chat 42 from sender 42, when the owner connects it to agent `panda`, then `config.toml` has `[[routes]] channel = "telegram"`, `match = { chat_id = 42 }`, `agent = "panda"`, `owner_ids` contains 42, `enabled = true`, and one `channel.telegram.save` audit entry.
+- `AC-TGC-008`: Given a successful connect, when the daemon has restarted, then the page shows status On and "Send a message to @<bot> to talk to panda."
 - `AC-TGC-009`: Given a stale config version, when the owner connects, then nothing is written and the page reloads the form with "Settings changed in another tab. Check them and try again."
 
 ### REQ-TGC-004: Plain page and mistake guard

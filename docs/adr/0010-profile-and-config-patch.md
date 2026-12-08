@@ -7,7 +7,7 @@
 
 ## Context
 
-The `lana` binary is used in several forms: a daemon with all channels, a one-shot run in scripts,
+The `panda` binary is used in several forms: a daemon with all channels, a one-shot run in scripts,
 an ACP server for editors, and an SDK server for other programs. Each form needs a different set of
 modules. For example, one-shot runs do not need Telegram or the scheduler; ACP does not need the web dashboard.
 
@@ -21,8 +21,8 @@ The effective configuration is built from **ordered layers**. Later layers overr
 
 1. **Base** — compiled into the binary. Shared modules: provider, tools, store, approval, prompt, compaction.
 2. **Built-in profiles** — compiled into the binary: `daemon`, `headless`, `acp`, `sdk`, `minimal`.
-3. **User profile patch** — `~/.lana/profiles/<profile>.toml`.
-4. **User config** — `~/.lana/config.toml` (provider, agent, route, MCP, channel).
+3. **User profile patch** — `~/.panda/profiles/<profile>.toml`.
+4. **User config** — `~/.panda/config.toml` (provider, agent, route, MCP, channel).
 5. **CLI overlay** — `--patch <file>`, can be repeated.
 
 Module row format:
@@ -47,19 +47,19 @@ Built-in profiles:
 
 | Profile | Subcommand | Extra modules on top of base |
 |---|---|---|
-| `daemon` | `lana daemon` | http, web, telegram, whatsapp, scheduler, router |
-| `headless` | `lana run` | one-shot runner, output to stdout. Approval policy `never` unless `--ask` |
-| `acp` | `lana acp` | ACP server over stdio (see [0012](0012-acp-and-sdk-json-rpc.md)) |
-| `sdk` | `lana sdk` | SDK JSON-RPC server over stdio or a unix socket |
-| `minimal` | `lana --profile minimal` | only provider, store, and agent loop. For tests and embedding |
+| `daemon` | `panda daemon` | http, web, telegram, whatsapp, scheduler, router |
+| `headless` | `panda run` | one-shot runner, output to stdout. Approval policy `never` unless `--ask` |
+| `acp` | `panda acp` | ACP server over stdio (see [0012](0012-acp-and-sdk-json-rpc.md)) |
+| `sdk` | `panda sdk` | SDK JSON-RPC server over stdio or a unix socket |
+| `minimal` | `panda --profile minimal` | only provider, store, and agent loop. For tests and embedding |
 
-`lana chat` uses the `daemon` profile if the daemon is already running (attaches over HTTP), or `minimal`
+`panda chat` uses the `daemon` profile if the daemon is already running (attaches over HTTP), or `minimal`
 plus the CLI channel if the daemon is down.
 
 Tools:
 
-- `lana --profile <p> --dump-config` prints the effective configuration together with the origin of each row.
-- `lana config check` validates all layers and reports unknown `id`s.
+- `panda --profile <p> --dump-config` prints the effective configuration together with the origin of each row.
+- `panda config check` validates all layers and reports unknown `id`s.
 - An unknown module or a missing service dependency makes boot fail with a clear message.
   There is no silent fallback.
 

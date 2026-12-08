@@ -149,10 +149,10 @@ These facts were found in the code on 2026-10-30. Each one shapes a component be
 | G-5 | `SessionFilter` (core) has `Channel`, `Address`, `Limit` only. `store.List` cannot exclude or select children | `core/session.go`, `store/store.go` `List` | Add `ParentSessionID` and `TopLevelOnly` (additive) |
 | G-6 | `Hub` is keyed by session id; a parent does not see a child's frames | `agent/hub.go` | Add `Link(parent, child)`; `Publish` for a child also fans out to the parent's subscribers |
 | G-7 | `LiveFrame` has no agent name | `core/session.go` (`LiveFrame`) | Add `Agent string` (additive); the web layer tags frames with it |
-| G-8 | Approvals are routed by the session's channel (`ApprovalRequest` hook uses `info.Channel`) and kept in a broker keyed by session id (`web/approvals.go` `subscribe(sessionID)`) | `lana.go` (`ApproveWith`), `web/approvals.go` | A child inherits the root channel, so the hook works. The broker must fan in child approvals to the root stream (`REQ-TEAM-010`) |
+| G-8 | Approvals are routed by the session's channel (`ApprovalRequest` hook uses `info.Channel`) and kept in a broker keyed by session id (`web/approvals.go` `subscribe(sessionID)`) | `panda.go` (`ApproveWith`), `web/approvals.go` | A child inherits the root channel, so the hook works. The broker must fan in child approvals to the root stream (`REQ-TEAM-010`) |
 | G-9 | The SSE loop reads one session: `backend.Events(ctx, id, lastSeq)` and `frames` from one subscription. Child logs are never read | `web/sse.go` `handleSessionStream` | Poll descendants in the same loop; tag items; no `turn` for children (`API-TEAM-011`) |
 | G-10 | The dashboard dedupes events by `seq` alone, and handles `turn/end` as the root's end. A child `turn/end` would switch the root's running state off | `web/assets/views/session.js` (`onEvent`, `turn/end` branch; `onTurn`) | Dedupe by (`child_session_id`, `seq`); ignore child `turn/end` for root state (`AC-TEAM-034`) |
-| G-11 | Agent resolution is agent-only: `resolve` (`agent/turn.go`), `SetAgent` (`agent/registry.go`), `routeAgent` (`lana.go`), `AgentNames` and `CreateSession` (`lana.go`), `Agents()` (`cmd/lana/web.go`), `ConfigSettings` (`web/config.go`) | several | Team branch in each (see Components) |
+| G-11 | Agent resolution is agent-only: `resolve` (`agent/turn.go`), `SetAgent` (`agent/registry.go`), `routeAgent` (`panda.go`), `AgentNames` and `CreateSession` (`panda.go`), `Agents()` (`cmd/panda/web.go`), `ConfigSettings` (`web/config.go`) | several | Team branch in each (see Components) |
 | G-12 | `Config` has no team table; `validateEffective` checks `subagents` only against agents | `core/config.go`, `config/validate.go` | Add `Teams` and the checks in `API-TEAM-001` |
 | G-13 | The roster is not in the prompt. `agenthome.PromptInput` has no roster field | `internal/agenthome/prompt.go` | Add `Roster []RosterEntry`; `Build` writes a section |
 | G-14 | Default `max_steps` is 25 for every agent (`resolve`) | `agent/turn.go` `resolve` | Child default 15 when the agent's `max_steps` is 0 (`REQ-TEAM-008`) |
@@ -198,7 +198,7 @@ These facts were found in the code on 2026-10-30. Each one shapes a component be
   also publishes to the parent's subscribers. `Subscribe(parent)` therefore receives descendant frames, each with its own `SessionID`.
 - **Session list filter** (`core/session.go` `SessionFilter`, `store/store.go` `List`) — `ParentSessionID` selects
   children; `TopLevelOnly` excludes them (`parent_session_id IS NULL`). Web list uses `TopLevelOnly`.
-- **Team info** (`cmd/lana/web.go` backend, `web/sessions.go`) — a session whose `Agent` is a team gets `team = {name, lead, members}`
+- **Team info** (`cmd/panda/web.go` backend, `web/sessions.go`) — a session whose `Agent` is a team gets `team = {name, lead, members}`
   from the config. `Agents()` returns the teams with `Kind = "team"`, `Lead`, `Members`, `Policy` (lead's), no skills, no MCP.
 - **Stream fan-in** (`web/sse.go` `handleSessionStream`) — each poll reads the root events and then each descendant's events
   (`store.List` with `ParentSessionID` recursively, depth ≤ 2). Child items are sent as `event` with `child_session_id`
@@ -236,7 +236,7 @@ The panel is built from two sources:
 | `API-TEAM-002` | `tools/task.go` + `agent/subagent.go` | `agent`, `prompt`, `title` | JSON output, usage | `REQ-TEAM-005`, `REQ-TEAM-006`, `REQ-TEAM-008`, `REQ-TEAM-012`, `REQ-TEAM-013` |
 | `API-TEAM-003` | same | `session_id`, `prompt` | JSON output | `REQ-TEAM-007` |
 | `API-TEAM-004` | `agent/turn.go`, `tools/permission` | — | fields in existing events | `REQ-TEAM-006`, `REQ-TEAM-010`, `REQ-TEAM-013` |
-| `API-TEAM-005` | `web/sessions.go`, `cmd/lana/web.go`, `store/store.go` | query | rows with `team` | `REQ-TEAM-014`, `REQ-TEAM-016` |
+| `API-TEAM-005` | `web/sessions.go`, `cmd/panda/web.go`, `store/store.go` | query | rows with `team` | `REQ-TEAM-014`, `REQ-TEAM-016` |
 | `API-TEAM-006` | `web/sessions.go` `handleAgents` | — | rows with `kind` | `REQ-TEAM-017` |
 | `API-TEAM-007` to `010` | `web/teams.go` | body or path | config write | `REQ-TEAM-018` |
 | `API-TEAM-011` | `web/sse.go`, `web/approvals.go` | stream | tagged items | `REQ-TEAM-015` |
@@ -306,11 +306,11 @@ The panel is built from two sources:
 | `REQ-TEAM-013` | `API-TEAM-004` | `ToolOutput.Usage`, `agent/turn.go` | unit (step usage sum) and integration |
 | `REQ-TEAM-014` | `API-TEAM-005` | `store.List` filter, `handleListSessions` | integration (`store`, `web`) |
 | `REQ-TEAM-015` | `API-TEAM-011` | `agent/hub.go`, `web/sse.go` | integration (`web/sse_test.go`) and dashboard check |
-| `REQ-TEAM-016` | `API-TEAM-005` | `web/sessions.go`, `cmd/lana/web.go` | integration |
+| `REQ-TEAM-016` | `API-TEAM-005` | `web/sessions.go`, `cmd/panda/web.go` | integration |
 | `REQ-TEAM-017` | `API-TEAM-006` | `web/sessions.go` `handleAgents`, `Agents()` | integration |
 | `REQ-TEAM-018` | `API-TEAM-007` to `API-TEAM-010` | `web/teams.go` | integration (`web`, `config`) |
 | `REQ-TEAM-019` to `REQ-TEAM-023` | `API-TEAM-005`, `API-TEAM-006`, `API-TEAM-011` | `team.js`, `session.js`, `format.js` | dashboard check against the mockup |
-| `REQ-TEAM-024` | — | Telegram `/agent`, CLI `lana chat` | integration (`channels/telegram`, `cmd/lana`) |
+| `REQ-TEAM-024` | — | Telegram `/agent`, CLI `panda chat` | integration (`channels/telegram`, `cmd/panda`) |
 | `REQ-TEAM-025` | — | unchanged paths | regression (existing suite) |
 
 ## UI reference
@@ -320,7 +320,7 @@ Visual source of truth: `design/export/screens/sessions-team-chat.layout.txt`,
 `design/export/screens/agents-list.layout.txt`, `design/export/screens/skills-editor-add-agents.layout.txt`, and
 `design/export/screens/sessions-filter.layout.txt`. PNG renders are next to each file. Components are in
 `design/export/components/components.layout.txt` (`Agent avatar`, `Badge`, `Button`, `Icon`). Tokens are in
-`design/export/tokens.css`. The design file is `design/lana-design-system.figcraft`.
+`design/export/tokens.css`. The design file is `design/panda-design-system.figcraft`.
 
 Component tree of one turn:
 
@@ -361,10 +361,10 @@ Layout and copy follow the mockup exactly. Strings are English (as in spec #9).
 - **Integration**: `agent/subagent_test.go` with `MockLlm` (child creation, limits, cancel cascade, leak check, parallel
   timing, approval label); `web/sessions_test.go`, `web/sse_test.go`, `web/approvals_test.go` (team fields, child
   exclusion, stream tags, approval fan-in); `web/teams_test.go` (write rules, `expected_version`, route-in-use delete);
-  `cmd/lana` (Telegram `/agent` path with the fake Bot API; CLI `/agent`).
+  `cmd/panda` (Telegram `/agent` path with the fake Bot API; CLI `/agent`).
 - **Runtime**: a two-agent team against `MockLlm` in the daemon, opened in the browser: panel live, collapsed after end,
   reload rebuilds the collapsed badge; one approval from a member answered in the root chat.
-- **Commands**: `nix develop -c go test -count=1 ./config/ ./core/ ./agent/ ./tools/... ./internal/agenthome/ ./store/ ./web/ ./cmd/lana/ .`
+- **Commands**: `nix develop -c go test -count=1 ./config/ ./core/ ./agent/ ./tools/... ./internal/agenthome/ ./store/ ./web/ ./cmd/panda/ .`
   and `nix develop -c go test -count=1 ./internal/archtest/` (import rules: `tools` imports `core` only for the new task tool).
 
 ## Risks and tradeoffs

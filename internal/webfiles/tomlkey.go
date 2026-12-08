@@ -17,7 +17,7 @@ var ConfigWriteMu sync.Mutex
 var ErrTableNotFound = errors.New("webfiles: table not found")
 
 // SetTableKey replaces the value of key inside the table named by header (for
-// example "[agents.lana]") with value. A multi-line array value ends at the
+// example "[agents.panda]") with value. A multi-line array value ends at the
 // matching "]" outside strings and comments. When key is absent from the table,
 // it appends "key = value" at the end of the table body. It only searches the
 // table's own keys, so a key that sits in a dotted sub-table is not touched.

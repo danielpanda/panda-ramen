@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/scriptrt"
+	"github.com/danielpanda/panda-ramen/internal/scriptrt"
 )
 
 // Script Parse service errors.

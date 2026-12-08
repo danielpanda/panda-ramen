@@ -14,12 +14,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/internal/id"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
-	"github.com/ridhomujizat/lana-harness/internal/models"
-	"github.com/ridhomujizat/lana-harness/internal/projectctx"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/id"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/internal/models"
+	"github.com/danielpanda/panda-ramen/internal/projectctx"
 )
 
 // Runner holds the state of one session.
@@ -158,7 +158,7 @@ type resolvedAgent struct {
 	delegates []string
 	roster    []agenthome.RosterEntry
 	// provider and model are the first target of chain, the primary of
-	// lana's loop; empty when chain is empty.
+	// panda's loop; empty when chain is empty.
 	provider string
 	model    string
 	// fullChain is the primary followed by the combo's other models or the
@@ -166,7 +166,7 @@ type resolvedAgent struct {
 	// included.
 	fullChain []core.LLMTarget
 	// chain is fullChain without its external runtime targets (Claude Code,
-	// Antigravity): the targets lana's own loop calls (ADR 0020, ADR 0022).
+	// Antigravity): the targets panda's own loop calls (ADR 0020, ADR 0022).
 	chain []core.LLMTarget
 	// cfg is the agent's config, legacy runtime key mapped (API-CCT-002).
 	cfg core.AgentConfig
@@ -264,7 +264,7 @@ func (rn *Runner) resolve(ctx context.Context) (resolvedAgent, error) {
 	}
 	requested := llmcall.Requested(provider, model)
 	// ADR 0020, ADR 0022: external runtime targets run in their runtime,
-	// never in lana's loop; runTurn dispatches them.
+	// never in panda's loop; runTurn dispatches them.
 	fullChain := targets
 	targets = llmcall.WithoutExternal(rn.reg.llm, fullChain)
 	// Spec 78 REQ-RPR-009: a background-work session (a workflow guardian's
@@ -910,7 +910,7 @@ func allowScheduled(llm core.LLMRegistry, target core.LLMTarget, cfg core.AgentC
 // runTurn picks the engine of one turn (REQ-CCT-003): when the first
 // available target of the chain is an external runtime address (Claude Code
 // or Antigravity), the turn runs in that runtime; otherwise, or after a
-// runtime failure before any output, it runs in lana's own loop with the rest
+// runtime failure before any output, it runs in panda's own loop with the rest
 // of the chain (REQ-CCT-004, REQ-AGY-008).
 func (rn *Runner) runTurn(ctx context.Context, initial inboxItem, turnID, continueReason string) TurnResult {
 	// Group rooms: everyone talks, @mentions route (owner, 2026-11-11).
@@ -956,7 +956,7 @@ func (rn *Runner) failTurn(ctx context.Context, turnID string, pe *core.Provider
 	return TurnResult{SessionID: rn.sessionID, TurnID: turnID, StopReason: "error", Err: pe}
 }
 
-// nativeResume continues a turn in lana's loop after a Claude Code target
+// nativeResume continues a turn in panda's loop after a Claude Code target
 // failed before output (REQ-CCT-004): turn/start and the owner message are
 // already stored, so the loop starts with a model step over the history.
 type nativeResume struct {
@@ -1054,7 +1054,7 @@ func (rn *Runner) runNativeTurn(ctx context.Context, initial inboxItem, turnID, 
 		// notes leave it zero, so they never add attachment blocks
 		// (REQ-ATT-002).
 		var claimedItem inboxItem
-		// runtimeNote marks the claimed text as a note lana wrote itself, not
+		// runtimeNote marks the claimed text as a note panda wrote itself, not
 		// an owner message (REQ-MEM-021). It is reset every step.
 		runtimeNote := false
 		// inboxClaim marks the claimed text as a message popInbox took from the
@@ -1188,8 +1188,8 @@ func (rn *Runner) runNativeTurn(ctx context.Context, initial inboxItem, turnID, 
 			goto finished
 		}
 		if len(resolved.chain) == 0 {
-			// ADR 0020: lana's loop cannot call Claude Code targets.
-			runErr = &core.ProviderError{Class: "client", Message: fmt.Sprintf("agent %s has no model for lana's own loop: its chain has only external runtime targets", resolved.name)}
+			// ADR 0020: panda's loop cannot call Claude Code targets.
+			runErr = &core.ProviderError{Class: "client", Message: fmt.Sprintf("agent %s has no model for panda's own loop: its chain has only external runtime targets", resolved.name)}
 			reason = "error"
 			goto finished
 		}
@@ -1262,7 +1262,7 @@ func (rn *Runner) runNativeTurn(ctx context.Context, initial inboxItem, turnID, 
 			inputMsg.Content = append(inputMsg.Content, ownerAttachmentBlocks(resolved.workspace, claimedItem.attachments)...)
 		}
 		var storedSections []core.PromptSection
-		// contextBlocks is the number of leading content blocks lana injects
+		// contextBlocks is the number of leading content blocks panda injects
 		// into the turn's first user message; it is recorded on the stored
 		// payload so display surfaces can hide them (REQ-LTC-001).
 		contextBlocks := 0

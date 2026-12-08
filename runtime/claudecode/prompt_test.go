@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // REQ-RPR-002: the argv of a prompt run, with --system-prompt and --effort

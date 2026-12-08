@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Embed embeds inputs with the model at address (REQ-RTR-007). A combo uses

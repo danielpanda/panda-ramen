@@ -60,7 +60,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "lana ${TAG#v}"
+          git tag -a "$TAG" -m "panda ${TAG#v}"
           git push origin "$TAG"
       - name: Publish
         if: steps.version.outputs.release == 'true'
@@ -75,5 +75,5 @@ jobs:
             $0 ~ "^## \\[" v "\\]" { on = 1; next }
             on && /^## \[/ { exit }
             on { print }' CHANGELOG.md)"
-          gh release create "$TAG" dist/lana-* dist/SHA256SUMS \
-            --title "lana $VERSION" --notes "${notes:-See CHANGELOG.md}" $prerelease
+          gh release create "$TAG" dist/panda-* dist/SHA256SUMS \
+            --title "panda $VERSION" --notes "${notes:-See CHANGELOG.md}" $prerelease

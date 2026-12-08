@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/routerdb"
+	"github.com/danielpanda/panda-ramen/internal/routerdb"
 )
 
 // Store implements routerdb.Store (spec 37, migration 0008).

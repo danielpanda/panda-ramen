@@ -28,14 +28,14 @@
 |---|---|---|---|---|---|
 | `AC-DEV-001` | Not applicable | `T-001` | `—` | `nix develop -c go version` | Pending |
 | `AC-DEV-002` | Not applicable | `T-001` | `—` | `nix develop -c golangci-lint version` | Pending |
-| `AC-DEV-003` | Not applicable | `T-012` | `—` | `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./cmd/lana` | Pending |
+| `AC-DEV-003` | Not applicable | `T-012` | `—` | `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./cmd/panda` | Pending |
 | `AC-CI-001` | Not applicable | `T-013` | `—` | Run CI with a deliberately failing test on a test branch | Pending |
 | `AC-CI-002` | Not applicable | `T-013` | `—` | Job summary contains the sizes for both platforms | Pending |
 | `AC-BUILD-001` | Not applicable | `T-002` | `—` | `nix develop -c go build ./...` | Pending |
 | `AC-BUILD-002` | Not applicable | `T-002` | `—` | `go test ./internal/archtest/...` (`TestRuleViolationMessage`, `TestImportRules`) | Pending |
 | `AC-BUILD-005` | Not applicable | `T-002` | `—` | `go test ./internal/archtest/...` (`TestRuleViolationMessage`, `TestImportRules`) | Pending |
 | `AC-BUILD-003` | Not applicable | `T-012` | `—` | `nix develop -c make release` | Pending |
-| `AC-BUILD-004` | Not applicable | `T-012` | `—` | `file dist/lana-linux-amd64` | Pending |
+| `AC-BUILD-004` | Not applicable | `T-012` | `—` | `file dist/panda-linux-amd64` | Pending |
 | `AC-CONF-001` | `API-CONF-001` | `T-005` | `—` | `go test ./config -run TestLayerPatchWins` | Pending |
 | `AC-CONF-002` | `API-CONF-001`, `API-CONF-009` | `T-005` | `—` | `go test ./config -run TestMissingProfileSkipped` | Pending |
 | `AC-CONF-003` | `API-CONF-008` | `T-007` | `—` | `go test ./config -run TestMergeModuleRowReplacesConfig` | Pending |
@@ -50,7 +50,7 @@
 | `AC-CONF-012` | `API-CONF-010` | `T-008` | `—` | `go test ./config -run TestSecretEnvWins` | Pending |
 | `AC-CONF-013` | `API-CORE-012` | `T-008` | `—` | `go test ./config -run TestEffectiveConfigRedacted` | Pending |
 | `AC-CONF-014` | `API-CORE-012` | `T-008` | `—` | `go test ./core -run TestSecretFormatting` | Pending |
-| `AC-CONF-015` | `API-CONF-001` | `T-005` | `—` | `go test ./config -run TestLanaHomeEnv` | Pending |
+| `AC-CONF-015` | `API-CONF-001` | `T-005` | `—` | `go test ./config -run TestPandaHomeEnv` | Pending |
 | `AC-CONF-016` | `API-CONF-004`, `API-CONF-012` | `T-006` | `—` | `go test ./config -run TestUnknownKeySuggestion` | Pending |
 | `AC-CONF-017` | `API-CONF-010` | `T-008` | `—` | `go test ./config -run TestSecretsPermWarning` | Pending |
 | `AC-CONF-018` | `API-CONF-006`, `API-CONF-011` | `T-008` | `—` | `go test ./config -run TestMCPEnvInterpolationSecret` | Pending |
@@ -112,7 +112,7 @@ flowchart TD
   - Contract operations: `Not applicable`
   - Scope:
     - Create `flake.nix` with a dev shell (`pkgs.go`, `gopls`, `golangci-lint`, `sqlite`, `gnumake`). Set `GOTOOLCHAIN = "local"` and `CGO_ENABLED = "0"`.
-    - Create `go.mod` with module `github.com/ridhomujizat/lana-harness` and directive `go 1.24`.
+    - Create `go.mod` with module `github.com/danielpanda/panda-ramen` and directive `go 1.24`.
     - Run `nix flake lock` so that `flake.lock` is created.
     - Add `dist/` to `.gitignore`.
   - Verification:
@@ -132,7 +132,7 @@ flowchart TD
   - Acceptance criteria: `AC-BUILD-001`, `AC-BUILD-002`, `AC-BUILD-005`
   - Contract operations: `Not applicable`
   - Scope:
-    - Create `core/doc.go`, `config/doc.go`, and `cmd/lana/main.go` (only `-V` and `--version`, `version` value from `main.version`).
+    - Create `core/doc.go`, `config/doc.go`, and `cmd/panda/main.go` (only `-V` and `--version`, `version` value from `main.version`).
     - Create `internal/archtest/arch_test.go` with `checkRules`, `TestImportRules`, `TestCoreTransitive`, and `TestRuleViolationMessage` (design: Import test layout).
   - Verification:
     - `nix develop -c go build ./...`
@@ -140,7 +140,7 @@ flowchart TD
   - Completion evidence:
     - Status: Completed
     - Command/test: `XDG_CACHE_HOME=$PWD/.nix-cache GOCACHE=$PWD/.gocache GOMODCACHE=$PWD/.gomodcache nix develop -c sh -c 'go build ./... && go test ./internal/archtest/...'`
-    - Result: `ok github.com/ridhomujizat/lana-harness/internal/archtest`; exit 0. `TestImportRules`, `TestCoreTransitive`, `TestRuleViolationMessage` pass.
+    - Result: `ok github.com/danielpanda/panda-ramen/internal/archtest`; exit 0. `TestImportRules`, `TestCoreTransitive`, `TestRuleViolationMessage` pass.
     - PR/commit: commit T-002
     - Deviation: The command uses a local Go cache because the sandbox rejects writes to the user cache (recorded in docs/eval).
 
@@ -184,7 +184,7 @@ flowchart TD
   - Completion evidence:
     - Status: Completed
     - Command/test: `CGO_ENABLED=1 ... nix develop -c sh -c "CGO_ENABLED=1 go test -race ./core -run 'TestWaterfall|TestSerial|TestObserve|TestReleaseHandle'"`
-    - Result: `ok github.com/ridhomujizat/lana-harness/core`; exit 0. Includes `TestWaterfallNoDefault` for `ErrNoDefault`.
+    - Result: `ok github.com/danielpanda/panda-ramen/core`; exit 0. Includes `TestWaterfallNoDefault` for `ErrNoDefault`.
     - PR/commit: commit T-004
     - Deviation: None.
 
@@ -200,11 +200,11 @@ flowchart TD
     - Missing file layers are skipped. Missing `--patch`: error (`CQ-015`).
     - Basic parsing with `go-toml/v2` (no validation yet, no merge).
   - Verification:
-    - `CGO_ENABLED=0 nix develop -c go test ./config -run 'TestLayerPatchWins|TestMissingProfileSkipped|TestLanaHomeEnv|TestMemoryLayerNoFiles'`
+    - `CGO_ENABLED=0 nix develop -c go test ./config -run 'TestLayerPatchWins|TestMissingProfileSkipped|TestPandaHomeEnv|TestMemoryLayerNoFiles'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `XDG_CACHE_HOME=$PWD/.nix-cache GOCACHE=$PWD/.gocache GOMODCACHE=$PWD/.gomodcache GOPATH=$PWD/.gopath nix develop -c go test ./config -run 'TestLayerPatchWins|TestMissingProfileSkipped|TestLanaHomeEnv|TestMemoryLayerNoFiles' -v`
-    - Result: 4 tests PASS, `ok github.com/ridhomujizat/lana-harness/config`; exit 0.
+    - Command/test: `XDG_CACHE_HOME=$PWD/.nix-cache GOCACHE=$PWD/.gocache GOMODCACHE=$PWD/.gomodcache GOPATH=$PWD/.gopath nix develop -c go test ./config -run 'TestLayerPatchWins|TestMissingProfileSkipped|TestPandaHomeEnv|TestMemoryLayerNoFiles' -v`
+    - Result: 4 tests PASS, `ok github.com/danielpanda/panda-ramen/config`; exit 0.
     - PR/commit: commit T-005
     - Deviation: The module registry (`core.RegisterModule`/`core.ModuleNames`) was added earlier so that `module` validation can run; task T-010 only needs to add Builder/Boot/boot plan. The fake registry is only registered in TestMain of package config.
 
@@ -342,12 +342,12 @@ flowchart TD
     - Binaries `darwin/arm64`, `linux/amd64`, `linux/arm64` in `dist/`.
   - Verification:
     - `nix develop -c make release`
-    - `file dist/lana-linux-amd64` (contains `statically linked`)
-    - `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 nix develop -c go build ./cmd/lana`
+    - `file dist/panda-linux-amd64` (contains `statically linked`)
+    - `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 nix develop -c go build ./cmd/panda`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `XDG_CACHE_HOME=$PWD/.nix-cache GOCACHE=$PWD/.gocache GOMODCACHE=$PWD/.gomodcache GOPATH=$PWD/.gopath nix develop -c sh -c 'make release'`; `file dist/lana-linux-amd64`; `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 ... nix develop -c go build ./cmd/lana`
-    - Result: exit 0. `dist/lana-darwin-arm64` 1.742.514 bytes; `dist/lana-linux-amd64` 1.671.330 bytes; `dist/lana-linux-arm64` 1.638.562 bytes. `file` for Linux amd64: `ELF 64-bit LSB executable, x86-64 ... statically linked ... stripped`. All under 40 MB.
+    - Command/test: `XDG_CACHE_HOME=$PWD/.nix-cache GOCACHE=$PWD/.gocache GOMODCACHE=$PWD/.gomodcache GOPATH=$PWD/.gopath nix develop -c sh -c 'make release'`; `file dist/panda-linux-amd64`; `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 ... nix develop -c go build ./cmd/panda`
+    - Result: exit 0. `dist/panda-darwin-arm64` 1.742.514 bytes; `dist/panda-linux-amd64` 1.671.330 bytes; `dist/panda-linux-arm64` 1.638.562 bytes. `file` for Linux amd64: `ELF 64-bit LSB executable, x86-64 ... statically linked ... stripped`. All under 40 MB.
     - PR/commit: commit T-012
     - Deviation: The first build failed because `GOOS`/`GOARCH` were not passed through; the Makefile was fixed before the evidence was recorded (3 build attempts, succeeded).
 
@@ -366,7 +366,7 @@ flowchart TD
   - Completion evidence:
     - Status: Completed
     - Command/test: `gh run watch 40878244461 --exit-status`; `gh run view 40878244461 --log`.
-    - Result: Normal run https://github.com/ridhomujizat/lana-harness/actions/runs/40878244461 `completed success` on macOS-14 and ubuntu-24.04. Size summary printed: darwin/arm64 11.288.786 bytes, linux/amd64 11.747.490 bytes, linux/arm64 11.010.210 bytes. AC-CI-001 proven by deliberately failing run https://github.com/ridhomujizat/lana-harness/actions/runs/40878578663 `failure`.
+    - Result: Normal run https://github.com/danielpanda/panda-ramen/actions/runs/40878244461 `completed success` on macOS-14 and ubuntu-24.04. Size summary printed: darwin/arm64 11.288.786 bytes, linux/amd64 11.747.490 bytes, linux/arm64 11.010.210 bytes. AC-CI-001 proven by deliberately failing run https://github.com/danielpanda/panda-ramen/actions/runs/40878578663 `failure`.
     - PR/commit: commit T-013 spec #2 and `fix: enforce library import rules...`
     - Deviation: None (remote CI already run).
 

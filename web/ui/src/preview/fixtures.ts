@@ -161,7 +161,7 @@ export const daemonFixture: DaemonInfo = {
   started_at: world - 3 * HOUR,
   uptime_ms: 3 * HOUR,
   addr: "127.0.0.1:18300",
-  home: "/Users/ridho/lana",
+  home: "/Users/ridho/panda",
   version: "0.9.4",
   go_version: "go1.24.3",
   os: "darwin",
@@ -232,12 +232,12 @@ const claudeAgentFixture = {
 
 /* ------------------------------------------------------------------- agents */
 
-const agentLana: Agent = {
-  name: "lana",
+const agentPanda: Agent = {
+  name: "panda",
   kind: "agent",
   title: "Chief of staff",
   color: "brand",
-  avatar: previewAvatar("lana"),
+  avatar: previewAvatar("panda"),
   avatar_source: "saved",
   model: "gpt-5",
   policy: "ask",
@@ -249,7 +249,7 @@ const agentLana: Agent = {
   default: false,
   provider: "openai",
   permission: "ask",
-  workspace: "/Users/ridho/lana/workspace",
+  workspace: "/Users/ridho/panda/workspace",
   disabled_tools: ["bash"],
   reasoning_effort: "medium",
   tools_count: 18,
@@ -273,7 +273,7 @@ const agentDefault: Agent = {
   default: true,
   provider: "openai",
   permission: "ask",
-  workspace: "/Users/ridho/lana/workspace",
+  workspace: "/Users/ridho/panda/workspace",
   disabled_tools: [],
   reasoning_effort: "low",
   tools_count: 12,
@@ -298,7 +298,7 @@ const agentResearcher: Agent = {
   default: false,
   provider: "anthropic",
   permission: "trust",
-  workspace: "/Users/ridho/lana/research",
+  workspace: "/Users/ridho/panda/research",
   disabled_tools: [],
   reasoning_effort: "high",
   tools_count: 14,
@@ -315,7 +315,7 @@ const agentTeam: Agent = {
   avatar_source: "default",
   model: null,
   policy: "ask",
-  lead: "lana",
+  lead: "panda",
   members: ["researcher", "default"],
   skills: ["release-notes"],
   mcp: [],
@@ -324,7 +324,7 @@ const agentTeam: Agent = {
   default: false,
   provider: "",
   permission: "ask",
-  workspace: "/Users/ridho/lana/workspace",
+  workspace: "/Users/ridho/panda/workspace",
   disabled_tools: [],
   tools_count: 0,
   sessions_count: 5,
@@ -332,7 +332,7 @@ const agentTeam: Agent = {
 };
 
 export const agentsFixture: ListAgentsResponse = {
-  agents: [agentDefault, agentLana, agentResearcher, agentTeam],
+  agents: [agentDefault, agentPanda, agentResearcher, agentTeam],
 };
 
 const agentCreatedFixture: AgentCreatedResponse = {
@@ -341,14 +341,14 @@ const agentCreatedFixture: AgentCreatedResponse = {
 };
 
 const putAgentFixture: PutAgentResponse = {
-  name: "lana",
+  name: "panda",
   version: "sha256:1b2c3d4e5f6a",
   restart_required: true,
 };
 
 const agentFileFixture: AgentFileResponse = {
   content:
-    "# AGENT.md\n\nYou are lana, the chief of staff. Be concise, keep the vault\ncurrent, and hand off work to the right agent.\n",
+    "# AGENT.md\n\nYou are panda, the chief of staff. Be concise, keep the vault\ncurrent, and hand off work to the right agent.\n",
   version: "sha256:7a8b9c0d1e2f",
   characters: 214,
   limit: 20_000,
@@ -369,7 +369,7 @@ const dashboardSeries: DashboardSeriesPoint[] = Array.from(
 export const dashboardFixture: Dashboard = {
   range: "24h",
   agent: "",
-  agents: ["default", "field-team", "lana", "researcher"],
+  agents: ["default", "field-team", "panda", "researcher"],
   from: world - 24 * HOUR,
   to: world,
   bucket_ms: HOUR,
@@ -416,7 +416,7 @@ export const dashboardFixture: Dashboard = {
   ],
   by_agent: [
     {
-      agent: "lana",
+      agent: "panda",
       turns: 96,
       input_tokens: 402_100,
       cached_input_tokens: 140_200,
@@ -544,8 +544,8 @@ export const dashboardFixture: Dashboard = {
       at: world - 3 * HOUR,
       source: "turn",
       level: "error",
-      agent: "lana",
-      session_id: "sess-lana-tools",
+      agent: "panda",
+      session_id: "sess-panda-tools",
       turn_id: "turn-tools-1",
       tool: "",
       message: "turn stopped after the 40-step limit",
@@ -555,8 +555,8 @@ export const dashboardFixture: Dashboard = {
 
 /* --------------------------------------------------------------- sessions */
 
-const S_TOOLS = "sess-lana-tools";
-const S_CODE = "sess-lana-code";
+const S_TOOLS = "sess-panda-tools";
+const S_CODE = "sess-panda-code";
 const S_DEFAULT = "sess-default-notes";
 const S_FAIL = "sess-default-tests";
 const S_DBS = "sess-researcher-dbs";
@@ -635,7 +635,7 @@ const toolsEvents = toEvents([
       call_id: "call-1",
       status: "success",
       output:
-        "func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {\n\tcookie := &http.Cookie{Name: \"lana\", MaxAge: 0}\n\t// ...\n}",
+        "func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {\n\tcookie := &http.Cookie{Name: \"panda\", MaxAge: 0}\n\t// ...\n}",
     },
   },
   {
@@ -667,7 +667,7 @@ const codeEvents = toEvents([
     at: world - 5 * HOUR + 2_000,
     turn: "turn-code-1",
     payload: assistantText(
-      "The pipeline reads the tag from `git describe` and stamps it into the\nbinary.\n\n### Steps\n\n1. Read the latest tag\n2. Stamp `main.version` with `-ldflags`\n3. Build and push\n\n```go\nfunc Version() string {\n\treturn buildVersion\n}\n```\n\nThat way `lana --version` always matches the tag."
+      "The pipeline reads the tag from `git describe` and stamps it into the\nbinary.\n\n### Steps\n\n1. Read the latest tag\n2. Stamp `main.version` with `-ldflags`\n3. Build and push\n\n```go\nfunc Version() string {\n\treturn buildVersion\n}\n```\n\nThat way `panda --version` always matches the tag."
     ),
   },
   {
@@ -891,12 +891,12 @@ function sessionOf(
   };
 }
 
-const teamRef = { name: "field-team", lead: "lana", members: ["researcher", "default"] };
+const teamRef = { name: "field-team", lead: "panda", members: ["researcher", "default"] };
 
 export const sessionsFixture: Session[] = [
   sessionOf(
     S_TOOLS,
-    "lana",
+    "panda",
     "Trace the failing login test",
     "running",
     "Found it — the session cookie sets MaxAge: 0…",
@@ -907,7 +907,7 @@ export const sessionsFixture: Session[] = [
   ),
   sessionOf(
     S_CODE,
-    "lana",
+    "panda",
     "How the deploy pipeline picks a version",
     "idle",
     "The pipeline reads the tag from git describe…",
@@ -983,7 +983,7 @@ export const sessionsListFixture: ListSessionsResponse = {
     agent: [
       { name: "default", kind: "agent", count: 2 },
       { name: "field-team", kind: "team", count: 1 },
-      { name: "lana", kind: "agent", count: 2 },
+      { name: "panda", kind: "agent", count: 2 },
       { name: "researcher", kind: "agent", count: 2 },
     ],
   },
@@ -998,7 +998,7 @@ function detailOf(
     model: "gpt-5",
     policy: "ask",
     reasoning_effort: "",
-    workspace: "/Users/ridho/lana/workspace",
+    workspace: "/Users/ridho/panda/workspace",
     parent_session_id: "",
     turn_running: session.status === "running",
     ...extra,
@@ -1042,18 +1042,18 @@ function presence(state: string, label: string, since: number, session: string) 
 
 export const roomsFixture: RoomRow[] = [
   {
-    name: "lana",
+    name: "panda",
     kind: "agent",
     title: "Chief of staff",
     color: "brand",
-    avatar: previewAvatar("lana"),
+    avatar: previewAvatar("panda"),
     avatar_source: "saved",
     members: [],
     lead: "",
     presence: presence("working", "Working", world - 40 * MIN, S_TOOLS),
     last_message: {
       role: "assistant",
-      agent: "lana",
+      agent: "panda",
       preview: "Found it — the session cookie sets MaxAge: 0…",
       at: world - 2 * MIN,
       session_id: S_TOOLS,
@@ -1121,11 +1121,11 @@ export const roomsFixture: RoomRow[] = [
     avatar: previewAvatar("field-team"),
     avatar_source: "default",
     members: ["researcher", "default"],
-    lead: "lana",
+    lead: "panda",
     presence: presence("working", "Working", world - 20 * MIN, S_TEAM),
     last_message: {
       role: "assistant",
-      agent: "lana",
+      agent: "panda",
       preview: "researcher found the failure in the lint step.",
       at: world - 18 * MIN,
       session_id: S_TEAM,
@@ -1178,7 +1178,7 @@ function segment(
 }
 
 const segmentsByRoom: Record<string, Segment[]> = {
-  lana: [
+  panda: [
     segment(S_CODE, "web", "idle", world - 6 * HOUR, world - 5 * HOUR, 3),
     segment(S_TOOLS, "web", "running", world - 2 * HOUR, world - 39 * MIN, 4),
   ],
@@ -1196,11 +1196,11 @@ const segmentsByRoom: Record<string, Segment[]> = {
 };
 
 export const agentOverviewFixture: AgentOverview = {
-  name: "lana",
+  name: "panda",
   kind: "agent",
   title: "Chief of staff",
   color: "brand",
-  avatar: previewAvatar("lana"),
+  avatar: previewAvatar("panda"),
   avatar_source: "saved",
   persona_line: "Keep the workspace moving and the vault honest.",
   created_at: world - 41 * DAY,
@@ -1264,7 +1264,7 @@ export const agentOverviewFixture: AgentOverview = {
     entries: [
       "Prefers concise answers with a short rationale",
       "Runs the nightly build triage every morning",
-      "Uses gpt-5 for lana and gpt-5-mini for default",
+      "Uses gpt-5 for panda and gpt-5-mini for default",
     ],
     total: 6,
   },
@@ -1282,7 +1282,7 @@ export const agentOverviewFixture: AgentOverview = {
 
 const teamFixture: TeamResponse = {
   name: "field-team",
-  lead: "lana",
+  lead: "panda",
   members: ["researcher", "default"],
   description: "Triage the nightly build: scan logs, then write the fix.",
   version: CONFIG_VERSION,
@@ -1317,7 +1317,7 @@ const skillGlobal = {
 
 const skillAgent = {
   name: "sql-style",
-  scope: "agent:lana",
+  scope: "agent:panda",
   description: "House style for writing and reviewing SQL queries.",
   valid: true,
   error: "",
@@ -1344,12 +1344,12 @@ const skillContentFixture: SkillContentResponse = {
   content:
     "---\nname: release-notes\ndescription: Turn a set of commits into short, user-facing release notes.\n---\n\nSummarize the commits as 2-4 bullets a user can skim.\n",
   version: "sha256:a1b2c3d4e5f6",
-  path: "/Users/ridho/lana/skills/release-notes/SKILL.md",
+  path: "/Users/ridho/panda/skills/release-notes/SKILL.md",
 };
 
 const putSkillFixture: PutSkillResponse = {
   version: "sha256:b2c3d4e5f6a1",
-  path: "/Users/ridho/lana/skills/release-notes/SKILL.md",
+  path: "/Users/ridho/panda/skills/release-notes/SKILL.md",
 };
 
 const deleteSkillFixture: DeleteSkillResponse = {
@@ -1362,7 +1362,7 @@ const deleteSkillFixture: DeleteSkillResponse = {
 
 export const knowledgeFixture: KnowledgeStatus = {
   available: true,
-  path: "/Users/ridho/lana/knowledge",
+  path: "/Users/ridho/panda/knowledge",
   exists: true,
   counts: { pages: 48, sources: 31, journal_days: 12 },
   sources_pending: ["inbox/context-caching.md", "inbox/rooms-redesign.md"],
@@ -1379,7 +1379,7 @@ export const knowledgeFixture: KnowledgeStatus = {
     chunks: 612,
     vectors: 612,
   },
-  agent: "lana",
+  agent: "panda",
   agent_error: "",
   consolidation: {
     running: false,
@@ -1404,7 +1404,7 @@ export const knowledgeFixture: KnowledgeStatus = {
 };
 
 const knowledgeReportFixture: KnowledgeReport = {
-  path: "/Users/ridho/lana/knowledge/report.md",
+  path: "/Users/ridho/panda/knowledge/report.md",
   markdown:
     "# Lint report\n\n- 48 pages, 0 broken links\n- 2 sources pending compile\n- 1 unsupported inbox file\n",
 };
@@ -1425,13 +1425,13 @@ export const mcpFixture: ListMcpResponse = {
       args: [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "/Users/ridho/lana/workspace",
+        "/Users/ridho/panda/workspace",
       ],
       url: "",
       env_keys: [],
       header_keys: [],
       tools_count: 12,
-      agents: ["lana", "default"],
+      agents: ["panda", "default"],
       state: "running",
       status: "connected",
       error: "",
@@ -1536,7 +1536,7 @@ export const modelsFixture: ModelsResponse = {
 /* ------------------------------------------------------------------- tools */
 
 export const toolsFixture: ToolCatalogResponse = {
-  agent: "lana",
+  agent: "panda",
   groups: [
     {
       id: "builtin",
@@ -1602,7 +1602,7 @@ export const secretsFixture: ListSecretsResponse = {
       name: "OPENAI_API_KEY",
       state: "set",
       source: "secrets.env",
-      file: "/Users/ridho/lana/secrets.env",
+      file: "/Users/ridho/panda/secrets.env",
       overridden_by_env: false,
       updated_at: world - 9 * DAY,
       used_by: ["openai"],
@@ -1611,7 +1611,7 @@ export const secretsFixture: ListSecretsResponse = {
       name: "ANTHROPIC_API_KEY",
       state: "set",
       source: "secrets.env",
-      file: "/Users/ridho/lana/secrets.env",
+      file: "/Users/ridho/panda/secrets.env",
       overridden_by_env: false,
       updated_at: world - 9 * DAY,
       used_by: ["anthropic"],
@@ -1620,7 +1620,7 @@ export const secretsFixture: ListSecretsResponse = {
       name: "TELEGRAM_BOT_TOKEN",
       state: "set",
       source: "secrets.env",
-      file: "/Users/ridho/lana/secrets.env",
+      file: "/Users/ridho/panda/secrets.env",
       overridden_by_env: false,
       updated_at: world - 4 * DAY,
       used_by: ["telegram"],
@@ -1644,7 +1644,7 @@ export const providersFixture: ListProvidersResponse = {
       base_url: "https://api.openai.com/v1",
       api_key_env: "OPENAI_API_KEY",
       key_state: "set",
-      used_by: ["lana", "default"],
+      used_by: ["panda", "default"],
     },
     {
       name: "anthropic",
@@ -1674,7 +1674,7 @@ export const auditFixture: AuditPage = {
     {
       time: world - 6 * DAY,
       kind: "agent",
-      target: "lana",
+      target: "panda",
       changed_keys: ["model", "reasoning_effort"],
     },
     {
@@ -1695,7 +1695,7 @@ export const configFixture: GetConfigResponse = {
   restart_required: false,
   validation: { ok: true, errors: [] },
   raw:
-    'web = { addr = "127.0.0.1:18300" }\n\n[providers.openai]\nkind = "openai_compat"\napi_key_env = "OPENAI_API_KEY"\n\n[agents.lana]\nprovider = "openai"\nmodel = "gpt-5"\n',
+    'web = { addr = "127.0.0.1:18300" }\n\n[providers.openai]\nkind = "openai_compat"\napi_key_env = "OPENAI_API_KEY"\n\n[agents.panda]\nprovider = "openai"\nmodel = "gpt-5"\n',
   settings: {
     providers: {
       openai: {
@@ -1712,13 +1712,13 @@ export const configFixture: GetConfigResponse = {
       },
     },
     agents: {
-      lana: {
+      panda: {
         provider: "openai",
         model: "gpt-5",
         title: "Chief of staff",
         color: "brand",
         prompt_file: "AGENT.md",
-        workspace: "/Users/ridho/lana/workspace",
+        workspace: "/Users/ridho/panda/workspace",
         tools: ["read_file", "edit_file", "task"],
         subagents: ["researcher", "default"],
         mcp: ["filesystem"],
@@ -1734,7 +1734,7 @@ export const configFixture: GetConfigResponse = {
         model: "gpt-5-mini",
         title: "General assistant",
         color: "gray",
-        workspace: "/Users/ridho/lana/workspace",
+        workspace: "/Users/ridho/panda/workspace",
         tools: ["read_file", "edit_file", "web_search"],
         skills: [],
         mcp: [],
@@ -1745,7 +1745,7 @@ export const configFixture: GetConfigResponse = {
         model: "claude-sonnet-4-5",
         title: "Research analyst",
         color: "#ff6a00",
-        workspace: "/Users/ridho/lana/research",
+        workspace: "/Users/ridho/panda/research",
         tools: ["read_file", "web_search", "web_fetch"],
         skills: [],
         mcp: [],
@@ -1753,13 +1753,13 @@ export const configFixture: GetConfigResponse = {
       },
     },
     routes: [
-      { channel: "telegram", agent: "lana", match: { chat_id: 555 } },
+      { channel: "telegram", agent: "panda", match: { chat_id: 555 } },
     ],
     channels: { telegram: { enabled: true, token_env: "TELEGRAM_BOT_TOKEN" } },
     mcp: {
       filesystem: {
         command: "npx",
-        args: ["-y", "@modelcontextprotocol/server-filesystem", "/Users/ridho/lana/workspace"],
+        args: ["-y", "@modelcontextprotocol/server-filesystem", "/Users/ridho/panda/workspace"],
       },
       github: { url: "http://127.0.0.1:9200/mcp" },
     },
@@ -1791,10 +1791,10 @@ export const channelsFixture: ChannelsResponse = {
       enabled: true,
       token_env: "TELEGRAM_BOT_TOKEN",
       token_present: true,
-      bot_username: "lana_pilot_bot",
-      bot_url: "https://t.me/lana_pilot_bot",
+      bot_username: "panda_pilot_bot",
+      bot_url: "https://t.me/panda_pilot_bot",
       chats: [
-        { chat_id: 555, name: "Ridho", type: "private", agent: "lana" },
+        { chat_id: 555, name: "Ridho", type: "private", agent: "panda" },
         { chat_id: -1002003, name: "Build squad", type: "group", agent: "field-team" },
       ],
       owners: [{ id: 555, name: "Ridho" }],
@@ -1815,7 +1815,7 @@ const telegramSaveFixture: TelegramSaveResponse = {
 
 const telegramCheckFixture: TelegramCheckResponse = {
   ok: true,
-  bot_username: "lana_pilot_bot",
+  bot_username: "panda_pilot_bot",
   message: "Token found",
 };
 
@@ -1828,7 +1828,7 @@ const telegramWaitingFixture: WaitingChatsResponse = {
 
 const telegramRouteFixture: TelegramRouteResponse = {
   chat_id: 555,
-  agent: "lana",
+  agent: "panda",
   restart_required: true,
 };
 
@@ -1838,16 +1838,16 @@ const telegramRouteDeleteFixture: TelegramRouteDeleteResponse = {
 };
 
 const telegramTokenFixture: TelegramTokenResponse = {
-  bot_username: "lana_pilot_bot",
-  bot_url: "https://t.me/lana_pilot_bot",
+  bot_username: "panda_pilot_bot",
+  bot_url: "https://t.me/panda_pilot_bot",
   token_env: "TELEGRAM_BOT_TOKEN",
   version: "sha256:b2c3d4e5f6a1",
   restart_required: true,
 };
 
 const telegramDiscoverFixture: TelegramDiscoverResponse = {
-  bot_username: "lana_pilot_bot",
-  bot_url: "https://t.me/lana_pilot_bot",
+  bot_username: "panda_pilot_bot",
+  bot_url: "https://t.me/panda_pilot_bot",
   chats: [
     {
       chat_id: 7788,

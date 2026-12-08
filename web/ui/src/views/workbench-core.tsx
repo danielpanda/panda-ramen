@@ -20,7 +20,7 @@ export const SWITCH_CORE_OUTDATED = "Restart the Workbench to switch accounts in
 
 /* Sent on window after a restart, so an open Workbench reloads its panes and
    every reader of the core state updates. detail is the new WorkbenchCore. */
-export const WORKBENCH_RESTARTED_EVENT = "lana:workbench-restarted";
+export const WORKBENCH_RESTARTED_EVENT = "panda:workbench-restarted";
 
 export function restartedText(panes: number): string {
   return "Restarted. " + panes + (panes === 1 ? " pane" : " panes") + " restored.";
@@ -204,7 +204,7 @@ export function WorkbenchCoreRow() {
   );
 }
 
-const DISMISS_KEY = "lana.workbench.coreNotice.dismissed";
+const DISMISS_KEY = "panda.workbench.coreNotice.dismissed";
 
 function readDismissed(): string {
   try {

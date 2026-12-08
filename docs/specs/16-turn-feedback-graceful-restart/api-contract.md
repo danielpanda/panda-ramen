@@ -22,7 +22,7 @@ Spec #9 conventions apply (owner session, CSRF, error envelope).
 
 ## API-TFB-001: `interrupted`
 
-`turn/end` payload: `{ "reason": "interrupted", "error": { "message": "lana restarted while this turn was running" }, ... }`. For a plain stop the message is `lana stopped while this turn was running`. Existing reasons are unchanged. `error` keeps its current shape for `error` reasons.
+`turn/end` payload: `{ "reason": "interrupted", "error": { "message": "panda restarted while this turn was running" }, ... }`. For a plain stop the message is `panda stopped while this turn was running`. Existing reasons are unchanged. `error` keeps its current shape for `error` reasons.
 
 ## API-TFB-002: Restart
 
@@ -56,7 +56,7 @@ Spec #9 conventions apply (owner session, CSRF, error envelope).
 
 ## API-TFB-005: Telegram
 
-Final message last line by reason: `⊘ Stopped by you.`, `⚠ lana restarted while working.`, `✗ Stopped by an error: <message>`, `⚠ Stopped after the step limit (<n> steps).` The message has an inline keyboard `[Continue]` with callback data `c:<session id>`. Only owners may press it; others get the existing "owners only" callback answer. Pressing it removes the button and starts the continue turn.
+Final message last line by reason: `⊘ Stopped by you.`, `⚠ panda restarted while working.`, `✗ Stopped by an error: <message>`, `⚠ Stopped after the step limit (<n> steps).` The message has an inline keyboard `[Continue]` with callback data `c:<session id>`. Only owners may press it; others get the existing "owners only" callback answer. Pressing it removes the button and starts the continue turn.
 
 ## API-TFB-006: `restart_required`
 
@@ -68,7 +68,7 @@ The state column (fifth column, `-` today) becomes one of: `running (<n> tools)`
 
 ## API-TFB-008: Draining
 
-`POST /v1/sessions/{id}/messages`, `POST /v1/sessions` with a first message, and `/continue` return `503 daemon_draining` ("lana is restarting. Try again in a moment.") while draining. Telegram replies with the same text.
+`POST /v1/sessions/{id}/messages`, `POST /v1/sessions` with a first message, and `/continue` return `503 daemon_draining` ("panda is restarting. Try again in a moment.") while draining. Telegram replies with the same text.
 
 ## Approval
 

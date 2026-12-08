@@ -12,10 +12,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/attach"
-	"github.com/ridhomujizat/lana-harness/internal/avatar"
-	"github.com/ridhomujizat/lana-harness/internal/toolfmt"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/attach"
+	"github.com/danielpanda/panda-ramen/internal/avatar"
+	"github.com/danielpanda/panda-ramen/internal/toolfmt"
 )
 
 const (
@@ -331,7 +331,7 @@ func (s *Server) handleRoomRead(w http.ResponseWriter, r *http.Request) {
 }
 
 // mainAgentName is the chat that can never be archived (REQ-ARC-002).
-const mainAgentName = "lana"
+const mainAgentName = "panda"
 
 // handleRoomArchive serves POST /v1/rooms/{name}/archive (REQ-ARC-002).
 func (s *Server) handleRoomArchive(w http.ResponseWriter, r *http.Request) {
@@ -618,7 +618,7 @@ func (s *Server) roomLastMessage(info core.SessionInfo, events []core.SessionEve
 }
 
 // userMessageText returns the owner text of a user message, skipping the
-// leading context blocks lana injected (REQ-LTC-001) and the per-attachment
+// leading context blocks panda injected (REQ-LTC-001) and the per-attachment
 // text blocks attach writes. Remaining attachments are summarized as a trailing
 // "· N files" marker; a message that carries only attachments reads "N files".
 func userMessageText(payload core.UserMessage) string {

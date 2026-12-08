@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/id"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/id"
 )
 
 func roomsForTest(t *testing.T, s *Server, cookie *http.Cookie) roomsResponse {
@@ -294,7 +294,7 @@ func TestPresenceResting(t *testing.T) {
 func TestRoomSendMentionNote(t *testing.T) {
 	backend := newFakeWebBackend()
 	backend.agentNames["squad"] = true
-	backend.agents = []Agent{{Name: "squad", Kind: "team", Lead: "lana", Members: []string{"k", "d"}}}
+	backend.agents = []Agent{{Name: "squad", Kind: "team", Lead: "panda", Members: []string{"k", "d"}}}
 	s, cookie, csrf := newLoggedInSessionServer(t, backend)
 
 	rr := serveAuth(s, sessionTestRequest(http.MethodPost, "/v1/rooms/squad/messages", `{"text":"@k cek gaji"}`, cookie, csrf))
@@ -636,7 +636,7 @@ func waitForNoApproval(t *testing.T, s *Server) {
 func TestRoomSendDiscussNote(t *testing.T) {
 	backend := newFakeWebBackend()
 	backend.agentNames["squad"] = true
-	backend.agents = []Agent{{Name: "squad", Kind: "team", Lead: "lana", Members: []string{"k", "d"}}}
+	backend.agents = []Agent{{Name: "squad", Kind: "team", Lead: "panda", Members: []string{"k", "d"}}}
 	s, cookie, csrf := newLoggedInSessionServer(t, backend)
 	rr := serveAuth(s, sessionTestRequest(http.MethodPost, "/v1/rooms/squad/messages", `{"text":"ambil ga?","discuss":true}`, cookie, csrf))
 	if rr.Code != http.StatusOK {
@@ -734,17 +734,17 @@ func TestRoomArchive(t *testing.T) {
 
 // REQ-ARC-002: the main agent cannot be archived (409), but unarchiving it is
 // allowed.
-func TestRoomArchiveLanaNotArchivable(t *testing.T) {
+func TestRoomArchivePandaNotArchivable(t *testing.T) {
 	backend := newFakeWebBackend()
-	backend.agents = []Agent{{Name: "lana", Kind: "agent"}}
+	backend.agents = []Agent{{Name: "panda", Kind: "agent"}}
 	s, cookie, csrf := newLoggedInSessionServer(t, backend)
 
-	rr := serveAuth(s, sessionTestRequest(http.MethodPost, "/v1/rooms/lana/archive", `{"archived":true}`, cookie, csrf))
+	rr := serveAuth(s, sessionTestRequest(http.MethodPost, "/v1/rooms/panda/archive", `{"archived":true}`, cookie, csrf))
 	assertAuthError(t, rr, http.StatusConflict, "room_not_archivable")
 
-	rr = serveAuth(s, sessionTestRequest(http.MethodPost, "/v1/rooms/lana/archive", `{"archived":false}`, cookie, csrf))
+	rr = serveAuth(s, sessionTestRequest(http.MethodPost, "/v1/rooms/panda/archive", `{"archived":false}`, cookie, csrf))
 	if rr.Code != http.StatusOK {
-		t.Fatalf("unarchive lana status = %d, body = %q", rr.Code, rr.Body.String())
+		t.Fatalf("unarchive panda status = %d, body = %q", rr.Code, rr.Body.String())
 	}
 }
 

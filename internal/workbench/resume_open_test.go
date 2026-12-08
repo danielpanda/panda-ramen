@@ -9,7 +9,7 @@ import (
 )
 
 func TestOpenFiles(t *testing.T) {
-	f, err := os.CreateTemp(t.TempDir(), "lana-open-*")
+	f, err := os.CreateTemp(t.TempDir(), "panda-open-*")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -11,16 +11,16 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/models"
-	"github.com/ridhomujizat/lana-harness/internal/routerdb"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/models"
+	"github.com/danielpanda/panda-ramen/internal/routerdb"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // The Router page API of spec 37 (API-RTR-007..014) and the proxy mount of
 // API-RTR-015/016. Config writes (combos, the proxy switch) go through the
 // ConfigStore like the provider endpoints; everything that needs the running
-// router goes through RouterBackend, which cmd/lana implements over the
+// router goes through RouterBackend, which cmd/panda implements over the
 // runtime. web cannot import the router package (archtest), so the port uses
 // web and internal/routerdb types only.
 

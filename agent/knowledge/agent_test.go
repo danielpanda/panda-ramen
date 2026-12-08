@@ -3,7 +3,7 @@ package knowledge
 import (
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // AC-KNU-007 (REQ-KNU-030): the default knowledge agent is the first agent in

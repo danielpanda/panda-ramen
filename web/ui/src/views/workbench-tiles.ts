@@ -63,7 +63,7 @@ export const SHELLS = new Set([
   "zsh", "bash", "fish", "sh", "dash", "nu", "pwsh", "elvish", "xonsh", "tcsh", "csh", "ksh", "cmd", "powershell",
 ]);
 
-/* The palette a monogram tile's colour is hashed from, the Lana agent avatar
+/* The palette a monogram tile's colour is hashed from, the Panda agent avatar
    colours (the same list the daemon's hashColor uses). */
 export const TILE_COLORS = ["#B21FB8", "#3B6FD8", "#7652C2", "#2F9E5B", "#D9824B", "#3E9C8F"];
 

@@ -13,7 +13,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 const (
@@ -83,7 +83,7 @@ type browserSessionInfo struct {
 }
 
 // browserSessions keeps the in-memory copy of web-sessions.json. A path of ""
-// means no persistence (the daemon has no LANA_HOME).
+// means no persistence (the daemon has no PANDA_HOME).
 type browserSessions struct {
 	path    string
 	mu      sync.Mutex
@@ -113,7 +113,7 @@ func (st *browserSessions) setRemoteLimits(idle, maxAge time.Duration) {
 	st.limits = remoteLimits{idle: idle, maxAge: maxAge}
 }
 
-// loadBrowserSessions reads $LANA_HOME/web-sessions.json. A missing file has
+// loadBrowserSessions reads $PANDA_HOME/web-sessions.json. A missing file has
 // no records; a file that cannot be parsed is an error that names the file so
 // the daemon exits with code 2 (Q-020).
 func loadBrowserSessions(home string, now time.Time) (*browserSessions, error) {
@@ -456,7 +456,7 @@ func sessionKey(cookie string) [sha256.Size]byte {
 // the hash is left on disk. Another origin cannot read the HttpOnly cookie, so
 // the value stays unguessable to it.
 func csrfValue(cookie string) string {
-	sum := sha256.Sum256([]byte("lana-csrf\x00" + cookie))
+	sum := sha256.Sum256([]byte("panda-csrf\x00" + cookie))
 	return base64.RawURLEncoding.EncodeToString(sum[:])
 }
 

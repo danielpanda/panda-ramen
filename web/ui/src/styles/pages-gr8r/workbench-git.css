@@ -1711,7 +1711,7 @@ tr.is-target td {
 }
 
 /* With the panel open the browser's tab strip is narrow: Accounts and
-   Attached shrink to icons. In Lana.app the strip runs over the panel and
+   Attached shrink to icons. In Panda.app the strip runs over the panel and
    has the room, so they stay (owner, 2026-11-22). */
 html:not([data-shell="macos-app"]) .wb-page.wbg-open .wb-attached,
 html:not([data-shell="macos-app"]) .wb-page.wbg-open .wb-acc-btn > span:last-child {
@@ -2033,7 +2033,7 @@ tr.is-target > .wbg-ln {
   flex: none;
 }
 
-/* In Lana.app the tab strip sits in the window chrome above the card, so an
+/* In Panda.app the tab strip sits in the window chrome above the card, so an
    overlaid panel starts at the card's top gap. */
 @container wb-page (max-width: 1180px) {
   html[data-shell="macos-app"] .wbg-panel:not(.wbg-sheet):not(.is-max) {
@@ -2508,7 +2508,7 @@ body.wb-resizing-col * {
   z-index: 10;
 }
 
-/* Lana.app: the tab strip (the window's title row) runs on over the open
+/* Panda.app: the tab strip (the window's title row) runs on over the open
    panel instead of stopping at the terminals (owner, 2026-11-22). */
 html[data-shell="macos-app"] .wb-page.wbg-open:not(.wb-phone) > .wb-main > .wb-tabs {
   position: relative;
@@ -2967,7 +2967,7 @@ html[data-shell="macos-app"]:not([data-shell-fullscreen]) .wbg-panel.wbg-sheet.i
 }
 
 /* Spec 69: the install notice for the Claude Code hooks, shown when the
-   Workbench opens and the owner was never asked. Lana writes settings.json
+   Workbench opens and the owner was never asked. Panda writes settings.json
    only on Install. */
 .wb-hook-notice {
   display: flex;

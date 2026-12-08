@@ -24,7 +24,7 @@ config = {}
 [[modules]]
 id = "store"
 module = "sqlite_store"
-config = { path = "lana.db" }
+config = { path = "panda.db" }
 
 [[modules]]
 id = "agent"

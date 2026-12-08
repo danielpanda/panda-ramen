@@ -1,6 +1,6 @@
 # Tasks: Agent loop, provider, tools, Go library
 
-- **Issue**: [`#3`](https://github.com/ridhomujizat/lana-harness/issues/3)
+- **Issue**: [`#3`](https://github.com/danielpanda/panda-ramen/issues/3)
 - **Requirements**: [requirements.md](requirements.md)
 - **Contract**: [api-contract.md](api-contract.md) — Required
 - **Design**: [design.md](design.md)
@@ -90,7 +90,7 @@ flowchart LR
   T13 --> T15
   T14 --> T16["T-016: Cancel and live frames"]
   T13 --> T17["T-017: SetAgent SetModel workspace"]
-  T11 --> T18["T-018: agent module and lana boot"]
+  T11 --> T18["T-018: agent module and panda boot"]
   T14 --> T18
   T17 --> T18
   T15 --> T18
@@ -442,7 +442,7 @@ flowchart LR
     - PR/commit: commit T-017 of spec #3
     - Deviation: None.
 
-- [x] `T-018` Implement the `agent` module, the `tools` module, and `lana.New` boot (options and profile)
+- [x] `T-018` Implement the `agent` module, the `tools` module, and `panda.New` boot (options and profile)
   - Issue/PR: `—`
   - Depends on: `T-002`, `T-004`, `T-011`, `T-014`, `T-015`, `T-017`
   - Requirements: `REQ-LIB-001`, `REQ-LIB-006`, `REQ-LIB-008`, `REQ-LIB-005` (custom tool registration)
@@ -450,7 +450,7 @@ flowchart LR
   - Contract operation: `API-LIB-001`, `API-LIB-005`, `API-AGENT-009`
   - Scope:
     - `agent` module (requires `llm`, `tools`, `store`) and `tools` module (provides `ToolRegistry` with built-in and custom tools).
-    - `lana.New`: `config.Load` with `Home`, `Layers`, `Profile` (default `minimal`), `Builder`, module install, and custom tools.
+    - `panda.New`: `config.Load` with `Home`, `Layers`, `Profile` (default `minimal`), `Builder`, module install, and custom tools.
     - Reject conflicting custom tool names (`AC-LIB-002`). Reject unknown agent tools (`AC-LIB-003`).
     - `PolicyTrust` adds an allow-all listener on `tools.pre_execute` in waterfall mode without `next`. Zero value `PolicyNever`.
     - Base rows used by this spec (`API-LIB-005`) are in the spec #2 profile data (T-009). The `ApproveWith` option and `provided_store` are created here as types and modules; the responder behavior is in spec #4.
@@ -490,18 +490,18 @@ flowchart LR
   - Acceptance criteria: `None`
   - Contract operation: `Not applicable`
   - Scope:
-    - Run all tests, race, and lint. Add an end-to-end smoke test through `lana.New` with `providers/mock`, and with `httptest` replaying OpenAI SSE fixtures.
+    - Run all tests, race, and lint. Add an end-to-end smoke test through `panda.New` with `providers/mock`, and with `httptest` replaying OpenAI SSE fixtures.
     - Optional smoke with a real OpenAI provider. Recorded in the evidence if run.
     - Check that the import test (`AC-BUILD-002`, spec #2) still passes after new packages were added.
   - Verification:
     - `nix develop -c gofmt -l .` (must be empty)
     - `nix develop -c golangci-lint run ./...`
     - `nix develop -c go test -race ./...`
-    - `nix develop -c go build ./cmd/lana`
+    - `nix develop -c go build ./cmd/panda`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `XDG_CACHE_HOME=$PWD/.nix-cache GOCACHE=$PWD/.gocache GOMODCACHE=$PWD/.gomodcache GOPATH=$PWD/.gopath GOLANGCI_LINT_CACHE=$PWD/.golangci-cache CGO_ENABLED=1 nix develop -c sh -c 'test -z "$(gofmt -l $(git ls-files "*.go"))" && golangci-lint run ./... && CGO_ENABLED=1 go test -race ./... && go build ./cmd/lana'`
-    - Result: `FMT_OK`; `0 issues`; all packages `ok`; `BUILD_DONE`; exit 0. Real provider smoke was not run (no OPENAI_API_KEY); end-to-end smoke uses the OpenAI SSE `httptest` in `lana_stream_test.go`.
+    - Command/test: `XDG_CACHE_HOME=$PWD/.nix-cache GOCACHE=$PWD/.gocache GOMODCACHE=$PWD/.gomodcache GOPATH=$PWD/.gopath GOLANGCI_LINT_CACHE=$PWD/.golangci-cache CGO_ENABLED=1 nix develop -c sh -c 'test -z "$(gofmt -l $(git ls-files "*.go"))" && golangci-lint run ./... && CGO_ENABLED=1 go test -race ./... && go build ./cmd/panda'`
+    - Result: `FMT_OK`; `0 issues`; all packages `ok`; `BUILD_DONE`; exit 0. Real provider smoke was not run (no OPENAI_API_KEY); end-to-end smoke uses the OpenAI SSE `httptest` in `panda_stream_test.go`.
     - PR/commit: commit T-013 through T-019 and `chore: fix lint findings`
     - Deviation: See docs/eval; all deviations are implementation-level (combined commit, Options injection through ModuleConfig, spec #4 module stubs) and do not change contract behavior.
 

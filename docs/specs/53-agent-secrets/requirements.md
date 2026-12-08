@@ -54,7 +54,7 @@ When a workflow, an MCP server or a tool needs a credential that the owner has n
 - **AC-SEC-003** The route needs CSRF and a session cookie; cancel writes nothing.
 - **AC-SEC-004** An invalid body or value is refused and the request stays open; an unknown id is 404.
 - **AC-SEC-005** The fake clock expires a request; a late answer is 409.
-- **AC-SEC-006** Channel routing per REQ-SEC-009 (`internal/secretreq`, `cmd/lana/daemon_secret_test.go`).
+- **AC-SEC-006** Channel routing per REQ-SEC-009 (`internal/secretreq`, `cmd/panda/daemon_secret_test.go`).
 - **AC-SEC-007** The SSE event is sent live and replayed.
 - **AC-SEC-008** End to end with a real runtime: after a save, the value is in `secrets.env` and absent from the session events, the tool result, every model request, the SSE stream, slog and the audit file (`TestSecretRequestValueNeverLeaks`).
 - **AC-SEC-009** vitest: the card renders, masks, toggles, posts once, warns on replace, shows the outcome states, and shows in the workflow guardian chat and the room timeline.

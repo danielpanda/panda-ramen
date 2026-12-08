@@ -11,7 +11,7 @@ import (
 
 // lockOffsetHigh places the one locked byte far past any data: a Windows byte
 // lock is mandatory, so locking the content would stop other processes from
-// reading the file (lana reads daemon.lock for the holder's pid).
+// reading the file (panda reads daemon.lock for the holder's pid).
 const lockOffsetHigh = 0x40000000
 
 func lockRange() *windows.Overlapped { return &windows.Overlapped{OffsetHigh: lockOffsetHigh} }

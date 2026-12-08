@@ -92,7 +92,7 @@ export interface AgentWriteFields {
 export interface CreateAgentRequest {
   name: string;
   display_name?: string;
-  /* Every agent is a lana agent and starts from a template (spec 39). */
+  /* Every agent is a panda agent and starts from a template (spec 39). */
   template: string;
   workspace?: string;
   /* A router address, combo, or "<account>/<model>" of Claude Code; empty

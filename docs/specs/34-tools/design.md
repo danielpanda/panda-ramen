@@ -8,12 +8,12 @@
 
 | Where | What |
 |---|---|
-| `internal/toolbox` | Manifest types, TOML parse + validation, file store under `$LANA_HOME/tools`, detection, install/uninstall jobs with logs, command execution, `Service` with change broadcast. Imports only stdlib, `core`, `internal/*` and the TOML library already in go.mod. |
-| `lana_toolbox.go` | Runtime glue: `Runtime.Toolbox()`, command tools registered in the tool registry (`<pkg>_<cmd>`), refresh on every change, the `tools_request` built-in tool, the "Installed tools" ToolCatalog group, Obscura resolution for the workflow browser node. |
+| `internal/toolbox` | Manifest types, TOML parse + validation, file store under `$PANDA_HOME/tools`, detection, install/uninstall jobs with logs, command execution, `Service` with change broadcast. Imports only stdlib, `core`, `internal/*` and the TOML library already in go.mod. |
+| `panda_toolbox.go` | Runtime glue: `Runtime.Toolbox()`, command tools registered in the tool registry (`<pkg>_<cmd>`), refresh on every change, the `tools_request` built-in tool, the "Installed tools" ToolCatalog group, Obscura resolution for the workflow browser node. |
 | `web/toolbox.go` | HTTP API (`/v1/toolbox/*`) and the SSE stream. |
 | `web/ui` | `api/toolbox.ts`, `views/tools.tsx` (list + add), `views/tool-detail.tsx`, palette group in the workflow editor. |
 
-## Manifest (`$LANA_HOME/tools/<id>/tool.toml`)
+## Manifest (`$PANDA_HOME/tools/<id>/tool.toml`)
 
 ```toml
 id = "obscura"                       # ^[a-z0-9][a-z0-9-]{0,39}$

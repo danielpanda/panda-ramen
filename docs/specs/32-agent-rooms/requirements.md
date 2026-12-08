@@ -19,7 +19,7 @@
 | Owner decision | Chat, 2026-11-02 | Telegram stays as it is; a Telegram group routed to a team is a group room |
 | Owner decision | Chat, 2026-11-02 | Sidebar: Home, Chats, Workflows without a title; OBSERVE: History; CONFIGURE: Agents, Knowledge, Skills, MCP, Channels, Settings |
 | Owner decision | Chat, 2026-11-02 | The web must be interactive, with loading and live animations as in the design |
-| Design | `design/lana-design-system.figcraft`, page "Agent rooms"; `design/export/rooms-1..4-*.png` | Layout and states |
+| Design | `design/panda-design-system.figcraft`, page "Agent rooms"; `design/export/rooms-1..4-*.png` | Layout and states |
 | Existing specs | [#9 web](../9-web-settings-chat/requirements.md), [#10 teams](../10-agent-teams/requirements.md), [#27 trajectory](../27-session-trajectory/requirements.md), [#28 dashboard](../28-monitoring-dashboard/requirements.md) | Behavior that this feature reuses |
 
 > **Gate lifted (2026-11-02).** The owner approved the design and said "aku percaya sama kamu jadi
@@ -36,7 +36,7 @@ lead hands work to members and the members' answers appear as their own messages
 
 ## Actors
 
-- **Owner** — the only user of lana. Uses the web dashboard and Telegram. Has every permission.
+- **Owner** — the only user of panda. Uses the web dashboard and Telegram. Has every permission.
 - **Agent** — a configured `[agents.<name>]`. Owns one room.
 - **Team** — a configured `[teams.<name>]` with a lead and members. Owns one group room.
 
@@ -79,14 +79,14 @@ lead hands work to members and the members' answers appear as their own messages
   a lead handoff (spec #10).
 - Any change to Telegram behavior, routing, commands or reply format.
 - Per-agent knowledge folders (knowledge scope). "What it remembers" uses MEMORY.md.
-- Money cost. lana stores tokens, not prices; the profile shows tokens.
+- Money cost. panda stores tokens, not prices; the profile shows tokens.
 - Agent avatars from image files. The avatar is the initial on the agent color.
-- Scheduled "next run" lines. lana has no scheduler yet; cards show the last activity instead.
+- Scheduled "next run" lines. panda has no scheduler yet; cards show the last activity instead.
 
 ## Assumptions
 
 - `sessions.agent` holds the agent or the team name of a top-level session. — Source: code map,
-  `lana.go` `routeAgent`.
+  `panda.go` `routeAgent`.
 - A team member's work runs in a child session created by the `task` tool, and the root session
   stores the `tool/call` and `tool/result` of that handoff. — Source: spec #10.
 - The web owner address is `owner`. — Source: spec #9.
@@ -343,10 +343,10 @@ the bottom of the timeline, where the owner can answer it.
 
 ### SC-002: Team works together
 
-**Given** team Career plan with lead Lana and members Karin and Dana
+**Given** team Career plan with lead Panda and members Karin and Dana
 **When** the owner asks the group room a question
-**Then** the timeline shows Lana's handoffs, Karin's and Dana's answers as their own messages, and
-Lana's summary, while their presence in the room list turns `working` and back.
+**Then** the timeline shows Panda's handoffs, Karin's and Dana's answers as their own messages, and
+Panda's summary, while their presence in the room list turns `working` and back.
 
 ## Blocking Open Questions
 
@@ -356,7 +356,7 @@ Lana's summary, while their presence in the room list turns `working` and back.
 | `Q-002` | How long without activity is `resting`? | REQ-ROOM-006 | — | ridho | Resolved | Rekomendasi agent: 6 hours. |
 | `Q-003` | Can members talk to each other directly in a group room? | REQ-ROOM-008 | — | ridho | Resolved | Rekomendasi agent: not in this spec. Members answer the lead's handoffs (spec #10). `@member` asks the lead to hand off. |
 | `Q-004` | Do proactive posts (workflow results) belong here? | Scope | — | ridho | Resolved | Rekomendasi agent: no, they belong to the Workflows spec. The timeline already renders `knowledge/compiled` and compaction events between messages. |
-| `Q-005` | What does the profile show for cost? | REQ-ROOM-010 | — | ridho | Resolved | Rekomendasi agent: tokens, because lana stores no prices. |
+| `Q-005` | What does the profile show for cost? | REQ-ROOM-010 | — | ridho | Resolved | Rekomendasi agent: tokens, because panda stores no prices. |
 
 None remain open.
 

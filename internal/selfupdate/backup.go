@@ -13,14 +13,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/sqlitex"
+	"github.com/danielpanda/panda-ramen/internal/sqlitex"
 )
 
 const (
 	// manifestName is the description file of one backup folder.
 	manifestName = "manifest.json"
 	// binaryName is the previous binary inside a backup folder.
-	binaryName = "lana"
+	binaryName = "panda"
 	// configName is the backed-up config file.
 	configName = "config.toml"
 	// KeepBackups is how many update backups stay (REQ-UPD-006).
@@ -308,7 +308,7 @@ func restoreDatabase(src, dst string) error {
 // CopyFile copies src over dst through a temp file in dst's folder and a
 // rename, so dst is never half written.
 func CopyFile(src, dst string, mode os.FileMode) error {
-	tmp := filepath.Join(filepath.Dir(dst), ".lana-copy-"+strconv.Itoa(os.Getpid())+"-"+filepath.Base(dst))
+	tmp := filepath.Join(filepath.Dir(dst), ".panda-copy-"+strconv.Itoa(os.Getpid())+"-"+filepath.Base(dst))
 	if err := copyContents(src, tmp, mode); err != nil {
 		return err
 	}
@@ -347,7 +347,7 @@ func copyContents(src, dst string, mode os.FileMode) error {
 
 // ReplaceExecutable moves the verified download src over exePath. A rename
 // works when both are on one filesystem; otherwise src is copied to
-// <exe_dir>/.lana-new-<pid> first and renamed from there (design.md,
+// <exe_dir>/.panda-new-<pid> first and renamed from there (design.md,
 // installing). The new file is 0755. A binary inside a macOS app bundle gets
 // the bundle signed again (spec #52).
 func ReplaceExecutable(src, exePath string) error {
@@ -358,7 +358,7 @@ func ReplaceExecutable(src, exePath string) error {
 		resealAfterReplace(exePath)
 		return nil
 	}
-	staged := filepath.Join(filepath.Dir(exePath), ".lana-new-"+strconv.Itoa(os.Getpid()))
+	staged := filepath.Join(filepath.Dir(exePath), ".panda-new-"+strconv.Itoa(os.Getpid()))
 	if err := copyContents(src, staged, 0o755); err != nil {
 		return err
 	}

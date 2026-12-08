@@ -8,9 +8,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
-	"github.com/ridhomujizat/lana-harness/tools"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
+	"github.com/danielpanda/panda-ramen/tools"
 )
 
 // deferTool is a fake MCP tool of the deferral tests: a fixed description and

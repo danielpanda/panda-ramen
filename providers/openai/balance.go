@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 // balanceAdapter is the adapter of the kinds that report a balance or a

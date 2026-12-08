@@ -49,18 +49,18 @@ func startPTY(path string, argv []string, dir string, env []string, cols, rows i
 	return &pty{file: p, cmd: cmd}, nil
 }
 
-// withWorkbenchTTY returns env with LANA_WORKBENCH_TTY set to tty, replacing
+// withWorkbenchTTY returns env with PANDA_WORKBENCH_TTY set to tty, replacing
 // any entry the caller passed in: the marker names the pty the program runs on
 // (REQ-WA-001).
 func withWorkbenchTTY(env []string, tty string) []string {
 	out := make([]string, 0, len(env)+1)
 	for _, kv := range env {
-		if k, _, _ := strings.Cut(kv, "="); k == "LANA_WORKBENCH_TTY" {
+		if k, _, _ := strings.Cut(kv, "="); k == "PANDA_WORKBENCH_TTY" {
 			continue
 		}
 		out = append(out, kv)
 	}
-	return append(out, "LANA_WORKBENCH_TTY="+tty)
+	return append(out, "PANDA_WORKBENCH_TTY="+tty)
 }
 
 func (p *pty) read(b []byte) (int, error)  { return p.file.Read(b) }

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func TestParseConfig(t *testing.T) {
@@ -119,7 +119,7 @@ func TestGroupMentionOnly(t *testing.T) {
 	backend := newFakeBackend()
 	startChannel(t, api, backend)
 	api.text(groupChat, "supergroup", memberID, "just chatting")
-	api.text(groupChat, "supergroup", memberID, "@Lana_Bot how are you")
+	api.text(groupChat, "supergroup", memberID, "@Panda_Bot how are you")
 	api.waitCall("editMessageText", nil)
 	if got := backend.promptList(); len(got) != 1 || got[0] != "Budi: how are you" {
 		t.Fatalf("prompts = %v", got)
@@ -208,7 +208,7 @@ func TestApprovalFlow(t *testing.T) {
 	}
 	ch, _, _ = startChannel(t, api, backend)
 
-	api.text(groupChat, "supergroup", ownerID, "@lana_bot clean up")
+	api.text(groupChat, "supergroup", ownerID, "@panda_bot clean up")
 	ask := api.waitCall("sendMessage", textIs("🔐 Allow bash: rm -rf tmp?"))
 	data := ask.Params["reply_markup"].(map[string]any)["inline_keyboard"].([]any)[0].([]any)[0].(map[string]any)["callback_data"].(string)
 	id := strings.Split(data, ":")[1]
@@ -443,8 +443,8 @@ func TestStatusAC024BotUsername(t *testing.T) {
 	if status.State != StateConnected {
 		t.Fatalf("state = %q, want %q", status.State, StateConnected)
 	}
-	if status.BotUsername != "lana_bot" {
-		t.Fatalf("bot_username = %q, want %q", status.BotUsername, "lana_bot")
+	if status.BotUsername != "panda_bot" {
+		t.Fatalf("bot_username = %q, want %q", status.BotUsername, "panda_bot")
 	}
 }
 

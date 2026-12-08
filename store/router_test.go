@@ -7,15 +7,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/routerdb"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/routerdb"
 )
 
 func costPtr(v float64) *float64 { return &v }
 
 func routerCall(at time.Time, provider, model, source, outcome string, in, out, cached int64, cost *float64, ttft int64) routerdb.Call {
 	return routerdb.Call{
-		At: at, Source: source, Agent: "lana", SessionID: "s1", Requested: provider + "/" + model,
+		At: at, Source: source, Agent: "panda", SessionID: "s1", Requested: provider + "/" + model,
 		Provider: provider, Model: model, Attempt: 1, Outcome: outcome,
 		InputTokens: in, OutputTokens: out, CachedTokens: cached, CostUSD: cost, TTFTMs: ttft, DurationMs: ttft * 2,
 	}
@@ -96,7 +96,7 @@ func TestRouterCallsInsertAndList(t *testing.T) {
 	got := page.Calls[0]
 	if page.NextBefore != 0 || got.ID != ids[6] || !got.At.Equal(base) || got.CostUSD != nil || got.Error != "boom" ||
 		got.TurnID != "t1" || got.InputTokens != 10 || got.OutputTokens != 5 || got.CachedTokens != 2 ||
-		got.TTFTMs != 100 || got.DurationMs != 200 || got.Requested != "deepseek/m" || got.Agent != "lana" || got.SessionID != "s1" {
+		got.TTFTMs != 100 || got.DurationMs != 200 || got.Requested != "deepseek/m" || got.Agent != "panda" || got.SessionID != "s1" {
 		t.Fatalf("round trip: %+v next=%d", got, page.NextBefore)
 	}
 	if got.At.Location() != time.UTC {

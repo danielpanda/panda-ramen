@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // TestAppendPublishesInSeqOrder checks that concurrent Appends publish their

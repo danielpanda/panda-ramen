@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/internal/pathguard"
-	"github.com/ridhomujizat/lana-harness/internal/pattern"
+	"github.com/danielpanda/panda-ramen/internal/pathguard"
+	"github.com/danielpanda/panda-ramen/internal/pattern"
 )
 
 // ResolvePath resolves a path against the workspace and symlinks.

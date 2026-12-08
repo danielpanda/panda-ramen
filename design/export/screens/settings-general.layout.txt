@@ -67,7 +67,7 @@ frame "Settings – General" row gap=0 f1440xf1024 bg=--bg-primary
       frame "Daemon" row gap=32 pad=20,0,20,0 f1096xh123 border=--border-secondary
         frame "Label" col gap=4 f260xh64
           text "Daemon" 14/20 Semibold color=--text-secondary
-          text "lana daemon runs agents, channels and this dashboard." 14/20 Regular color=--text-tertiary
+          text "panda daemon runs agents, channels and this dashboard." 14/20 Regular color=--text-tertiary
         frame "Controls" col gap=12 f804xh82
           frame "Card" row gap=16 pad=16,16,16,16 cross=center f804xh82 bg=--bg-primary border=--border-secondary radius=12
             frame "Text" col gap=4 f620xh48
@@ -76,7 +76,7 @@ frame "Settings – General" row gap=0 f1440xf1024 bg=--bg-primary
                 <Badge/Color=Success> {"Label": "Healthy"} row gap=6 pad=2,8,2,8 cross=center h72xh22 bg=--bg-success-primary radius=16
                   ellipse 6x6 bg=--fg-success-primary
                   text "Healthy" 12/18 Medium color=--text-success-primary
-              text "pid 48213 · up 2 h 14 min · ~/.lana" 13/20 Regular Menlo color=--text-tertiary
+              text "pid 48213 · up 2 h 14 min · ~/.panda" 13/20 Regular Menlo color=--text-tertiary
             <Button/Hierarchy=Secondary, Size=sm> {"Label": "Restart daemon"} row gap=6 pad=8,12,8,12 main=center cross=center h134xh38 bg=--bg-primary border=--border-primary radius=8 shadow
               text "Restart daemon" 14/20 Semibold color=--text-secondary
       frame "Web dashboard" row gap=32 pad=20,0,20,0 f1096xh185 border=--border-secondary
@@ -121,4 +121,4 @@ frame "Settings – General" row gap=0 f1440xf1024 bg=--bg-primary
           text "About" 14/20 Semibold color=--text-secondary
           text "" 14/20 Regular color=--text-tertiary
         frame "Controls" col gap=12 f804xh20
-          text "lana 0.9.0 · go1.24 · darwin/arm64" 13/20 Regular Menlo color=--text-tertiary
+          text "panda 0.9.0 · go1.24 · darwin/arm64" 13/20 Regular Menlo color=--text-tertiary

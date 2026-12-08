@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // writeFile writes text to path, failing the test on error.
@@ -225,7 +225,7 @@ func TestSectionFormat(t *testing.T) {
 	}
 
 	home := t.TempDir()
-	repo := filepath.Join(home, "lana")
+	repo := filepath.Join(home, "panda")
 	mkdir(t, repo)
 	path := filepath.Join(repo, "AGENTS.md")
 	writeFile(t, path, "…file text…")

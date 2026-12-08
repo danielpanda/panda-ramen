@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/internal/toolfmt"
+	"github.com/danielpanda/panda-ramen/internal/toolfmt"
 )
 
 // toolArgumentLimit is the primary argument length shown for a tool call.

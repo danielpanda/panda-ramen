@@ -25,7 +25,7 @@
 | `AC-SKL-004` through `AC-SKL-007` | `API-SKL-003`, `API-SKL-004` | `T-002` | — | `tools` and permission tests | Pass |
 | `AC-MCP-004`, `AC-MCP-005`, `AC-MCP-007`, `AC-MCP-008`, `AC-MCP-010` through `AC-MCP-012` | `API-MCP-001` through `API-MCP-003` | `T-003` | — | `mcp` package tests | Pass |
 | `AC-MCP-001` through `AC-MCP-003`, `AC-MCP-006`, `AC-MCP-009` | `API-MCP-001` through `API-MCP-003` | `T-004` | — | `agent` turn and config tests | Pass |
-| `AC-CLI-001` through `AC-CLI-003` | `API-CLI-001`, `API-CLI-002` | `T-005` | — | `cmd/lana` tests | Pass |
+| `AC-CLI-001` through `AC-CLI-003` | `API-CLI-001`, `API-CLI-002` | `T-005` | — | `cmd/panda` tests | Pass |
 | `AC-CMD-001` | `API-CMD-001` | `T-006` | — | TUI and Telegram tests | Pass |
 
 ## Task graph
@@ -35,7 +35,7 @@ flowchart LR
   T1["T-001: skills in agenthome + prompt"] --> T2["T-002: skill_load / skill_write"]
   T3["T-003: mcp package"] --> T4["T-004: agent turn integration"]
   T2 --> T4
-  T4 --> T5["T-005: lana mcp / lana skill"]
+  T4 --> T5["T-005: panda mcp / panda skill"]
   T4 --> T6["T-006: /mcp /skills + templates"]
   T5 --> T7["T-007: final verification"]
   T6 --> T7
@@ -111,19 +111,19 @@ flowchart LR
     - PR/commit: —
     - Deviation: `internal/pattern` now matches globs in the tool part of a pattern so `mcp__github__*` works (the contract promised it; matching was literal before). A cancelled turn no longer marks an MCP server stopped (review finding on T-003)
 
-- [x] `T-005` Implement `lana mcp` and `lana skill`, and skill warnings in `lana config check`
+- [x] `T-005` Implement `panda mcp` and `panda skill`, and skill warnings in `panda config check`
   - Issue/PR: `—`
   - Depends on: `T-004`
   - Requirements: `REQ-CLI-001`, `REQ-CLI-002`
   - Acceptance criteria: `AC-CLI-001` through `AC-CLI-003`
   - Contract operations: `API-CLI-001`, `API-CLI-002`
   - Scope:
-    - `cmd/lana/mcp.go`, `cmd/lana/skill.go`, help text.
+    - `cmd/panda/mcp.go`, `cmd/panda/skill.go`, help text.
   - Verification:
-    - `go test ./cmd/lana/`
+    - `go test ./cmd/panda/`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test ./cmd/lana/` (mcp list, mcp tools against a re-exec stdio server, command not found, unknown server, skill new/list/show, config check warning); manual run of `lana skill new|list`, `lana mcp list|tools x`
+    - Command/test: `go test ./cmd/panda/` (mcp list, mcp tools against a re-exec stdio server, command not found, unknown server, skill new/list/show, config check warning); manual run of `panda skill new|list`, `panda mcp list|tools x`
     - Result: pass
     - PR/commit: —
     - Deviation: Implemented by dsh

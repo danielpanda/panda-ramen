@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 func (h *harness) systemPrompts(t *testing.T) []string {
@@ -149,7 +149,7 @@ func TestPromptFromAgentHome(t *testing.T) {
 }
 
 // TestPromptSharedUserCoversACHOME004 covers AC-HOME-004: every agent reads the
-// same $LANA_HOME/USER.md.
+// same $PANDA_HOME/USER.md.
 func TestPromptSharedUserCoversACHOME004(t *testing.T) {
 	agents := map[string]core.AgentConfig{
 		"helper": {Provider: "mock", Model: "m"},

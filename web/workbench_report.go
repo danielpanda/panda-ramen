@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench"
-	"github.com/ridhomujizat/lana-harness/internal/workbench/gitinfo"
+	"github.com/danielpanda/panda-ramen/internal/workbench"
+	"github.com/danielpanda/panda-ramen/internal/workbench/gitinfo"
 )
 
 // The daemon-side worktree reports of spec 69 (REQ-WA-030..034): the worktree
@@ -56,7 +56,7 @@ type workbenchReportStore struct {
 	reports map[string]workbenchReport
 }
 
-// newWorkbenchReportStore returns a store under the given Lana home; an empty
+// newWorkbenchReportStore returns a store under the given Panda home; an empty
 // home keeps the reports in memory only.
 func newWorkbenchReportStore(home string) *workbenchReportStore {
 	st := &workbenchReportStore{}

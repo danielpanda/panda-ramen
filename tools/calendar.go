@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/calendar"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/calendar"
 )
 
 // The calendar agent tool (spec #35, API-CAL-016, REQ-CAL-009). Dates and

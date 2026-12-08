@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/attach"
-	kv "github.com/ridhomujizat/lana-harness/internal/knowledge"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/attach"
+	kv "github.com/danielpanda/panda-ramen/internal/knowledge"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
 )
 
 // Compile-pass bounds (design §5).
@@ -47,7 +47,7 @@ Reply with only a JSON array of operations, at most 12. Each operation is one of
 {"op": "append", "title": "Existing Page Title", "heading": "optional ## heading to add under", "text": "markdown to add"}
 {"op": "replace", "title": "Existing Page Title", "old_text": "exact text that occurs once in the page", "new_text": "replacement"}
 {"op": "meta", "title": "Existing Page Title", "description": "...", "aliases": ["..."], "tags": ["..."]}
-The title is the page name only: no folder, no ".md", no frontmatter in body. lana writes the frontmatter and the sources field itself.`
+The title is the page name only: no folder, no ".md", no frontmatter in body. panda writes the frontmatter and the sources field itself.`
 
 // compileJournalNote is the extra system-prompt line of a promotion compile:
 // the source is the journal, so no source summary page is created

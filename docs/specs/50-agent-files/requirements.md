@@ -10,7 +10,7 @@
 ## Sources
 
 - Owner, 2026-11-11: agents could not send a file or an image to the owner.
-- Design: `design/lana-design-system.figcraft`, page "Chat files", rows 2–3 ("Chat – Agent sends
+- Design: `design/panda-design-system.figcraft`, page "Chat files", rows 2–3 ("Chat – Agent sends
   files", "Agent files – states", "Chat – Agent sends images", "Chat – Image viewer", mobile
   frames); exports `design/export/chat-files-6..12-*.png`.
 

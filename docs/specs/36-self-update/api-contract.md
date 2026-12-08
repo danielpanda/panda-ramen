@@ -21,8 +21,8 @@ Environment overrides (tests and forks only):
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `LANA_UPDATE_API` | `https://api.github.com` | GitHub REST base URL |
-| `LANA_UPDATE_REPO` | `ridhomujizat/lana-harness` | `owner/name` |
+| `PANDA_UPDATE_API` | `https://api.github.com` | GitHub REST base URL |
+| `PANDA_UPDATE_REPO` | `danielpanda/panda-ramen` | `owner/name` |
 | `GITHUB_TOKEN` | — | sent as `Authorization: Bearer` when set |
 
 ## API-UPD-002: UpdateStatus
@@ -37,16 +37,16 @@ Returned by every endpoint below unless stated otherwise.
   "supported": true,
   "can_apply": true,
   "manual_reason": "",
-  "manual_command": "curl -fsSL https://raw.githubusercontent.com/ridhomujizat/lana-harness/main/install.sh | bash",
+  "manual_command": "curl -fsSL https://raw.githubusercontent.com/danielpanda/panda-ramen/main/install.sh | bash",
   "checked_at": 1762600000000,
   "check_error": "",
   "available": {
     "version": "0.1.0",
     "tag": "v0.1.0",
-    "name": "lana 0.1.0",
+    "name": "panda 0.1.0",
     "published_at": 1762590000000,
     "notes": "### Fixed\n- ...",
-    "url": "https://github.com/ridhomujizat/lana-harness/releases/tag/v0.1.0",
+    "url": "https://github.com/danielpanda/panda-ramen/releases/tag/v0.1.0",
     "size": 31000000,
     "prerelease": false,
     "upgrade_notes": false
@@ -72,7 +72,7 @@ Returned by every endpoint below unless stated otherwise.
 
 - `supported` is false for a `dev` build or an unsupported OS; then `available` and `job` are null.
 - `can_apply` is false when the binary cannot be replaced; `manual_reason` says why
-  (for example `"lana runs from /nix/store, which is read-only"`).
+  (for example `"panda runs from /nix/store, which is read-only"`).
 - `checked_at` is null before the first check. `check_error` is empty after a good check.
 - `available` is null when nothing newer exists on the channel.
 - `upgrade_notes` is true when `notes` contains a heading `Upgrade notes`.
@@ -112,7 +112,7 @@ Cancels a job in `downloading`, `verifying`, `probing`, or `waiting` (also cance
 
 ## API-UPD-007: `POST /v1/update/skip`
 
-Body: `{"version": "0.1.0"}`. Saves the skipped version in `$LANA_HOME/updates/state.json`.
+Body: `{"version": "0.1.0"}`. Saves the skipped version in `$PANDA_HOME/updates/state.json`.
 200 UpdateStatus. `{"version": ""}` clears it.
 
 ## API-UPD-008: `PATCH /v1/update/settings`
@@ -129,24 +129,24 @@ Clears `last_result`. 204.
 
 | Command | Behavior | Exit |
 |---|---|---|
-| `lana update rollback` | Restores the newest backup in `$LANA_HOME/updates/backups/` (binary, databases, config). Refuses while the daemon holds its lock. | 0 restored; 1 no backup or failure; 3 daemon running |
-| `lana update-probe --home <dir>` | Hidden. Loads config from `<dir>` and opens and migrates the databases in `<dir>`, then exits. Starts no channels, web server, or turns. | 0 ok; nonzero with the reason on stderr |
-| `lana update-watch --home <dir> --pid <pid> -- <daemon args...>` | Hidden. The old binary runs it from `<backup_dir>/lana` right before it execs the new one. It detaches a copy of itself, waits for the update of daemon `<pid>` to end, and rolls back when the pid dies or 90 s pass without healthy, then starts `exe_path` with `<daemon args>` when the daemon lock is free (design.md, Trial boot and rollback). | 0 healthy, handled, or rolled back; 1 rollback failed; 2 usage |
+| `panda update rollback` | Restores the newest backup in `$PANDA_HOME/updates/backups/` (binary, databases, config). Refuses while the daemon holds its lock. | 0 restored; 1 no backup or failure; 3 daemon running |
+| `panda update-probe --home <dir>` | Hidden. Loads config from `<dir>` and opens and migrates the databases in `<dir>`, then exits. Starts no channels, web server, or turns. | 0 ok; nonzero with the reason on stderr |
+| `panda update-watch --home <dir> --pid <pid> -- <daemon args...>` | Hidden. The old binary runs it from `<backup_dir>/panda` right before it execs the new one. It detaches a copy of itself, waits for the update of daemon `<pid>` to end, and rolls back when the pid dies or 90 s pass without healthy, then starts `exe_path` with `<daemon args>` when the daemon lock is free (design.md, Trial boot and rollback). | 0 healthy, handled, or rolled back; 1 rollback failed; 2 usage |
 
-`lana --version` output stays as it is.
+`panda --version` output stays as it is.
 
 ## API-UPD-011: Files
 
 ```text
-$LANA_HOME/updates/
+$PANDA_HOME/updates/
 ├── state.json              # {"skipped": "...", "last_result": {...}|null}
 ├── pending.json            # present only during a trial boot
 ├── pending.claim-<pid>.json # pending.json claimed by <pid> while it records the outcome
-├── lana-<version>.download # partial or verified download
+├── panda-<version>.download # partial or verified download
 └── backups/
     └── <from>-to-<to>-<yyyymmddThhmmssZ>/
-        ├── lana            # previous binary
-        ├── lana.db         # VACUUM INTO copies of every *.db in $LANA_HOME
+        ├── panda            # previous binary
+        ├── panda.db         # VACUUM INTO copies of every *.db in $PANDA_HOME
         ├── knowledge.db
         ├── config.toml
         └── manifest.json   # {"from","to","exe_path","created_at","files":[...]}

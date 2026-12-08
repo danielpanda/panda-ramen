@@ -18,12 +18,12 @@ const (
 	OutcomeFailed     = "failed"
 )
 
-// Paths names the files under $LANA_HOME/updates (API-UPD-011).
+// Paths names the files under $PANDA_HOME/updates (API-UPD-011).
 type Paths struct {
 	Home string
 }
 
-// Dir is $LANA_HOME/updates.
+// Dir is $PANDA_HOME/updates.
 func (p Paths) Dir() string { return filepath.Join(p.Home, "updates") }
 
 // State is updates/state.json.
@@ -47,9 +47,9 @@ const (
 // Backups is updates/backups.
 func (p Paths) Backups() string { return filepath.Join(p.Dir(), "backups") }
 
-// Download is updates/lana-<version>.download.
+// Download is updates/panda-<version>.download.
 func (p Paths) Download(version string) string {
-	return filepath.Join(p.Dir(), "lana-"+safeName(version)+".download")
+	return filepath.Join(p.Dir(), "panda-"+safeName(version)+".download")
 }
 
 // ProbeHome is updates/probe-<version>, the temp home of the probe run.

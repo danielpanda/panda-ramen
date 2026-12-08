@@ -211,7 +211,7 @@ frame "Sessions – Chat" row gap=0 f1440xf1024 bg=--bg-primary
             rectangle 666x1 bg=--border-secondary
             frame "Code" col gap=2 f666xh42
               text "$ go test ./..." 13/20 Regular Menlo color=--text-primary
-              text "cwd  ~/code/lana-harness" 13/20 Regular Menlo color=--text-tertiary
+              text "cwd  ~/code/panda-ramen" 13/20 Regular Menlo color=--text-tertiary
         frame "Box" col gap=14 pad=14,14,10,16 f720xh98 bg=--bg-primary border=--border-primary radius=16 shadow
           text "Message default…" 16/24 Regular color=--text-placeholder
           frame "Bar" row gap=8 cross=center f688xh34

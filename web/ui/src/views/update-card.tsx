@@ -321,7 +321,7 @@ function OfferCard({
     <CardShell
       icon="circle-arrow-up"
       tone="accent"
-      title={"lana " + release.version + " is available"}
+      title={"panda " + release.version + " is available"}
       sub={releaseSub(release, status ? status.current : "")}
       onLater={later}
       busy={busy}
@@ -367,7 +367,7 @@ function OfferCard({
       {manual && status ? (
         <div className="upd-manual">
           <p className="upd-text">
-            lana cannot update itself here
+            panda cannot update itself here
             {status.manual_reason ? ": " + status.manual_reason : ""}. Run this
             command to update:
           </p>
@@ -403,7 +403,7 @@ function ProgressCard({ job, view }: { job: UpdateJob; view: UpdateViewState }) 
     <CardShell
       icon="download"
       tone="accent"
-      title={"Updating to lana " + job.version}
+      title={"Updating to panda " + job.version}
       busy={busy}
       footer={
         isJobCancellable(job) || waiting ? (
@@ -462,12 +462,12 @@ function RestartingCard({ version }: { version: string }) {
     <CardShell
       icon="rotate-cw"
       tone="accent"
-      title={version ? "Restarting into lana " + version : "Restarting lana"}
+      title={version ? "Restarting into panda " + version : "Restarting panda"}
       busy
     >
       <Steps current="restarting" />
       <p className="upd-live" role="status" aria-live="polite" aria-atomic="true">
-        Waiting for lana to come back. This page reconnects by itself.
+        Waiting for panda to come back. This page reconnects by itself.
       </p>
     </CardShell>
   );
@@ -478,7 +478,7 @@ function RestartErrorCard({ version, reason }: { version: string; reason: string
     <CardShell
       icon="circle-alert"
       tone="red"
-      title="lana did not come back"
+      title="panda did not come back"
       sub={version ? "Update to " + version : undefined}
       footer={
         <>
@@ -493,7 +493,7 @@ function RestartErrorCard({ version, reason }: { version: string; reason: string
         {reason}
       </p>
       <p className="upd-text">
-        If it stays down, run <code className="mono">lana update rollback</code> and start
+        If it stays down, run <code className="mono">panda update rollback</code> and start
         the daemon again.
       </p>
     </CardShell>
@@ -508,8 +508,8 @@ function FailedJobCard({ job, view }: { job: UpdateJob; view: UpdateViewState })
     <CardShell
       icon="circle-x"
       tone="red"
-      title={"Update to lana " + job.version + " failed"}
-      sub="Nothing changed. lana keeps running the current version."
+      title={"Update to panda " + job.version + " failed"}
+      sub="Nothing changed. panda keeps running the current version."
       onLater={later}
       busy={busy}
       footer={
@@ -564,7 +564,7 @@ function ResultCard({ result, view }: { result: UpdateResult; view: UpdateViewSt
       <CardShell
         icon="circle-check"
         tone="green"
-        title={"Updated to lana " + result.to}
+        title={"Updated to panda " + result.to}
         sub={result.from ? "From " + result.from : undefined}
         footer={footer}
         onEscape={() => void dismissResult()}
@@ -580,12 +580,12 @@ function ResultCard({ result, view }: { result: UpdateResult; view: UpdateViewSt
       tone={rolledBack ? "amber" : "red"}
       title={
         rolledBack
-          ? "Update to lana " + result.to + " failed and was rolled back"
-          : "Update to lana " + result.to + " failed"
+          ? "Update to panda " + result.to + " failed and was rolled back"
+          : "Update to panda " + result.to + " failed"
       }
       sub={
         rolledBack && result.from
-          ? "lana " + result.from + " is running again with your data from before the update."
+          ? "panda " + result.from + " is running again with your data from before the update."
           : undefined
       }
       footer={footer}

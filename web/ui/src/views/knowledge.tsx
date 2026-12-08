@@ -474,7 +474,7 @@ export function KnowledgePage({
           <EmptyState
             icon="database"
             title="Knowledge is off"
-            text="The knowledge service is not running, so there is nothing to show here. It starts with the daemon (lana daemon)."
+            text="The knowledge service is not running, so there is nothing to show here. It starts with the daemon (panda daemon)."
           />
         </div>
       </main>

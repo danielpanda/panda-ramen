@@ -22,7 +22,7 @@
 
 Setup:
 - The daemon was built from this branch.
-- It ran on a scratch `LANA_HOME` that copies `~/.lana`, at 127.0.0.1:18399.
+- It ran on a scratch `PANDA_HOME` that copies `~/.panda`, at 127.0.0.1:18399.
 - All workflows were paused and all calendar items were removed in the copy.
 - The live daemon on :18300 was not touched.
 - The guardian was Omnix Implementator (Claude Code, Opus).

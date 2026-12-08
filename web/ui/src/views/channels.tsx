@@ -512,7 +512,7 @@ export function ChannelsPage() {
             tile={<Ic name="terminal" size={20} />}
             title="CLI"
             badge={<Badge>Built in</Badge>}
-            meta="lana chat in your terminal"
+            meta="panda chat in your terminal"
           />
 
           {COMING_SOON.map((channel) => (

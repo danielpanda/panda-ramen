@@ -87,7 +87,7 @@ vi.mock("../api/rooms", async (importOriginal) => {
 function makeStatus(overrides: Partial<KnowledgeStatus> = {}): KnowledgeStatus {
   return {
     available: true,
-    path: "/Users/ridho/.lana/knowledge",
+    path: "/Users/ridho/.panda/knowledge",
     exists: true,
     counts: { pages: 42, sources: 10, journal_days: 7 },
     sources_pending: [],
@@ -99,7 +99,7 @@ function makeStatus(overrides: Partial<KnowledgeStatus> = {}): KnowledgeStatus {
       chunks: 900,
       vectors: 880,
     },
-    agent: "lana",
+    agent: "panda",
     agent_error: "",
     consolidation: {
       running: false,
@@ -443,7 +443,7 @@ describe("knowledge activity (REQ-KGR-055)", () => {
     expect(await screen.findByText("chats read")).toBeTruthy();
     expect(screen.getByText("Possible duplicates")).toBeTruthy();
     expect(screen.getByText("3.3k / 8k")).toBeTruthy();
-    expect(screen.getByText("/Users/ridho/.lana/knowledge")).toBeTruthy();
+    expect(screen.getByText("/Users/ridho/.panda/knowledge")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: /Open report/ }));
     expect(await screen.findByText("Knowledge lint 2026-11-11")).toBeTruthy();

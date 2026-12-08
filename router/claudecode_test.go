@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // AC-CCT-001, AC-CCT-002: claude-code addresses resolve without a provider

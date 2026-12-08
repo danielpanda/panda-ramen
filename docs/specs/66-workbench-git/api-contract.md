@@ -20,15 +20,15 @@ Common errors:
 `POST /v1/workbench/git/resolve`
 
 ```json
-{"dirs": ["/Users/me/code/lana-harness", "/Users/me/code/lana-harness-worktree/router"]}
+{"dirs": ["/Users/me/code/panda-ramen", "/Users/me/code/panda-ramen-worktree/router"]}
 ```
 
 ```json
 {
   "dirs": {
-    "/Users/me/code/lana-harness": {
-      "repo": "/Users/me/code/lana-harness/.git",
-      "worktree": "/Users/me/code/lana-harness",
+    "/Users/me/code/panda-ramen": {
+      "repo": "/Users/me/code/panda-ramen/.git",
+      "worktree": "/Users/me/code/panda-ramen",
       "branch": "perf/chat-load",
       "short": "chat-load",
       "detached": false,
@@ -51,7 +51,7 @@ Headers: `ETag`. `If-None-Match` with the same value returns 304.
 
 ```json
 {
-  "worktree": "/Users/me/code/lana-harness-worktree/router",
+  "worktree": "/Users/me/code/panda-ramen-worktree/router",
   "branch": "feature/router",
   "upstream": "origin/feature/router",
   "ahead": 2,
@@ -131,12 +131,12 @@ For any other kind, the body is the spec 61 preview response (`kind`, `url`, `ra
 
 ```json
 {
-  "repo": "/Users/me/code/lana-harness/.git",
+  "repo": "/Users/me/code/panda-ramen/.git",
   "base": "origin/development",
-  "root": "/Users/me/code/lana-harness-worktree",
+  "root": "/Users/me/code/panda-ramen-worktree",
   "worktrees": [
     {
-      "path": "/Users/me/code/lana-harness-worktree/router",
+      "path": "/Users/me/code/panda-ramen-worktree/router",
       "name": "router",
       "branch": "feature/router",
       "head": "b13c197",
@@ -160,7 +160,7 @@ For any other kind, the body is the spec 61 preview response (`kind`, `url`, `ra
 
 `GET /v1/workbench/git/worktrees/copy-candidates?repo=<…>` → `{"files": [{"path": ".claude/implementer.local", "size": 4, "default": true}, ...]}`.
 
-`GET /v1/workbench/git/worktrees/name?repo=<…>&branch=feature/router` → `{"path": "/Users/me/code/lana-harness-worktree/router"}` (REQ-WG-030).
+`GET /v1/workbench/git/worktrees/name?repo=<…>&branch=feature/router` → `{"path": "/Users/me/code/panda-ramen-worktree/router"}` (REQ-WG-030).
 
 ### Create
 
@@ -168,12 +168,12 @@ For any other kind, the body is the spec 61 preview response (`kind`, `url`, `ra
 
 ```json
 {
-  "repo": "/Users/me/code/lana-harness/.git",
+  "repo": "/Users/me/code/panda-ramen/.git",
   "branch": "feature/worktree-manager",
   "new_branch": true,
   "base": "origin/development",
   "fetch": true,
-  "path": "/Users/me/code/lana-harness-worktree/worktree-manager",
+  "path": "/Users/me/code/panda-ramen-worktree/worktree-manager",
   "copy": [".claude/implementer.local", ".env"]
 }
 ```
@@ -185,7 +185,7 @@ For any other kind, the body is the spec 61 preview response (`kind`, `url`, `ra
 `POST /v1/workbench/git/worktrees/remove`
 
 ```json
-{"path": "/Users/me/code/lana-harness/.claude/worktrees/agent-a2eab87b6ba4", "force": true, "confirm": "agent-a2eab87b6ba4", "delete_branch": false}
+{"path": "/Users/me/code/panda-ramen/.claude/worktrees/agent-a2eab87b6ba4", "force": true, "confirm": "agent-a2eab87b6ba4", "delete_branch": false}
 ```
 
 200 `{"removed": true, "branch_deleted": false}`. Errors: 409 `in_use` (`"sessions": [ids]`), 409 `has_work` (`"dirty": 4, "unpushed": 1`), 400 `confirm_mismatch`, 400 `main_worktree`.
@@ -206,5 +206,5 @@ Both answer 200 with one result per item:
 
 ## Settings
 
-`GET /v1/workbench/git/settings?repo=<…>` → `{"base": "development", "worktree_root": "/Users/me/code/lana-harness-worktree", "warn_shared": true}`
+`GET /v1/workbench/git/settings?repo=<…>` → `{"base": "development", "worktree_root": "/Users/me/code/panda-ramen-worktree", "warn_shared": true}`
 `PUT /v1/workbench/git/settings?repo=<…>` with the same shape; omitted fields keep their value. 400 `invalid_request` when `worktree_root` fails the path policy or `base` is not a branch.

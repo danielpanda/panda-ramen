@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 // loopGuardRequestText returns the joined text blocks of the last message of a
@@ -205,7 +205,7 @@ func TestTurnLoopGuardBlockHaltsTurn(t *testing.T) {
 		if err := json.Unmarshal(event.Payload, &payload); err != nil {
 			t.Fatal(err)
 		}
-		if !strings.HasPrefix(userText(payload), "lana stopped this turn") {
+		if !strings.HasPrefix(userText(payload), "panda stopped this turn") {
 			continue
 		}
 		haltNote = true

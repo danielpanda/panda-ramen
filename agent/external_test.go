@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
-	"github.com/ridhomujizat/lana-harness/tools/permission"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
+	"github.com/danielpanda/panda-ramen/tools/permission"
 )
 
 // fakeRuntime is a scripted core.AgentRuntime.
@@ -499,7 +499,7 @@ func TestExternalTurnUnknownRuntime(t *testing.T) {
 	}
 }
 
-// ADR 0011, ADR 0018: a lana agent delegates to a Claude Agent through task;
+// ADR 0011, ADR 0018: a panda agent delegates to a Claude Agent through task;
 // the child session runs through the external branch.
 func TestExternalTurnAsSubagent(t *testing.T) {
 	h := newSubagentHarness(t, mock.Script{Responses: []mock.Response{
@@ -563,7 +563,7 @@ func ownerText(t *testing.T, turn core.RuntimeTurn) string {
 	return ""
 }
 
-// isInjectedInputBlock reports whether a runtime input text block is one lana
+// isInjectedInputBlock reports whether a runtime input text block is one panda
 // injected: the <context> block, a reply quote, or the conversation block of
 // a new runtime session (REQ-PAF-002).
 func isInjectedInputBlock(text string) bool {
@@ -658,7 +658,7 @@ func TestClaudeToolNote(t *testing.T) {
 		t.Fatalf("empty list note = %q", got)
 	}
 	note := claudeToolNote([]string{"memory_write", "knowledge_search"})
-	want := "## lana tools\nlana's own tools are available as MCP tools named mcp__lana__<tool>: " +
+	want := "## panda tools\npanda's own tools are available as MCP tools named mcp__panda__<tool>: " +
 		"knowledge_search, memory_write. The tool notes above use the plain names. Use your own tools for files and shell commands."
 	if note != want {
 		t.Fatalf("note = %q, want %q", note, want)

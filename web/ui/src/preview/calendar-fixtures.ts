@@ -60,7 +60,7 @@ const items: Item[] = [
     google: { calendar_id: "primary", event_id: "g1", sync: "synced" },
   }),
   item({ kind: "event", title: "Bali holiday", all_day: true, date: day(8), end_date: day(10), color: "teal" }),
-  item({ kind: "task", title: "Pay electricity", date: day(1), state: "open", created_by: "agent:lana", updated_by: "agent:lana" }),
+  item({ kind: "task", title: "Pay electricity", date: day(1), state: "open", created_by: "agent:panda", updated_by: "agent:panda" }),
   item({ kind: "task", title: "Renew domain", date: day(0), state: "done" }),
   item({
     kind: "task",
@@ -83,9 +83,9 @@ const items: Item[] = [
     title: "Weekly spending recap",
     start: at(-7 + ((5 - today.getDay() + 7) % 7), 16),
     repeat: { freq: "weekly", days: ["fri"], until: "" },
-    action: { type: "agent_prompt", agent: "lana", prompt: "Recap this week's spending and post it in your room." },
-    created_by: "agent:lana",
-    updated_by: "agent:lana",
+    action: { type: "agent_prompt", agent: "panda", prompt: "Recap this week's spending and post it in your room." },
+    created_by: "agent:panda",
+    updated_by: "agent:panda",
   }),
   item({
     kind: "reminder",

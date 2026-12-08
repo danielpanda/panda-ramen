@@ -298,7 +298,7 @@ func TestProcessEnv(t *testing.T) {
 		t.Skip("processEnv is only available on macOS and Linux")
 	}
 	cmd := exec.Command("sleep", "5")
-	cmd.Env = append(os.Environ(), "LANA_TEST_ENV=1")
+	cmd.Env = append(os.Environ(), "PANDA_TEST_ENV=1")
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -310,11 +310,11 @@ func TestProcessEnv(t *testing.T) {
 	// /proc/<pid>/environ is still the parent's; wait for the exec.
 	var env []string
 	for deadline := time.Now().Add(2 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
-		if env = processEnv(cmd.Process.Pid); envValue(env, "LANA_TEST_ENV") == "1" {
+		if env = processEnv(cmd.Process.Pid); envValue(env, "PANDA_TEST_ENV") == "1" {
 			break
 		}
 	}
-	if got := envValue(env, "LANA_TEST_ENV"); got != "1" {
-		t.Fatalf("processEnv did not report LANA_TEST_ENV=1 (got %q)", got)
+	if got := envValue(env, "PANDA_TEST_ENV"); got != "1" {
+		t.Fatalf("processEnv did not report PANDA_TEST_ENV=1 (got %q)", got)
 	}
 }

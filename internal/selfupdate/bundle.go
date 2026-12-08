@@ -42,8 +42,8 @@ func parseSignature(out []byte) (identifier, authority string) {
 }
 
 // AppBundle returns the macOS app bundle that holds exePath directly in its
-// Contents/MacOS folder, such as /Applications/Lana.app for
-// /Applications/Lana.app/Contents/MacOS/lana (spec #52). ok is false for a
+// Contents/MacOS folder, such as /Applications/Panda.app for
+// /Applications/Panda.app/Contents/MacOS/panda (spec #52). ok is false for a
 // binary outside a bundle.
 func AppBundle(exePath string) (string, bool) {
 	clean := filepath.Clean(exePath)
@@ -59,7 +59,7 @@ func AppBundle(exePath string) (string, bool) {
 	return bundle, true
 }
 
-// ResealAppBundle signs the app bundle around exePath again after its lana
+// ResealAppBundle signs the app bundle around exePath again after its panda
 // binary was replaced, so `codesign --verify` keeps passing (spec #52). When
 // the bundle carries a real signing identity, the replaced nested binary and
 // the bundle are signed with that same identity and the bundle's identifier;

@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench"
-	"github.com/ridhomujizat/lana-harness/internal/workbench/claudechat"
+	"github.com/danielpanda/panda-ramen/internal/workbench"
+	"github.com/danielpanda/panda-ramen/internal/workbench/claudechat"
 )
 
 // chatTestdataDir is the claudechat package's fixtures, read by the chat tests.

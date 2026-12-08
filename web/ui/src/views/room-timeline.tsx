@@ -481,7 +481,7 @@ export function RoomView({ room, initialDraft, variant = "page", onArchive, onCl
   const roomMenuRef = useRef<HTMLSpanElement>(null);
   const clearedAt = Number(room.cleared_at) || 0;
   const archived = Number(room.archived_at) > 0;
-  const lana = room.name === "lana";
+  const panda = room.name === "panda";
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -1695,7 +1695,7 @@ export function RoomView({ room, initialDraft, variant = "page", onArchive, onCl
               onClick={() => setMenuOpen((value) => !value)}
             />
           </span>
-          {/* Spec 85 REQ-ARC-009: Clear, Archive/Unarchive (lana disabled), then
+          {/* Spec 85 REQ-ARC-009: Clear, Archive/Unarchive (panda disabled), then
               the room settings action (teams) or View profile (agents). */}
           <Menu
             anchorRef={roomMenuRef}
@@ -1720,9 +1720,9 @@ export function RoomView({ room, initialDraft, variant = "page", onArchive, onCl
             {onArchive ? (
               <MenuItem
                 icon={archived ? "archive-restore" : "archive"}
-                disabled={lana}
+                disabled={panda}
                 onClick={() => {
-                  if (lana) {
+                  if (panda) {
                     return;
                   }
                   setMenuOpen(false);
@@ -1733,7 +1733,7 @@ export function RoomView({ room, initialDraft, variant = "page", onArchive, onCl
                   <span className="menu-2l-title">
                     {archived ? "Unarchive chat" : "Archive chat"}
                   </span>
-                  {lana ? (
+                  {panda ? (
                     <span className="menu-2l-sub">Main agent, always in Chats</span>
                   ) : null}
                 </span>

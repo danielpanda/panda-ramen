@@ -17,8 +17,8 @@ import (
 
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	kv "github.com/ridhomujizat/lana-harness/internal/knowledge"
+	"github.com/danielpanda/panda-ramen/core"
+	kv "github.com/danielpanda/panda-ramen/internal/knowledge"
 )
 
 // Lint bounds (design §8).

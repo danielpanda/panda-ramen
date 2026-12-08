@@ -126,9 +126,9 @@ describe("workflow editor", () => {
     const { container } = wrap(<WorkflowEditor workflow={workflow()} onSaved={() => undefined} />);
     const canvas = screen.getByRole("region", { name: "Workflow editor canvas" });
     /* Drop a Bash node from the palette onto the canvas. */
-    const data = new Map<string, string>([["application/x-lana-node", "bash"]]);
+    const data = new Map<string, string>([["application/x-panda-node", "bash"]]);
     const dataTransfer = {
-      types: ["application/x-lana-node"],
+      types: ["application/x-panda-node"],
       getData: (key: string) => data.get(key) || "",
       setData: () => undefined,
       dropEffect: "copy",

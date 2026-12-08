@@ -11,8 +11,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
 )
 
 // ErrTurnActive and ErrNothingToCompact originate from the store package.

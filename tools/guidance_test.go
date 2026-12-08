@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // REQ-ECX-011: the initial guidance set, and REQ-ECX-001: calm wording without

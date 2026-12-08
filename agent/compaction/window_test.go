@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // The context meter's window is the policy a compaction would use.

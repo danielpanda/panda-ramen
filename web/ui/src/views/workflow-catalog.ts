@@ -101,7 +101,7 @@ export const NODE_CATALOG: NodeMeta[] = [
   {
     type: "trigger.event",
     group: "trigger",
-    label: "Lana event",
+    label: "Panda event",
     icon: "list",
     tint: "green",
     ports: ["out"],
@@ -476,7 +476,7 @@ export function messageChannelIds(params: Record<string, unknown>): string[] {
   return list.length > 0 ? list : ["telegram"];
 }
 
-/* The Message node's card summary, e.g. "Web chat (lana), Telegram". A channel
+/* The Message node's card summary, e.g. "Web chat (panda), Telegram". A channel
    that needs an agent shows it in parentheses. */
 export function messageChannelSummary(
   params: Record<string, unknown>

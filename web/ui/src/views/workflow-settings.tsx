@@ -70,7 +70,7 @@ function triggerLine(
     case "trigger.interval":
       return "Every " + String(p.minutes) + " min";
     case "trigger.webhook":
-      return "POST " + workflow.webhook.path + " · header X-Lana-Token";
+      return "POST " + workflow.webhook.path + " · header X-Panda-Token";
     case "trigger.chat":
       return "/" + String(p.command) + " in web chat or the Telegram owner chat";
     case "trigger.event":

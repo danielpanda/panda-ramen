@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 var fakeBin string
@@ -188,7 +188,7 @@ func (h *harness) stdinOf(method string) []map[string]any {
 	return out
 }
 
-// stdinReplies returns the responses lana wrote (the answers to permission
+// stdinReplies returns the responses panda wrote (the answers to permission
 // requests), in order.
 func (h *harness) stdinReplies() []map[string]any {
 	var out []map[string]any
@@ -294,7 +294,7 @@ func TestEnvAndArgv(t *testing.T) {
 	}
 }
 
-// AC-AGY-004: two turns in one lana session run in one process.
+// AC-AGY-004: two turns in one panda session run in one process.
 func TestTwoTurnsOneProcess(t *testing.T) {
 	h := newHarness(t, "acp_twoturn.jsonl", Options{})
 	turn := h.turn("s1")
@@ -365,13 +365,13 @@ func TestConcurrencyCap(t *testing.T) {
 }
 
 // AC-AGY-006: session/new carries the prompt head in
-// _meta.antigravity.systemPrompt.append and lana's MCP server in ACP shape.
+// _meta.antigravity.systemPrompt.append and panda's MCP server in ACP shape.
 func TestSessionNewMetaAndMCP(t *testing.T) {
 	h := newHarness(t, "acp_turn1.jsonl", Options{})
 	turn := h.turn("s1")
 	turn.Config.AppendSystemPrompt = "You are Bima."
 	turn.OpenMCP = func() (string, func(), error) {
-		return `{"mcpServers":{"lana":{"type":"http","url":"http://127.0.0.1:9/mcp","headers":{"Authorization":"Bearer tok"}}}}`, func() {}, nil
+		return `{"mcpServers":{"panda":{"type":"http","url":"http://127.0.0.1:9/mcp","headers":{"Authorization":"Bearer tok"}}}}`, func() {}, nil
 	}
 	if _, err := h.run(context.Background(), turn); err != nil {
 		t.Fatal(err)
@@ -390,7 +390,7 @@ func TestSessionNewMetaAndMCP(t *testing.T) {
 		t.Fatalf("mcpServers = %v", servers)
 	}
 	srv := servers[0].(map[string]any)
-	if srv["type"] != "http" || srv["name"] != "lana" || srv["url"] != "http://127.0.0.1:9/mcp" {
+	if srv["type"] != "http" || srv["name"] != "panda" || srv["url"] != "http://127.0.0.1:9/mcp" {
 		t.Fatalf("server = %v", srv)
 	}
 	headers := srv["headers"].([]any)
@@ -696,8 +696,8 @@ func TestBuildEnvFileTokenStorage(t *testing.T) {
 }
 
 func TestConvertMCP(t *testing.T) {
-	servers := convertMCP(`{"mcpServers":{"lana":{"type":"http","url":"http://127.0.0.1:1/mcp","headers":{"Authorization":"Bearer t"}}}}`)
-	if len(servers) != 1 || servers[0].Name != "lana" || servers[0].Type != "http" || servers[0].URL != "http://127.0.0.1:1/mcp" {
+	servers := convertMCP(`{"mcpServers":{"panda":{"type":"http","url":"http://127.0.0.1:1/mcp","headers":{"Authorization":"Bearer t"}}}}`)
+	if len(servers) != 1 || servers[0].Name != "panda" || servers[0].Type != "http" || servers[0].URL != "http://127.0.0.1:1/mcp" {
 		t.Fatalf("servers = %+v", servers)
 	}
 	if len(servers[0].Headers) != 1 || servers[0].Headers[0].Name != "Authorization" || servers[0].Headers[0].Value != "Bearer t" {

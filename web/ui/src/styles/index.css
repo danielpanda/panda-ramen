@@ -1,8 +1,8 @@
 /* The single stylesheet the dashboard loads. Cascade layers keep the legacy
-   Lana CSS working while pages migrate to the Gr8r markup: gr8r-base holds the
+   Panda CSS working while pages migrate to the Gr8r markup: gr8r-base holds the
    element resets, legacy holds every existing sheet (declared in the order
    main.tsx used to import them), and gr8r holds the ported Gr8r styles plus the
-   Lana additions in gr8r-lana.css. fonts.css is unlayered so the @font-face
+   Panda additions in gr8r-panda.css. fonts.css is unlayered so the @font-face
    rules apply whatever layer they would otherwise land in. */
 @layer gr8r-base, legacy, gr8r;
 
@@ -39,7 +39,7 @@
 @import "./gr8r/pages/auth.css" layer(gr8r);
 @import "./gr8r/motion.css" layer(gr8r);
 @import "./gr8r/responsive.css" layer(gr8r);
-@import "./gr8r-lana.css" layer(gr8r);
+@import "./gr8r-panda.css" layer(gr8r);
 @import "./pages-gr8r/home.css" layer(gr8r);
 @import "./pages-gr8r/agents.css" layer(gr8r);
 @import "./pages-gr8r/chats.css" layer(gr8r);

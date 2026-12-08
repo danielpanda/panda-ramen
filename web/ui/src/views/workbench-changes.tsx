@@ -52,7 +52,7 @@ function languageOf(path: string): string {
 }
 
 type DiffMode = "unified" | "split";
-const MODE_KEY = "lana.workbench.diffMode";
+const MODE_KEY = "panda.workbench.diffMode";
 
 /* REQ-WG-068: one file's diff for a scope. */
 export function DiffView({
@@ -239,7 +239,7 @@ export function DiffView({
 }
 
 type ScopeKind = "uncommitted" | "branch" | "last_commit";
-const SCOPE_KEY = "lana.workbench.changesScope";
+const SCOPE_KEY = "panda.workbench.changesScope";
 
 function scopeLabel(kind: ScopeKind, base?: string): string {
   if (kind === "branch") return "vs " + (base ? base.replace(/^origin\//, "") : "base");

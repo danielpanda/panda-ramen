@@ -14,7 +14,7 @@ A prod consolidation run on 2026-11-14 00:34 showed:
 5. **Creates with an empty body.** 24 promotion creates were skipped as `invalid: empty page`. The domain prompt shows no `create` example, so the model puts the page text under another key.
 6. **Journals wait for 03:00.** Sessions are journaled only after compaction or by the nightly run. The owner's laptop is often off at 03:00, so the catch-up runs when the laptop wakes, usually when the owner starts working.
 
-A live probe on 2026-11-14 showed the commandcode API accepts `reasoning_effort: "off"`: the same JSON prompt used 0 reasoning characters and 52 output tokens, against 127 to 199 with the other values. Lana maps `off` to an empty field today, so thinking stays on.
+A live probe on 2026-11-14 showed the commandcode API accepts `reasoning_effort: "off"`: the same JSON prompt used 0 reasoning characters and 52 output tokens, against 127 to 199 with the other values. Panda maps `off` to an empty field today, so thinking stays on.
 
 ## Decisions (owner, 2026-11-14)
 

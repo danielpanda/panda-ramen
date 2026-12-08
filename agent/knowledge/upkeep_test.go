@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	kv "github.com/ridhomujizat/lana-harness/internal/knowledge"
-	"github.com/ridhomujizat/lana-harness/store/memstore"
+	"github.com/danielpanda/panda-ramen/core"
+	kv "github.com/danielpanda/panda-ramen/internal/knowledge"
+	"github.com/danielpanda/panda-ramen/store/memstore"
 )
 
 // fakeClock is a settable service clock for the upkeep tests.
@@ -244,7 +244,7 @@ func TestPromotionCompilesOnlyNewText(t *testing.T) {
 	provider := &fakeProvider{text: `[{"op":"create","title":"Topik","type":"topic","description":"topik","body":"isi"}]`}
 	env := newVaultEnv(t, provider)
 	day := "2026-11-01"
-	env.writeJournal(day, "# 2026-11-01\n\n## 09:00 · lana\n- note one\n")
+	env.writeJournal(day, "# 2026-11-01\n\n## 09:00 · panda\n- note one\n")
 
 	ctx := context.Background()
 	promotions, err := env.svc.promote(ctx)
@@ -290,7 +290,7 @@ func TestPromotionCompilesOnlyNewText(t *testing.T) {
 	}
 
 	// Appending text compiles only the appended part.
-	env.appendJournal(day, "\n## 10:00 · lana\n- appended note\n")
+	env.appendJournal(day, "\n## 10:00 · panda\n- appended note\n")
 	if _, err := env.svc.promote(ctx); err != nil {
 		t.Fatal(err)
 	}

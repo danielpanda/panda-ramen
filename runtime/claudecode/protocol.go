@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // The stream-json shapes below were observed from Claude Code 2.1.319 and are
-// kept in testdata/*.jsonl. Fields lana does not use are not decoded.
+// kept in testdata/*.jsonl. Fields panda does not use are not decoded.
 
 // envelope is the part every stdout line shares.
 type envelope struct {
@@ -138,7 +138,7 @@ type controlResponseBody struct {
 	Error     string          `json:"error"`
 }
 
-// --- lines lana writes ---
+// --- lines panda writes ---
 
 func controlRequestLine(requestID string, request any) []byte {
 	return mustLine(map[string]any{"type": "control_request", "request_id": requestID, "request": request})
@@ -165,7 +165,7 @@ func permissionResponse(allow bool, message string, input json.RawMessage) map[s
 		return map[string]any{"behavior": "allow", "updatedInput": input}
 	}
 	if message == "" {
-		message = "denied by lana"
+		message = "denied by panda"
 	}
 	return map[string]any{"behavior": "deny", "message": message}
 }
@@ -498,7 +498,7 @@ func unixTime(sec int64) time.Time {
 	return time.Unix(sec, 0).UTC()
 }
 
-// usageEvent builds the usage event of a result. lana's InputTokens counts all
+// usageEvent builds the usage event of a result. panda's InputTokens counts all
 // prompt tokens, so Claude's uncached, cache-write, and cache-read input tokens
 // are summed; CachedInputTokens is the cache-read part.
 func (m *mapper) usageEvent(res *resultLine) core.RuntimeEvent {

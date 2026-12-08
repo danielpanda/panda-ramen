@@ -7,8 +7,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/pattern"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/pattern"
 )
 
 // The hardline floor (spec 63): a small set of catastrophic or
@@ -740,13 +740,13 @@ func isSystemDir(p string) bool {
 }
 
 // isProtectedDirTarget reports whether resolved is a protected path's directory
-// (~/.lana or ~/.ssh) or an ancestor of one: deleting it would take out the
+// (~/.panda or ~/.ssh) or an ancestor of one: deleting it would take out the
 // protected paths inside (HL-B-004).
 func isProtectedDirTarget(resolved, home string) bool {
 	if home == "" || resolved == "" {
 		return false
 	}
-	for _, d := range []string{filepath.Join(home, ".lana"), filepath.Join(home, ".ssh")} {
+	for _, d := range []string{filepath.Join(home, ".panda"), filepath.Join(home, ".ssh")} {
 		if withinFold(resolved, d) {
 			return true
 		}
@@ -760,15 +760,15 @@ func isProtectedPath(resolved, home string) bool {
 	if home == "" || resolved == "" {
 		return false
 	}
-	lana := filepath.Join(home, ".lana")
-	if strings.EqualFold(resolved, filepath.Join(lana, "secrets.env")) ||
-		strings.EqualFold(resolved, filepath.Join(lana, "daemon.secret")) ||
-		strings.EqualFold(resolved, filepath.Join(lana, "config.toml")) {
+	panda := filepath.Join(home, ".panda")
+	if strings.EqualFold(resolved, filepath.Join(panda, "secrets.env")) ||
+		strings.EqualFold(resolved, filepath.Join(panda, "daemon.secret")) ||
+		strings.EqualFold(resolved, filepath.Join(panda, "config.toml")) {
 		return true
 	}
-	if strings.EqualFold(filepath.Dir(resolved), lana) {
+	if strings.EqualFold(filepath.Dir(resolved), panda) {
 		base := strings.ToLower(filepath.Base(resolved))
-		if strings.HasPrefix(base, "lana.db") || strings.HasPrefix(base, "knowledge.db") {
+		if strings.HasPrefix(base, "panda.db") || strings.HasPrefix(base, "knowledge.db") {
 			return true
 		}
 	}
@@ -777,14 +777,14 @@ func isProtectedPath(resolved, home string) bool {
 }
 
 // isSecretPath reports whether resolved is a secret file of HL-E-005:
-// ~/.lana/secrets.env, ~/.lana/daemon.secret, or ~/.ssh/id_* except *.pub.
+// ~/.panda/secrets.env, ~/.panda/daemon.secret, or ~/.ssh/id_* except *.pub.
 func isSecretPath(resolved, home string) bool {
 	if home == "" || resolved == "" {
 		return false
 	}
-	lana := filepath.Join(home, ".lana")
-	if strings.EqualFold(resolved, filepath.Join(lana, "secrets.env")) ||
-		strings.EqualFold(resolved, filepath.Join(lana, "daemon.secret")) {
+	panda := filepath.Join(home, ".panda")
+	if strings.EqualFold(resolved, filepath.Join(panda, "secrets.env")) ||
+		strings.EqualFold(resolved, filepath.Join(panda, "daemon.secret")) {
 		return true
 	}
 	ssh := filepath.Join(home, ".ssh")

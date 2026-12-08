@@ -10,7 +10,7 @@
 - [x] T5 web UI: Tools list, Add (manifest editor), detail (install methods, live log, Try it, manifest, Used by), workflow palette group — vitest 258 pass · 664cbc8, 36fd880
 - [x] T6 verify: `golangci-lint run ./...` 0 issues, `go test -race ./...` pass, `make web-check`
 
-## Runtime smoke (2026-11-05, scratch LANA_HOME, port 18398)
+## Runtime smoke (2026-11-05, scratch PANDA_HOME, port 18398)
 
 | Check | Result |
 |---|---|
@@ -28,12 +28,12 @@ Not exercised live: a real install command (Obscura was already installed), down
 
 - [x] R2-T1 built-in catalog (obscura, yt-dlp, pandoc, ffmpeg), auto method pick, whole-archive extract, `[mcp]` packages — 898a8e1
 - [x] R2-T2 web: app list with one-click Install, detail with "Use with agents" switches, MCP server sync — 63c3efd, e018e6f, aaf8f8b
-- [x] R2-T3 fixes found in the smoke: a missing agent tool warns instead of stopping lana (b017cba); permission changes
+- [x] R2-T3 fixes found in the smoke: a missing agent tool warns instead of stopping panda (b017cba); permission changes
   apply without a restart (d1a12de); cancelled reads no longer poison pooled SQLite connections, turn/end retried on
   a busy store (dfffac5)
 - [x] R2-T4 verify: `golangci-lint run ./...` 0 issues, `go test -race ./...` pass, vitest 258 pass
 
-### Runtime smoke r2 (2026-11-05, scratch LANA_HOME, port 18398, build dfffac5)
+### Runtime smoke r2 (2026-11-05, scratch PANDA_HOME, port 18398, build dfffac5)
 
 | Check | Result |
 |---|---|

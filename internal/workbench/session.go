@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench/agentdetect"
+	"github.com/danielpanda/panda-ramen/internal/workbench/agentdetect"
 )
 
 // session is a pseudo-terminal of the core and the program it runs.
@@ -283,8 +283,8 @@ func sessionEnv(id string, extra []string) []string {
 		k, _, _ := strings.Cut(kv, "=")
 		// A core started from inside a Claude Code session inherits its child
 		// markers; a terminal must start clean, like a new window would.
-		if k == "TERM" || k == "COLORTERM" || k == "LANA_WORKBENCH_SESSION" ||
-			k == "LANA_WORKBENCH_TTY" || k == envWorkbenchHome || k == "CLAUDECODE" || strings.HasPrefix(k, "CLAUDE_CODE_") {
+		if k == "TERM" || k == "COLORTERM" || k == "PANDA_WORKBENCH_SESSION" ||
+			k == "PANDA_WORKBENCH_TTY" || k == envWorkbenchHome || k == "CLAUDECODE" || strings.HasPrefix(k, "CLAUDE_CODE_") {
 			continue
 		}
 		env = append(env, kv)
@@ -292,10 +292,10 @@ func sessionEnv(id string, extra []string) []string {
 	env = append(env,
 		"TERM=xterm-256color",
 		"COLORTERM=truecolor",
-		"LANA_WORKBENCH_SESSION="+id,
+		"PANDA_WORKBENCH_SESSION="+id,
 	)
 	// Spec 83 REQ-WAG-001: a hook running under an account HOME finds the
-	// core's Lana home here.
+	// core's Panda home here.
 	if home := coreHome(); home != "" {
 		env = append(env, envWorkbenchHome+"="+home)
 	}
@@ -760,7 +760,7 @@ func (s *session) refreshProgram() {
 				query = agentQuery{
 					Home: home, Env: s.env, PID: s.agentPID,
 					Cwd: s.cwd, Started: s.agentStarted,
-					SessionID: s.id, LanaHome: coreHome(),
+					SessionID: s.id, PandaHome: coreHome(),
 				}
 			}
 		}

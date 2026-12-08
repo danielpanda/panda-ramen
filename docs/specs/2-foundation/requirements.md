@@ -1,6 +1,6 @@
 # Requirements: Foundation (workspace, profile loader, Context/module/hook)
 
-- **Issue**: [`#2`](https://github.com/ridhomujizat/lana-harness/issues/2)
+- **Issue**: [`#2`](https://github.com/danielpanda/panda-ramen/issues/2)
 - **Status**: Approved
 - **Revision**: 5 (revision 3: moved to Go; revision 4: corrections from design; revision 5: library import rules from ADR 0015)
 - **Owner**: Ridho
@@ -12,7 +12,7 @@
 
 | Source | Reference | Used for |
 |---|---|---|
-| Issue | [`#2`](https://github.com/ridhomujizat/lana-harness/issues/2) | scope |
+| Issue | [`#2`](https://github.com/danielpanda/panda-ramen/issues/2) | scope |
 | ADR 0013 | Go, single binary and library | toolchain, package layout, build, size target and platforms |
 | ADR 0014 | Integration as agentic tool | public `core`, config without file for embedding |
 | ADR 0002 | Modules, services, and hooks | `Module`, `Context`, hook modes |
@@ -31,7 +31,7 @@ runtime where other features (agent loop, channel, permission) are plugged in.
 ## Actors
 
 - **Developer** — runs `nix develop`, `go`, and tests.
-- **Go service** — imports `core` and `config` when embedding `lana` (ADR 0014).
+- **Go service** — imports `core` and `config` when embedding `panda` (ADR 0014).
 - **Other specs (#1, #3, #4)** — use the `core` and `config` packages as dependencies.
 - **Owner as user** — writes `config.toml` and patches, reads config error messages.
 
@@ -80,7 +80,7 @@ runtime where other features (agent loop, channel, permission) are plugged in.
 
 - `AC-DEV-001`: Given a machine with Nix flakes, when the developer runs `nix develop -c go version`, then the printed version satisfies the `go` directive in `go.mod`.
 - `AC-DEV-002`: Given the dev shell is active, when the developer runs `golangci-lint version`, then the command succeeds.
-- `AC-DEV-003`: Given the dev shell is active on macOS arm64, when the developer runs `GOOS=linux GOARCH=amd64 go build ./cmd/lana`, then the build succeeds without cgo.
+- `AC-DEV-003`: Given the dev shell is active on macOS arm64, when the developer runs `GOOS=linux GOARCH=amd64 go build ./cmd/panda`, then the build succeeds without cgo.
 
 #### REQ-CI-001: GitHub Actions CI
 
@@ -95,18 +95,18 @@ The release binary size is printed in the job summary.
 
 The module shall use the package layout from ADR 0013. `core` shall not import other packages in
 this module. Implementation packages may only import `core` and `internal/...`, except what
-ADR 0013 allows (`cmd/lana` and package `lana` assemble everything). Library packages (`lana`, `core`,
+ADR 0013 allows (`cmd/panda` and package `panda` assemble everything). Library packages (`panda`, `core`,
 `agent`, `providers/*`, `tools`, `store/*`, `observability/*`) shall not import `channels/`, `web/`,
 or `protocol/` (ADR 0015).
 
 - `AC-BUILD-001`: Given a clean module, when the developer runs `go build ./...`, then the build succeeds.
 - `AC-BUILD-002`: Given someone adds an import from `core` to another package in this module, when the import rule test runs, then the test fails and names the violating package.
-- `AC-BUILD-005`: Given someone adds an import from `lana` to `channels/cli`, when the import rule test runs, then the test fails and names both packages.
+- `AC-BUILD-005`: Given someone adds an import from `panda` to `channels/cli`, when the import rule test runs, then the test fails and names both packages.
 
 #### REQ-BUILD-002: Release build
 
 The release build shall use `CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=<v>"`
-for `darwin/arm64`, `linux/amd64`, and `linux/arm64`, and the size of the `lana` binary is recorded. The target
+for `darwin/arm64`, `linux/amd64`, and `linux/arm64`, and the size of the `panda` binary is recorded. The target
 < 40 MB (ADR 0013) is only recorded and does not fail the build.
 
 - `AC-BUILD-003`: Given `make release` (or the build script), when the build completes, then three binaries exist in `dist/` and their sizes are printed.
@@ -117,7 +117,7 @@ for `darwin/arm64`, `linux/amd64`, and `linux/arm64`, and the size of the `lana`
 #### REQ-CONF-001: Layer order
 
 The loader shall build the effective config from ordered layers: base, built-in profile,
-`$LANA_HOME/profiles/<profile>.toml`, `$LANA_HOME/config.toml`, and then each `--patch` in order.
+`$PANDA_HOME/profiles/<profile>.toml`, `$PANDA_HOME/config.toml`, and then each `--patch` in order.
 A user profile file or `config.toml` that does not exist is skipped. A `--patch` file that does not exist is an error (per spec #1 `API-CLI-001`).
 
 - `AC-CONF-001`: Given `config.toml` and `--patch a.toml` both set `agents.x.model`, when the config is loaded, then the value from `a.toml` is used.
@@ -167,7 +167,7 @@ The loader shall provide an origin map for every table, every leaf key, and ever
 
 #### REQ-CONF-005: Secrets
 
-Secret values are read from the process environment first, then from `$LANA_HOME/secrets.env`. The process environment wins.
+Secret values are read from the process environment first, then from `$PANDA_HOME/secrets.env`. The process environment wins.
 Secret values shall not appear via `fmt` (`%v`, `%+v`, `%#v`, `%s`), `slog`, JSON serialization, or TOML serialization of the effective config.
 
 - `AC-CONF-012`: Given `OPENAI_API_KEY` is in the env and in `secrets.env` with different values, when the secret is read, then the value from the env is used.
@@ -194,17 +194,17 @@ Every layer may write `version = <integer>` at the top level. Without that field
 #### REQ-CONF-009: Config without file for embedding
 
 The loader shall be able to build the effective config from in-memory layers (TOML text or Go struct) without
-reading `LANA_HOME`, using the same merge and validation rules. The origin of an in-memory layer is named by the caller.
+reading `PANDA_HOME`, using the same merge and validation rules. The origin of an in-memory layer is named by the caller.
 
 - `AC-CONF-022`: Given a Go service provides one in-memory TOML layer named `myservice`, when the config is loaded, then no file is read and the origin map names `myservice`.
 - `AC-CONF-023`: Given an in-memory layer contains a provider reference that does not exist, when the config is loaded, then the validation error is the same as for a file layer, with the layer name as the location.
 
 #### REQ-CONF-006: Data location
 
-`LANA_HOME` defaults to `~/.lana`. The env `LANA_HOME` overrides the location. Relative paths in config (for example
-`prompt_file`) are resolved from `LANA_HOME`.
+`PANDA_HOME` defaults to `~/.panda`. The env `PANDA_HOME` overrides the location. Relative paths in config (for example
+`prompt_file`) are resolved from `PANDA_HOME`.
 
-- `AC-CONF-015`: Given `LANA_HOME=/tmp/x`, when the config is loaded, then `config.toml` is read from `/tmp/x/config.toml`.
+- `AC-CONF-015`: Given `PANDA_HOME=/tmp/x`, when the config is loaded, then `config.toml` is read from `/tmp/x/config.toml`.
 
 ### Modules and Context
 

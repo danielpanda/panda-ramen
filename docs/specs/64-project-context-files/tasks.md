@@ -40,5 +40,5 @@
 ## Final verification
 
 - [x] `nix develop -c go build ./...` and `nix develop -c go test ./...` pass.
-- [ ] A live check with the dev daemon: a Lana turn that reads a file in a repository shows its
+- [ ] A live check with the dev daemon: a Panda turn that reads a file in a repository shows its
       `CLAUDE.md` once.

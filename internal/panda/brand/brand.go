@@ -18,22 +18,22 @@ const (
 	// Tagline follows the wordmark and the name in help output.
 	Tagline = "personal coding agent"
 	// Base is the upstream project panda forks.
-	Base = "lana"
+	Base = "panda"
 	// Width is the cell width of every Mark row.
 	Width = 18
 )
 
-// Version is panda's own version; main.version stays the upstream lana version.
+// Version is panda's own version; main.version stays the upstream panda version.
 var Version = "1.0.0"
 
-// UpdateCommand updates panda from a panda-harness checkout (-o panda.exe on
+// UpdateCommand updates panda from a panda-ramen checkout (-o panda.exe on
 // Windows).
-const UpdateCommand = "git fetch upstream && git merge upstream/development && go build -trimpath -o panda ./cmd/lana"
+const UpdateCommand = "git fetch upstream && git merge upstream/development && go build -trimpath -o panda ./cmd/panda"
 
-// SelfUpdateOff is why panda refuses lana's self-update: it installs
-// upstream lana releases over the running binary.
-const SelfUpdateOff = "panda does not self-update: an upstream lana release would replace this binary. " +
-	"Merge upstream/development in your panda-harness checkout and rebuild: " + UpdateCommand + " (-o panda.exe on Windows)"
+// SelfUpdateOff is why panda refuses panda's self-update: it installs
+// upstream panda releases over the running binary.
+const SelfUpdateOff = "panda does not self-update: an upstream panda release would replace this binary. " +
+	"Merge upstream/development in your panda-ramen checkout and rebuild: " + UpdateCommand + " (-o panda.exe on Windows)"
 
 // pixels is the 18×12 panda head. Two pixel rows make one terminal line.
 var pixels = []string{
@@ -138,7 +138,7 @@ func UseColor(f *os.File) bool {
 	return os.Getenv("NO_COLOR") == "" && term.IsTerminal(f.Fd())
 }
 
-// VersionLine renders `panda <Version> (base lana <upstream>[, extra...])`.
+// VersionLine renders `panda <Version> (base panda <upstream>[, extra...])`.
 func VersionLine(upstream string, extra ...string) string {
 	return Name + " " + Version + " (" + strings.Join(append([]string{"base " + Base + " " + upstream}, extra...), ", ") + ")"
 }

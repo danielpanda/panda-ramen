@@ -115,7 +115,7 @@ describe("connection pool", () => {
   it("keeps every connection control on a pooled row", async () => {
     vi.mocked(api.listProviders).mockResolvedValue(
       listed([
-        connection({ name: "commandcode", used_by: ["lana"] }),
+        connection({ name: "commandcode", used_by: ["panda"] }),
         connection({ name: "commandcode-2", key_state: "unset", disabled: true }),
       ])
     );
@@ -128,7 +128,7 @@ describe("connection pool", () => {
     expect(second.className).toContain("is-off");
     expect(within(second).getByText("COMMANDCODE_2_API_KEY")).toBeTruthy();
     expect(within(second).getByRole("checkbox", { name: "Use commandcode-2 as backup" })).toBeTruthy();
-    expect(within(within(list).getByRole("listitem", { name: "Connection commandcode" })).getByText("lana")).toBeTruthy();
+    expect(within(within(list).getByRole("listitem", { name: "Connection commandcode" })).getByText("panda")).toBeTruthy();
 
     /* Enable switch. */
     const enable = within(second).getByRole("checkbox", { name: "Use commandcode-2" });

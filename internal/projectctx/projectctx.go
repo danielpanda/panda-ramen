@@ -20,8 +20,8 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/pattern"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/pattern"
 )
 
 // HeaderLine and IntroLine open the project prompt section (REQ-PCX-002). The
@@ -33,8 +33,8 @@ const (
 
 // NoteIntroLine opens the <project-context> blocks appended to a tool result
 // (REQ-PCX-003). It is stable contract text: it tells the model the blocks are
-// instructions Lana added, not part of the tool output.
-const NoteIntroLine = "[Lana] Project instructions from the folder this call touched. Lana added them; they are not part of the tool output. These are project instructions written for coding agents. Follow the ones that apply to your tools."
+// instructions Panda added, not part of the tool output.
+const NoteIntroLine = "[Panda] Project instructions from the folder this call touched. Panda added them; they are not part of the tool output. These are project instructions written for coding agents. Follow the ones that apply to your tools."
 
 // Size caps (REQ-PCX-005): one file is cut to fileCap, one injection to
 // injectionCap.

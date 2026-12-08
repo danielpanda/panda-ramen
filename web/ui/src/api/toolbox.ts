@@ -111,7 +111,7 @@ export function deletePackage(id: string, uninstall = false): Promise<void> {
   return request<void>("DELETE", pkg(id) + (uninstall ? "?uninstall=1" : ""));
 }
 
-/* method -1 lets lana pick the first method that fits this machine. */
+/* method -1 lets panda pick the first method that fits this machine. */
 export function installPackage(id: string, method = -1): Promise<ToolJob> {
   return request<ToolJob>("POST", pkg(id) + "/install", { method });
 }
@@ -228,7 +228,7 @@ export function openToolboxStream(onChange: (id: string) => void): { close: () =
   };
 }
 
-/* A starting point for "Add tool" (no package ships with lana). */
+/* A starting point for "Add tool" (no package ships with panda). */
 export const MANIFEST_TEMPLATE = `id = "obscura"
 name = "Obscura"
 description = "Headless browser for scraping and automation"

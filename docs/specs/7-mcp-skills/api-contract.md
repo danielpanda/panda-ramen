@@ -5,7 +5,7 @@
 - **Requirements revision**: 1
 - **Requirements status**: Approved
 - **Contract revision**: 1
-- **Applies to**: `[mcp.*]` config, MCP tool names and risk, runtime context line, `# Skills` prompt section, tools `skill_load` and `skill_write`, skill files, `lana mcp`, `lana skill`, `/mcp`, `/skills`, agent templates
+- **Applies to**: `[mcp.*]` config, MCP tool names and risk, runtime context line, `# Skills` prompt section, tools `skill_load` and `skill_write`, skill files, `panda mcp`, `panda skill`, `/mcp`, `/skills`, agent templates
 - **Status**: Approved
 
 Shared conventions follow the [spec #1 contract](../1-cli-tui/api-contract.md#shared-conventions).
@@ -21,8 +21,8 @@ Shared conventions follow the [spec #1 contract](../1-cli-tui/api-contract.md#sh
 | `API-SKL-002` | `# Skills` prompt section | `REQ-SKL-003` |
 | `API-SKL-003` | Tool `skill_load` | `REQ-SKL-004` |
 | `API-SKL-004` | Tool `skill_write` | `REQ-SKL-005` |
-| `API-CLI-001` | `lana mcp` | `REQ-CLI-001` |
-| `API-CLI-002` | `lana skill` | `REQ-CLI-002` |
+| `API-CLI-001` | `panda mcp` | `REQ-CLI-001` |
+| `API-CLI-002` | `panda skill` | `REQ-CLI-002` |
 | `API-CMD-001` | `/mcp`, `/skills` | `REQ-CMD-001` |
 
 ## API-MCP-001: Config
@@ -43,7 +43,7 @@ mcp = ["github"]
 
 No new keys. Existing validation applies: exactly one of `command` or `url`; every name in an agent's `mcp` must exist in `[mcp.*]`.
 
-Stdio servers: environment = lana process environment plus `env` (env wins); working directory `$LANA_HOME`; stderr of the server goes to the lana log at `debug`.
+Stdio servers: environment = panda process environment plus `env` (env wins); working directory `$PANDA_HOME`; stderr of the server goes to the panda log at `debug`.
 HTTP servers: streamable HTTP; `headers` sent on every request.
 
 ## API-MCP-002: Lifecycle
@@ -53,7 +53,7 @@ HTTP servers: streamable HTTP; `headers` sent on every request.
 | Turn start of an agent with `mcp` | Each listed server that is not running is connected (initialize + tools/list), timeout 30 seconds |
 | Connect or list fails | Server state `unavailable` with a short reason; retried at the next turn start |
 | No call for 10 minutes and no call running | Server closed (state `stopped`) |
-| Process exit (`lana chat`, `lana run`, `lana daemon`) | All servers closed |
+| Process exit (`panda chat`, `panda run`, `panda daemon`) | All servers closed |
 | Server process exits during a call | The call fails; state `stopped`; reconnected at the next turn start |
 
 Runtime context line, added only when at least one listed server is unavailable:
@@ -82,8 +82,8 @@ Permission patterns match MCP tools by name like any tool, for example `mcp__git
 ## API-SKL-001: Skill files and visibility
 
 ```text
-$LANA_HOME/skills/<name>/SKILL.md                 global skill
-$LANA_HOME/agents/<agent>/skills/<name>/SKILL.md  agent skill
+$PANDA_HOME/skills/<name>/SKILL.md                 global skill
+$PANDA_HOME/agents/<agent>/skills/<name>/SKILL.md  agent skill
 ```
 
 ```markdown
@@ -139,7 +139,7 @@ Not visible: status `error`, `unknown skill "<name>" (available: <comma list>)`.
 
 ## API-SKL-004: `skill_write`
 
-Risk `write`. Writes `$LANA_HOME/agents/<calling agent>/skills/<name>/SKILL.md` atomically, mode `0600`, folders `0700`.
+Risk `write`. Writes `$PANDA_HOME/agents/<calling agent>/skills/<name>/SKILL.md` atomically, mode `0600`, folders `0700`.
 
 ```json
 {"name": "skill_write", "input_schema": {"type": "object", "properties": {"name": {"type": "string"}, "description": {"type": "string"}, "body": {"type": "string"}}, "required": ["name", "description", "body"], "additionalProperties": false}}
@@ -152,11 +152,11 @@ Risk `write`. Writes `$LANA_HOME/agents/<calling agent>/skills/<name>/SKILL.md` 
 | Invalid name, description, or empty body | `error` | `invalid input: <reason>` |
 | Body over 20,000 characters | `error` | `invalid input: body is longer than 20000 characters` |
 
-## API-CLI-001: `lana mcp`
+## API-CLI-001: `panda mcp`
 
 ```text
-lana mcp list
-lana mcp tools <server>
+panda mcp list
+panda mcp tools <server>
 ```
 
 `list` (stdout), one line per server sorted by name:
@@ -167,19 +167,19 @@ lana mcp tools <server>
 
 `tools`: connects, prints `mcp__<server>__<tool>  <read|exec>  <description cut to 80>` per tool, closes. Errors: unknown server, exit 2 `error: unknown MCP server "<name>"`; connect failure, exit 1 `error: mcp <name>: <reason>`.
 
-## API-CLI-002: `lana skill`
+## API-CLI-002: `panda skill`
 
 ```text
-lana skill list
-lana skill new <name>
-lana skill show <name> [--agent <agent>]
+panda skill list
+panda skill new <name>
+panda skill show <name> [--agent <agent>]
 ```
 
 `list`: one line per skill: `<name>  <global|agent:<agent>>  <description or "invalid: <reason>">`.
-`new`: creates `$LANA_HOME/skills/<name>/SKILL.md` with frontmatter (`description: TODO: describe when to use this skill`) and prints `created <path>` and `add "<name>" to skills = [...] of an agent to use it`; exists or invalid name: exit 2.
+`new`: creates `$PANDA_HOME/skills/<name>/SKILL.md` with frontmatter (`description: TODO: describe when to use this skill`) and prints `created <path>` and `add "<name>" to skills = [...] of an agent to use it`; exists or invalid name: exit 2.
 `show`: prints the file; with `--agent`, the skill visible to that agent; unknown: exit 2.
 
-`lana config check` prints `· warning: skill <path>: <reason>` for each invalid skill.
+`panda config check` prints `· warning: skill <path>: <reason>` for each invalid skill.
 
 ## API-CMD-001: `/mcp` and `/skills`
 

@@ -1,4 +1,4 @@
-// Package calendar implements the lana calendar (spec #35): items with
+// Package calendar implements the panda calendar (spec #35): items with
 // repeats and actions, overrides, firings, habits, the entries builder that
 // merges items with workflow slots, runs and Google events, and the text and
 // ICS renderers. This file holds the shared model of the contract.

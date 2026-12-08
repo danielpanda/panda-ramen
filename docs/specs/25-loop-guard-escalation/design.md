@@ -96,7 +96,7 @@ name, its MCP `<tool>` part, and each `_`-separated word of it. The whole-name s
 
 ## 4. Surfaces (REQ-LPG-010)
 
-`lana.go` `StopLoop`; the six texts of API-LPG-003. The web turn card for `loop` reuses the existing
+`panda.go` `StopLoop`; the six texts of API-LPG-003. The web turn card for `loop` reuses the existing
 Continue path; Telegram `endLine` adds the `loop` case, which already gets Continue for abnormal ends.
 
 ## Visual Architecture Check

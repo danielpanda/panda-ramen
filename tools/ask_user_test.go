@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/question"
-	"github.com/ridhomujizat/lana-harness/store/memstore"
-	"github.com/ridhomujizat/lana-harness/tools"
-	"github.com/ridhomujizat/lana-harness/tools/permission"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/question"
+	"github.com/danielpanda/panda-ramen/store/memstore"
+	"github.com/danielpanda/panda-ramen/tools"
+	"github.com/danielpanda/panda-ramen/tools/permission"
 )
 
 const validAskUserInput = `{"questions":[{"question":"Where should I save it?","header":"Save","options":[{"label":"a","description":"first"},{"label":"b"}]}]}`

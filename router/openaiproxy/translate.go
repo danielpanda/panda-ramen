@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // chatRequest is the OpenAI Chat Completions request subset of API-RTR-015.
@@ -79,7 +79,7 @@ var emptySchema = json.RawMessage(`{"type":"object","properties":{}}`)
 
 // effortMap maps OpenAI reasoning_effort values to core efforts. Spec 76: a
 // level is the model's own name, so the values pass through as they are (a
-// target model that does not list one uses its default); "none" is lana's
+// target model that does not list one uses its default); "none" is panda's
 // "off" switch, which every adapter turns into its own off setting.
 var effortMap = map[string]string{
 	"none":    "off",

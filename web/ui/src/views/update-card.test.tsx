@@ -148,7 +148,7 @@ describe("cardView", () => {
 describe("UpdateCardView faces", () => {
   it("renders the offer with notes, upgrade notes, and the three buttons", () => {
     render(<UpdateCardView view={viewOf(fixture("offer-notes"))} />);
-    expect(screen.getByRole("heading", { name: "lana 0.2.0-beta.1 is available" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "panda 0.2.0-beta.1 is available" })).toBeTruthy();
     expect(screen.getByText("Prerelease")).toBeTruthy();
     expect(screen.getByText("Upgrade notes.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Update now" })).toBeTruthy();
@@ -189,25 +189,25 @@ describe("UpdateCardView faces", () => {
 
   it("renders the restart wait", () => {
     render(<UpdateCardView view={viewOf(fixture("installing"), { restarting: true, restartVersion: "0.1.0" })} />);
-    expect(screen.getByRole("heading", { name: "Restarting into lana 0.1.0" })).toBeTruthy();
-    expect(screen.getByRole("status").textContent).toContain("Waiting for lana to come back");
+    expect(screen.getByRole("heading", { name: "Restarting into panda 0.1.0" })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toContain("Waiting for panda to come back");
   });
 
   it("renders the results", () => {
     const { unmount } = render(<UpdateCardView view={viewOf(fixture("updated"))} />);
-    expect(screen.getByRole("heading", { name: "Updated to lana 0.1.0" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Updated to panda 0.1.0" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Dismiss" })).toBeTruthy();
     unmount();
 
     const rolled = render(<UpdateCardView view={viewOf(fixture("rolled-back"))} />);
     expect(
-      screen.getByRole("heading", { name: "Update to lana 0.1.0 failed and was rolled back" })
+      screen.getByRole("heading", { name: "Update to panda 0.1.0 failed and was rolled back" })
     ).toBeTruthy();
     expect(screen.getByText(/database disk image is malformed/)).toBeTruthy();
     rolled.unmount();
 
     render(<UpdateCardView view={viewOf(fixture("result-failed"))} />);
-    expect(screen.getByRole("heading", { name: "Update to lana 0.1.0 failed" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Update to panda 0.1.0 failed" })).toBeTruthy();
     expect(screen.getByText(/does not match SHA256SUMS/)).toBeTruthy();
   });
 
@@ -236,7 +236,7 @@ describe("UpdateCard with the store", () => {
   it("loads the status and shows the offer", async () => {
     getUpdate.mockResolvedValue(fixture("offer"));
     render(<UpdateCard />);
-    expect(await screen.findByRole("heading", { name: "lana 0.1.0 is available" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "panda 0.1.0 is available" })).toBeTruthy();
     expect(getUpdate).toHaveBeenCalledTimes(1);
   });
 
@@ -281,7 +281,7 @@ describe("UpdateCard with the store", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Update now" }));
     await waitFor(() => expect(applyUpdate).toHaveBeenCalledWith("0.1.0", false));
     expect(daemonInfo).toHaveBeenCalled();
-    expect(await screen.findByRole("heading", { name: "Updating to lana 0.1.0" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Updating to panda 0.1.0" })).toBeTruthy();
   });
 
   it("shows the apply error in the card", async () => {
@@ -309,7 +309,7 @@ describe("UpdateCard with the store", () => {
     render(<UpdateCard />);
     fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(cancelUpdate).toHaveBeenCalled());
-    expect(await screen.findByRole("heading", { name: "lana 0.1.0 is available" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "panda 0.1.0 is available" })).toBeTruthy();
   });
 
   it("Dismiss clears the result", async () => {
@@ -330,12 +330,12 @@ describe("UpdateCard with the store", () => {
       () => new Promise<DaemonInfo>((resolve) => (finish = resolve))
     );
     render(<UpdateCard />);
-    expect(await screen.findByRole("heading", { name: "Restarting into lana 0.1.0" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Restarting into panda 0.1.0" })).toBeTruthy();
     await waitFor(() => expect(waitForDaemonRestart).toHaveBeenCalled());
     await act(async () => {
       finish({ ...daemon, started_at: 222 });
     });
-    expect(await screen.findByRole("heading", { name: "Updated to lana 0.1.0" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Updated to panda 0.1.0" })).toBeTruthy();
   });
 
   it("treats a lost daemon during installing as the restart", async () => {
@@ -346,12 +346,12 @@ describe("UpdateCard with the store", () => {
       .mockResolvedValue(fixture("updated"));
     waitForDaemonRestart.mockResolvedValue({ ...daemon, started_at: 222 });
     render(<UpdateCard />);
-    expect(await screen.findByRole("heading", { name: "Updating to lana 0.1.0" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Updating to panda 0.1.0" })).toBeTruthy();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(ACTIVE_POLL_MS);
     });
     await waitFor(() => expect(waitForDaemonRestart).toHaveBeenCalled());
-    expect(await screen.findByRole("heading", { name: "Updated to lana 0.1.0" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Updated to panda 0.1.0" })).toBeTruthy();
   });
 
   it("polls every second during a job and every 5 minutes when idle", async () => {

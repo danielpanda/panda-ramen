@@ -63,7 +63,7 @@ type DaemonInfo struct {
 }
 
 // DaemonStore is the optional backend port for API-WEB-022 and API-WEB-023.
-// The daemon adapter implements it in cmd/lana; a backend that does not leaves
+// The daemon adapter implements it in cmd/panda; a backend that does not leaves
 // the endpoints unavailable.
 type DaemonStore interface {
 	// DaemonInfo reads the runtime state at call time.

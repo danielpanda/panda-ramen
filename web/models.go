@@ -3,7 +3,7 @@ package web
 import (
 	"net/http"
 
-	"github.com/ridhomujizat/lana-harness/internal/models"
+	"github.com/danielpanda/panda-ramen/internal/models"
 )
 
 // registerModelRoutes installs the model catalog endpoint of REQ-MDL-020. Every

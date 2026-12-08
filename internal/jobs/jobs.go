@@ -5,7 +5,7 @@
 package jobs
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 
 	"context"
 	"crypto/rand"
@@ -22,8 +22,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/pathenv"
-	"github.com/ridhomujizat/lana-harness/internal/spill"
+	"github.com/danielpanda/panda-ramen/internal/pathenv"
+	"github.com/danielpanda/panda-ramen/internal/spill"
 )
 
 // Status is the lifecycle state of a job.

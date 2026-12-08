@@ -1,5 +1,5 @@
 {
-  description = "lana-harness development shell";
+  description = "panda-ramen development shell";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

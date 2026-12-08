@@ -8,10 +8,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/agent"
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/store/memstore"
-	"github.com/ridhomujizat/lana-harness/tools"
+	"github.com/danielpanda/panda-ramen/agent"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/store/memstore"
+	"github.com/danielpanda/panda-ramen/tools"
 )
 
 // bigTool answers every call with a fixed-size output.

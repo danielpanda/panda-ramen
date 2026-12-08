@@ -4,8 +4,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/claudeshare"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/claudeshare"
 )
 
 // agyShareHomes holds the owner HOME of each server whose Antigravity account

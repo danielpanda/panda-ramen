@@ -78,7 +78,7 @@ block (top level and inside `tool_result.Images`) with a text block
   `popInbox`/`pushFrontInbox` carry the item.
 - `Registry.Start(ctx, id, text string, attachments ...string)` and
   `Registry.Send(ctx, id, text string, attachments ...string)` (variadic, so current callers
-  compile). `lana.Runtime.Send` and `lana.Request.Attachments` pass them on; `Run` validates every
+  compile). `panda.Runtime.Send` and `panda.Request.Attachments` pass them on; `Run` validates every
   path with `attach.Resolve` against the session workspace before starting and accepts an empty
   prompt when attachments are present (prompt becomes `(attachments)`).
 - Where the turn builds the owner message from the claimed item, it appends
@@ -108,7 +108,7 @@ Image → `attach.Image`, output `Image <path> (<w>x<h>).`, `ToolOutput.Images` 
   downloads into the session workspace (`attach.Save`; the session's workspace comes from
   `SessionInfo`) and then sends `text` = caption with the paths. Album: a per-chat buffer keyed by
   `media_group_id`, flushed 1.5 s after its last message. Other media get the new unsupported text.
-- `Backend.Send(ctx, sessionID, text string, attachments ...string)`; `cmd/lana/daemon.go` passes
+- `Backend.Send(ctx, sessionID, text string, attachments ...string)`; `cmd/panda/daemon.go` passes
   them to the runtime.
 
 ## 9. Web (REQ-ATT-006; API-ATT-001–004)
@@ -117,7 +117,7 @@ Image → `attach.Image`, output `Image <path> (<w>x<h>).`, `ToolOutput.Images` 
   checked with `attach.Resolve`). `web/turns.go` send body gains `attachments`.
 - Backend interface: `SaveAttachment(ctx, id, name string, r io.Reader) (attach.Info, error)`,
   `AttachmentPath(ctx, id, rel string) (string, error)`, `Send(ctx, id, text string, attachments []string)`;
-  implemented in `cmd/lana/web.go` with the session workspace.
+  implemented in `cmd/panda/web.go` with the session workspace.
 - Event payloads served to the UI drop `data` from image blocks.
 - UI (`web/ui/src/views/session.tsx`, `api/turns.ts`, new `api/attachments.ts`): paperclip button
   (`<input type=file multiple>`), paste of images, drop on the session view, chips with remove and

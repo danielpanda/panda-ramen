@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // API-CCT-010: [providers.<name>] kind = "claude-code" is a Claude Code
@@ -15,7 +15,7 @@ kind = "deepseek"
 
 [providers.claude-work]
 kind = "claude-code"
-config_dir = "$LANA_HOME/claude/work"
+config_dir = "$PANDA_HOME/claude/work"
 binary = "/bin/claude"
 auth = "api_key"
 api_key_env = "WORK_KEY"
@@ -42,7 +42,7 @@ model = "c"
 		t.Fatalf("load: %v", err)
 	}
 	work := res.Config.Providers["claude-work"]
-	if work.Kind != core.ClaudeCodeKind || work.ConfigDir != "$LANA_HOME/claude/work" || work.Binary != "/bin/claude" ||
+	if work.Kind != core.ClaudeCodeKind || work.ConfigDir != "$PANDA_HOME/claude/work" || work.Binary != "/bin/claude" ||
 		work.Auth != "api_key" || work.APIKeyEnv != "WORK_KEY" || !work.AllowScheduled || work.Label != "Work" {
 		t.Fatalf("claude-work = %+v", work)
 	}

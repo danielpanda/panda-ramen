@@ -21,13 +21,13 @@
 | Acceptance criterion | Contract operation | Evidence owner | Issue/PR | Verification | Evidence |
 |---|---|---|---|---|---|
 | `AC-TG-008` | `API-TG-003` | `T-001` | — | `internal/tgfmt` tests | Pass |
-| `AC-TG-004`, `AC-TG-006` | `API-TG-002` | `T-002` | — | `lana` session method tests | Pass |
+| `AC-TG-004`, `AC-TG-006` | `API-TG-002` | `T-002` | — | `panda` session method tests | Pass |
 | `AC-TG-019` through `AC-TG-021` | `API-TG-006` | `T-003` | — | `channels/telegram` api/poll tests | Pass |
 | `AC-TG-001` through `AC-TG-003`, `AC-TG-005`, `AC-TG-007`, `AC-TG-009` through `AC-TG-011`, `AC-TG-015` | `API-TG-001` through `API-TG-003` | `T-004` | — | `channels/telegram` chat tests | Pass |
 | `AC-TG-012` through `AC-TG-014` | `API-TG-004` | `T-005` | — | approval tests | Pass |
 | `AC-TG-016` through `AC-TG-018` | `API-TG-005` | `T-006` | — | command tests | Pass |
-| `AC-DMN-001` through `AC-DMN-004` | `API-DMN-001` | `T-007` | — | `cmd/lana/daemon_test.go` | Pass |
-| `AC-DMN-005` through `AC-DMN-007`, `AC-TG-027` | `API-DMN-001`, `API-TG-001` | `T-009` | — | `channels/telegram` config tests, `cmd/lana/daemon_test.go` | Pass |
+| `AC-DMN-001` through `AC-DMN-004` | `API-DMN-001` | `T-007` | — | `cmd/panda/daemon_test.go` | Pass |
+| `AC-DMN-005` through `AC-DMN-007`, `AC-TG-027` | `API-DMN-001`, `API-TG-001` | `T-009` | — | `channels/telegram` config tests, `cmd/panda/daemon_test.go` | Pass |
 | `AC-TG-024` through `AC-TG-026` | `API-TG-006`, `API-TG-007` | `T-010` | — | `channels/telegram` status tests | Pass |
 | `AC-TG-022`, `AC-TG-023` | `API-TG-007` | `T-011` | — | `channels/telegram/pending_test.go` | Pass |
 
@@ -40,7 +40,7 @@ flowchart LR
   T3["T-003: Bot API client and poll loop"] --> T4
   T4 --> T5["T-005: approval keyboard"]
   T4 --> T6["T-006: commands"]
-  T5 --> T7["T-007: lana daemon"]
+  T5 --> T7["T-007: panda daemon"]
   T6 --> T7
   T7 --> T8["T-008: final verification"]
   T8 --> T9["T-009: enabled key and token-missing rule"]
@@ -70,23 +70,23 @@ flowchart LR
     - PR/commit: —
     - Deviation: `toolfmt.PrimaryArg` also summarizes `memory_read`/`memory_write`
 
-- [x] `T-002` Add `Runtime.ChannelSession`, `ActiveAgent`, `CreateChannelSession`, `LeaseSession`; take the lease in `lana chat`
+- [x] `T-002` Add `Runtime.ChannelSession`, `ActiveAgent`, `CreateChannelSession`, `LeaseSession`; take the lease in `panda chat`
   - Issue/PR: `—`
   - Depends on: `None`
   - Requirements: `REQ-TG-003`, `REQ-TG-005`; spec #1 session lock
   - Acceptance criteria: `AC-TG-004`, `AC-TG-006`
   - Contract operations: `API-TG-002`
   - Scope:
-    - Session lookup by channel, address, agent; workspace default `$LANA_HOME/workspaces/<agent>/`.
-    - `lana chat` leases its session and sessions it switches to.
+    - Session lookup by channel, address, agent; workspace default `$PANDA_HOME/workspaces/<agent>/`.
+    - `panda chat` leases its session and sessions it switches to.
   - Verification:
-    - Root package tests with SQLite store; `cmd/lana` lease test.
+    - Root package tests with SQLite store; `cmd/panda` lease test.
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test .` (TestChannelSessions, 30 runs), `go test ./cmd/lana/` (TestLeaseSetRejectsSecondHolder)
+    - Command/test: `go test .` (TestChannelSessions, 30 runs), `go test ./cmd/panda/` (TestLeaseSetRejectsSecondHolder)
     - Result: pass
     - PR/commit: —
-    - Deviation: `lana chat` now leases its session (spec #1 `REQ-SESS` lock, previously not enforced)
+    - Deviation: `panda chat` now leases its session (spec #1 `REQ-SESS` lock, previously not enforced)
 
 - [x] `T-003` Implement the Bot API client, config parsing, and the poll loop
   - Issue/PR: `—`
@@ -137,7 +137,7 @@ flowchart LR
     - Command/test: `go test -race ./channels/telegram/` (TestApprovalFlow, TestApproveUnknownSession)
     - Result: pass
     - PR/commit: —
-    - Deviation: The approval label uses the tool line of the live message; `ApprovalRequest.Label` when the call is unknown. Manual test found approvals answered `unavailable`: the runtime only routed `library`/`cli` sessions to `ApproveWith`; fixed with `lana.ApproveChannels` (TestApproveChannels)
+    - Deviation: The approval label uses the tool line of the live message; `ApprovalRequest.Label` when the call is unknown. Manual test found approvals answered `unavailable`: the runtime only routed `library`/`cli` sessions to `ApproveWith`; fixed with `panda.ApproveChannels` (TestApproveChannels)
 
 - [x] `T-006` Implement bot commands
   - Issue/PR: `—`
@@ -156,7 +156,7 @@ flowchart LR
     - PR/commit: —
     - Deviation: Agent buttons pressed by a non-owner in a group answer `only the owner can switch agents` (added to the contract)
 
-- [x] `T-007` Implement `lana daemon`
+- [x] `T-007` Implement `panda daemon`
   - Issue/PR: `—`
   - Depends on: `T-005`, `T-006`
   - Requirements: `REQ-DMN-001` through `REQ-DMN-004`
@@ -165,10 +165,10 @@ flowchart LR
   - Scope:
     - Lock file, config checks and exit codes, runtime with `ApproveWith`, backend adapter, signals, help text.
   - Verification:
-    - `cmd/lana/daemon_test.go` with the fake Bot API and `MockLlm`.
+    - `cmd/panda/daemon_test.go` with the fake Bot API and `MockLlm`.
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test ./cmd/lana/` (TestDaemonConfigErrors, TestDaemonSingleInstance, TestDaemonAnswersAndStops, TestDaemonCancelsRunningTurn)
+    - Command/test: `go test ./cmd/panda/` (TestDaemonConfigErrors, TestDaemonSingleInstance, TestDaemonAnswersAndStops, TestDaemonCancelsRunningTurn)
     - Result: pass
     - PR/commit: —
     - Deviation: `Runtime.Run` does not stop when its ctx ends, so the daemon backend calls `Runtime.Cancel` on shutdown
@@ -185,10 +185,10 @@ flowchart LR
     - `nix develop -c go test -count=1 ./...`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./...`, `go test -race` (channels, cmd, internal, root), `golangci-lint run ./...` (0 issues), `make release`; manual smoke with @lana_orc_bot from a private chat in a temp `LANA_HOME`: streamed answers, tool lines, `bash` approval with buttons, `/agent`, `/status`, `/memory`
+    - Command/test: `go test -count=1 ./...`, `go test -race` (channels, cmd, internal, root), `golangci-lint run ./...` (0 issues), `make release`; manual smoke with @panda_orc_bot from a private chat in a temp `PANDA_HOME`: streamed answers, tool lines, `bash` approval with buttons, `/agent`, `/status`, `/memory`
     - Result: pass
     - PR/commit: —
-    - Deviation: The manual test found approvals answered `unavailable` (fixed with `lana.ApproveChannels`) and repeated onboarding interviews (removed in spec #5 revision 2)
+    - Deviation: The manual test found approvals answered `unavailable` (fixed with `panda.ApproveChannels`) and repeated onboarding interviews (removed in spec #5 revision 2)
 
 - [x] `T-009` Add the `enabled` key and the token-missing rule (revision 2)
   - Issue/PR: `—`
@@ -198,9 +198,9 @@ flowchart LR
   - Contract operations: `API-DMN-001`, `API-TG-001`
   - Scope:
     - `Config.Enabled` (default `true`); `ParseConfig` skips the route requirement when disabled.
-    - `cmd/lana/daemon.go`: disabled channel is not started; token missing with the web view on logs a warning and keeps running; token missing with the web view off exits 2.
-  - Target files: `channels/telegram/config.go`, `channels/telegram/telegram_test.go`, `cmd/lana/daemon.go`, `cmd/lana/daemon_test.go`.
-  - Verification: `nix develop -c go test -count=1 ./channels/telegram/ ./cmd/lana/`
+    - `cmd/panda/daemon.go`: disabled channel is not started; token missing with the web view on logs a warning and keeps running; token missing with the web view off exits 2.
+  - Target files: `channels/telegram/config.go`, `channels/telegram/telegram_test.go`, `cmd/panda/daemon.go`, `cmd/panda/daemon_test.go`.
+  - Verification: `nix develop -c go test -count=1 ./channels/telegram/ ./cmd/panda/`
   - Completion evidence:
     - Status: Completed
 
@@ -213,7 +213,7 @@ flowchart LR
   - Scope:
     - `Run` records the polling start; `Channel.Status()` and `StatusFor` in `status.go`.
     - The daemon passes a status function to the web view; its type is chosen here and used by spec #9 rev 2.
-  - Target files: `channels/telegram/channel.go`, `channels/telegram/status.go` (new), `channels/telegram/telegram_test.go`, `cmd/lana/daemon.go`.
+  - Target files: `channels/telegram/channel.go`, `channels/telegram/status.go` (new), `channels/telegram/telegram_test.go`, `cmd/panda/daemon.go`.
   - Verification: `nix develop -c go test -count=1 -race ./channels/telegram/`
   - Completion evidence:
     - Status: Completed

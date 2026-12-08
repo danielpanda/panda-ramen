@@ -25,9 +25,9 @@ func TestValidName(t *testing.T) {
 }
 
 func TestPathsAndSharedUser(t *testing.T) {
-	lanaHome := t.TempDir()
-	dir := filepath.Join(lanaHome, "agents", "helper")
-	home := Paths(lanaHome, "helper")
+	pandaHome := t.TempDir()
+	dir := filepath.Join(pandaHome, "agents", "helper")
+	home := Paths(pandaHome, "helper")
 	if home.Dir != dir {
 		t.Fatalf("dir = %q, want %q", home.Dir, dir)
 	}
@@ -37,7 +37,7 @@ func TestPathsAndSharedUser(t *testing.T) {
 	if home.Memory != filepath.Join(dir, "MEMORY.md") {
 		t.Fatalf("memory = %q", home.Memory)
 	}
-	if got, want := SharedUser(lanaHome), filepath.Join(lanaHome, "USER.md"); got != want {
+	if got, want := SharedUser(pandaHome), filepath.Join(pandaHome, "USER.md"); got != want {
 		t.Fatalf("shared user = %q, want %q", got, want)
 	}
 }

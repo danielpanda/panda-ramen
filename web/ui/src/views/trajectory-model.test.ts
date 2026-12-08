@@ -26,7 +26,7 @@ function event(
    error, an approval, a retry, and the between-turn records. */
 function fixture(): SessionEvent[] {
   return [
-    event(1, "session/created", "", { agent: "lana" }),
+    event(1, "session/created", "", { agent: "panda" }),
     event(
       2,
       "system/message",
@@ -404,7 +404,7 @@ describe("buildTrajectory grouping", () => {
         }),
         event(3, "turn/start", "t1", { turn_id: "t1" }, 1000),
         event(4, "user/message", "t1", {
-          content: [{ type: "text", text: "lana wrote this" }],
+          content: [{ type: "text", text: "panda wrote this" }],
           runtime: true,
         }, 1100),
         event(5, "turn/end", "t1", { reason: "end_turn" }, 1200),
@@ -422,7 +422,7 @@ describe("buildTrajectory grouping", () => {
       (record) => record.kind === "context"
     );
     expect(notes).toHaveLength(1);
-    expect(notes[0]?.title).toBe("lana note · lana wrote this");
+    expect(notes[0]?.title).toBe("panda note · panda wrote this");
     expect(
       allRecords(trajectory).some((record) => record.kind === "user")
     ).toBe(false);

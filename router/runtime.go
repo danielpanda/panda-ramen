@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Claude Code and Antigravity targets through the router (spec 78, ADR
@@ -18,7 +18,7 @@ import (
 
 // RuntimeStreamer runs one router call on a Claude Code or Antigravity
 // account (spec 78, REQ-RPR-002). The router keeps no process code: the host
-// (lana) wires the external runtimes in.
+// (panda) wires the external runtimes in.
 type RuntimeStreamer interface {
 	// StreamRuntime runs call and streams its answer: text deltas, then one
 	// usage event and a stop event. A failure is a *core.ProviderError with

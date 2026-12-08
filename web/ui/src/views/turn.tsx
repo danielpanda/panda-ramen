@@ -373,7 +373,7 @@ export function turnEndCard(turn: Turn): TurnEndCard | null {
   if (reason === "cancelled") {
     text = "Stopped by you.";
   } else if (reason === "interrupted") {
-    text = "lana restarted while working.";
+    text = "panda restarted while working.";
   } else if (reason === "error") {
     const message = errorTextOf(turn.error);
     text = "Stopped by an error:" + (message ? " " + message : "");
@@ -381,7 +381,7 @@ export function turnEndCard(turn: Turn): TurnEndCard | null {
     const count = Number(turn.stepCount) || 0;
     text = "Stopped after the step limit (" + count + " steps).";
   } else if (reason === "loop") {
-    text = "Stopped: lana kept repeating a step without progress.";
+    text = "Stopped: panda kept repeating a step without progress.";
   } else if (reason === "max_tokens") {
     /* REQ-TFB-008 item 5: the final step hit the output-token cap. */
     text = "Reply cut off by the model's output limit.";

@@ -27,7 +27,7 @@ const row: Session = {
   id: "abc",
   channel: "web",
   address: "owner",
-  agent: "lana",
+  agent: "panda",
   title: "Disk check",
   title_source: "auto",
   title_pending: false,
@@ -162,11 +162,11 @@ describe("session header title", () => {
     const listener = (event: Event) => {
       seen.push((event as CustomEvent<{ title: string }>).detail.title);
     };
-    window.addEventListener("lana:session-title", listener);
+    window.addEventListener("panda:session-title", listener);
     render(<SessionPage id="abc" />);
     expect(await screen.findByText("Naming…")).toBeTruthy();
     expect(await screen.findByText("Fix the build")).toBeTruthy();
-    window.removeEventListener("lana:session-title", listener);
+    window.removeEventListener("panda:session-title", listener);
     /* The History list hears the same title. */
     expect(seen).toContain("Fix the build");
   });

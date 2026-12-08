@@ -172,7 +172,7 @@ data: {"name":"dana","kind":"agent", ... same object as one API-ROOM-001 row ...
 
 - Spec 43 (REQ-AVT-010) also accepts a `#RRGGBB` hex color, used as it is.
 - A derived color is `["brand","success","warning","error","blue","gray"][fnv32(name) % 6]`.
-- `lana config check` reports invalid values with the key path `agents.<name>.title` / `.color`.
+- `panda config check` reports invalid values with the key path `agents.<name>.title` / `.color`.
 
 ## API-ROOM-007: Agents API changes
 
@@ -180,7 +180,7 @@ data: {"name":"dana","kind":"agent", ... same object as one API-ROOM-001 row ...
   `title` = description and `color` = `brand`.
 - `PUT /v1/agents/{name}` accepts `title` and `color`; an empty string removes the key. Invalid
   values return the existing field-issue response with keys `agents.<name>.title` / `.color`.
-- `GET`/`PUT /v1/agents/{name}/files/job` reads and writes `$LANA_HOME/agents/<name>/JOB.md`, with
+- `GET`/`PUT /v1/agents/{name}/files/job` reads and writes `$PANDA_HOME/agents/<name>/JOB.md`, with
   limit 4000 and the same `{content, version, characters, limit}` / `expected_version` shape as
   the `agent`, `user`, and `memory` files. A missing file reads as empty content.
 

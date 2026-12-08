@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // fakeWorkbenchCore adds the spec 84 core control to the fake backend.

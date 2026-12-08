@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // excerptOf returns the excerpt text of one journal request, so a test can route

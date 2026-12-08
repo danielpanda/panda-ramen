@@ -1,4 +1,4 @@
-// Package cursorcli registers the panda-harness provider kind "cursor_cli"
+// Package cursorcli registers the panda-ramen provider kind "cursor_cli"
 // with the router. The provider itself is internal/panda/cursorcli; this
 // package only adapts it, because only providers/* may import router
 // (ADR 0019).
@@ -7,9 +7,9 @@ package cursorcli
 import (
 	"context"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	pcursor "github.com/ridhomujizat/lana-harness/internal/panda/cursorcli"
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/core"
+	pcursor "github.com/danielpanda/panda-ramen/internal/panda/cursorcli"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 func init() {

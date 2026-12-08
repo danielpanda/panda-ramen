@@ -99,7 +99,7 @@ const CLOSE_FADE_MS = 170;
 /* The shell topbar is hidden on this page (App.tsx), so the phone drawer
    opens from here. */
 function openNav(): void {
-  window.dispatchEvent(new Event("lana:open-nav"));
+  window.dispatchEvent(new Event("panda:open-nav"));
 }
 
 function subscribePhone(onChange: () => void): () => void {
@@ -130,13 +130,13 @@ export function StatusDot({ status }: { status: Status }) {
   return <span className={"wb-status wb-status-" + status} aria-label={STATUS_LABEL[status]} title={STATUS_LABEL[status]} />;
 }
 
-function LanaChip({ session, compact }: { session?: WorkbenchSession; compact?: boolean }) {
-  const agent = session?.labels?.["lana.agent"];
+function PandaChip({ session, compact }: { session?: WorkbenchSession; compact?: boolean }) {
+  const agent = session?.labels?.["panda.agent"];
   if (!agent) return null;
-  const task = session?.labels?.["lana.task"];
+  const task = session?.labels?.["panda.task"];
   return (
-    <span className="wb-lana-chip" title={"Run by Lana agent " + agent}>
-      <span className="wb-lana-av" style={{ background: hashColor(agent) }}>
+    <span className="wb-panda-chip" title={"Run by Panda agent " + agent}>
+      <span className="wb-panda-av" style={{ background: hashColor(agent) }}>
         {agent[0]?.toUpperCase()}
       </span>
       {compact ? null : <span>{task ? agent + " · " + task : agent}</span>}
@@ -289,7 +289,7 @@ function Panel(props: PanelProps) {
   const spaceOf = (id: string) => locate(layout, id)?.space;
 
   const row = (s: WorkbenchSession, showSpace: boolean) => {
-    const owner = s.labels?.["lana.agent"];
+    const owner = s.labels?.["panda.agent"];
     const sp = spaceOf(s.id);
     return (
       <button
@@ -307,7 +307,7 @@ function Panel(props: PanelProps) {
           </span>
         </span>
         {owner ? (
-          <span className="wb-lana-av" style={{ background: hashColor(owner) }} title={"Lana agent " + owner}>
+          <span className="wb-panda-av" style={{ background: hashColor(owner) }} title={"Panda agent " + owner}>
             {owner[0]?.toUpperCase()}
           </span>
         ) : null}
@@ -452,7 +452,7 @@ function Panel(props: PanelProps) {
             </button>
           </span>
         </div>
-        {agents.length ? groups : <p className="wb-empty-note">Claude Code, Codex and Lana runs show up here.</p>}
+        {agents.length ? groups : <p className="wb-empty-note">Claude Code, Codex and Panda runs show up here.</p>}
       </section>
       {props.onResizeStart ? (
         <div
@@ -721,7 +721,7 @@ function PaneView({
         {session?.cwd || session?.dir ? (
           <span className="wb-pane-dir">{(session.cwd || session.dir).replace(/^\/Users\/[^/]+/, "~")}</span>
         ) : null}
-        <LanaChip session={session} />
+        <PandaChip session={session} />
         <RestoredChip session={session} />
         <span className={"wb-pane-state wb-pane-state-" + status}>
           <StatusDot status={status} />
@@ -1011,7 +1011,7 @@ interface PhoneProps {
   changeCount: number;
 }
 
-const PHONE_FONT_KEY = "lana.workbench.phoneFont";
+const PHONE_FONT_KEY = "panda.workbench.phoneFont";
 const PHONE_FONT_MIN = 7;
 const PHONE_FONT_MAX = 14;
 const PHONE_FONT = 9;
@@ -1282,7 +1282,7 @@ function PhoneWorkbench(props: PhoneProps) {
             </button>
             <ProgramTile session={session} size="pane" />
             <b>{programName(session)}</b>
-            <LanaChip session={session} compact />
+            <PandaChip session={session} compact />
             <span className="wb-spacer" />
             {ids.length > 1 ? (
               <span className="wb-dots">
@@ -1473,8 +1473,8 @@ function PhoneWorkbench(props: PhoneProps) {
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
-const PANEL_KEY = "lana.workbench.panel";
-const PANEL_WIDTH_KEY = "lana.workbench.panelWidth";
+const PANEL_KEY = "panda.workbench.panel";
+const PANEL_WIDTH_KEY = "panda.workbench.panelWidth";
 const PANEL_WIDTH = 288;
 const PANEL_MIN = 200;
 const PANEL_MAX = 520;
@@ -1510,7 +1510,7 @@ function readPanelOpen(): boolean {
 }
 
 /* herdr's "done" set, kept per browser so a reload keeps the blue dots. */
-const DONE_KEY = "lana.workbench.done";
+const DONE_KEY = "panda.workbench.done";
 
 function readDone(): Set<string> {
   try {
@@ -1548,7 +1548,7 @@ function inView(layout: WbLayout, id: string): boolean {
 }
 
 /* Desktop terminal text size (⌘+ ⌘− ⌘0). */
-const DESK_FONT_KEY = "lana.workbench.fontSize";
+const DESK_FONT_KEY = "panda.workbench.fontSize";
 const DESK_FONT = 13;
 const DESK_FONT_MIN = 9;
 const DESK_FONT_MAX = 24;
@@ -2343,7 +2343,7 @@ export function WorkbenchPage() {
         if (focus && chatSupport(sessionsRef.current[focus]?.agent) === "yes") togglePaneView(focus, readPhone());
         break;
       case "clear":
-        if (focus) window.dispatchEvent(new CustomEvent("lana:wb-clear", { detail: focus }));
+        if (focus) window.dispatchEvent(new CustomEvent("panda:wb-clear", { detail: focus }));
         break;
       case "font":
         setDeskFont((n) => {

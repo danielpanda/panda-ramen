@@ -1,4 +1,4 @@
-// Package llmcall builds the LLM chain of a lana agent and calls it through
+// Package llmcall builds the LLM chain of a panda agent and calls it through
 // the router (spec 37, REQ-RTR-003, REQ-RTR-007). The agent packages use it
 // so that turns, compaction, memory capture, knowledge passes, and embeddings
 // resolve models and record calls the same way. It depends on core only: the
@@ -17,8 +17,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/models"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/models"
 )
 
 // DefaultContextWindow is the context window of a chain whose models are not
@@ -157,7 +157,7 @@ func ValidClaudeCodeModel(model string) bool {
 }
 
 // WithoutClaudeCode returns chain without its Claude Code targets: the part
-// lana's own loop and the background passes can call.
+// panda's own loop and the background passes can call.
 func WithoutClaudeCode(llm core.LLMRegistry, chain []core.LLMTarget) []core.LLMTarget {
 	out := make([]core.LLMTarget, 0, len(chain))
 	for _, t := range chain {
@@ -228,7 +228,7 @@ func IsExternalAddressIn(providers map[string]core.ProviderConfig, value string)
 }
 
 // WithoutExternal returns chain without its external runtime targets: the part
-// lana's own loop and the background passes can call.
+// panda's own loop and the background passes can call.
 func WithoutExternal(llm core.LLMRegistry, chain []core.LLMTarget) []core.LLMTarget {
 	out := make([]core.LLMTarget, 0, len(chain))
 	for _, t := range chain {
@@ -258,9 +258,9 @@ func ValidAntigravityModel(model string) bool {
 
 // ClaudeConfigDir returns the CLAUDE_CONFIG_DIR of the Claude Code account
 // name (REQ-CCT-010): "" for the built-in account (the daemon's environment
-// stays as it is), else config_dir with a leading ~ or $LANA_HOME expanded,
-// or $LANA_HOME/claude/<name> when config_dir is empty. A relative result is
-// taken from home. An empty home is $LANA_HOME, else ~/.lana (as
+// stays as it is), else config_dir with a leading ~ or $PANDA_HOME expanded,
+// or $PANDA_HOME/claude/<name> when config_dir is empty. A relative result is
+// taken from home. An empty home is $PANDA_HOME, else ~/.panda (as
 // config.HomeDir).
 func ClaudeConfigDir(home, name string, cfg core.ProviderConfig) string {
 	if name == ClaudeCode || name == "" {
@@ -276,10 +276,10 @@ func ClaudeConfigDir(home, name string, cfg core.ProviderConfig) string {
 	return expandAccountDir(home, dir)
 }
 
-// expandAccountDir expands a leading $LANA_HOME (home) or ~ of an account
+// expandAccountDir expands a leading $PANDA_HOME (home) or ~ of an account
 // folder and takes a relative result from home.
 func expandAccountDir(home, dir string) string {
-	for _, prefix := range []string{"$LANA_HOME", "${LANA_HOME}"} {
+	for _, prefix := range []string{"$PANDA_HOME", "${PANDA_HOME}"} {
 		if rest, ok := strings.CutPrefix(dir, prefix); ok && (rest == "" || rest[0] == '/') {
 			dir = home + rest
 			break
@@ -298,21 +298,21 @@ func expandAccountDir(home, dir string) string {
 
 // AntigravityHomeDir returns the HOME of the Antigravity account name for a
 // turn (REQ-AGY-001): "" for the built-in account (the daemon's own HOME),
-// else home with a leading ~ or $LANA_HOME expanded, or
-// $LANA_HOME/antigravity/<name> when home is empty. A relative result is taken
-// from lanaHome. An empty lanaHome is $LANA_HOME, else ~/.lana.
-func AntigravityHomeDir(lanaHome, name string, cfg core.ProviderConfig) string {
+// else home with a leading ~ or $PANDA_HOME expanded, or
+// $PANDA_HOME/antigravity/<name> when home is empty. A relative result is taken
+// from pandaHome. An empty pandaHome is $PANDA_HOME, else ~/.panda.
+func AntigravityHomeDir(pandaHome, name string, cfg core.ProviderConfig) string {
 	if name == Antigravity || name == "" {
 		return ""
 	}
-	if lanaHome == "" {
-		lanaHome = defaultHome()
+	if pandaHome == "" {
+		pandaHome = defaultHome()
 	}
 	dir := strings.TrimSpace(cfg.Home)
 	if dir == "" {
-		return filepath.Clean(filepath.Join(lanaHome, "antigravity", name))
+		return filepath.Clean(filepath.Join(pandaHome, "antigravity", name))
 	}
-	return expandAccountDir(lanaHome, dir)
+	return expandAccountDir(pandaHome, dir)
 }
 
 // PoolAccounts is implemented by an LLM registry (the router) that knows the
@@ -360,8 +360,8 @@ func Pool(llm core.LLMRegistry, t core.LLMTarget) []core.LLMTarget {
 
 // AntigravityHome returns the HOME of the Antigravity account name
 // (REQ-AGY-001): "" for the built-in account (it runs with the daemon's own
-// HOME), else $LANA_HOME/antigravity/<name> (as config.HomeDir, else
-// ~/.lana).
+// HOME), else $PANDA_HOME/antigravity/<name> (as config.HomeDir, else
+// ~/.panda).
 func AntigravityHome(name string) string {
 	if name == Antigravity || name == "" {
 		return ""
@@ -369,13 +369,13 @@ func AntigravityHome(name string) string {
 	return filepath.Clean(filepath.Join(defaultHome(), "antigravity", name))
 }
 
-// defaultHome is LANA_HOME, else ~/.lana.
+// defaultHome is PANDA_HOME, else ~/.panda.
 func defaultHome() string {
-	if v := strings.TrimSpace(os.Getenv("LANA_HOME")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("PANDA_HOME")); v != "" {
 		return v
 	}
 	if userHome, err := os.UserHomeDir(); err == nil {
-		return filepath.Join(userHome, ".lana")
+		return filepath.Join(userHome, ".panda")
 	}
 	return ""
 }
@@ -384,8 +384,8 @@ func defaultHome() string {
 // from a terminal (API-CCT-010, REQ-CCT-012), for a daemon on another machine:
 // `CLAUDE_CONFIG_DIR='<dir>' CLAUDE_SECURESTORAGE_CONFIG_DIR='<dir>' claude
 // auth login`, or `claude auth login` for the built-in account (dir ""). Both
-// variables point at the folder, as in every claude lana runs for the
-// account, so the login lands where lana looks for it.
+// variables point at the folder, as in every claude panda runs for the
+// account, so the login lands where panda looks for it.
 func ClaudeLoginCommand(dir string) string {
 	if dir == "" {
 		return "claude auth login"
@@ -466,7 +466,7 @@ func Requested(provider, model string) string {
 	return model
 }
 
-// Display is the model of an agent as lana shows it and as a session model
+// Display is the model of an agent as panda shows it and as a session model
 // switch accepts it: "provider:model" for the legacy form, else the combo
 // name or address as written.
 func Display(provider, model string) string {

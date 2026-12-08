@@ -83,7 +83,7 @@ Adds `hardline` with the fields of API-HLF-001, plus:
 | Name | Type | Required | Meaning |
 |---|---|---:|---|
 | `outcome` | string | Yes | Unchanged: `allowed_once`, `allowed_session`, or `rejected` |
-| `password` | string | For a `block` allow, one of the two | The Lana web password |
+| `password` | string | For a `block` allow, one of the two | The Panda web password |
 | `code` | string | For a `block` allow, one of the two | A code from API-HLF-006; accepted only when `step_up = password_or_telegram` |
 
 ### Rules
@@ -128,4 +128,4 @@ use, and allows at most 5 wrong tries, as REQ-RA-032/033. The message names the 
 - **Stability**: Existing
 
 For a `block` request, `allowed_once` answers 409 `step_up_required` and the request stays open. The
-notification text says to open Lana to confirm.
+notification text says to open Panda to confirm.

@@ -9,7 +9,7 @@ import type { BadgeTone } from "../ui/gr8r";
 import { AgentLogo } from "./agent-logo";
 import { PLUGINS, toolReady, type PluginDef } from "./plugins";
 
-/* Configure → Tools (spec #34 r2): an app list. Lana ships a small catalog
+/* Configure → Tools (spec #34 r2): an app list. Panda ships a small catalog
    (REQ-TB-001); the owner installs an app with one click (REQ-TB-009). Custom
    manifests stay behind "Add custom tool". */
 
@@ -53,7 +53,7 @@ export function AppIcon({ pkg, size = "md" }: { pkg: PackageView; size?: "md" | 
   );
 }
 
-/* What an app gives lana, in one line. */
+/* What an app gives panda, in one line. */
 export function provides(pkg: PackageView): string {
   const parts: string[] = [];
   if (pkg.mcp) {
@@ -112,7 +112,7 @@ function AddToolModal({ onClose, onAdded }: { onClose: () => void; onAdded: (pkg
   return (
     <Modal
       title="Add a custom tool"
-      subtitle="For a program that is not in the list: describe how to find it, how to install it, and the commands lana may run."
+      subtitle="For a program that is not in the list: describe how to find it, how to install it, and the commands panda may run."
       size="lg"
       onClose={onClose}
       footer={
@@ -302,7 +302,7 @@ export function ToolsPage() {
       <header className="ph">
         <div>
           <h1>Tools &amp; plugins</h1>
-          <p>Apps lana can use for you, and plugins that add features once their tool is installed.</p>
+          <p>Apps panda can use for you, and plugins that add features once their tool is installed.</p>
         </div>
         <div className="acts">
           <Button icon="plus" onClick={() => setAdding(true)}>

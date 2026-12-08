@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 // The fake kind looks up its provider by base URL, so each test owns its
@@ -125,7 +125,7 @@ type env struct {
 }
 
 // newEnv builds a router over the fake providers and serves the proxy at
-// /router/v1/ the way lana's web server mounts it.
+// /router/v1/ the way panda's web server mounts it.
 func newEnv(t *testing.T, providers map[string]*fakeProvider, combos map[string]router.Combo, opts ...Option) *env {
 	t.Helper()
 	cfg := router.Config{Providers: map[string]core.ProviderConfig{}, Combos: combos}

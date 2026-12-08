@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 // projectHome points HOME at a fresh temp dir and returns its canonical path,
@@ -149,8 +149,8 @@ func TestProjectNoteReturnsAfterCompaction(t *testing.T) {
 func TestProjectContextDisabledWithEmptyList(t *testing.T) {
 	home := projectHome(t)
 	writeRepoFiles(t, home, map[string]string{"CLAUDE.md": "home-level"})
-	lanaDir := filepath.Join(home, "lana")
-	writeRepoFiles(t, lanaDir, map[string]string{"AGENTS.md": "lana-level"})
+	pandaDir := filepath.Join(home, "panda")
+	writeRepoFiles(t, pandaDir, map[string]string{"AGENTS.md": "panda-level"})
 	repo := filepath.Join(home, "repo")
 	writeRepoFiles(t, repo, map[string]string{"CLAUDE.md": "repo instructions", "sub/x.go": "package sub"})
 	empty := []string{}
@@ -158,7 +158,7 @@ func TestProjectContextDisabledWithEmptyList(t *testing.T) {
 		readCall("c1", filepath.Join(repo, "sub", "x.go")),
 		textResponse("done"),
 	}}, map[string]core.AgentConfig{"assistant": {Provider: "mock", Model: "m", Tools: []string{"read_file"}, ContextFiles: &empty}})
-	info, err := h.store.Create(context.Background(), core.NewSession{Agent: "assistant", Channel: "library", Workspace: filepath.Join(lanaDir, "workspace")})
+	info, err := h.store.Create(context.Background(), core.NewSession{Agent: "assistant", Channel: "library", Workspace: filepath.Join(pandaDir, "workspace")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -177,12 +177,12 @@ func TestProjectContextDisabledWithEmptyList(t *testing.T) {
 // parent, and no file from the home directory itself.
 func TestProjectSectionInPromptCoversPcx004(t *testing.T) {
 	home := projectHome(t)
-	lanaDir := filepath.Join(home, "lana")
-	writeRepoFiles(t, lanaDir, map[string]string{"AGENTS.md": "project instructions"})
+	pandaDir := filepath.Join(home, "panda")
+	writeRepoFiles(t, pandaDir, map[string]string{"AGENTS.md": "project instructions"})
 	writeRepoFiles(t, home, map[string]string{"CLAUDE.md": "home-level"})
 	h := newHarness(t, mock.Script{Responses: []mock.Response{textResponse("ok")}},
 		map[string]core.AgentConfig{"assistant": {Provider: "mock", Model: "m"}})
-	info, err := h.store.Create(context.Background(), core.NewSession{Agent: "assistant", Channel: "library", Workspace: filepath.Join(lanaDir, "workspace")})
+	info, err := h.store.Create(context.Background(), core.NewSession{Agent: "assistant", Channel: "library", Workspace: filepath.Join(pandaDir, "workspace")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,7 +193,7 @@ func TestProjectSectionInPromptCoversPcx004(t *testing.T) {
 	if !strings.Contains(prompt, "# Project instructions") {
 		t.Fatalf("prompt lacks the project section:\n%s", prompt)
 	}
-	block := `<project-context path="` + filepath.Join(lanaDir, "AGENTS.md") + `">`
+	block := `<project-context path="` + filepath.Join(pandaDir, "AGENTS.md") + `">`
 	if !strings.Contains(prompt, block) || !strings.Contains(prompt, "project instructions") {
 		t.Fatalf("prompt lacks the context file block:\n%s", prompt)
 	}

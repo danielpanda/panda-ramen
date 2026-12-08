@@ -20,8 +20,8 @@
 
 ## Goal
 
-Every session in History has a short, readable name. lana names a session by itself after its first
-turn, the owner can rename it, and a session lana starts on its own (a workflow run, a calendar item)
+Every session in History has a short, readable name. panda names a session by itself after its first
+turn, the owner can rename it, and a session panda starts on its own (a workflow run, a calendar item)
 says where it came from.
 
 ## Agent recommendations (approved)
@@ -40,7 +40,7 @@ says where it came from.
 
 ### REQ-TTL-001: Automatic title after the first turn
 
-After a root turn that ended `end_turn`, `max_steps`, or `loop` and stored an owner message, lana shall
+After a root turn that ended `end_turn`, `max_steps`, or `loop` and stored an owner message, panda shall
 start one background title pass for the session when the session has no title source yet. The pass
 shall not delay the turn, shall not run twice at once for one session, and shall stop with the daemon.
 Web, CLI, and Telegram sessions are named; `library` sessions are not.
@@ -66,7 +66,7 @@ The title shall be 3–6 words in the conversation's language, at most 60 charac
 markdown, a "Title:" prefix, `<think>` blocks, or a trailing period; only the first non-empty line
 of the reply is used.
 
-- `AC-TTL-004`: Given the reply `"Deploy lana to the VPS."`, then the title is `Deploy lana to the VPS`.
+- `AC-TTL-004`: Given the reply `"Deploy panda to the VPS."`, then the title is `Deploy panda to the VPS`.
 
 ### REQ-TTL-004: Fallback title
 
@@ -90,7 +90,7 @@ while the call ran. Only an explicit regenerate (REQ-TTL-010) replaces an owner 
 - `AC-TTL-006`: Given the owner renames a session while its title call runs, then the owner title
   stays.
 
-### REQ-TTL-007: Fixed titles for sessions lana starts
+### REQ-TTL-007: Fixed titles for sessions panda starts
 
 A workflow run session shall be created with the title `Workflow · <workflow name>` (the id when the
 name is unknown) and a session a calendar item creates with `Calendar · <item title>`, both with source

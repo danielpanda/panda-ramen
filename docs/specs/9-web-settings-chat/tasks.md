@@ -27,11 +27,11 @@ Requirements, contract, and design are Approved (2026-10-30). Revision 2 is appr
 
 | Acceptance criterion | Contract operation | Evidence owner | Issue/PR | Verification | Evidence |
 |---|---|---|---|---|---|
-| `AC-WEB-001` | `API-WEB-001` | `T-001` | — | `cmd/lana` web start test | Pass |
-| `AC-WEB-002` | `API-WEB-001` | `T-001` | — | `cmd/lana` no-listener test | Pass |
+| `AC-WEB-001` | `API-WEB-001` | `T-001` | — | `cmd/panda` web start test | Pass |
+| `AC-WEB-002` | `API-WEB-001` | `T-001` | — | `cmd/panda` no-listener test | Pass |
 | `AC-WEB-003` | — (assets) | `T-001` | — | header test on `GET /`; offline browser check | Pass |
-| `AC-WEB-004` | `API-WEB-001` | `T-001` | — | `cmd/lana` non-loopback exit 2 test | Pass |
-| `AC-WEB-005` | `API-WEB-001` | `T-001` | — | `cmd/lana` web-only daemon test (fake Bot API counts zero calls) | Pass |
+| `AC-WEB-004` | `API-WEB-001` | `T-001` | — | `cmd/panda` non-loopback exit 2 test | Pass |
+| `AC-WEB-005` | `API-WEB-001` | `T-001` | — | `cmd/panda` web-only daemon test (fake Bot API counts zero calls) | Pass |
 | `AC-WEB-006` | `API-WEB-002` | `T-002` | — | `web/auth_test.go` login table | Pass |
 | `AC-WEB-007` | `API-WEB-002` | `T-002` | — | `web/auth_test.go` token scan of log, config, responses | Pass |
 | `AC-WEB-008` | `API-WEB-002` | `T-002` | — | `web/auth_test.go` Origin, Host, CSRF table | Pass |
@@ -40,31 +40,31 @@ Requirements, contract, and design are Approved (2026-10-30). Revision 2 is appr
 | `AC-WEB-011` | `API-WEB-005`, `API-WEB-012` | `T-003` | — | `web/sessions_test.go` create with model | Pass |
 | `AC-WEB-012` | `API-WEB-007`, `API-WEB-008` | `T-004` | — | `web/sse_test.go` with `MockLlm` | Pass |
 | `AC-WEB-013` | `API-WEB-007` | `T-004` | — | `web/turns_test.go` inbox during turn | Pass |
-| `AC-WEB-014` | `API-WEB-004`, `API-WEB-008` | `T-005` | — | `cmd/lana/web_lease_test.go` with a child `lana chat` process | Pass |
+| `AC-WEB-014` | `API-WEB-004`, `API-WEB-008` | `T-005` | — | `cmd/panda/web_lease_test.go` with a child `panda chat` process | Pass |
 | `AC-WEB-015` | `API-WEB-008` | `T-004` | — | `web/render_test.go` tool line and status words | Pass |
 | `AC-WEB-016` | `API-WEB-011` | `T-006` | — | `web/approvals_test.go` two answers | Pass |
 | `AC-WEB-017` | `API-WEB-011` | `T-006` | — | `web/approvals_test.go` fake clock timeout | Pass |
 | `AC-WEB-018` | `API-WEB-009` | `T-004` | — | `web/turns_test.go` cancel with pending approval | Pass |
 | `AC-WEB-019` | `API-WEB-006`, `API-WEB-010` | `T-004` | — | `web/sessions_test.go` compact, fork, policy events | Pass |
-| `AC-WEB-020` | `API-WEB-006`, `API-WEB-007` | `T-005` | — | `cmd/lana/web_lease_test.go` held lease, 409 with PID | Pass |
-| `AC-WEB-021` | `API-WEB-007` | `T-005` | — | `cmd/lana/web_test.go` Telegram session used from web | Pass |
+| `AC-WEB-020` | `API-WEB-006`, `API-WEB-007` | `T-005` | — | `cmd/panda/web_lease_test.go` held lease, 409 with PID | Pass |
+| `AC-WEB-021` | `API-WEB-007` | `T-005` | — | `cmd/panda/web_test.go` Telegram session used from web | Pass |
 | `AC-WEB-022` | `API-WEB-013` | `T-007` | — | `web/config_test.go` masking in both views | Pass |
 | `AC-WEB-023` | `API-WEB-014` | `T-007` | — | `web/config_test.go` invalid candidate, mode check | Pass |
 | `AC-WEB-024` | `API-WEB-014` | `T-007` | — | `web/config_test.go` stale version, two saves | Pass |
-| `AC-WEB-025` | `API-WEB-014` | `T-007` | — | `cmd/lana/web_test.go` saved model does not change running session | Pass |
+| `AC-WEB-025` | `API-WEB-014` | `T-007` | — | `cmd/panda/web_test.go` saved model does not change running session | Pass |
 | `AC-WEB-026` | `API-WEB-015` | `T-008` | — | `internal/webfiles/secrets_test.go` line editor and mode | Pass |
 | `AC-WEB-027` | `API-WEB-016` | `T-008` | — | `web/agentfiles_test.go` over limit; next-turn prompt | Pass |
 | `AC-WEB-028` | `API-WEB-017` | `T-008` | — | `web/skills_test.go` frontmatter validation | Pass |
 | `AC-WEB-029` | `API-WEB-014`, `API-WEB-015` | `T-008` | — | `web/audit_test.go` log capture, no values | Pass |
 | `AC-WEB-030` | — (UI) | `T-035` | — | Manual keyboard-only walk-through and VoiceOver run | Pending |
-| `AC-WEB-031` | `API-WEB-008` | `T-011` | — | `cmd/lana/web_test.go` SIGTERM with open stream and turn (`WebShutdown`) | Pass |
+| `AC-WEB-031` | `API-WEB-008` | `T-011` | — | `cmd/panda/web_test.go` SIGTERM with open stream and turn (`WebShutdown`) | Pass |
 | `AC-WEB-032` | `API-WEB-007` | `T-004` | — | `web/turns_test.go` HTTP context cancelled, turn continues | Pass |
 | `AC-WEB-033` | — (UI) | `T-024` | — | `web/assets_test.go` route table; browser check | Pass |
 | `AC-WEB-034` | — (UI) | `T-024` | — | Browser: theme and sidebar after reload | Pass |
 | `AC-WEB-035` | `API-WEB-018` | `T-015` | — | `web/setup_test.go` needed reasons; UI in `T-025` | Pass |
 | `AC-WEB-036` | `API-WEB-019` | `T-014` | — | `web/providers_test.go` fake provider (401, 200) | Pass |
-| `AC-WEB-037` | `API-WEB-021` | `T-015` | — | `cmd/lana/web_setup_test.go` temporary `LANA_HOME`, PID | Pass |
-| `AC-WEB-038` | `API-WEB-022`, `API-WEB-023` | `T-011` | — | `cmd/lana/restart_test.go` child process; same PID; lock held | Pass |
+| `AC-WEB-037` | `API-WEB-021` | `T-015` | — | `cmd/panda/web_setup_test.go` temporary `PANDA_HOME`, PID | Pass |
+| `AC-WEB-038` | `API-WEB-022`, `API-WEB-023` | `T-011` | — | `cmd/panda/restart_test.go` child process; same PID; lock held | Pass |
 | `AC-WEB-039` | `API-WEB-024` | `T-010` | — | `web/browsersessions_test.go` file scan; restart keeps login | Pass |
 | `AC-WEB-040` | `API-WEB-003` | `T-009` | — | `web/sessions_test.go` filters, facets; UI in `T-026` | Pass |
 | `AC-WEB-041` | `API-WEB-004` | `T-027` | — | `web/render_test.go` activity summary; manual | Pass |
@@ -75,8 +75,8 @@ Requirements, contract, and design are Approved (2026-10-30). Revision 2 is appr
 | `AC-WEB-046` | `API-WEB-020`, `API-WEB-025` | `T-012` | — | `internal/webfiles/tomlsection_test.go` comments, invalid, stale | Pass |
 | `AC-WEB-047` | `API-WEB-013`, `API-WEB-023` | `T-034` | — | Banner text in `web/config_test.go`; manual | Pass |
 | `AC-WEB-048` | `API-WEB-025` | `T-016` | — | `web/agents_test.go` create, duplicate, name rule | Pass |
-| `AC-WEB-049` | `API-WEB-025` | `T-013` | — | `config/check_test.go` new keys; `cmd/lana/web_nextturn_test.go` | Pass |
-| `AC-WEB-050` | `API-WEB-016`, `API-WEB-025`, `API-WEB-026` | `T-030` | — | `web/agents_test.go`, `cmd/lana/web_nextturn_test.go` | Pass |
+| `AC-WEB-049` | `API-WEB-025` | `T-013` | — | `config/check_test.go` new keys; `cmd/panda/web_nextturn_test.go` | Pass |
+| `AC-WEB-050` | `API-WEB-016`, `API-WEB-025`, `API-WEB-026` | `T-030` | — | `web/agents_test.go`, `cmd/panda/web_nextturn_test.go` | Pass |
 | `AC-WEB-051` | `API-WEB-017` | `T-018` | — | `web/skills_test.go` paging, counts, delete, runtime skip | Pass |
 | `AC-WEB-052` | `API-WEB-017`, `API-WEB-025` | `T-018` | — | `web/skills_test.go` limits and agent add | Pass |
 | `AC-WEB-053` | `API-WEB-027` | `T-020` | — | `web/mcp_test.go` restart with fake client | Pass |
@@ -150,15 +150,15 @@ flowchart LR
   - Scope:
     - `[web]` keys and validation (`enabled`, `addr`), unknown-key error, loopback check.
     - `web.Server` start and stop; `GET /` and `GET /assets/*` from `embed.FS`; `Content-Security-Policy` and other headers.
-    - `cmd/lana/daemon.go`: start the server when enabled; start line on stderr; daemon runs without Telegram when enabled (`Q-005`); port-in-use exit 1.
+    - `cmd/panda/daemon.go`: start the server when enabled; start line on stderr; daemon runs without Telegram when enabled (`Q-005`); port-in-use exit 1.
     - Minimal placeholder `index.html` so the page loads; the real UI is `T-009`.
     - Front-end stack per `Q-004`: vendored Preact and `htm`, no build step.
   - Verification:
-    - `nix develop -c go test -count=1 ./web/ ./cmd/lana/ -run 'Web'`
+    - `nix develop -c go test -count=1 ./web/ ./cmd/panda/ -run 'Web'`
     - `nix develop -c go test -count=1 ./internal/archtest/` (import rules still pass)
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./...`, `golangci-lint run ./...` (web/server_test.go headers, assets, no external URL, loopback, port in use; cmd/lana/web_test.go AC-WEB-001, 002, 004, 005; config/web_test.go)
+    - Command/test: `go test -count=1 ./...`, `golangci-lint run ./...` (web/server_test.go headers, assets, no external URL, loopback, port in use; cmd/panda/web_test.go AC-WEB-001, 002, 004, 005; config/web_test.go)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. Web-only mode does not build a runtime yet; `T-003` builds it when the backend needs it
@@ -172,7 +172,7 @@ flowchart LR
   - Scope:
     - `web.json` create (mode `0600`, 32-byte token, SHA-256 hash), one-time print to stderr at creation (`Q-002`).
     - `POST /v1/auth/login`, `POST /v1/auth/logout`, `GET /v1/auth/session` as in the contract.
-    - Middleware: cookie, `Host`, `Origin`, `X-Lana-CSRF`; error envelope with stable codes.
+    - Middleware: cookie, `Host`, `Origin`, `X-Panda-CSRF`; error envelope with stable codes.
     - Follows ADR 0016 (owner auth).
   - Verification:
     - `nix develop -c go test -count=1 ./web/ -run 'Auth|Origin|Token'`
@@ -191,7 +191,7 @@ flowchart LR
   - Acceptance criteria: `AC-WEB-009`, `AC-WEB-010`, `AC-WEB-011`
   - Contract operations: `API-WEB-003`, `API-WEB-004`, `API-WEB-005`, `API-WEB-012`
   - Scope:
-    - Facade method `lana.Runtime.ListAllSessions(ctx, core.SessionFilter)` (additive, G-6).
+    - Facade method `panda.Runtime.ListAllSessions(ctx, core.SessionFilter)` (additive, G-6).
     - `web/sessions.go` read handlers; history derived from `History` (ADR 0009).
     - Create session with channel `web`, address `owner` (`Q-006`); model set through `SetModel`.
     - Agent list with `MCPStatus`.
@@ -199,7 +199,7 @@ flowchart LR
     - `nix develop -c go test -count=1 . ./web/ -run 'ListAll|Sessions|Agents'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./...`, `go test -race ./web/ ./cmd/lana/` (lana_sessions_test.go ListAllSessions; web/sessions_test.go three channels and paging, history, create with model, agents, auth)
+    - Command/test: `go test -count=1 ./...`, `go test -race ./web/ ./cmd/panda/` (panda_sessions_test.go ListAllSessions; web/sessions_test.go three channels and paging, history, create with model, agents, auth)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. The store has no `before` cursor: pages after the first are filtered in memory (fine for a personal store). 500 responses use code `internal_error`
@@ -215,12 +215,12 @@ flowchart LR
     - SSE stream: `frame`, `event`, `turn`, `status`, heartbeat; `from_seq` and `Last-Event-ID`.
     - Tool line rendering: name, primary argument (60 characters), status words (`internal/toolfmt`).
     - Compact, fork, `SetAgent`, `SetModel`, `SetPolicy` with the `invalid_state` rule while a turn runs.
-    - Shared lease set is used through `cmd/lana/web.go` (completed in `T-005`).
+    - Shared lease set is used through `cmd/panda/web.go` (completed in `T-005`).
   - Verification:
-    - `nix develop -c go test -race -count=1 ./web/ ./cmd/lana/ -run 'Turn|SSE|Render|Compact|Fork|Cancel'`
+    - `nix develop -c go test -race -count=1 ./web/ ./cmd/panda/ -run 'Turn|SSE|Render|Compact|Fork|Cancel'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./...`, `go test -race ./web/ ./cmd/lana/ .` (web/turns_test.go, sse_test.go, render_test.go, sessions_test.go; cmd/lana/web_test.go with MockLlm)
+    - Command/test: `go test -count=1 ./...`, `go test -race ./web/ ./cmd/panda/ .` (web/turns_test.go, sse_test.go, render_test.go, sessions_test.go; cmd/panda/web_test.go with MockLlm)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. Turns run on the daemon root context in a goroutine. `turn_id` in the send response is read from `turn/start` (1-second wait, omitted if not seen). Tool line separator ` · `. A multi-field PATCH applies agent, model, then policy
@@ -238,11 +238,11 @@ flowchart LR
     - `409 session_in_use` on write paths for sessions held elsewhere; reads always work.
     - Web uses the daemon's `leaseSet`, which is the same object Telegram uses (G-3).
   - Verification:
-    - `nix develop -c go test -count=1 ./cmd/lana/ -run 'WebLease|Holder|Poll'` (includes the child-process `lana chat` case for `AC-WEB-014`)
+    - `nix develop -c go test -count=1 ./cmd/panda/ -run 'WebLease|Holder|Poll'` (includes the child-process `panda chat` case for `AC-WEB-014`)
     - `nix develop -c go test -count=1 . -run 'TurnActive'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./...`, `go test -race ./web/ ./cmd/lana/ .` (cmd/lana/web_lease_test.go child process: reads work, writes 409 with PID, polled events; TestWebHolderSharedLeaseSet; lana_turnactive_test.go)
+    - Command/test: `go test -count=1 ./...`, `go test -race ./web/ ./cmd/panda/ .` (cmd/panda/web_lease_test.go child process: reads work, writes 409 with PID, polled events; TestWebHolderSharedLeaseSet; panda_turnactive_test.go)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. Added `Store.LeaseHolder` (read-only probe, optional `core.LeaseProbe`) and `Registry.TurnActive`. `status` holder also uses `none`, as in design.md. Fork and cancel also return `409 session_in_use`
@@ -260,10 +260,10 @@ flowchart LR
     - `approval` SSE event with `request_id`, `tool`, `argument`, `risk`, `expires_at`.
   - Verification:
     - `nix develop -c go test -race -count=1 ./web/ -run 'Approval'`
-    - `nix develop -c go test -count=1 ./cmd/lana/ -run 'ApprovalRouter'`
+    - `nix develop -c go test -count=1 ./cmd/panda/ -run 'ApprovalRouter'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./...`, `go test -race ./web/ ./cmd/lana/ ./channels/telegram/` (web/approvals_test.go two answers, fake-clock timeout, cancel, SSE fields and replay; cmd/lana/approvals_test.go routing by channel; Telegram timeout `unavailable`)
+    - Command/test: `go test -count=1 ./...`, `go test -race ./web/ ./cmd/panda/ ./channels/telegram/` (web/approvals_test.go two answers, fake-clock timeout, cancel, SSE fields and replay; cmd/panda/approvals_test.go routing by channel; Telegram timeout `unavailable`)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. `core.ApprovalRequest` gained `Input` for the primary argument. The rejection `reason` is validated (500 characters) but not forwarded to the model: the runtime approval interface has no field for it (follow-up). Closed IDs answer `409 approval_closed` for 1 hour, then 404
@@ -282,10 +282,10 @@ flowchart LR
     - The owner's pending edits are not applied to the running runtime.
   - Verification:
     - `nix develop -c go test -count=1 ./config/ ./internal/webfiles/ ./web/ -run 'Check|Atomic|Mask|Stale|Save'`
-    - `nix develop -c go test -count=1 ./cmd/lana/ -run 'WebConfig'`
+    - `nix develop -c go test -count=1 ./cmd/panda/ -run 'WebConfig'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./...`, `go test -race ./web/ ./cmd/lana/ ./config/ ./internal/webfiles/` (config/check_test.go Check agrees with Load; internal/webfiles AtomicWrite; web/config_test.go masking, invalid candidate, stale version, unmask; cmd/lana TestWebConfigSaveKeepsRunningModel)
+    - Command/test: `go test -count=1 ./...`, `go test -race ./web/ ./cmd/panda/ ./config/ ./internal/webfiles/` (config/check_test.go Check agrees with Load; internal/webfiles AtomicWrite; web/config_test.go masking, invalid candidate, stale version, unmask; cmd/panda TestWebConfigSaveKeepsRunningModel)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. Separate `ConfigStore` port. PUT on a missing `config.toml` returns `409 config_missing` (not in the contract)
@@ -304,10 +304,10 @@ flowchart LR
     - Audit line on stderr at `info` for each save: kind, file or name, changed key names; never values.
   - Verification:
     - `nix develop -c go test -count=1 ./internal/webfiles/ ./web/ -run 'Secret|AgentFile|Skill|Audit'`
-    - `nix develop -c go test -count=1 ./cmd/lana/ -run 'WebNextTurn'`
+    - `nix develop -c go test -count=1 ./cmd/panda/ -run 'WebNextTurn'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./...`, `go test -race ./web/ ./cmd/lana/ ./internal/webfiles/` (internal/webfiles/secrets_test.go; web/secrets_test.go, agentfiles_test.go, skills_test.go, audit_test.go; cmd/lana TestWebNextTurn)
+    - Command/test: `go test -count=1 ./...`, `go test -race ./web/ ./cmd/panda/ ./internal/webfiles/` (internal/webfiles/secrets_test.go; web/secrets_test.go, agentfiles_test.go, skills_test.go, audit_test.go; cmd/panda TestWebNextTurn)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. Double quotes in secret values are refused (no escape syntax, G-15). `DELETE /v1/secrets/{NAME}` takes `expected_version` in a JSON body. A save with identical content is a no-op without an audit line
@@ -322,7 +322,7 @@ flowchart LR
     - Query parameters `q`, `status`, `agent`, `channel` on `GET /v1/sessions`.
     - Derived `status` (`waiting_approval`, `waiting_input`, `running`, `failed`, `idle`) and `preview` (120 characters), as in `design.md`, "Status and preview for the list".
     - `facets` in the response; counts use `q` only (`Q-023`).
-    - Additive: `lana.Runtime` list filter fields if `ListAllSessions` needs them (G-25).
+    - Additive: `panda.Runtime` list filter fields if `ListAllSessions` needs them (G-25).
   - Verification:
     - `nix develop -c go test -count=1 . ./web/ -run 'ListAll|Sessions|Facet|Preview'`
   - Completion evidence:
@@ -361,15 +361,15 @@ flowchart LR
   - Contract operations: `API-WEB-022`, `API-WEB-023`, `API-WEB-008` (shutdown event)
   - Scope:
     - `web/daemon.go`: `GET /v1/daemon` and `POST /v1/daemon/restart` with `confirm: true`; 202 before the restart; preflight returns `restart_failed` with the daemon running.
-    - `cmd/lana/restart.go`: clear `FD_CLOEXEC` on the lock descriptor, set `LANA_RESTART_LOCK_FD`, `syscall.Exec(os.Executable(), os.Args, env)`; `cmd/lana/daemon.go` accepts the descriptor instead of taking `daemon.lock` again; unsets the variable.
+    - `cmd/panda/restart.go`: clear `FD_CLOEXEC` on the lock descriptor, set `PANDA_RESTART_LOCK_FD`, `syscall.Exec(os.Executable(), os.Args, env)`; `cmd/panda/daemon.go` accepts the descriptor instead of taking `daemon.lock` again; unsets the variable.
     - Shutdown path as SIGTERM (`REQ-DMN-004`): running turns `cancelled`, SSE `shutdown`, listener closed, store closed, within 10 seconds.
     - Windows: `restart_supported: false`, `409 invalid_state`.
   - Verification:
-    - `nix develop -c go test -count=1 ./cmd/lana/ -run 'Restart|WebShutdown|DaemonStatus'` (child process; PID unchanged; second start refused while locked)
-    - `nix develop -c go test -race -count=1 ./web/ ./cmd/lana/`
+    - `nix develop -c go test -count=1 ./cmd/panda/ -run 'Restart|WebShutdown|DaemonStatus'` (child process; PID unchanged; second start refused while locked)
+    - `nix develop -c go test -race -count=1 ./web/ ./cmd/panda/`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -race -count=1 ./web/ ./cmd/lana/`, `golangci-lint run` (TestDaemonRestartInPlace same PID and lock held, TestDaemonRestartSecondStart, TestWebShutdownCancelsTurn AC-WEB-031, web/daemon_test.go)
+    - Command/test: `go test -race -count=1 ./web/ ./cmd/panda/`, `golangci-lint run` (TestDaemonRestartInPlace same PID and lock held, TestDaemonRestartSecondStart, TestWebShutdownCancelsTurn AC-WEB-031, web/daemon_test.go)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. 300 ms delay before `exec` so the 202 response is flushed
@@ -421,13 +421,13 @@ flowchart LR
   - Contract operations: `API-WEB-019`, `API-WEB-020`
   - Scope:
     - `web/providers.go`: `POST /v1/providers/test` (one request, one output token, 15 s, inline key never stored or logged), `GET`, `PUT`, `DELETE /v1/providers/{name}` through the section writer.
-    - `cmd/lana/web.go`: `TestProvider` through the provider adapter the runtime uses.
+    - `cmd/panda/web.go`: `TestProvider` through the provider adapter the runtime uses.
     - Save with `api_key` runs the test first; failure is `422 connection_failed`.
   - Verification:
-    - `nix develop -c go test -count=1 ./web/ ./cmd/lana/ -run 'Providers|ProviderTest'`
+    - `nix develop -c go test -count=1 ./web/ ./cmd/panda/ -run 'Providers|ProviderTest'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./web/ ./cmd/lana/ ./internal/archtest/`, `golangci-lint run` (web/providers_test.go AC-WEB-036, section rewrite, connection_failed, masking; cmd/lana/web_providers_test.go fake server)
+    - Command/test: `go test -count=1 ./web/ ./cmd/panda/ ./internal/archtest/`, `golangci-lint run` (web/providers_test.go AC-WEB-036, section rewrite, connection_failed, masking; cmd/panda/web_providers_test.go fake server)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. Only the `openai_compat` adapter exists, so the test runs every kind through providers/openai. Save-time test model: the model of an agent that uses the provider, else a per-provider default. `TestProvider` is a separate `web.ProviderTester` port
@@ -443,10 +443,10 @@ flowchart LR
     - Writes `config.toml` (`version = 1` when created), `secrets.env` (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`), agent home (`agenthome` templates), `USER.md` only when missing.
     - Refuses with `setup_not_needed` when setup is not needed.
   - Verification:
-    - `nix develop -c go test -count=1 ./web/ ./cmd/lana/ -run 'Setup'`
+    - `nix develop -c go test -count=1 ./web/ ./cmd/panda/ -run 'Setup'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./web/ ./cmd/lana/ ./internal/archtest/`, `golangci-lint run` (TestSetupState AC-WEB-035 API part, TestDaemonSetupSaveRestartsInPlace AC-WEB-037, provider mapping per Q-029)
+    - Command/test: `go test -count=1 ./web/ ./cmd/panda/ ./internal/archtest/`, `golangci-lint run` (TestSetupState AC-WEB-035 API part, TestDaemonSetupSaveRestartsInPlace AC-WEB-037, provider mapping per Q-029)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. USER.md is written only when missing
@@ -483,7 +483,7 @@ flowchart LR
     - `nix develop -c go test -count=1 . ./web/ -run 'ToolCatalog|Tools'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./web/ ./cmd/lana/ ./agent/... ./internal/archtest/`, `golangci-lint run` (web/tools_test.go TestToolCatalog; cmd/lana TestNextTurnDisabledToolsNotOffered AC-WEB-049 runtime half; agent/turn_disabled_test.go)
+    - Command/test: `go test -count=1 ./web/ ./cmd/panda/ ./agent/... ./internal/archtest/`, `golangci-lint run` (web/tools_test.go TestToolCatalog; cmd/panda TestNextTurnDisabledToolsNotOffered AC-WEB-049 runtime half; agent/turn_disabled_test.go)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh, including the runtime filter of `disabled_tools` moved from `T-013`. The orchestrator mounted the route in web/server.go
@@ -535,10 +535,10 @@ flowchart LR
     - Additive runtime methods `RestartMCP(name)` and `TestMCP(def)` (G-22). The test starts and stops a temporary client; the restart uses the loaded definition.
     - `web/mcp.go`: list with `status` mapping (`running`, `stopped`, `unavailable`), `env_keys`, `header_keys`; `PUT`, `DELETE` (refused when an agent lists the server); `POST /v1/mcp/test`; `POST /v1/mcp/{name}/restart`.
   - Verification:
-    - `nix develop -c go test -count=1 . ./web/ ./cmd/lana/ -run 'MCP'`
+    - `nix develop -c go test -count=1 . ./web/ ./cmd/panda/ -run 'MCP'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 . ./web/ ./cmd/lana/ ./mcp/ ./internal/archtest/`, `golangci-lint run` (TestMCPRestartFakeClient AC-WEB-053, TestMCPTestOKAndError AC-WEB-054, masking, stale version, delete refused)
+    - Command/test: `go test -count=1 . ./web/ ./cmd/panda/ ./mcp/ ./internal/archtest/`, `golangci-lint run` (TestMCPRestartFakeClient AC-WEB-053, TestMCPTestOKAndError AC-WEB-054, masking, stale version, delete refused)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh in 2 runs. Facade `Runtime.RestartMCP`, `Runtime.TestMCP`; `MCPServerStatus.RunningForMS`
@@ -550,14 +550,14 @@ flowchart LR
   - Acceptance criteria: `AC-WEB-055`, `AC-WEB-056`
   - Contract operations: `API-WEB-028`
   - Scope:
-    - Spec #6 rev 3 slices own the channel behavior: `REQ-TG-016` (waiting chats), `REQ-TG-017` (bot identity), `REQ-TG-018` (status), `REQ-TG-019` (disconnect). This slice adds the web side: `web/channels.go` and the adapter in `cmd/lana/web.go`.
+    - Spec #6 rev 3 slices own the channel behavior: `REQ-TG-016` (waiting chats), `REQ-TG-017` (bot identity), `REQ-TG-018` (status), `REQ-TG-019` (disconnect). This slice adds the web side: `web/channels.go` and the adapter in `cmd/panda/web.go`.
     - `GET /v1/channels` (cards), `PUT /v1/channels/telegram`, `POST /v1/channels/telegram/check` (`getMe` through `Client.GetMe`), `GET /v1/channels/telegram/waiting`, `PUT` and `DELETE /v1/channels/telegram/routes/{chat_id}` (one `[[routes]]` entry each).
     - Token missing keeps the daemon running with the web view (`REQ-DMN-006`).
   - Verification:
-    - `nix develop -c go test -count=1 ./channels/telegram/ ./web/ ./cmd/lana/ -run 'Waiting|Channels|Telegram'`
+    - `nix develop -c go test -count=1 ./channels/telegram/ ./web/ ./cmd/panda/ -run 'Waiting|Channels|Telegram'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./channels/telegram/ ./web/ ./cmd/lana/ ./internal/archtest/`, `golangci-lint run` (web/channels_test.go AC-WEB-055 with a fake getMe; AC-WEB-056 evidence is channels/telegram/pending_test.go: 24-hour expiry, 50-chat cap; waiting chats are in memory and are empty after a restart by design)
+    - Command/test: `go test -count=1 ./channels/telegram/ ./web/ ./cmd/panda/ ./internal/archtest/`, `golangci-lint run` (web/channels_test.go AC-WEB-055 with a fake getMe; AC-WEB-056 evidence is channels/telegram/pending_test.go: 24-hour expiry, 50-chat cap; waiting chats are in memory and are empty after a restart by design)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. Removing the last route while Telegram is enabled is refused with 422 like G-21. A failed token check is 200 with ok:false
@@ -588,14 +588,14 @@ flowchart LR
   - Contract operations: `API-WEB-029`, `API-WEB-030`
   - Scope:
     - `web/server.go`: `PUT /v1/web` (loopback check; restart note; `url`).
-    - `internal/webfiles/audit.go`: append one JSON line to `$LANA_HOME/logs/audit.jsonl` (mode `0600`, directory `0700`).
+    - `internal/webfiles/audit.go`: append one JSON line to `$PANDA_HOME/logs/audit.jsonl` (mode `0600`, directory `0700`).
     - `web/audit.go`: `GET /v1/audit` with `before` and `limit`.
     - Wire every save path in the audit list (`API-WEB-030`) to one audit call. The stderr line stays.
   - Verification:
     - `nix develop -c go test -count=1 ./internal/webfiles/ ./web/ -run 'Audit|WebAddr'`
   - Completion evidence:
     - Status: Completed
-    - Command/test: `go test -count=1 ./internal/webfiles/ ./web/ ./cmd/lana/ ./internal/archtest/`, `golangci-lint run` (audit_test.go AC-WEB-059, TestAuditCoversACWEB029, TestWebAddrSaveCoversACWEB057)
+    - Command/test: `go test -count=1 ./internal/webfiles/ ./web/ ./cmd/panda/ ./internal/archtest/`, `golangci-lint run` (audit_test.go AC-WEB-059, TestAuditCoversACWEB029, TestWebAddrSaveCoversACWEB057)
     - Result: pass, 0 lint issues
     - PR/commit: —
     - Deviation: Implemented by dsh. `auditSave` keeps the stderr line and appends the JSON line
@@ -869,15 +869,15 @@ Every UI slice below uses Preact and `htm` with no build step, files under `web/
     - Screen check of each page in the inventory against its PNG.
     - Full suite, race, lint, release build, runtime smoke test from `design.md` (Verification strategy).
   - Verification:
-    - `nix develop -c go test -count=1 ./cmd/lana/ -run 'WebShutdown|Restart'`
+    - `nix develop -c go test -count=1 ./cmd/panda/ -run 'WebShutdown|Restart'`
     - `nix develop -c go test -count=1 ./...`
-    - `nix develop -c go test -race -count=1 ./web/ ./cmd/lana/`
+    - `nix develop -c go test -race -count=1 ./web/ ./cmd/panda/`
     - `nix develop -c golangci-lint run ./...`
     - `make release`
   - Completion evidence:
     - Status: In progress
     - Command/test: —
-    - Result: Automated gate passed on 2026-10-30: `gofmt` clean, `go build ./...`, `go test -count=1 ./...`, `go test -race` (web, cmd/lana, agent, channels, store, internal/question), `golangci-lint run ./...` 0 issues, `make release` (3 platforms); headless Chrome screenshots of every page compared with design/export/screens. Pending: keyboard-only walk-through and VoiceOver run by the owner
+    - Result: Automated gate passed on 2026-10-30: `gofmt` clean, `go build ./...`, `go test -count=1 ./...`, `go test -race` (web, cmd/panda, agent, channels, store, internal/question), `golangci-lint run ./...` 0 issues, `make release` (3 platforms); headless Chrome screenshots of every page compared with design/export/screens. Pending: keyboard-only walk-through and VoiceOver run by the owner
     - PR/commit: —
     - Deviation: None
 

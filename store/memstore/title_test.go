@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Spec 40: the in-memory store keeps the title projection like SQLite.

@@ -9,7 +9,7 @@ Top-level, optional. Unknown keys are rejected like other sections.
 
 | Key | Type | Default | Rule |
 |---|---|---|---|
-| `path` | string | `$LANA_HOME/knowledge` | `~` expands; relative paths resolve against `$LANA_HOME` |
+| `path` | string | `$PANDA_HOME/knowledge` | `~` expands; relative paths resolve against `$PANDA_HOME` |
 | `auto_recall` | bool | `true` | REQ-KNW-050 |
 | `embedding_provider` | string | `""` | must name a `[providers.<name>]` with `kind = "openai_compat"`; `""` = keyword search only |
 | `embedding_model` | string | `""` | required when `embedding_provider` is set |
@@ -57,6 +57,6 @@ holds the operations applied before the failure.
 
 ## API-KNW-004: embeddings request
 
-For `embedding_provider`, lana sends `POST <base_url>/embeddings` with
+For `embedding_provider`, panda sends `POST <base_url>/embeddings` with
 `{"model": "<embedding_model>", "input": ["...", "..."]}` and the provider's API key and headers,
 and reads `data[i].embedding` (float arrays) in `index` order. Batches hold at most 64 inputs.

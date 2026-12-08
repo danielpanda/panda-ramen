@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 
-	lana "github.com/ridhomujizat/lana-harness"
-	"github.com/ridhomujizat/lana-harness/config"
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	panda "github.com/danielpanda/panda-ramen"
+	"github.com/danielpanda/panda-ramen/config"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 type echoTool struct{}
@@ -32,7 +32,7 @@ func main() {
 	stop := "end_turn"
 	script := mock.Script{Responses: []mock.Response{{Events: []mock.Event{{Text: &text}, {Stop: &stop}}}}}
 	layer := []byte("[providers.mock]\nkind = \"openai_compat\"\nbase_url = \"mock://local\"\n\n[agents.assistant]\nprovider = \"mock\"\nmodel = \"mock\"\ntools = [\"echo\"]\n\n[[routes]]\nchannel = \"library\"\nagent = \"assistant\"\n")
-	rt, err := lana.New(context.Background(), lana.Options{
+	rt, err := panda.New(context.Background(), panda.Options{
 		Layers:    []config.Layer{{Name: "embed", TOML: layer}},
 		Tools:     []core.Tool{echoTool{}},
 		Providers: map[string]core.Provider{"mock": mock.New(script)},
@@ -41,7 +41,7 @@ func main() {
 		panic(err)
 	}
 	defer func() { _ = rt.Close() }()
-	result, err := rt.Run(context.Background(), lana.Request{Prompt: "hello"})
+	result, err := rt.Run(context.Background(), panda.Request{Prompt: "hello"})
 	if err != nil {
 		panic(err)
 	}

@@ -11,8 +11,8 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/workbench"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/workbench"
 )
 
 // remoteControlRequest is a remote API request carrying an allowed Tailscale
@@ -38,7 +38,7 @@ func remoteTokenLogin(t *testing.T, s *Server, token string) (*http.Cookie, stri
 	return authCookie(t, rr), csrf
 }
 
-// remotePasswordLogin signs in over Tailscale with the Lana password and
+// remotePasswordLogin signs in over Tailscale with the Panda password and
 // returns the session cookie and its CSRF value.
 func remotePasswordLogin(t *testing.T, s *Server, password string) (*http.Cookie, string) {
 	t.Helper()
@@ -117,7 +117,7 @@ func postRemoteControlLock(t *testing.T, addr string, cookie *http.Cookie) {
 // message.
 func controlCodeFromMessage(t *testing.T, message string) string {
 	t.Helper()
-	const prefix = "Lana control code: "
+	const prefix = "Panda control code: "
 	i := strings.Index(message, prefix)
 	if i < 0 {
 		t.Fatalf("message %q has no code", message)

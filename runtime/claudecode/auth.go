@@ -1,7 +1,7 @@
 package claudecode
 
 import (
-	"github.com/ridhomujizat/lana-harness/internal/panda/proc"
+	"github.com/danielpanda/panda-ramen/internal/panda/proc"
 
 	"context"
 	"errors"
@@ -14,14 +14,14 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Sign-in and sign-out of a Claude Code account (REQ-CCT-012, ADR 0020
-// amendment 2026-11-08). lana starts the official `claude auth login` or
+// amendment 2026-11-08). panda starts the official `claude auth login` or
 // `claude auth logout` with the account's environment, stdin closed and
 // stdout discarded. The binary opens the browser and writes the credentials
-// itself. lana keeps only the last non-empty stderr line, with every URL
+// itself. panda keeps only the last non-empty stderr line, with every URL
 // replaced by "sign-in link", and only to report a failure: URLs, OAuth codes,
 // and tokens never reach a log, an API answer, or storage.
 

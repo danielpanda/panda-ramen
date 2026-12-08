@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // TestAuditCoversACWEB029 covers AC-WEB-029: one info line per save names the

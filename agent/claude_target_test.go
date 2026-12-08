@@ -9,10 +9,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
-	"github.com/ridhomujizat/lana-harness/tools"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/providers/mock"
+	"github.com/danielpanda/panda-ramen/tools"
 )
 
 // claudeHarness is a harness whose agents may use claude-code targets, with a
@@ -65,7 +65,7 @@ func TestClaudeCodeAddressRunsInClaude(t *testing.T) {
 }
 
 // AC-CCT-004: a session switch to a claude-code address runs the next turn in
-// Claude Code; switching back runs lana's loop; switching to Claude Code again
+// Claude Code; switching back runs panda's loop; switching to Claude Code again
 // starts a new Claude session (REQ-CCT-003).
 func TestSessionSwitchesEngine(t *testing.T) {
 	h, rt := claudeHarness(t, mock.Script{Responses: []mock.Response{textResponse("native one"), textResponse("native two")}},
@@ -107,7 +107,7 @@ func TestSessionSwitchesEngine(t *testing.T) {
 }
 
 // AC-CCT-005 (agent side): Claude Code fails before output, so the same turn
-// continues in lana's loop with the next target; the attempt and a failed
+// continues in panda's loop with the next target; the attempt and a failed
 // claude-code record are kept.
 func TestClaudeEarlyFailureFallsBack(t *testing.T) {
 	h, rt := claudeHarness(t, mock.Script{Responses: []mock.Response{textResponse("deepseek answer")}},
@@ -154,8 +154,8 @@ func TestClaudeEarlyFailureWithoutFallback(t *testing.T) {
 	}
 }
 
-// AC-CCT-006: the Claude process gets lana's prompt head: persona, memory,
-// and the note on lana's MCP tools.
+// AC-CCT-006: the Claude process gets panda's prompt head: persona, memory,
+// and the note on panda's MCP tools.
 func TestClaudePromptHead(t *testing.T) {
 	h, rt := claudeHarness(t, mock.Script{}, map[string]core.AgentConfig{"assistant": {Model: "claude-code/opus", Tools: []string{"memory_write"}}}, helloScript)
 	if err := h.tools.Register(tools.NewMemoryWrite()); err != nil {
@@ -178,7 +178,7 @@ func TestClaudePromptHead(t *testing.T) {
 		t.Fatalf("turns = %d", len(turns))
 	}
 	prompt := turns[0].Config.AppendSystemPrompt
-	for _, want := range []string{"You are Bima", "green tea", "mcp__lana__"} {
+	for _, want := range []string{"You are Bima", "green tea", "mcp__panda__"} {
 		if !strings.Contains(prompt, want) {
 			t.Fatalf("prompt has no %q:\n%s", want, prompt)
 		}
@@ -236,10 +236,10 @@ func (c *recordCapturer) Capture(req core.CaptureRequest) {
 	c.mu.Unlock()
 }
 
-// AC-CCT-007 (agent side): Claude calls lana's memory tool over MCP; the call
-// runs through lana's tool runner, the memory has the fact, the log shows a
-// lana tool call, and memory capture runs after the turn (AC-CCT-009).
-func TestClaudeCallsLanaTool(t *testing.T) {
+// AC-CCT-007 (agent side): Claude calls panda's memory tool over MCP; the call
+// runs through panda's tool runner, the memory has the fact, the log shows a
+// panda tool call, and memory capture runs after the turn (AC-CCT-009).
+func TestClaudeCallsPandaTool(t *testing.T) {
 	host := &fakeToolHost{}
 	var callOut core.ToolOutput
 	h, rt := claudeHarness(t, mock.Script{}, map[string]core.AgentConfig{"assistant": {
@@ -251,12 +251,12 @@ func TestClaudeCallsLanaTool(t *testing.T) {
 		if _, _, err := turn.OpenMCP(); err != nil {
 			return err
 		}
-		allow, _ := turn.Approve(ctx, core.RuntimeApproval{CallID: "toolu_1", ToolName: "mcp__lana__memory_write", Risk: core.RiskExec})
+		allow, _ := turn.Approve(ctx, core.RuntimeApproval{CallID: "toolu_1", ToolName: "mcp__panda__memory_write", Risk: core.RiskExec})
 		if !allow {
 			return end(turn, core.RuntimeEvent{StopReason: core.RuntimeStopError, IsError: true, ErrorText: "denied"})
 		}
 		input := json.RawMessage(`{"target":"memory","action":"add","content":"The owner likes green tea."}`)
-		turn.Emit(core.RuntimeEvent{Kind: core.RuntimeToolCall, ID: "toolu_1", Name: "mcp__lana__memory_write", Input: input, Risk: core.RiskExec})
+		turn.Emit(core.RuntimeEvent{Kind: core.RuntimeToolCall, ID: "toolu_1", Name: "mcp__panda__memory_write", Input: input, Risk: core.RiskExec})
 		callOut = host.bound()(ctx, "toolu_1", "memory_write", input)
 		turn.Emit(core.RuntimeEvent{Kind: core.RuntimeToolResult, ID: "toolu_1", Output: callOut.Output, IsError: callOut.Status != core.ToolStatusSuccess})
 		turn.Emit(core.RuntimeEvent{Kind: core.RuntimeAssistantMessage, Text: "Saved."})
@@ -290,7 +290,7 @@ func TestClaudeCallsLanaTool(t *testing.T) {
 		}
 	}
 	if !found {
-		t.Fatal("no lana tool/call for memory_write")
+		t.Fatal("no panda tool/call for memory_write")
 	}
 	capturer.mu.Lock()
 	defer capturer.mu.Unlock()
@@ -299,7 +299,7 @@ func TestClaudeCallsLanaTool(t *testing.T) {
 	}
 }
 
-// Failure table: a host that cannot serve leaves the turn without lana tools
+// Failure table: a host that cannot serve leaves the turn without panda tools
 // and writes a note.
 func TestClaudeToolHostFailureNote(t *testing.T) {
 	h, rt := claudeHarness(t, mock.Script{}, map[string]core.AgentConfig{"assistant": {Model: "claude-code/opus", Tools: []string{"memory_write"}}}, helloScript)

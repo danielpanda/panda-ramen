@@ -302,7 +302,7 @@ func inputText(v any) string {
 // per item_schema entry, and the answer shape.
 func BuildFallbackPrompt(goal string, schema, itemSchema map[string]any, input any) string {
 	var b strings.Builder
-	b.WriteString("You extract data for a lana workflow step.\n")
+	b.WriteString("You extract data for a panda workflow step.\n")
 	b.WriteString("Goal: " + goal + "\n")
 	b.WriteString("Input:\n")
 	b.WriteString(CutText(inputText(input), fallbackInputHead, fallbackInputTail))
@@ -342,7 +342,7 @@ func BuildScriptPrompt(in ScriptPromptInput) string {
 	convert := strings.TrimSpace(in.AgentPrompt) != ""
 	regenerating := in.OldScript != "" || in.DriftError != ""
 	var b strings.Builder
-	b.WriteString("You write a deterministic JavaScript parser for a lana workflow step.\n\n")
+	b.WriteString("You write a deterministic JavaScript parser for a panda workflow step.\n\n")
 
 	if convert {
 		b.WriteString("This replaces an agent step. Convert the agent prompt below into a script that extracts the same data without an LLM.\n")

@@ -28,7 +28,7 @@ function makeDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
   return {
     range: "24h",
     agent: "",
-    agents: ["assistant", "lana"],
+    agents: ["assistant", "panda"],
     from: 1761900000000,
     to: 1761986400000,
     bucket_ms: 3600000,
@@ -388,7 +388,7 @@ describe("agent filter (AC-DSH-008)", () => {
     const options = screen
       .getAllByRole("option")
       .map((option) => option.textContent);
-    expect(options).toEqual(["All agents", "assistant", "lana"]);
+    expect(options).toEqual(["All agents", "assistant", "panda"]);
     expect(select.textContent).toContain("All agents");
   });
 
@@ -400,75 +400,75 @@ describe("agent filter (AC-DSH-008)", () => {
     });
 
     fireEvent.click(screen.getByRole("combobox", { name: "Agent" }));
-    fireEvent.click(screen.getByRole("option", { name: "lana" }));
+    fireEvent.click(screen.getByRole("option", { name: "panda" }));
 
     await waitFor(() => {
-      expect(vi.mocked(getDashboard)).toHaveBeenCalledWith("24h", "lana");
+      expect(vi.mocked(getDashboard)).toHaveBeenCalledWith("24h", "panda");
     });
-    expect(window.location.hash).toBe("#/home?agent=lana");
+    expect(window.location.hash).toBe("#/home?agent=panda");
   });
 
   it("restores the range and agent from the hash", async () => {
-    window.history.replaceState(null, "", "#/home?range=7d&agent=lana");
+    window.history.replaceState(null, "", "#/home?range=7d&agent=panda");
     vi.mocked(getDashboard).mockResolvedValue(
-      makeDashboard({ range: "7d", agent: "lana" })
+      makeDashboard({ range: "7d", agent: "panda" })
     );
     render(<HomePage />);
 
     await waitFor(() => {
-      expect(vi.mocked(getDashboard)).toHaveBeenNthCalledWith(1, "7d", "lana");
+      expect(vi.mocked(getDashboard)).toHaveBeenNthCalledWith(1, "7d", "panda");
     });
     const select = screen.getByRole("combobox", { name: "Agent" });
-    expect(select.textContent).toContain("lana");
+    expect(select.textContent).toContain("panda");
     expect(
       screen.getByRole("tab", { name: "7 days" }).getAttribute("aria-selected")
     ).toBe("true");
   });
 
   it("keeps an agent the response no longer lists as an option", async () => {
-    window.history.replaceState(null, "", "#/home?agent=lana");
+    window.history.replaceState(null, "", "#/home?agent=panda");
     vi.mocked(getDashboard).mockResolvedValue(
-      makeDashboard({ agent: "lana", agents: ["assistant"] })
+      makeDashboard({ agent: "panda", agents: ["assistant"] })
     );
     render(<HomePage />);
 
     const select = await screen.findByRole("combobox", { name: "Agent" });
-    expect(select.textContent).toContain("lana");
+    expect(select.textContent).toContain("panda");
     fireEvent.click(select);
-    expect(screen.getByRole("option", { name: "lana" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "panda" })).toBeTruthy();
   });
 
   it("falls back to 24 hours for an invalid range", async () => {
-    window.history.replaceState(null, "", "#/home?range=1y&agent=lana");
+    window.history.replaceState(null, "", "#/home?range=1y&agent=panda");
     vi.mocked(getDashboard).mockResolvedValue(makeDashboard());
     render(<HomePage />);
 
     await waitFor(() => {
-      expect(vi.mocked(getDashboard)).toHaveBeenCalledWith("24h", "lana");
+      expect(vi.mocked(getDashboard)).toHaveBeenCalledWith("24h", "panda");
     });
   });
 
   it("writes a non-default range and keeps the agent", async () => {
-    window.history.replaceState(null, "", "#/home?agent=lana");
-    vi.mocked(getDashboard).mockResolvedValue(makeDashboard({ agent: "lana" }));
+    window.history.replaceState(null, "", "#/home?agent=panda");
+    vi.mocked(getDashboard).mockResolvedValue(makeDashboard({ agent: "panda" }));
     render(<HomePage />);
     await waitFor(() => {
-      expect(vi.mocked(getDashboard)).toHaveBeenCalledWith("24h", "lana");
+      expect(vi.mocked(getDashboard)).toHaveBeenCalledWith("24h", "panda");
     });
 
     fireEvent.click(screen.getByRole("tab", { name: "7 days" }));
     await waitFor(() => {
-      expect(vi.mocked(getDashboard)).toHaveBeenCalledWith("7d", "lana");
+      expect(vi.mocked(getDashboard)).toHaveBeenCalledWith("7d", "panda");
     });
-    expect(window.location.hash).toBe("#/home?range=7d&agent=lana");
+    expect(window.location.hash).toBe("#/home?range=7d&agent=panda");
   });
 
   it("omits default values from the hash", async () => {
-    window.history.replaceState(null, "", "#/home?range=7d&agent=lana");
+    window.history.replaceState(null, "", "#/home?range=7d&agent=panda");
     vi.mocked(getDashboard).mockResolvedValue(makeDashboard());
     render(<HomePage />);
     await waitFor(() => {
-      expect(vi.mocked(getDashboard)).toHaveBeenCalledWith("7d", "lana");
+      expect(vi.mocked(getDashboard)).toHaveBeenCalledWith("7d", "panda");
     });
 
     fireEvent.click(screen.getByRole("combobox", { name: "Agent" }));
@@ -492,7 +492,7 @@ describe("agent filter (AC-DSH-008)", () => {
     await screen.findByRole("list", { name: "Error log" });
 
     fireEvent.click(screen.getByRole("combobox", { name: "Agent" }));
-    fireEvent.click(screen.getByRole("option", { name: "lana" }));
+    fireEvent.click(screen.getByRole("option", { name: "panda" }));
 
     expect(await screen.findByText(/Daemon logs are not per agent/)).toBeTruthy();
     const daemon = screen.getByRole("tab", { name: "Daemon" });

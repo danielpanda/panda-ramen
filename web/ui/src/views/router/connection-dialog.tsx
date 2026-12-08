@@ -114,7 +114,7 @@ export function ConnectionDialog({
       return;
     }
     if (!version) {
-      fail("config.toml is missing. Run lana init before adding providers.");
+      fail("config.toml is missing. Run panda init before adding providers.");
       return;
     }
     setBusy(true);

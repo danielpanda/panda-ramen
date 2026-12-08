@@ -9,15 +9,15 @@
 ## Data Folder Layout
 
 ```text
-~/.lana/                 (override: LANA_HOME)
+~/.panda/                 (override: PANDA_HOME)
   config.toml            providers, agents, routes, mcp, channels, modules
   profiles/<profile>.toml patch per profile
   secrets.env            API keys and bot tokens, permission 0600
-  lana.db                SQLite WAL: session event log, memory, cron
+  panda.db                SQLite WAL: session event log, memory, cron
   agents/<name>.md       system prompt per agent
   skills/<name>/SKILL.md skills and supporting scripts
   workspaces/<agent>/    default workspace if the agent does not set one
-  logs/lana.log          tracing log, daily rotation
+  logs/panda.log          tracing log, daily rotation
 ```
 
 ## Data Model
@@ -87,7 +87,7 @@ erDiagram
 
 Notes:
 
-- `SESSION_EVENTS` is the source of truth. Triggers reject `UPDATE` and `DELETE` (except for `lana db prune`, which deletes whole sessions).
+- `SESSION_EVENTS` is the source of truth. Triggers reject `UPDATE` and `DELETE` (except for `panda db prune`, which deletes whole sessions).
 - `SESSIONS` is a projection that can be rebuilt from events. `parent_session_id` is used by forks (with `inherited_seq`) and by subagents (with `parent_call_id`).
 - Approval audit = `approval/asked` and `approval/decided` events. An index on `(kind, created_at)` serves the audit page.
 - `MEMORIES` has a companion virtual table `memories_fts` (FTS5), kept in sync with triggers. `scope` is `global` or `agent:<name>`.

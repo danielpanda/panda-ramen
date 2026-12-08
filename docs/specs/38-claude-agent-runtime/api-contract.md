@@ -18,7 +18,7 @@
 
 ```toml
 [agents.claude]
-runtime = "claude-code"     # "" = lana's own loop
+runtime = "claude-code"     # "" = panda's own loop
 auth = "subscription"       # or "api_key"
 api_key_env = ""            # required when auth = "api_key"
 model = "opus"              # "" = Claude Code default
@@ -33,7 +33,7 @@ title = ""
 color = ""
 ```
 
-`permission` maps to the answer lana gives `can_use_tool`: `ask` → engine (rules, then owner),
+`permission` maps to the answer panda gives `can_use_tool`: `ask` → engine (rules, then owner),
 `trust` → allow unless a deny rule matches, `never` → deny unless an allow rule matches.
 
 ## API-CCR-002: events
@@ -60,4 +60,4 @@ The same limits appear in `GET /v1/router/limits` as provider `claude-agent` (sp
 ## API-CCR-004: agent endpoints
 
 The existing agent create/update endpoints accept the keys of API-CCR-001; agent list/detail items gain
-`"runtime":"claude-code"` and `"engine_label":"Claude Agent"` (empty runtime → `"lana"`).
+`"runtime":"claude-code"` and `"engine_label":"Claude Agent"` (empty runtime → `"panda"`).

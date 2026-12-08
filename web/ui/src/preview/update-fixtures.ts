@@ -22,7 +22,7 @@ const NOTES = [
 
 const UPGRADE_NOTES = [
   "### Upgrade notes",
-  "- `[web] addr` moved to `[web] listen`. lana rewrites old configs on the first start.",
+  "- `[web] addr` moved to `[web] listen`. panda rewrites old configs on the first start.",
   "",
   NOTES,
 ].join("\n");
@@ -30,10 +30,10 @@ const UPGRADE_NOTES = [
 export const releaseFixture: UpdateRelease = {
   version: "0.1.0",
   tag: "v0.1.0",
-  name: "lana 0.1.0",
+  name: "panda 0.1.0",
   published_at: NOW - 3 * HOUR,
   notes: NOTES,
-  url: "https://github.com/ridhomujizat/lana-harness/releases/tag/v0.1.0",
+  url: "https://github.com/danielpanda/panda-ramen/releases/tag/v0.1.0",
   size: 31_000_000,
   prerelease: false,
   upgrade_notes: false,
@@ -47,7 +47,7 @@ export const baseUpdateStatus: UpdateStatus = {
   can_apply: true,
   manual_reason: "",
   manual_command:
-    "curl -fsSL https://raw.githubusercontent.com/ridhomujizat/lana-harness/main/install.sh | bash",
+    "curl -fsSL https://raw.githubusercontent.com/danielpanda/panda-ramen/main/install.sh | bash",
   checked_at: NOW - 12 * MIN,
   check_error: "",
   available: null,
@@ -85,7 +85,7 @@ export const updateFixtures: Record<string, UpdateStatus> = {
       ...releaseFixture,
       version: "0.2.0-beta.1",
       tag: "v0.2.0-beta.1",
-      name: "lana 0.2.0-beta.1",
+      name: "panda 0.2.0-beta.1",
       notes: UPGRADE_NOTES,
       prerelease: true,
       upgrade_notes: true,
@@ -101,12 +101,12 @@ export const updateFixtures: Record<string, UpdateStatus> = {
   restarting: withJob("restarting"),
   failed: withJob("failed", {
     error:
-      "checking the new version: lana-0.1.0 update-probe exited 1:\nconfig: update.channel: must be \"stable\" or \"beta\"",
+      "checking the new version: panda-0.1.0 update-probe exited 1:\nconfig: update.channel: must be \"stable\" or \"beta\"",
   }),
   manual: {
     ...baseUpdateStatus,
     can_apply: false,
-    manual_reason: "lana runs from /nix/store, which is read-only",
+    manual_reason: "panda runs from /nix/store, which is read-only",
     available: releaseFixture,
   },
   updated: {
@@ -127,7 +127,7 @@ export const updateFixtures: Record<string, UpdateStatus> = {
       outcome: "rolled_back",
       from: "0.1.0-beta.1",
       to: "0.1.0",
-      reason: "the new version exited during its trial boot: open lana.db: database disk image is malformed",
+      reason: "the new version exited during its trial boot: open panda.db: database disk image is malformed",
       at: NOW - 2 * MIN,
     },
   },
@@ -138,13 +138,13 @@ export const updateFixtures: Record<string, UpdateStatus> = {
       outcome: "failed",
       from: "0.1.0-beta.1",
       to: "0.1.0",
-      reason: "verifying: SHA-256 of lana-darwin-arm64 does not match SHA256SUMS",
+      reason: "verifying: SHA-256 of panda-darwin-arm64 does not match SHA256SUMS",
       at: NOW - 5 * MIN,
     },
   },
   "check-error": {
     ...baseUpdateStatus,
-    check_error: "GET https://api.github.com/repos/ridhomujizat/lana-harness/releases: dial tcp: i/o timeout",
+    check_error: "GET https://api.github.com/repos/danielpanda/panda-ramen/releases: dial tcp: i/o timeout",
   },
   unsupported: {
     ...baseUpdateStatus,

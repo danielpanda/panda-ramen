@@ -7,9 +7,9 @@ task also `cd web/ui && env -u NODE_ENV npx vitest run && npm run build`.
 
 ### T-001 Foreground fix, registry, tools, context line, shutdown
 
-- Status: Done 2026-10-31. Evidence: go vet clean, go test all ok. Session delete is not wired: lana has no session delete path yet.
+- Status: Done 2026-10-31. Evidence: go vet clean, go test all ok. Session delete is not wired: panda has no session delete path yet.
 
-- Files: `tools/bash.go`, new `internal/jobs/`, new `tools/jobs.go`, `tools/module.go`, `core/tool.go` (`ToolCtx.Jobs`, `JobService`), `agent/toolrunner.go`, `agent/turn.go` (companion tools, context line), `internal/agenthome/prompt.go` (`PromptInput.Jobs`), `lana.go` (create, wire, shutdown), session delete path, tests.
+- Files: `tools/bash.go`, new `internal/jobs/`, new `tools/jobs.go`, `tools/module.go`, `core/tool.go` (`ToolCtx.Jobs`, `JobService`), `agent/toolrunner.go`, `agent/turn.go` (companion tools, context line), `internal/agenthome/prompt.go` (`PromptInput.Jobs`), `panda.go` (create, wire, shutdown), session delete path, tests.
 - Covers: REQ-JOB-001, REQ-JOB-010–018. Design §1–§4, §6 (Go).
 
 ## Wave 2
@@ -18,5 +18,5 @@ task also `cd web/ui && env -u NODE_ENV npx vitest run && npm run build`.
 
 - Status: Done 2026-10-31. Evidence: go test all ok, vitest 121/121, npm run build ok.
 
-- Files: web session routes (new `web/jobs.go`), runtime backend method(s) in `cmd/lana/web.go`, `web/ui/src/api/sessions.ts` (or new `api/jobs.ts`), `web/ui/src/views/session.tsx`, `web/ui/src/styles/app.css`, tests, `web/dist`.
+- Files: web session routes (new `web/jobs.go`), runtime backend method(s) in `cmd/panda/web.go`, `web/ui/src/api/sessions.ts` (or new `api/jobs.ts`), `web/ui/src/views/session.tsx`, `web/ui/src/styles/app.css`, tests, `web/dist`.
 - Covers: REQ-JOB-020. Design §5.

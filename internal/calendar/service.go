@@ -29,7 +29,7 @@ import (
 const (
 	defaultTickInterval = 30 * time.Second
 	subscriberBuffer    = 64
-	// missedGrace is how late lana may first see a due action and still run
+	// missedGrace is how late panda may first see a due action and still run
 	// it (REQ-CAL-007, Q-001).
 	missedGrace = 5 * time.Minute
 	// agendaWindow is how long after agenda.time the daily agenda may still

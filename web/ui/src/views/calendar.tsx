@@ -53,7 +53,7 @@ const SOURCE_FILTERS: { value: SourceFilter; label: string; icon: string }[] = [
 ];
 const ITEM_KINDS: ItemKind[] = ["event", "task", "reminder", "note", "habit"];
 /* Hidden filter keys: a source ("mine") or an item kind ("kind:task"). */
-const FILTER_KEY = "lana.calendar.hidden";
+const FILTER_KEY = "panda.calendar.hidden";
 
 function readHidden(): Set<string> {
   try {
@@ -500,7 +500,7 @@ export function CalendarPage({ params }: { params: Record<string, string> }) {
         <div className="cal-banner warn" role="status">
           <Ic name="triangle-alert" size={15} />
           <span className="grow">
-            {data.missed === 1 ? "1 action was" : data.missed + " actions were"} missed while lana was off. They did not run.
+            {data.missed === 1 ? "1 action was" : data.missed + " actions were"} missed while panda was off. They did not run.
           </span>
           <Button size="sm" onClick={() => go("agenda", addDays(today, -7))}>
             Review
@@ -510,7 +510,7 @@ export function CalendarPage({ params }: { params: Record<string, string> }) {
       {data && data.google === "needs_reauth" ? (
         <div className="cal-banner warn" role="status">
           <Ic name="calendar" size={15} />
-          <span className="grow">Google Calendar needs you to sign in again. Your lana items are safe.</span>
+          <span className="grow">Google Calendar needs you to sign in again. Your panda items are safe.</span>
           <Button size="sm" onClick={() => setSettingsOpen(true)}>
             Open settings
           </Button>

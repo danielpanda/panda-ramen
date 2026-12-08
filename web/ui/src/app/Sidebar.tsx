@@ -12,16 +12,16 @@ import type {
   KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import { Ic, LanaMark } from "../ui/icons";
+import { Ic, PandaMark } from "../ui/icons";
 import { getKnowledge, REVIEW_CHANGED_EVENT } from "../api/knowledge";
 import { useWorkbenchAttention } from "../views/workbench-attention";
 import type { Route } from "./router";
 import { dragRegion, isMacAppShell } from "./shell";
 import { setHidden, useFloatingAgent } from "./floating-agent-store";
 
-export const SIDEBAR_KEY = "lana.sidebar";
+export const SIDEBAR_KEY = "panda.sidebar";
 /* The Router tree's manual open/closed choice ("open" | "closed"). */
-export const ROUTER_TREE_KEY = "lana.sidebar.router";
+export const ROUTER_TREE_KEY = "panda.sidebar.router";
 
 export interface DaemonCard {
   state: string;
@@ -622,7 +622,7 @@ export function Sidebar({
   /* Spec 72 REQ-FA-042: a phone bubble dropped on the hide target comes back
      from here. */
   const bubbleHidden = useFloatingAgent().hidden;
-  /* Spec 52: in the Lana.app window the traffic lights and the collapse
+  /* Spec 52: in the Panda.app window the traffic lights and the collapse
      toggle share the top row, and the brand moves below it. */
   const shell = isMacAppShell();
   const collapseButton = (
@@ -655,9 +655,9 @@ export function Sidebar({
             data-tip-pos={collapsed ? "right" : undefined}
             onClick={onNavigate}
           >
-            <LanaMark size={24} />
+            <PandaMark size={24} />
             <span className="ws-text grow">
-              <span className="ws-name lana-word trunc">PΛNDΛ</span>
+              <span className="ws-name panda-word trunc">PΛNDΛ</span>
               <span className="ws-sub trunc" title={daemonTip}>
                 {daemon.meta}
               </span>
@@ -668,7 +668,7 @@ export function Sidebar({
       </div>
 
       <div className="side-scroll">
-        {/* Spec 52: in the Lana.app window the topbar carries the expand
+        {/* Spec 52: in the Panda.app window the topbar carries the expand
             toggle next to the traffic lights, so the rail does not. */}
         {collapsed && !shell ? (
           <button

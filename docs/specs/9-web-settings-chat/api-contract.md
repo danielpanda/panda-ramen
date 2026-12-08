@@ -5,25 +5,25 @@
 - **Requirements revision**: 2
 - **Requirements status**: Approved
 - **Contract revision**: 2 (rev 2 adds `API-WEB-018` to `API-WEB-030`, extends `API-WEB-002`, `API-WEB-003`, `API-WEB-012`, `API-WEB-015`, `API-WEB-016`, `API-WEB-017`; see "Rev 2 changes" at the end)
-- **Applies to**: `lana daemon` (`[web]` config, listener), browser login and browser session records, `/v1` session, setup, provider, agent, skill, MCP, channel, secret, agent-file, daemon, and audit endpoints, SSE stream
+- **Applies to**: `panda daemon` (`[web]` config, listener), browser login and browser session records, `/v1` session, setup, provider, agent, skill, MCP, channel, secret, agent-file, daemon, and audit endpoints, SSE stream
 - **Status**: Approved
 
 Do not define new behavior here. Requirements own behavior; this file owns the exact form of the interface. Paths
 below use the `/v1` prefix of ADR 0014 with cookie auth for the browser ([ADR 0016](../../adr/0016-owner-auth-for-browser.md), `Q-003`).
 
-Shared conventions (exit codes, stderr `error: ` prefix, `LANA_HOME`, secrets, session IDs, JSON) follow the
+Shared conventions (exit codes, stderr `error: ` prefix, `PANDA_HOME`, secrets, session IDs, JSON) follow the
 [spec #1 contract](../1-cli-tui/api-contract.md#shared-conventions). The daemon contract is in
-[spec #6](../6-daemon-telegram/api-contract.md#api-dmn-001-lana-daemon).
+[spec #6](../6-daemon-telegram/api-contract.md#api-dmn-001-panda-daemon).
 
 ## Shared conventions
 
 | Topic | Decision or authority |
 |---|---|
-| CLI exit codes | `lana daemon`: `0`, `1` (port in use, lock held), `2` (invalid `[web]` config, non-loopback address). See `API-WEB-001` |
+| CLI exit codes | `panda daemon`: `0`, `1` (port in use, lock held), `2` (invalid `[web]` config, non-loopback address). See `API-WEB-001` |
 | stdout and stderr | Daemon start line and audit lines go to stderr. The HTTP API writes nothing to stdout |
-| Config format | `[web]` table in `$LANA_HOME/config.toml`. Owner token file `$LANA_HOME/web.json` (`Q-002`). Browser session records `$LANA_HOME/web-sessions.json` (mode `0600`, `Q-020`). Secret update times `$LANA_HOME/secrets.meta.json` (mode `0600`, `Q-022`). Audit lines `$LANA_HOME/logs/audit.jsonl` (mode `0600`, `Q-021`) |
-| Authentication | Browser cookie `lana_session` (HTTP-only, `SameSite=Strict`, 12 hours idle). Login with the owner token (`API-WEB-002`). Browser session records survive a restart in place (`API-WEB-024`). No bearer tokens in this spec (`Q-003`) |
-| CSRF | `X-Lana-CSRF` header on `POST`, `PUT`, `PATCH`, `DELETE`. Value issued at login and returned by `GET /v1/auth/session` |
+| Config format | `[web]` table in `$PANDA_HOME/config.toml`. Owner token file `$PANDA_HOME/web.json` (`Q-002`). Browser session records `$PANDA_HOME/web-sessions.json` (mode `0600`, `Q-020`). Secret update times `$PANDA_HOME/secrets.meta.json` (mode `0600`, `Q-022`). Audit lines `$PANDA_HOME/logs/audit.jsonl` (mode `0600`, `Q-021`) |
+| Authentication | Browser cookie `panda_session` (HTTP-only, `SameSite=Strict`, 12 hours idle). Login with the owner token (`API-WEB-002`). Browser session records survive a restart in place (`API-WEB-024`). No bearer tokens in this spec (`Q-003`) |
+| CSRF | `X-Panda-CSRF` header on `POST`, `PUT`, `PATCH`, `DELETE`. Value issued at login and returned by `GET /v1/auth/session` |
 | Host and Origin | `Host` must equal `[web] addr`. `Origin`, when present on a state-changing request, must equal `http://<addr>` |
 | Versioning | Path prefix `/v1`. Additive fields are allowed; removing or renaming a field needs a new version |
 | Serialization | UTF-8 JSON, `snake_case` fields, times as Unix milliseconds, session IDs as 26-character ULID (spec #1), model as `<provider>:<model>`. Rev 2 keeps these rules for every new field |
@@ -37,7 +37,7 @@ Shared conventions (exit codes, stderr `error: ` prefix, `LANA_HOME`, secrets, s
 
 | Operation ID | Type | Command/method | Path/flag/topic | Requirements | Acceptance criteria |
 |---|---|---|---|---|---|
-| `API-WEB-001` | Config and CLI | `[web]` table, `lana daemon` start | `[web] enabled, addr` | `REQ-WEB-001`, `REQ-WEB-003`, `REQ-WEB-004` | `AC-WEB-001` through `AC-WEB-005` |
+| `API-WEB-001` | Config and CLI | `[web]` table, `panda daemon` start | `[web] enabled, addr` | `REQ-WEB-001`, `REQ-WEB-003`, `REQ-WEB-004` | `AC-WEB-001` through `AC-WEB-005` |
 | `API-WEB-002` | HTTP | `POST` / `DELETE` / `GET` | `/v1/auth/login`, `/v1/auth/logout`, `/v1/auth/session` | `REQ-WEB-005`, `REQ-WEB-006`, `REQ-WEB-007` | `AC-WEB-006`, `AC-WEB-007`, `AC-WEB-008` |
 | `API-WEB-003` | HTTP | `GET` | `/v1/sessions` | `REQ-WEB-008` | `AC-WEB-009` |
 | `API-WEB-004` | HTTP | `GET` | `/v1/sessions/{id}`, `/v1/sessions/{id}/events` | `REQ-WEB-009`, `REQ-WEB-012` | `AC-WEB-010`, `AC-WEB-014` |
@@ -77,7 +77,7 @@ Static assets are served at `GET /` and `GET /assets/<path>` without login. The 
 - **Requirements**: `REQ-WEB-001`, `REQ-WEB-003`, `REQ-WEB-004`
 - **Acceptance criteria**: `AC-WEB-001` through `AC-WEB-005`
 - **Stability**: New
-- **Authorization**: Local file owner only (config and `LANA_HOME` permissions).
+- **Authorization**: Local file owner only (config and `PANDA_HOME` permissions).
 
 ### Input
 
@@ -111,7 +111,7 @@ Unknown keys under `[web]` are a config error as for `[channels.telegram]` (spec
 
 - **State transition**: daemon starts a listener. On stop the listener closes (`API-WEB-008` shutdown event).
 - **Idempotency**: Not applicable.
-- **Concurrency**: One daemon per `LANA_HOME` (spec #6 `API-DMN-001` lock).
+- **Concurrency**: One daemon per `PANDA_HOME` (spec #6 `API-DMN-001` lock).
 - **Data exposure**: The token is never printed except at creation (`REQ-WEB-006`).
 
 ### Compatibility
@@ -132,13 +132,13 @@ Unknown keys under `[web]` are a config error as for `[channels.telegram]` (spec
 | Location | Name | Type | Required | Validation and meaning |
 |---|---|---|---:|---|
 | Body of `POST /v1/auth/login` | `token` | string | Yes | Compared to the SHA-256 hash in `web.json` in constant time |
-| Header `X-Lana-CSRF` | — | string | Yes for `logout` | Must match the CSRF value of the cookie |
+| Header `X-Panda-CSRF` | — | string | Yes for `logout` | Must match the CSRF value of the cookie |
 
 ### Success
 
 | Condition | Exit code or status | Output |
 |---|---:|---|
-| `POST /v1/auth/login`, token correct | `204` | `Set-Cookie: lana_session=<opaque>; HttpOnly; SameSite=Strict; Path=/` |
+| `POST /v1/auth/login`, token correct | `204` | `Set-Cookie: panda_session=<opaque>; HttpOnly; SameSite=Strict; Path=/` |
 | `GET /v1/auth/session`, cookie valid | `200` | `{"csrf": "<token>", "expires_at": <ms>}` |
 | `POST /v1/auth/logout` | `204` | Cookie cleared on the server and in the response |
 
@@ -624,7 +624,7 @@ None.
 | Condition | Exit code or status | Output |
 |---|---:|---|
 | Read | `200` | `{"version": "<sha256 of file on disk>", "loaded_sha256": "<sha256 at daemon start>", "restart_required": <bool>, "validation": {"ok": <bool>, "errors": [...]}, "raw": "<toml with masked values>", "effective": {...structured read model...}}` |
-| `config.toml` missing | `200` | `version` is `""`, `validation.ok` is `false`, `raw` is `""`; the page says `run lana init` |
+| `config.toml` missing | `200` | `version` is `""`, `validation.ok` is `false`, `raw` is `""`; the page says `run panda init` |
 
 `effective` contains `providers`, `agents`, `routes`, `channels` (Telegram with `token_env` and `owner_ids`, no token),
 `mcp`, and `modules`. Values under `mcp.*.env` and `mcp.*.headers` are `"***"` in `effective` and `raw`.
@@ -670,7 +670,7 @@ None.
 | Valid and written | `200` | `{"version": "<new sha256>", "restart_required": true}` |
 
 Write rule: write `config.toml.tmp` in the same directory with the same mode as the current file (new files: `0644`,
-as `lana init` writes today), then rename over `config.toml`.
+as `panda init` writes today), then rename over `config.toml`.
 
 ### Failure
 
@@ -744,7 +744,7 @@ File mode of `secrets.env` is `0600` after every write.
 
 ## API-WEB-016: Agent files
 
-- **Goal**: read and replace `AGENT.md`, `USER.md`, and `MEMORY.md` of an agent. Rev 2: `user` is the one shared file `$LANA_HOME/USER.md` for every agent (spec #5 rev 4). The `{name}` must still be a known agent, and the response is the same for every agent. `USER.md` limit stays 2,000 characters.
+- **Goal**: read and replace `AGENT.md`, `USER.md`, and `MEMORY.md` of an agent. Rev 2: `user` is the one shared file `$PANDA_HOME/USER.md` for every agent (spec #5 rev 4). The `{name}` must still be a known agent, and the response is the same for every agent. `USER.md` limit stays 2,000 characters.
 - **Requirements**: `REQ-WEB-025`
 - **Acceptance criteria**: `AC-WEB-027`
 - **Stability**: New; deletion is out of scope (`Q-011`)
@@ -827,7 +827,7 @@ File mode of `secrets.env` is `0600` after every write.
 
 ### Side effects and guarantees
 
-- **State transition**: `SKILL.md` created or replaced in `$LANA_HOME/skills/<name>/` (global) or `$LANA_HOME/agents/<agent>/skills/<name>/` (agent).
+- **State transition**: `SKILL.md` created or replaced in `$PANDA_HOME/skills/<name>/` (global) or `$PANDA_HOME/agents/<agent>/skills/<name>/` (agent).
 - **Idempotency**: `PUT` with the same content is a no-op.
 - **Concurrency**: Same lock and version rule as `API-WEB-014`.
 - **Data exposure**: Skill text only.
@@ -999,7 +999,7 @@ The HTTP status of the test is not the status of this call. A refused key is `20
 | Body | `provider.model` | string | Yes | Default model |
 | Body | `agent.name` | string | Yes | `[a-z0-9-]+`, must not exist |
 | Body | `agent.template` | string | Yes | `assistant`, `coder`, or `worker` |
-| Body | `agent.workspace` | string | No | Default `~/lana/workspace` |
+| Body | `agent.workspace` | string | No | Default `~/panda/workspace` |
 | Body | `agent.permission` | string | Yes | `ask`, `trust`, or `never`. Default `ask` |
 | Body | `persona.agent_md` | string | Yes | Text of `AGENT.md`; prefilled from the template |
 | Body | `persona.user_md` | string | No | Text of the shared `USER.md`; at most 2,000 characters. Used only when the file is missing |
@@ -1123,7 +1123,7 @@ After the response, the daemon: ends running turns with `cancelled`; sends `even
 | `confirm` missing or not `true` | `400` | `invalid_request` | No | Nothing restarted |
 | Platform does not support it (Windows) | `409` | `invalid_state` | No | Nothing restarted |
 | Restart cannot be prepared (for example, the lock descriptor is lost) | `500` | `restart_failed` | Yes | Daemon keeps running; the error is logged at `error` |
-| The `exec` itself fails after shutdown started | — | `restart_failed` | — | Process exits with code 1 and stderr names the error; the owner starts `lana daemon` from a terminal |
+| The `exec` itself fails after shutdown started | — | `restart_failed` | — | Process exits with code 1 and stderr names the error; the owner starts `panda daemon` from a terminal |
 
 ### Side effects and guarantees
 
@@ -1421,7 +1421,7 @@ The new address applies after a restart. The current listener keeps the old addr
 
 ## API-WEB-030: Audit log
 
-- **Goal**: list the settings changes from `$LANA_HOME/logs/audit.jsonl`, newest first (rev 2).
+- **Goal**: list the settings changes from `$PANDA_HOME/logs/audit.jsonl`, newest first (rev 2).
 - **Requirements**: `REQ-WEB-056`
 - **Acceptance criteria**: `AC-WEB-059`
 - **Stability**: New (`Q-021`)
@@ -1479,11 +1479,11 @@ Kinds: `config.save`, `setup.save`, `secret.set`, `secret.remove`, `agent.file.s
 
 | Operation | Requirements | Acceptance criteria | Design component | Verification |
 |---|---|---|---|---|
-| `API-WEB-001` | `REQ-WEB-001`, `REQ-WEB-003`, `REQ-WEB-004` | `AC-WEB-001` through `AC-WEB-005` | `web` server, `cmd/lana` daemon wiring, config `[web]` | `cmd/lana` daemon test, runtime smoke |
+| `API-WEB-001` | `REQ-WEB-001`, `REQ-WEB-003`, `REQ-WEB-004` | `AC-WEB-001` through `AC-WEB-005` | `web` server, `cmd/panda` daemon wiring, config `[web]` | `cmd/panda` daemon test, runtime smoke |
 | `API-WEB-002` | `REQ-WEB-005` through `REQ-WEB-007` | `AC-WEB-006` through `AC-WEB-008` | `web/auth.go` | handler tests with `httptest` |
-| `API-WEB-003` | `REQ-WEB-008` | `AC-WEB-009` | `web/sessions.go`, `lana` list method | handler test with two runtimes and SQLite |
-| `API-WEB-004` | `REQ-WEB-009`, `REQ-WEB-012` | `AC-WEB-010`, `AC-WEB-014` | `web/sessions.go`, `web/sse.go` | handler test; integration test with `lana chat` process |
-| `API-WEB-005` | `REQ-WEB-010` | `AC-WEB-011` | `web/sessions.go`, `lana` channel session | handler test |
+| `API-WEB-003` | `REQ-WEB-008` | `AC-WEB-009` | `web/sessions.go`, `panda` list method | handler test with two runtimes and SQLite |
+| `API-WEB-004` | `REQ-WEB-009`, `REQ-WEB-012` | `AC-WEB-010`, `AC-WEB-014` | `web/sessions.go`, `web/sse.go` | handler test; integration test with `panda chat` process |
+| `API-WEB-005` | `REQ-WEB-010` | `AC-WEB-011` | `web/sessions.go`, `panda` channel session | handler test |
 | `API-WEB-006` | `REQ-WEB-017`, `REQ-WEB-018` | `AC-WEB-019`, `AC-WEB-020` | `web/sessions.go`, `leaseSet` | handler test with held lease |
 | `API-WEB-007` | `REQ-WEB-011`, `REQ-WEB-018`, `REQ-WEB-019` | `AC-WEB-012`, `AC-WEB-013`, `AC-WEB-020`, `AC-WEB-021`, `AC-WEB-032` | `web/turns.go`, daemon lease set | integration test with `MockLlm` |
 | `API-WEB-008` | `REQ-WEB-011`, `REQ-WEB-012`, `REQ-WEB-029` | `AC-WEB-012`, `AC-WEB-014`, `AC-WEB-031` | `web/sse.go` | SSE client test; runtime smoke |
@@ -1499,9 +1499,9 @@ Kinds: `config.save`, `setup.save`, `secret.set`, `secret.remove`, `agent.file.s
 | `API-WEB-018` | `REQ-WEB-032` | `AC-WEB-035` | `web/setup.go`, `config` | handler test with missing and present config |
 | `API-WEB-019` | `REQ-WEB-033` | `AC-WEB-036` | `web/providers.go` | handler test with fake provider server |
 | `API-WEB-020` | `REQ-WEB-042`, `REQ-WEB-043` | `AC-WEB-045`, `AC-WEB-046` | `web/providers.go`, `internal/webfiles` section writer | table tests on bytes |
-| `API-WEB-021` | `REQ-WEB-034` | `AC-WEB-037` | `web/setup.go`, `cmd/lana/web.go` | integration test with temporary `LANA_HOME` |
+| `API-WEB-021` | `REQ-WEB-034` | `AC-WEB-037` | `web/setup.go`, `cmd/panda/web.go` | integration test with temporary `PANDA_HOME` |
 | `API-WEB-022` | `REQ-WEB-035`, `REQ-WEB-054` | `AC-WEB-038`, `AC-WEB-057` | `web/daemon.go` | handler test |
-| `API-WEB-023` | `REQ-WEB-035` | `AC-WEB-038` | `web/daemon.go`, `cmd/lana/restart.go` | integration test with child process (same PID) |
+| `API-WEB-023` | `REQ-WEB-035` | `AC-WEB-038` | `web/daemon.go`, `cmd/panda/restart.go` | integration test with child process (same PID) |
 | `API-WEB-024` | `REQ-WEB-036` | `AC-WEB-039` | `web/auth.go`, `web/browsersessions.go` | handler test and file scan |
 | `API-WEB-025` | `REQ-WEB-045` to `REQ-WEB-047` | `AC-WEB-048` to `AC-WEB-050` | `web/agents.go`, `internal/webfiles` | table tests and turn test |
 | `API-WEB-026` | `REQ-WEB-047` | `AC-WEB-050` | `web/tools.go`, `tools/permission` | handler test |

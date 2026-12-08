@@ -29,7 +29,7 @@ const STARTED = ev(2, "discussion/started", {
   call_id: "c1",
   topic: "Ambil tawaran Tokopedia?",
   opening: "Saya ajak Karin dan Dana diskusi dulu.",
-  lead: "lana",
+  lead: "panda",
   members: [
     { agent: "karin", angle: "karier" },
     { agent: "dana", angle: "uang" },
@@ -54,7 +54,7 @@ function turnOf(events: SessionEvent[], running = false): ChatTurn {
   return item.turn;
 }
 
-const room = { name: "career", kind: "team", lead: "lana", members: ["karin", "dana"], title: "", color: "brand" } as unknown as RoomRow;
+const room = { name: "career", kind: "team", lead: "panda", members: ["karin", "dana"], title: "", color: "brand" } as unknown as RoomRow;
 
 describe("discussion log", () => {
   it("folds the events into asks, replies, passes and the end", () => {
@@ -135,7 +135,7 @@ describe("discussion bar", () => {
     const turn = turnOf([STARTED, ev(3, "discussion/message", { id: "d1", role: "lead", agent: "dana", text: "@Dana", round: 2 })], true);
     const onStop = vi.fn();
     render(<DiscussionBar log={turn.discussion!} faces={{}} onStop={onStop} stopping={false} />);
-    expect(screen.getByText("Lana: asking Dana")).toBeTruthy();
+    expect(screen.getByText("Panda: asking Dana")).toBeTruthy();
     expect(screen.getByText("2/3")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Stop" }));
     expect(onStop).toHaveBeenCalled();
@@ -155,7 +155,7 @@ describe("team avatar", () => {
 });
 
 describe("new group room", () => {
-  const rows = ["lana", "karin", "dana", "cody"].map(
+  const rows = ["panda", "karin", "dana", "cody"].map(
     (name) => ({ name, kind: "agent", title: name + " role", color: "brand", members: [], lead: "" }) as unknown as RoomRow
   );
 
@@ -168,7 +168,7 @@ describe("new group room", () => {
     vi.mocked(configVersion).mockResolvedValue("v1");
     vi.mocked(createTeam).mockResolvedValue({ name: "career-plan", kind: "team", version: "v2", restart_required: false });
     const onClose = vi.fn();
-    render(<NewGroupRoom rows={rows} defaultLead="lana" onClose={onClose} />);
+    render(<NewGroupRoom rows={rows} defaultLead="panda" onClose={onClose} />);
     fireEvent.change(screen.getByPlaceholderText("Career plan"), { target: { value: "Career plan" } });
     fireEvent.change(screen.getByPlaceholderText(/Keputusan karier/), { target: { value: "Keputusan karier" } });
     fireEvent.click(screen.getByLabelText("Add karin"));
@@ -179,7 +179,7 @@ describe("new group room", () => {
     expect(vi.mocked(createTeam).mock.calls[0]?.[0]).toMatchObject({
       name: "career-plan",
       display_name: "Career plan",
-      lead: "lana",
+      lead: "panda",
       members: ["karin", "dana"],
       description: "Keputusan karier",
       expected_version: "v1",
@@ -189,7 +189,7 @@ describe("new group room", () => {
   });
 
   it("warns that a big room costs more", () => {
-    render(<NewGroupRoom rows={rows} defaultLead="lana" onClose={() => undefined} />);
+    render(<NewGroupRoom rows={rows} defaultLead="panda" onClose={() => undefined} />);
     for (const name of ["karin", "dana", "cody"]) {
       fireEvent.click(screen.getByLabelText("Add " + name));
     }
@@ -225,7 +225,7 @@ describe("team work by knowledge and tools", () => {
       id: "d2",
       topic: "pgloader atau replication?",
       opening: "Saya ajak yang punya catatan.",
-      lead: "lana",
+      lead: "panda",
       members: [{ agent: "omnix", angle: "implementasi", notes: 6, titles: ["migrasi-fase-2", "rollback-plan"] }],
       skipped: [{ agent: "cody", reason: "no notes on this" }],
       rounds: 3,
@@ -243,7 +243,7 @@ describe("team work by knowledge and tools", () => {
 describe("group rooms", () => {
   it("shows each agent's own reply and passes", () => {
     const turn = turnOf([
-      ev(2, "assistant/message", { source: "agent", source_name: "lana", content: [{ type: "text", text: "@karin cek gaji." }] }),
+      ev(2, "assistant/message", { source: "agent", source_name: "panda", content: [{ type: "text", text: "@karin cek gaji." }] }),
       ev(3, "assistant/message", { source: "agent", source_name: "karin", content: [{ type: "text", text: "Gaji pasar 28–40 jt." }], tools: { web_fetch: 2 }, notes: ["gaji-pasar"] }),
       ev(4, "assistant/message", { source: "agent", source_name: "dana", passed: true, content: [] }),
       ev(5, "turn/end", { reason: "end_turn" }),

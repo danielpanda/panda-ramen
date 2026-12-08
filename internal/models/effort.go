@@ -12,7 +12,7 @@ import (
 // between providers: a value the model lists is sent as is; any other value
 // falls back to the model's default.
 
-// EffortOff is lana's internal "no thinking" switch. Background calls (titles,
+// EffortOff is panda's internal "no thinking" switch. Background calls (titles,
 // knowledge, avatars) send it on any model, and each adapter turns it into
 // its own off setting (OpenAI's lowest level, Anthropic's off mode, DeepSeek
 // thinking disabled) as before spec 76.

@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func decode(t *testing.T, data []byte) map[string]any {
@@ -28,7 +28,7 @@ func TestRequestBodyGolden(t *testing.T) {
 	temp := 0.5
 	req := core.ChatRequest{
 		Model:           "claude-opus-5-5",
-		System:          "You are lana.",
+		System:          "You are panda.",
 		ReasoningEffort: "high",
 		Temperature:     &temp,
 		Tools: []core.ToolSpec{

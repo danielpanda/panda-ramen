@@ -11,7 +11,7 @@
 
 - Owner, 2026-11-11: an owner message with files in the Omnix Implementator chat ("pelajari
   materi ini" plus five files) rendered as one very long bubble.
-- Design: `design/lana-design-system.figcraft`, page "Chat files" (frames "Chat – Files in a
+- Design: `design/panda-design-system.figcraft`, page "Chat files" (frames "Chat – Files in a
   message", "Chat – File preview", "Owner message with files – states", and two mobile frames);
   exports `design/export/chat-files-*.png`.
 

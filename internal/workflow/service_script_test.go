@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/scriptrt"
+	"github.com/danielpanda/panda-ramen/internal/scriptrt"
 )
 
 // testScriptNode builds a script_parse node with the given params.

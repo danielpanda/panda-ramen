@@ -51,7 +51,7 @@ function entry(fields: Partial<Entry>): Entry {
 const local = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min).getTime();
 
 function wf(id: string, name: string): Entry["workflow"] {
-  return { id, name, guardian: "lana", node_id: "", trigger: "schedule", every_minutes: 0, run_number: 1, run_status: "" };
+  return { id, name, guardian: "panda", node_id: "", trigger: "schedule", every_minutes: 0, run_number: 1, run_status: "" };
 }
 
 function run(key: string, workflow: Entry["workflow"], start: number, status = "succeeded"): Entry {
@@ -268,7 +268,7 @@ describe("workflowEntries (fallback)", () => {
     ({
       id: "wf",
       name: "Daily research",
-      guardian: "lana",
+      guardian: "panda",
       status: "active",
       graph: { nodes, edges: [] },
     }) as unknown as Workflow;

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 // TestStartAfterWaitNeverBusy runs the Start -> Wait -> Start pattern many

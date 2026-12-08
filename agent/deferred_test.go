@@ -7,7 +7,7 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func alwaysDeferrable(string) bool { return true }

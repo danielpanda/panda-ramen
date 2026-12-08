@@ -48,7 +48,7 @@ func TestContinueButtonStartsTurn(t *testing.T) {
 	api.text(ownerChat, "private", ownerID, "work")
 	api.waitCall("editMessageText", func(p map[string]any) bool {
 		text, _ := p["text"].(string)
-		return strings.HasSuffix(text, "⚠ lana restarted while working.") && continueButton(p, "S1")
+		return strings.HasSuffix(text, "⚠ panda restarted while working.") && continueButton(p, "S1")
 	})
 
 	// The owner press removes the button and starts the continue turn.
@@ -101,7 +101,7 @@ func TestLoopEndShowsContinue(t *testing.T) {
 	api.text(ownerChat, "private", ownerID, "work")
 	api.waitCall("editMessageText", func(p map[string]any) bool {
 		text, _ := p["text"].(string)
-		return strings.HasSuffix(text, "⚠ Stopped: lana kept repeating a step without progress.") && continueButton(p, "S1")
+		return strings.HasSuffix(text, "⚠ Stopped: panda kept repeating a step without progress.") && continueButton(p, "S1")
 	})
 }
 

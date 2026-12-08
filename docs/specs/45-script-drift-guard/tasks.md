@@ -1,6 +1,6 @@
 # Tasks: Script drift guard
 
-- **Status**: Completed 2026-11-09 · branch `feature/script-drift-guard` (worktree `../lana-harness-script-parse`)
+- **Status**: Completed 2026-11-09 · branch `feature/script-drift-guard` (worktree `../panda-ramen-script-parse`)
 - **Requirements**: [requirements.md](requirements.md) · **Design**: [design.md](design.md)
 
 Go slices go through `dsh-coder`, one per call; the UI is coded directly.

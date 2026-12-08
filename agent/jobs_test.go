@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/jobs"
-	"github.com/ridhomujizat/lana-harness/tools"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/jobs"
+	"github.com/danielpanda/panda-ramen/tools"
 )
 
 // TestAddCompanionTools covers REQ-JOB-015: the job tools are offered with

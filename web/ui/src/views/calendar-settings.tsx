@@ -179,7 +179,7 @@ export function CalendarSettingsDrawer({ onClose, onChanged }: { onClose: () => 
             <div className="cset-box">
               <p className="muted" style={{ marginTop: 0 }}>
                 Create an OAuth client (type Desktop) in Google Cloud Console, enable the Calendar API, then paste it here.
-                It is kept in lana&apos;s secret store.
+                It is kept in panda&apos;s secret store.
               </p>
               <Field label="Client ID">
                 <Input value={clientId} onChange={(event) => setClientId(event.target.value)} />

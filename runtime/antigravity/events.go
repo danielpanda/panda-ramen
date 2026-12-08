@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // mapper turns the ACP session/update notifications of one turn into
@@ -165,7 +165,7 @@ type usageBody struct {
 	TotalTokens       int64 `json:"totalTokens"`
 }
 
-// promptResult is the part of a session/prompt result lana reads.
+// promptResult is the part of a session/prompt result panda reads.
 type promptResult struct {
 	StopReason string     `json:"stopReason"`
 	Usage      *usageBody `json:"usage"`
@@ -214,7 +214,7 @@ func (m *mapper) sessionMeta(sessionID, tier string) {
 	})
 }
 
-// sessionResult is the part of a session/new or session/load result lana reads.
+// sessionResult is the part of a session/new or session/load result panda reads.
 type sessionResult struct {
 	SessionID string `json:"sessionId"`
 	Meta      struct {

@@ -1,4 +1,4 @@
-// Package guard is panda-harness's 3-layer permission funnel. It runs inside
+// Package guard is panda-ramen's 3-layer permission funnel. It runs inside
 // tools/permission's Engine:
 //
 //   - Layer 1 (Block): a deterministic denylist. It runs before every other
@@ -18,12 +18,12 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/pattern"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/pattern"
 )
 
 // Decision is the funnel's answer for one call. Layer 0 means no answer: the
-// engine goes on as upstream lana does.
+// engine goes on as upstream panda does.
 type Decision struct {
 	Layer  int
 	Allow  bool

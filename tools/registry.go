@@ -7,7 +7,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Registry is the implementation of core.ToolRegistry. It is safe for

@@ -3,7 +3,7 @@ package core
 import "strings"
 
 // DisplayContent returns the blocks a display surface should show: the user's
-// own content without the blocks lana injects ahead of it. The stored Content
+// own content without the blocks panda injects ahead of it. The stored Content
 // is not changed, so the model history keeps the injected <context> and
 // <system-update> blocks (REQ-LTC-001).
 func (m UserMessage) DisplayContent() []ContentBlock {
@@ -24,7 +24,7 @@ func (m UserMessage) DisplayContent() []ContentBlock {
 	return m.Content[:0]
 }
 
-// isInjectedContextBlock reports whether a block is one of the blocks lana
+// isInjectedContextBlock reports whether a block is one of the blocks panda
 // injects: a text block whose trimmed text opens with <context> or
 // <system-update>.
 func isInjectedContextBlock(block ContentBlock) bool {

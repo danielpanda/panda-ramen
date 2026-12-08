@@ -476,7 +476,7 @@ func TestMissingFileIsNotError(t *testing.T) {
 
 func TestMCPToolSummary(t *testing.T) {
 	path := writeFile(t,
-		`{"type":"assistant","uuid":"a1","timestamp":"2026-11-23T12:00:00Z","message":{"id":"m1","role":"assistant","model":"m","content":[{"type":"tool_use","id":"t1","name":"mcp__github__list_issues","input":{"repo":"lana"}}]}}`,
+		`{"type":"assistant","uuid":"a1","timestamp":"2026-11-23T12:00:00Z","message":{"id":"m1","role":"assistant","model":"m","content":[{"type":"tool_use","id":"t1","name":"mcp__github__list_issues","input":{"repo":"panda"}}]}}`,
 	)
 	tr := Open(path, "/work")
 	items, _, _ := tr.Poll()

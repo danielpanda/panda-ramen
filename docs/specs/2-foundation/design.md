@@ -23,7 +23,7 @@
 | Topic | Existing authority | Decision location | Action |
 |---|---|---|---|
 | Public interfaces | Contract `API-CONF-*` and `API-CORE-*` | contract | Reuse |
-| Language, package layout, and library | ADR 0013 | ADR | Reuse. Only packages `core`, `config`, `cmd/lana`, and `internal/archtest` are created in this spec |
+| Language, package layout, and library | ADR 0013 | ADR | Reuse. Only packages `core`, `config`, `cmd/panda`, and `internal/archtest` are created in this spec |
 | Module, service, hook | ADR 0002 | ADR | Reuse. Go form follows ADR 0013 |
 | Layered config and profile | ADR 0010 | ADR | Reuse. Merge rules in contract `API-CONF-008` and `API-CONF-013` |
 | Config without file for embedding | ADR 0014 | ADR | Reuse via `Options.Layers` |
@@ -39,7 +39,7 @@
 | Trigger | Present? | Required view |
 |---|---:|---|
 | Module or package boundary | Yes | Components and dependencies |
-| Interaction with external actor or system | Yes | Boot (Go service embedding `lana`) |
+| Interaction with external actor or system | Yes | Boot (Go service embedding `panda`) |
 | Multi-component flow | Yes | Loader pipeline, boot |
 | Lifecycle or state transition | Yes | Module lifecycle |
 | Entity relationship | No | No new tables or entities |
@@ -52,7 +52,7 @@
 
 ```mermaid
 flowchart TD
-  subgraph Bin["cmd/lana"]
+  subgraph Bin["cmd/panda"]
     Main["main: flag -V and wiring"]
   end
   subgraph Cfg["config"]
@@ -104,7 +104,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
   autonumber
-  participant Svc as "Go service or cmd lana"
+  participant Svc as "Go service or cmd panda"
   participant Cfg as "config.Load"
   participant Boot as "core.Boot"
   participant Mod as "Active modules"
@@ -171,22 +171,22 @@ flowchart TD
 
 ## Repository conformance
 
-- The repository has no code yet. This spec creates the foundation: `go.mod`, `flake.nix`, `Makefile`, `.github/workflows/ci.yml`, packages `core`, `config`, `cmd/lana`, and `internal/archtest`.
-- The layout follows ADR 0013. Packages `agent`, `store`, `providers`, `tools`, `mcp`, `channels`, `protocol`, `web`, and `lana.go` are created by specs #1, #3, and #4 as needed. This spec does not create empty packages.
-- `cmd/lana` in this spec only prints the version (`-V`, `--version`). Other subcommands and flags come from spec #1.
+- The repository has no code yet. This spec creates the foundation: `go.mod`, `flake.nix`, `Makefile`, `.github/workflows/ci.yml`, packages `core`, `config`, `cmd/panda`, and `internal/archtest`.
+- The layout follows ADR 0013. Packages `agent`, `store`, `providers`, `tools`, `mcp`, `channels`, `protocol`, `web`, and `panda.go` are created by specs #1, #3, and #4 as needed. This spec does not create empty packages.
+- `cmd/panda` in this spec only prints the version (`-V`, `--version`). Other subcommands and flags come from spec #1.
 - Dependency direction follows ADR 0013. No new package imports `config`.
 
 ### Layout of created files
 
 | Path | Contents | Requirements |
 |---|---|---|
-| `go.mod` | Module `github.com/ridhomujizat/lana-harness`, directive `go 1.24`, dependency `github.com/pelletier/go-toml/v2` | `REQ-DEV-001`, `REQ-BUILD-001` |
+| `go.mod` | Module `github.com/danielpanda/panda-ramen`, directive `go 1.24`, dependency `github.com/pelletier/go-toml/v2` | `REQ-DEV-001`, `REQ-BUILD-001` |
 | `flake.nix` | Dev shell (see Failure handling and Security) | `REQ-DEV-001` |
 | `Makefile` | Target `release` | `REQ-BUILD-002` |
 | `.github/workflows/ci.yml` | CI job | `REQ-CI-001` |
 | `core/*.go` | Types, hooks, registry, boot | `REQ-MOD-*`, `REQ-HOOK-*`, `REQ-PROF-001` (names) |
 | `config/*.go` | Loader | `REQ-CONF-*`, `REQ-PROF-001` |
-| `cmd/lana/main.go` | Entry point, `-V` | `REQ-BUILD-002` |
+| `cmd/panda/main.go` | Entry point, `-V` | `REQ-BUILD-002` |
 | `internal/archtest/arch_test.go` | Import rule tests | `REQ-BUILD-001` |
 
 ## Proposed design
@@ -201,7 +201,7 @@ flowchart TD
 - **`config` loader** — the pipeline below. Uses `github.com/pelletier/go-toml/v2` (regular parser for values, `unstable` parser for node positions).
 - **`config` origins** — `map[string]string` from key path to layer name. Filled during merge.
 - **`config` secrets** — reads `secrets.env` and provides a `core.Secrets` that looks at the process env first.
-- **`cmd/lana`** — `main` prints the version. The `version` value is set via `-X main.version` (`REQ-BUILD-002`).
+- **`cmd/panda`** — `main` prints the version. The `version` value is set via `-X main.version` (`REQ-BUILD-002`).
 
 ### Config loader pipeline
 
@@ -356,9 +356,9 @@ The other types in the contract (`API-CORE-006` through `011`, and `015`) are on
 
 | Target | Command | Notes |
 |---|---|---|
-| `release` | For each `GOOS/GOARCH` (`darwin/arm64`, `linux/amd64`, `linux/arm64`): `CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$(VERSION)" -o dist/lana-$(GOOS)-$(GOARCH) ./cmd/lana` | `VERSION` defaults to `dev`. After build, print the size with `wc -c`. Size above 40 MB is printed as a note, does not fail |
+| `release` | For each `GOOS/GOARCH` (`darwin/arm64`, `linux/amd64`, `linux/arm64`): `CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$(VERSION)" -o dist/panda-$(GOOS)-$(GOARCH) ./cmd/panda` | `VERSION` defaults to `dev`. After build, print the size with `wc -c`. Size above 40 MB is printed as a note, does not fail |
 
-- The binary `dist/lana-linux-amd64` is checked with `file` in CI. Output must contain `statically linked` (`AC-BUILD-004`).
+- The binary `dist/panda-linux-amd64` is checked with `file` in CI. Output must contain `statically linked` (`AC-BUILD-004`).
 
 ### CI
 
@@ -373,7 +373,7 @@ The other types in the contract (`API-CORE-006` through `011`, and `015`) are on
 | Lint | `nix develop -c golangci-lint run ./...` | Exit 0 |
 | Test | `CGO_ENABLED=1 nix develop -c go test -race ./...` | Exit 0 |
 | Release | `nix develop -c make release` | Exit 0 |
-| Linux static check | `file dist/lana-linux-amd64` | Contains `statically linked`. Linux job only |
+| Linux static check | `file dist/panda-linux-amd64` | Contains `statically linked`. Linux job only |
 | Summary | Write binary size table to `$GITHUB_STEP_SUMMARY` | Always, if previous steps pass |
 
 - Any failing step fails the job (`AC-CI-001`).
@@ -388,7 +388,7 @@ The other types in the contract (`API-CORE-006` through `011`, and `015`) are on
 |---|---|
 | `core` | none |
 | `config` | `core`, `internal/...` |
-| `cmd/lana` | all |
+| `cmd/panda` | all |
 | `internal/...` | `core`, `internal/...` |
 | other packages (implementation) | `core`, `internal/...` |
 
@@ -409,7 +409,7 @@ The other types in the contract (`API-CORE-006` through `011`, and `015`) are on
 | `REQ-DEV-001` | Not applicable | `flake.nix` | runtime |
 | `REQ-CI-001` | Not applicable | `.github/workflows/ci.yml` | runtime |
 | `REQ-BUILD-001` | Not applicable | Package layout, `internal/archtest` | integration |
-| `REQ-BUILD-002` | Not applicable | `Makefile`, `cmd/lana` | runtime |
+| `REQ-BUILD-002` | Not applicable | `Makefile`, `cmd/panda` | runtime |
 | `REQ-CONF-001` | `API-CONF-001`, `API-CONF-009` | Loader step 1 | integration |
 | `REQ-CONF-002` | `API-CONF-004`, `API-CONF-005`, `API-CONF-007`, `API-CONF-008` | Loader step 4 | unit |
 | `REQ-CONF-003` | `API-CONF-002` through `API-CONF-006`, `API-CONF-012`, `API-CORE-013` | Loader steps 3 and 7 | unit |
@@ -437,14 +437,14 @@ The test names in the last column are planned names. The implementation may rena
 |---|---|---|
 | `AC-DEV-001` | runtime | `nix develop -c go version` matches `go.mod` |
 | `AC-DEV-002` | runtime | `nix develop -c golangci-lint version` |
-| `AC-DEV-003` | runtime | `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./cmd/lana` inside `nix develop` |
+| `AC-DEV-003` | runtime | `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./cmd/panda` inside `nix develop` |
 | `AC-CI-001` | runtime | CI run on a commit with a deliberately failing test (test branch) |
 | `AC-CI-002` | runtime | Job summary contains the sizes for both platforms |
 | `AC-BUILD-001` | integration | `go build ./...` |
 | `AC-BUILD-002` | unit | `TestRuleViolationMessage`, `TestImportRules` |
 | `AC-BUILD-005` | unit | `TestRuleViolationMessage`, `TestImportRules` |
 | `AC-BUILD-003` | runtime | `make release` produces three files in `dist/` and prints sizes |
-| `AC-BUILD-004` | runtime | `file dist/lana-linux-amd64` contains `statically linked` |
+| `AC-BUILD-004` | runtime | `file dist/panda-linux-amd64` contains `statically linked` |
 | `AC-CONF-001` | integration | `TestLayerPatchWins` |
 | `AC-CONF-002` | integration | `TestMissingProfileSkipped` |
 | `AC-CONF-003` | unit | `TestMergeModuleRowReplacesConfig` |
@@ -459,7 +459,7 @@ The test names in the last column are planned names. The implementation may rena
 | `AC-CONF-012` | unit | `TestSecretEnvWins` |
 | `AC-CONF-013` | unit | `TestEffectiveConfigRedacted` (TOML and JSON) |
 | `AC-CONF-014` | unit | `TestSecretFormatting` (`%v`, `%#v`, `slog`) |
-| `AC-CONF-015` | integration | `TestLanaHomeEnv` with `t.TempDir()` |
+| `AC-CONF-015` | integration | `TestPandaHomeEnv` with `t.TempDir()` |
 | `AC-CONF-016` | unit | `TestUnknownKeySuggestion` |
 | `AC-CONF-017` | unit | `TestSecretsPermWarning` (mode `0644`) |
 | `AC-CONF-018` | unit | `TestMCPEnvInterpolationSecret` |
@@ -491,12 +491,12 @@ The test names in the last column are planned names. The implementation may rena
 ## Verification strategy
 
 - **Unit**: config parser and validator, merge, origins, interpolation, secrets and `Secret`, boot planner, shutdown, generic hooks, `Observe`. All tests run with `go test -race`.
-- **Integration**: `config.Load` with `t.TempDir()` as `LANA_HOME`, `Boot` with fake modules registered under test names (`test.*`).
+- **Integration**: `config.Load` with `t.TempDir()` as `PANDA_HOME`, `Boot` with fake modules registered under test names (`test.*`).
 - **Runtime**: `nix develop -c` for the dev shell, `make release` for the build, `file` for the Linux binary, CI for the matrix.
 
 ## Risks and tradeoffs
 
-- **Built-in profiles cannot be loaded in the binary yet.** Module names in `API-CONF-009` are only created by specs #3 and #4. Until then, `config.Load` for built-in profiles fails `module` validation. Tests use fake modules with the same names. `lana -V` still works.
+- **Built-in profiles cannot be loaded in the binary yet.** Module names in `API-CONF-009` are only created by specs #3 and #4. Until then, `config.Load` for built-in profiles fails `module` validation. Tests use fake modules with the same names. `panda -V` still works.
 - **Hook payloads may change** before v1.0.0 when specs #3 and #4 fill in their behavior. Changes must be recorded in the CHANGELOG (ADR 0014).
 - **Global module registry.** Tests use names `test.*` and do not remove from the registry. This is a tradeoff for a simple API (`RegisterModule` per the sheet).
 - **A module stuck in `Stop`** leaves a goroutine behind until the process exits (`DQ-003`).
@@ -537,14 +537,14 @@ These notes do not change the behavior of `requirements.md` (revision 3). Each i
 | `DQ-006` | Read shape of `Subscription` for `Lagged` | `REQ-HOOK-003`, `AC-HOOK-010` | Ridho | Resolved | Agent recommendation: `Recv` returns `Received[T]`. If `Lagged > 0`, call `Recv` again for the event. |
 | `DQ-007` | Global module registry and `Module.ID` | `API-CORE-001`, `REQ-MOD-004` | Ridho | Resolved | Agent recommendation: global registry with `sync.Mutex`. Duplicate names panic. `ID()` returns the implementation name. Error messages use the row `id`. |
 | `DQ-008` | Additional libraries | Dependencies | Ridho | Resolved | Agent recommendation: only `go-toml/v2`. Levenshtein, `secrets.env` parser, and ring buffer are written by hand. |
-| `DQ-009` | Testing built-in profiles and `cmd/lana` before modules exist | `AC-PROF-001`, `REQ-BUILD-002` | Ridho | Resolved | Agent recommendation: tests register fake modules with built-in names. `cmd/lana` in this spec is only `-V`. |
+| `DQ-009` | Testing built-in profiles and `cmd/panda` before modules exist | `AC-PROF-001`, `REQ-BUILD-002` | Ridho | Resolved | Agent recommendation: tests register fake modules with built-in names. `cmd/panda` in this spec is only `-V`. |
 | `DQ-010` | `go test -race` with `CGO_ENABLED=0` | `REQ-CI-001`, `REQ-DEV-001` | Ridho | Resolved | Agent recommendation: the test step in CI and the `go test -race` command in tasks use `CGO_ENABLED=1` only for that command. |
 | `DQ-011` | Go version and pin | `REQ-DEV-001`, `AC-DEV-001` | Ridho | Resolved | Agent recommendation: `go 1.24` in `go.mod`. Toolchain from `pkgs.go` in `flake.lock`. `GOTOOLCHAIN=local`. |
 | `DQ-012` | Scope of import rule tests | `REQ-BUILD-001`, `AC-BUILD-002` | Ridho | Resolved | Agent recommendation: direct imports of each package, plus `go list -deps` for `core`. Tests in `internal/archtest`. |
 | `DQ-013` | Release target, version, and size | `REQ-BUILD-002`, `AC-BUILD-003` | Ridho | Resolved | Agent recommendation: `release` target in `Makefile`. `VERSION` defaults to `dev`. Size with `wc -c`. |
 | `DQ-014` | CI runner | `REQ-CI-001`, `AC-CI-002` | Ridho | Resolved | Agent recommendation: `macos-14` (arm64) and `ubuntu-24.04` (x86_64) with Nix. Action versions pinned in implementation. |
 | `DQ-015` | Where the `rules` pattern validation lives | `API-CONF-004`, `CQ-030` | Ridho | Resolved | Agent recommendation (reconciliation): package `internal/pattern` contains `ParsePattern` (grammar from spec #4). `config` uses it, and so does `tools/permission`. The import rule for `config` allows `internal/...`. Until spec #4 is done, only arrays of strings. |
-| `DQ-016` | `store` row in profile and library | `API-CONF-009`, `CQ-031` | Ridho | Resolved | Agent recommendation (reconciliation): the profile uses `sqlite_store`. `lana.New` (spec #3) uses `memstore` if `Home` is empty and `Options.Store` is nil. If `Options.Store` is set, the `store` row is replaced with `provided_store`, a module in package `lana`. Spec #2 does not change this mechanism. |
+| `DQ-016` | `store` row in profile and library | `API-CONF-009`, `CQ-031` | Ridho | Resolved | Agent recommendation (reconciliation): the profile uses `sqlite_store`. `panda.New` (spec #3) uses `memstore` if `Home` is empty and `Options.Store` is nil. If `Options.Store` is set, the `store` row is replaced with `provided_store`, a module in package `panda`. Spec #2 does not change this mechanism. |
 | `DQ-017` | Location of `ProviderError` and `DeriveMessages` | `API-CORE-015`, `CQ-026`, `CQ-028` | Ridho | Resolved | Agent recommendation (reconciliation): both are in `core`. `ProviderError` is a data type with `Is`, without I/O. `DeriveMessages` is a pure function over `[]SessionEvent`. Both still follow the `core` import rule (no import of other packages). |
 | `DQ-018` | Session prefix rule: where and how | `API-CORE-009`, `API-CORE-015`, `CQ-023` | Ridho | Resolved | Agent recommendation (reconciliation): `FindPrefix` returns a list. `core.ResolvePrefix` applies the rule of minimum 6 characters and exactly one match. Specs #1 and #4 use the same function. |
 | `DQ-019` | Shape of the lease in `core` | `API-CORE-009`, `CQ-023` | Ridho | Resolved | Agent recommendation (reconciliation): `TryLease` returns `release func() error`. No `Lease` type. Errors from another holder use `LeaseHeldError`. |

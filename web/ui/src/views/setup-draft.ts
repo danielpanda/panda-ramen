@@ -7,8 +7,8 @@ import type { ProviderPreset } from "./router/presets";
    working when storage is disabled. Both are cleared after a successful
    save. */
 
-const DRAFT_KEY = "lana.setup";
-const SUMMARY_KEY = "lana.setup.summary";
+const DRAFT_KEY = "panda.setup";
+const SUMMARY_KEY = "panda.setup.summary";
 
 /* The API key cards shown first; the OpenAI-compatible presets sit under
    "More providers". */
@@ -173,7 +173,7 @@ export function defaultDraft(): SetupDraft {
       name: "default",
       displayName: "default",
       template: "assistant",
-      workspace: "~/lana/workspace",
+      workspace: "~/panda/workspace",
       permission: "ask",
     },
     persona: { agentMd: "", userMd: "" },
@@ -321,7 +321,7 @@ export function summaryFor(draft: SetupDraft): SetupSummary {
     agentLabel: draft.agent.displayName.trim() || draft.agent.name.trim(),
     template: draft.agent.template,
     permission: draft.agent.permission,
-    workspace: draft.agent.workspace.trim() || "~/lana/workspace",
+    workspace: draft.agent.workspace.trim() || "~/panda/workspace",
   };
 }
 

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // TestWithoutTurnSkipsLiveTurn covers the guard of the orphaned-turn repair:

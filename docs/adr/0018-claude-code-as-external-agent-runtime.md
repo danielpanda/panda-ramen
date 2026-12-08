@@ -7,10 +7,10 @@
 
 ## Context
 
-The owner has a Claude Pro/Max subscription and wants a lana agent that uses it, reachable from the
+The owner has a Claude Pro/Max subscription and wants a panda agent that uses it, reachable from the
 CLI, Telegram, and the web dashboard like any other agent.
 
-lana's only LLM path is `core.Provider` (`core/chat.go`): lana runs its own agent loop and tools, and
+panda's only LLM path is `core.Provider` (`core/chat.go`): panda runs its own agent loop and tools, and
 the provider returns tokens and tool calls. Today only `openai_compat` providers are built.
 
 Anthropic's terms bound how a subscription can be used:
@@ -26,7 +26,7 @@ Anthropic's terms bound how a subscription can be used:
 - Since 2026, Anthropic blocks subscription tokens used outside Claude Code at the server and may act
   without notice. Tools that spoof Claude Code headers (for example omp) put the account at risk.
 
-Because of these terms, lana cannot use the subscription as a `core.Provider`. Claude Code is a whole
+Because of these terms, panda cannot use the subscription as a `core.Provider`. Claude Code is a whole
 agent, with its own loop, tools, permissions, and compaction. The legal way to use the subscription is
 to run that agent as it is.
 
@@ -42,9 +42,9 @@ Claude Code has two non-interactive integration surfaces:
 
 ## Decision
 
-lana adds an **external agent runtime**. An agent sets `runtime = "claude-code"` instead of
-`provider`. For each lana session, lana starts the user's installed `claude` binary in headless
-stream-json mode and translates between that stream and lana's session events. lana does not
+panda adds an **external agent runtime**. An agent sets `runtime = "claude-code"` instead of
+`provider`. For each panda session, panda starts the user's installed `claude` binary in headless
+stream-json mode and translates between that stream and panda's session events. panda does not
 implement Claude through `core.Provider`.
 
 ```toml
@@ -57,31 +57,31 @@ permission = "ask"
 binary    = ""                    # "" finds `claude` on PATH
 ```
 
-**Process.** lana runs `claude -p --input-format stream-json --output-format stream-json --verbose
+**Process.** panda runs `claude -p --input-format stream-json --output-format stream-json --verbose
 --include-partial-messages --permission-prompt-tool stdio [--model M] [--resume ID]`, with
 `cwd = workspace`. There is one long-lived process per active session, and it exits after an idle
-timeout. lana stores the `session_id` from the `system/init` event in the session metadata and uses it
+timeout. panda stores the `session_id` from the `system/init` event in the session metadata and uses it
 for `--resume` after a restart. Cancel sends an `interrupt` control request, then SIGTERM after 5 s.
 
 **Credentials (hard rules).**
-- lana never reads, copies, refreshes, or stores Claude credentials. It does not touch the Keychain
+- panda never reads, copies, refreshes, or stores Claude credentials. It does not touch the Keychain
   (`Claude Code-credentials`) or `~/.claude/.credentials.json`, and it does not call Anthropic
   endpoints directly.
-- lana does not set or spoof identity headers, User-Agent, or Claude Code version strings.
-- With `auth = "subscription"`, lana removes `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, and
+- panda does not set or spoof identity headers, User-Agent, or Claude Code version strings.
+- With `auth = "subscription"`, panda removes `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, and
   `CLAUDE_CODE_OAUTH_TOKEN` from the child's environment, so Claude Code uses its own login. With
-  `auth = "api_key"`, lana passes the key from `api_key_env` through the secrets service.
+  `auth = "api_key"`, panda passes the key from `api_key_env` through the secrets service.
 - When the user is not logged in, the turn fails with: "Claude Code is not logged in. Run `claude`,
-  then `/login`." lana never runs a login flow itself.
-  - *Amended 2026-11-08 by [0020](0020-claude-code-as-router-target-with-lana-context.md#amendment-2026-11-08-one-click-sign-in):*
-    lana may start the official `claude auth login` / `claude auth logout` for an account folder when
+  then `/login`." panda never runs a login flow itself.
+  - *Amended 2026-11-08 by [0020](0020-claude-code-as-router-target-with-panda-context.md#amendment-2026-11-08-one-click-sign-in):*
+    panda may start the official `claude auth login` / `claude auth logout` for an account folder when
     the owner clicks Sign in or Sign out. The unmodified binary opens the browser and reads and writes the
-    credentials; lana still never reads, copies, or stores them, and keeps only a URL-stripped last
+    credentials; panda still never reads, copies, or stores them, and keeps only a URL-stripped last
     stderr line to report a failure. The other rules above are unchanged.
 
 **Event mapping** (the [0009](0009-session-as-append-only-event-log.md) log mirrors the stream):
 
-| Claude Code stream | lana session event |
+| Claude Code stream | panda session event |
 |---|---|
 | `system/init` | session meta: `claude_session_id`, model, tool list |
 | `stream_event` text deltas | assistant text delta |
@@ -91,14 +91,14 @@ for `--resume` after a restart. Cancel sends an `interrupt` control request, the
 | `rate_limit_event` | stats: plan window and reset time (no direct API call) |
 | `result` | turn end with usage, cost, `is_error` |
 
-**Permissions.** `can_use_tool` uses lana's existing permission engine. Claude tool names map to lana
+**Permissions.** `can_use_tool` uses panda's existing permission engine. Claude tool names map to panda
 risk classes: `Read`, `Glob`, and `Grep` map to Read; `Edit` and `Write` to Write; `Bash` to Exec;
 `WebFetch` and `WebSearch` to Network; MCP tools to Exec. `rules.allow` and `rules.deny` match
 `bash(<command>)` against the Bash input. The outcome stays fail-closed.
 
-**What does not apply.** lana's compaction, memory capture, loop guard, `max_steps`, and lana tools do
-not run inside this runtime. Claude Code owns its context. lana's own tools (memory, knowledge,
-calendar) become available only after a later ADR adds `lana mcp-serve`, which ADR 0012 lists as
+**What does not apply.** panda's compaction, memory capture, loop guard, `max_steps`, and panda tools do
+not run inside this runtime. Claude Code owns its context. panda's own tools (memory, knowledge,
+calendar) become available only after a later ADR adds `panda mcp-serve`, which ADR 0012 lists as
 "possible later".
 
 **Usage guardrails.** These keep usage within "ordinary, individual usage":
@@ -107,27 +107,27 @@ calendar) become available only after a later ADR adds `lana mcp-serve`, which A
 - Cron and workflows may target a `claude-code` agent only with `allow_scheduled = true` on that agent.
   The default is false.
 - At most 2 concurrent `claude` processes across the daemon. Further turns queue.
-- The runtime is personal. lana does not advertise "Login with Claude", and it does not use "Claude
-  Code" as the name of a lana feature. The UI label is "Claude Agent".
+- The runtime is personal. panda does not advertise "Login with Claude", and it does not use "Claude
+  Code" as the name of a panda feature. The UI label is "Claude Agent".
 
 ## Consequences
 
 **Positive**
 - The subscription is used as the terms intend: the unmodified binary, the user's own login, and no
-  credential handling in lana.
-- Pure Go with no new runtime dependency. lana stays `CGO_ENABLED=0` and needs no Node.
+  credential handling in panda.
+- Pure Go with no new runtime dependency. panda stays `CGO_ENABLED=0` and needs no Node.
 - Claude Code features keep working: its tools, skills, hooks, `~/.claude` settings, MCP servers, and
   auto-compaction.
-- Lana agents can delegate to the Claude agent through `task` ([0011](0011-subagent-as-child-session.md)),
+- Panda agents can delegate to the Claude agent through `task` ([0011](0011-subagent-as-child-session.md)),
   because a child session can use this runtime.
 
 **Negative / tradeoffs**
 - The stream-json control messages (`can_use_tool`, `interrupt`) are what the Agent SDK speaks. They are
   not a versioned public spec, so a Claude Code update can break them. Mitigations: pin a minimum
   version checked with `claude --version`, record fixture transcripts, and add contract tests.
-- Tools that Claude Code's own settings auto-allow never reach lana's approval chain. lana's `deny`
+- Tools that Claude Code's own settings auto-allow never reach panda's approval chain. panda's `deny`
   rules are therefore a second line of defence, not the only one.
-- Two sources of truth for history. Claude Code's transcript drives the model; lana's log is a mirror for
+- Two sources of truth for history. Claude Code's transcript drives the model; panda's log is a mirror for
   the UI and search.
 - Usage limits are shared with the owner's interactive Claude Code use.
 
@@ -144,7 +144,7 @@ calendar) become available only after a later ADR adds `lana mcp-serve`, which A
   for agents that speak ACP natively (Codex, Cursor, Devin).
 - **`kind = "anthropic"` provider with the subscription OAuth token.** This is the omp approach. Rejected
   because it violates the Consumer Terms, needs header spoofing, and risks a ban.
-- **`kind = "anthropic"` provider with an API key.** This is allowed and complementary: lana's own loop
+- **`kind = "anthropic"` provider with an API key.** This is allowed and complementary: panda's own loop
   plus Claude models, billed per token. It is out of scope here and tracked separately.
 - **Agent SDK sidecar (TypeScript or Python).** This needs a second runtime. Anthropic's docs point
   other languages to the CLI subprocess, which is this decision.

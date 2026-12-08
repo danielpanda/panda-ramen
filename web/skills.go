@@ -10,8 +10,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	"github.com/ridhomujizat/lana-harness/internal/webfiles"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/webfiles"
 )
 
 // skillBodyLimit is the largest accepted PUT /v1/skills body.
@@ -378,7 +378,7 @@ func skillFilePath(home, agent, name string) string {
 // after the skill, because ParseSkill checks that the frontmatter name matches
 // the folder name. The temporary directory is always removed.
 func validateSkillContent(name, content string) error {
-	root, err := os.MkdirTemp("", "lana-skill-*")
+	root, err := os.MkdirTemp("", "panda-skill-*")
 	if err != nil {
 		return err
 	}

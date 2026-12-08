@@ -1,5 +1,5 @@
 /* Spec 55: the Workbench page (gr8r layer). Design: figcraft page
-   "Workbench (agent terminal)", frames "Lana web · …". */
+   "Workbench (agent terminal)", frames "Panda web · …". */
 
 .wb-page {
   /* Light (GoRex look): cards over a soft gradient; the terminal shares the
@@ -390,7 +390,7 @@
   border-radius: 999px;
 }
 
-.wb-lana-av {
+.wb-panda-av {
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -402,7 +402,7 @@
   font-weight: 600;
 }
 
-.wb-lana-chip {
+.wb-panda-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;

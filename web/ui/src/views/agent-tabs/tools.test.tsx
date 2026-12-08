@@ -51,7 +51,7 @@ function mockLoad(groups: ToolGroup[]) {
     agent: { tools: ["read_file"] },
     row: { disabled_tools: [] },
   });
-  vi.mocked(getToolCatalog).mockResolvedValue({ agent: "lana", groups });
+  vi.mocked(getToolCatalog).mockResolvedValue({ agent: "panda", groups });
 }
 
 describe("ToolsTab", () => {
@@ -72,7 +72,7 @@ describe("ToolsTab", () => {
         ],
       },
     ]);
-    render(<ToolsTab name="lana" />);
+    render(<ToolsTab name="panda" />);
 
     const manageRow = (await screen.findByText("mcp_manage")).closest("tr");
     expect(manageRow).toBeTruthy();
@@ -86,17 +86,17 @@ describe("ToolsTab", () => {
   it("saves tools, disabled_tools, and mcp together", async () => {
     mockLoad(CATALOG);
     vi.mocked(updateAgent).mockResolvedValue({
-      name: "lana",
+      name: "panda",
       version: "v2",
       restart_required: false,
     });
-    render(<ToolsTab name="lana" />);
+    render(<ToolsTab name="panda" />);
 
     fireEvent.click(await screen.findByRole("switch", { name: "ask_user" }));
 
     await waitFor(() => {
       expect(updateAgent).toHaveBeenCalledWith(
-        "lana",
+        "panda",
         {
           tools: ["read_file", "ask_user"],
           disabled_tools: [],

@@ -13,7 +13,7 @@
 | Source | Reference | Used for |
 |---|---|---|
 | Owner request 2026-10-30 | "kenapa agentnya ga bisa tambah mcp sendiri" with a web chat transcript | goal, failure evidence |
-| Session diagnosis 2026-10-30 | `~/lana/workspace` missing; `bash` failed with `fork/exec /bin/sh: no such file or directory`; reproduced with `exec.Cmd{Dir: missing, Setpgid: true}` | `REQ-WS-*` |
+| Session diagnosis 2026-10-30 | `~/panda/workspace` missing; `bash` failed with `fork/exec /bin/sh: no such file or directory`; reproduced with `exec.Cmd{Dir: missing, Setpgid: true}` | `REQ-WS-*` |
 | Owner decision 2026-10-30 | "buat docs/spec lalu kasih kerjaan ke dsh coder" after the proposal: new agent tool, owner approval on every change even under `trust`, secrets by reference, hot apply without daemon restart, workspace fix | scope, `Q-001` through `Q-005` |
 | Spec #7 | `[mcp.<name>]`, `agents.<name>.mcp`, lazy start, `mcp__<server>__<tool>` | MCP model |
 | Spec #9 | `PUT /v1/mcp/{name}`, `config.Check`, `secrets.env`, `${NAME}` references, audit log | config write rules |
@@ -43,7 +43,7 @@ exist yet still has a working shell and file tools, and errors about the workspa
 
 - Built-in tool `mcp_manage` with actions `list`, `add`, `remove`.
 - Risk class `admin` and its permission rule.
-- Writing `[mcp.<name>]` and `agents.<agent>.mcp` in `$LANA_HOME/config.toml`, validated and audited.
+- Writing `[mcp.<name>]` and `agents.<agent>.mcp` in `$PANDA_HOME/config.toml`, validated and audited.
 - Applying the change to the running MCP manager and the agent's effective MCP list.
 - Creating a missing workspace folder at turn start, and a clear error when that fails.
 
@@ -67,7 +67,7 @@ The system shall offer `mcp_manage` to every root-session agent, the same way it
 
 #### Acceptance criteria
 
-- `AC-AMCP-001`: Given agent `lana` with `tools = ["read_file"]` and no `disabled_tools`, when a root turn starts, then the offered tool list contains `mcp_manage`.
+- `AC-AMCP-001`: Given agent `panda` with `tools = ["read_file"]` and no `disabled_tools`, when a root turn starts, then the offered tool list contains `mcp_manage`.
 - `AC-AMCP-002`: Given `disabled_tools = ["mcp_manage"]` or a child session, when a turn starts, then `mcp_manage` is not offered.
 
 ### REQ-AMCP-002: List servers
@@ -146,7 +146,7 @@ At turn start the system shall create the session workspace folder with mode `07
 
 #### Acceptance criteria
 
-- `AC-WS-001`: Given a session whose workspace `~/lana/workspace` does not exist, when a turn starts and the agent calls `bash` with `pwd`, then the folder exists and `bash` prints its path.
+- `AC-WS-001`: Given a session whose workspace `~/panda/workspace` does not exist, when a turn starts and the agent calls `bash` with `pwd`, then the folder exists and `bash` prints its path.
 
 ### REQ-WS-002: Clear workspace errors
 
@@ -161,7 +161,7 @@ When the workspace folder still does not exist or is not a folder, `bash`, `glob
 | Condition | Expected behavior | Result code |
 |---|---|---|
 | Child session | Reject in the permission engine | `rejected` |
-| No `$LANA_HOME` | `mcp_manage is not available: no home folder` | tool `error` |
+| No `$PANDA_HOME` | `mcp_manage is not available: no home folder` | tool `error` |
 | No MCP admin service in the runtime | `mcp_manage is not available in this runtime` | tool `error` |
 | `config.toml` missing | `config.toml does not exist` | tool `error` |
 | Bad input | `invalid input: <reason>` | tool `error` |
@@ -173,7 +173,7 @@ When the workspace folder still does not exist or is not a folder, `bash`, `glob
 
 ## Authorization and security
 
-- Adding a stdio server runs an arbitrary command as the lana user. That is why `admin` ignores `trust`, allow rules, and grants.
+- Adding a stdio server runs an arbitrary command as the panda user. That is why `admin` ignores `trust`, allow rules, and grants.
 - Output and logs never contain env or header values. Errors pass through the web redaction rule for MCP values.
 - The agent can only change its own list.
 
@@ -191,9 +191,9 @@ Not applicable. No new UI.
 
 ### SC-001: Owner asks the agent to connect the filesystem server
 
-**Given** agent `lana` in a web chat with policy `trust`
+**Given** agent `panda` in a web chat with policy `trust`
 **When** the owner says "add the filesystem MCP for ~/notes" and approves the `mcp_manage` prompt
-**Then** `config.toml` has `[mcp.filesystem]`, `agents.lana.mcp` has `"filesystem"`, and on the next message `lana` can call `mcp__filesystem__read_file`.
+**Then** `config.toml` has `[mcp.filesystem]`, `agents.panda.mcp` has `"filesystem"`, and on the next message `panda` can call `mcp__filesystem__read_file`.
 
 ## Blocking Open Questions
 

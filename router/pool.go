@@ -3,8 +3,8 @@ package router
 import (
 	"sort"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/models"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/models"
 )
 
 // Default pool priorities (REQ-PAF-001): the built-in account first, then

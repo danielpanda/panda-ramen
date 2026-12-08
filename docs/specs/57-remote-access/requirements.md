@@ -2,19 +2,19 @@
 
 - **Status**: Approved (owner, 2026-11-17: "approve dan langsung implement after tulis doc ya")
 - **Branch**: `feature/remote-access`, from `development` (0.5.0-beta.7, 7d592c2)
-- **Design**: figcraft page "Remote access (Tailscale)" in `design/lana-design-system.figcraft`. Frames: "Settings – Remote access", "Settings – Remote access · setup", "Mobile · Workbench remote – view only", "Mobile · Unlock control (sheet)", "Mobile · Sign in via Tailscale", "Mac · New remote sign-in notification". PNGs: `design/export/remote-access-{1..6}-*.png`.
+- **Design**: figcraft page "Remote access (Tailscale)" in `design/panda-design-system.figcraft`. Frames: "Settings – Remote access", "Settings – Remote access · setup", "Mobile · Workbench remote – view only", "Mobile · Unlock control (sheet)", "Mobile · Sign in via Tailscale", "Mac · New remote sign-in notification". PNGs: `design/export/remote-access-{1..6}-*.png`.
 
 ## Problem
 
-The owner wants to open Lana from their phone, including Workbench terminals. Today the daemon only answers on its bind address (`127.0.0.1:18300`): `checkHost` requires `Host == addr`, and `checkOrigin` and the Workbench WebSocket attach require `Origin == http://addr`. Workbench is a full shell on the Mac, so remote access needs more than the Lana password.
+The owner wants to open Panda from their phone, including Workbench terminals. Today the daemon only answers on its bind address (`127.0.0.1:18300`): `checkHost` requires `Host == addr`, and `checkOrigin` and the Workbench WebSocket attach require `Origin == http://addr`. Workbench is a full shell on the Mac, so remote access needs more than the Panda password.
 
 ## Decisions (owner, 2026-11-17)
 
-1. Remote access goes only through **Tailscale Serve**: `https://<mac>.<tailnet>.ts.net` → `http://127.0.0.1:18300`. The daemon keeps listening on loopback. Lana never uses Tailscale Funnel.
+1. Remote access goes only through **Tailscale Serve**: `https://<mac>.<tailnet>.ts.net` → `http://127.0.0.1:18300`. The daemon keeps listening on loopback. Panda never uses Tailscale Funnel.
 2. Controls live in **Settings › Remote access**, a new tab after General.
 3. The **Enable** button runs `tailscale serve` itself.
 4. Remote terminal default: **Control after confirming**. A remote browser sees terminals read-only until it unlocks control with the password or a Telegram code. Control lasts 15 minutes by default.
-5. Remote requests must carry an allowed Tailscale login (`Tailscale-User-Login`), then the Lana password.
+5. Remote requests must carry an allowed Tailscale login (`Tailscale-User-Login`), then the Panda password.
 
 ## How a request is classified
 
@@ -130,7 +130,7 @@ Tailscale Serve proxies to the daemon from tailscaled on the same Mac. It keeps 
   1. Installed.
   2. Running, with an **Open Tailscale** button.
   3. HTTPS certificates, with **Open admin console**, which links to `https://login.tailscale.com/admin/dns`.
-  4. Serve Lana, with **Enable**, disabled until 1–3 pass.
+  4. Serve Panda, with **Enable**, disabled until 1–3 pass.
 
   Under the list are **Check again** and the "Private to your tailnet" note. When every check passes, the On switch enables directly.
 - **REQ-RA-082** When the page is open in a remote browser, the controls that REQ-RA-040 forbids are disabled. A note says "Change these on the Mac."

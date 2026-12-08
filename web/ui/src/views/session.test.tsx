@@ -29,7 +29,7 @@ const detail: SessionDetail = {
   id: "s1",
   channel: "web",
   address: "",
-  agent: "lana",
+  agent: "panda",
   title: "Disk check",
   status: "idle",
   preview: "",
@@ -174,7 +174,7 @@ const interruptedTurn: SessionEvent[] = [
   }),
   sessionEvent(6, "turn/end", "t1", {
     reason: "interrupted",
-    error: { message: "lana restarted while this turn was running" },
+    error: { message: "panda restarted while this turn was running" },
   }),
 ];
 
@@ -204,7 +204,7 @@ describe("session chat", () => {
     expect(await screen.findByText("Disk check")).toBeTruthy();
     expect(screen.getByText("2 turns")).toBeTruthy();
     expect(screen.getByText("No messages yet")).toBeTruthy();
-    expect(screen.getByLabelText("Message lana")).toBeTruthy();
+    expect(screen.getByLabelText("Message panda")).toBeTruthy();
   });
 });
 
@@ -215,7 +215,7 @@ describe("session status card", () => {
 
     render(<SessionPage id="s1" />);
     expect(
-      await screen.findByText("lana restarted while working.")
+      await screen.findByText("panda restarted while working.")
     ).toBeTruthy();
     expect(screen.getByText("Last step: dbx_list_tables (step 4)")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
@@ -230,7 +230,7 @@ describe("session status card", () => {
     expect(await screen.findByText("check the db")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
     expect(
-      screen.queryByText("lana restarted while working.")
+      screen.queryByText("panda restarted while working.")
     ).toBeNull();
   });
 
@@ -239,11 +239,11 @@ describe("session status card", () => {
 
     render(<SessionPage id="s1" />);
     expect(
-      await screen.findByText("lana restarted while working.")
+      await screen.findByText("panda restarted while working.")
     ).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(
-      screen.queryByText("lana restarted while working.")
+      screen.queryByText("panda restarted while working.")
     ).toBeNull();
   });
 });
@@ -303,18 +303,18 @@ describe("session draining send", () => {
   it("shows the restart message near the composer on 503 daemon_draining", async () => {
     stubFetch([]);
     vi.mocked(turnsApi.sendMessage).mockRejectedValue(
-      new ApiError(503, "daemon_draining", "lana is restarting. Try again in a moment.")
+      new ApiError(503, "daemon_draining", "panda is restarting. Try again in a moment.")
     );
 
     render(<SessionPage id="s1" />);
     const input = (await screen.findByLabelText(
-      "Message lana"
+      "Message panda"
     )) as HTMLTextAreaElement;
     fireEvent.change(input, { target: { value: "hello" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
 
     expect(
-      await screen.findByText("lana is restarting. Try again in a moment.")
+      await screen.findByText("panda is restarting. Try again in a moment.")
     ).toBeTruthy();
     expect(input.value).toBe("hello");
   });
@@ -569,7 +569,7 @@ describe("session reply to a workflow message", () => {
     );
     expect(await screen.findByText("Replying to workflow Daily brief")).toBeTruthy();
 
-    const input = screen.getByLabelText("Message lana") as HTMLTextAreaElement;
+    const input = screen.getByLabelText("Message panda") as HTMLTextAreaElement;
     fireEvent.change(input, { target: { value: "thanks" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
 
@@ -608,7 +608,7 @@ describe("session reply to a workflow message", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: "Reply to Daily brief" })
     );
-    const input = screen.getByLabelText("Message lana") as HTMLTextAreaElement;
+    const input = screen.getByLabelText("Message panda") as HTMLTextAreaElement;
     fireEvent.change(input, { target: { value: "thanks" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
 

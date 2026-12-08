@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/workflow"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/workflow"
 )
 
 // The workflow_builder tool (spec 51 REQ-WFC-003): the guardian edits and

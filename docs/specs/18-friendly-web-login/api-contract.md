@@ -2,7 +2,7 @@
 
 - **Requirements**: [requirements.md](requirements.md), revision 1
 - **Contract revision**: 1
-- **Applies to**: HTTP `/v1/auth/*`, `$LANA_HOME/web.json`, `[web] open_browser`, CLI `lana web reset-login`, Telegram message
+- **Applies to**: HTTP `/v1/auth/*`, `$PANDA_HOME/web.json`, `[web] open_browser`, CLI `panda web reset-login`, Telegram message
 
 Spec #9 conventions apply (error envelope, Host/Origin checks, CSRF on state-changing calls with a session).
 
@@ -31,11 +31,11 @@ Mode `0600`. `version: 1` files (token only) are read and upgraded on the first 
 | `API-WLG-007` | `POST /v1/auth/password` | session + CSRF | `{ "current", "password" }` | `200 {}` — other sessions end | `401 invalid_password`, `400 invalid_request` |
 | `API-WLG-008` | `POST /v1/auth/link` | local control only (daemon socket/lock owner, not HTTP from the browser) | — | the sign-in link | — |
 
-Error messages for the UI: `invalid_password` → "That password is not right."; `too_many_attempts` → "Too many tries. Wait 5 minutes or reset your password."; `link_expired` → "This link has expired. Restart lana to get a new one."; `code_expired` → "Ask for a new code.".
+Error messages for the UI: `invalid_password` → "That password is not right."; `too_many_attempts` → "Too many tries. Wait 5 minutes or reset your password."; `link_expired` → "This link has expired. Restart panda to get a new one."; `code_expired` → "Ask for a new code.".
 
 ## CLI
 
-`lana web reset-login`: with a running daemon, prints `Open this link to sign in: http://127.0.0.1:18300/#/welcome?code=…` and opens the browser; without one, sets `reset_requested` and prints `lana is not running. Start it and a browser window will open to set a new password.` Exit 0.
+`panda web reset-login`: with a running daemon, prints `Open this link to sign in: http://127.0.0.1:18300/#/welcome?code=…` and opens the browser; without one, sets `reset_requested` and prints `panda is not running. Start it and a browser window will open to set a new password.` Exit 0.
 
 ## Telegram
 

@@ -1,6 +1,6 @@
 package agent
 
-import "github.com/ridhomujizat/lana-harness/core"
+import "github.com/danielpanda/panda-ramen/core"
 
 // SetFiles installs the file service the send_file tool uses. It is set at
 // boot, before any turn starts.

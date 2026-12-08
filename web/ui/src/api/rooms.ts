@@ -230,7 +230,7 @@ export interface ClearRoomResponse {
 }
 
 /* Spec 85 REQ-ARC-002: archive (true) or unarchive (false) a room. The agent
-   named "lana" cannot be archived (the server answers 409 room_not_archivable). */
+   named "panda" cannot be archived (the server answers 409 room_not_archivable). */
 export function archiveRoom(
   name: string,
   archived: boolean

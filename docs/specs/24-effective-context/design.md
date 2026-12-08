@@ -64,12 +64,12 @@ unchanged; window 1000 → 4096.
 
 ## 4. Eval (REQ-ECX-040–042)
 
-`cmd/lana-eval`: `evalTask` gains `Memory []string`, `User []string` (written to
+`cmd/panda-eval`: `evalTask` gains `Memory []string`, `User []string` (written to
 `<home>/agents/eval/MEMORY.md` and `<home>/USER.md` with the `§` separator — use
 `internal/agenthome` paths and join helpers), and `Tools []string` (override of the default tool
-list). After `rt.Run`, write `Result.Text` to `<workspace>/.lana-eval-answer.txt`. New tasks per
+list). After `rt.Run`, write `Result.Text` to `<workspace>/.panda-eval-answer.txt`. New tasks per
 REQ-ECX-041; `long-context` check also reads the compaction count (runner passes it as env
-`LANA_EVAL_COMPACTIONS` to the check). `-models` (comma list, overrides `-model`): run all tasks per
+`PANDA_EVAL_COMPACTIONS` to the check). `-models` (comma list, overrides `-model`): run all tasks per
 model; JSON report holds one entry per model; `-compare` matches by model and task.
 
 ## 5. Verification

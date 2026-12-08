@@ -1,5 +1,5 @@
 // Package toolbox implements installable tools (spec #34): the tool.toml
-// manifest format and its validation, the file store under $LANA_HOME/tools,
+// manifest format and its validation, the file store under $PANDA_HOME/tools,
 // binary detection with status, install/uninstall jobs with live logs, command
 // execution and the Service that ties them together. It is the whole of
 // REQ-TB-001..008 with no dependency beyond the standard library, the TOML
@@ -106,7 +106,7 @@ type UninstallSpec struct {
 	Command string `toml:"command" json:"command"`
 }
 
-// Command is one CLI call a package exposes as a lana tool (REQ-TB-004).
+// Command is one CLI call a package exposes as a panda tool (REQ-TB-004).
 type Command struct {
 	Name        string                `toml:"name" json:"name"`
 	Description string                `toml:"description,omitempty" json:"description"`

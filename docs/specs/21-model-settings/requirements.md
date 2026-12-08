@@ -11,8 +11,8 @@
 
 | Source | Reference | Used for |
 |---|---|---|
-| Owner request 2026-10-31 | "untuk pengaturan model di evonic gmn? sepertinya model lana ini belum ok" | goal |
-| Review 2026-10-31 | `~/.lana/config.toml` runs agents on `deepseek-chat`, a legacy name served without thinking. `providers/openai/wire.go` has no thinking, `reasoning_effort`, or `reasoning_content` support. Compaction assumes a 128 000-token window. | problem |
+| Owner request 2026-10-31 | "untuk pengaturan model di evonic gmn? sepertinya model panda ini belum ok" | goal |
+| Review 2026-10-31 | `~/.panda/config.toml` runs agents on `deepseek-chat`, a legacy name served without thinking. `providers/openai/wire.go` has no thinking, `reasoning_effort`, or `reasoning_content` support. Compaction assumes a 128 000-token window. | problem |
 | DeepSeek docs (fetched 2026-10-31) | `api-docs.deepseek.com/guides/thinking_mode`: `{"thinking":{"type":"enabled"|"disabled"}}`, enabled by default; `reasoning_effort` `low`/`high`/`max` (default `high`); with `tools`, `reasoning_content` must be passed back in all later requests or the API returns 400; `temperature` has no effect in thinking mode. `quick_start/pricing`: `deepseek-flash` (V4.1-Flash) and `deepseek-v4-pro`, 1M context, max output 384K; `deepseek-v4-flash` still accepted. | wire format |
 | evonic | `models/schema.py:927` (per-model `thinking`, `thinking_budget`, `temperature`, `max_tokens`, `context_window`); `backend/llm_client.py:1056` (round-trip `reasoning_content`, empty string on assistant messages without it); `:1006` (double the output budget when thinking) | reference design |
 | deepseek-harness | `packages/llm/llm-deepseek/README.md` (`reasoningEffort` default `high`, `off` sends `thinking.type: disabled`), `src/models.ts` (default catalog: `deepseek-flash`, `deepseek-v4-pro`, 1 048 576 context) | reference design |
@@ -43,14 +43,14 @@
 
 ### Model catalog
 
-- **REQ-MDL-010** lana ships a catalog of known models: `deepseek-flash` and `deepseek-v4-pro`
+- **REQ-MDL-010** panda ships a catalog of known models: `deepseek-flash` and `deepseek-v4-pro`
   (context 1 048 576, max output 384 000, thinking format `deepseek`, default effort `high`), and
   the accepted legacy names `deepseek-v4-flash` (same as `deepseek-flash`), `deepseek-chat` and
   `deepseek-reasoner` (marked legacy). Unknown models stay usable with the current defaults.
 - **REQ-MDL-011** The compaction window `W` is agent `context_window`, else the catalog value,
   else 128 000. The output reservation `O` is the request `max_tokens`, else 32 000 for a thinking
   model (thinking uses the same output budget), else 8 192.
-- **REQ-MDL-012** `lana init` and the web provider setup default DeepSeek agents to
+- **REQ-MDL-012** `panda init` and the web provider setup default DeepSeek agents to
   `deepseek-flash`. An existing config is never rewritten. The web agent page marks a legacy model
   with "Legacy model — switch to deepseek-flash" and a one-click switch.
 

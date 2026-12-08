@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench"
-	"github.com/ridhomujizat/lana-harness/internal/workbench/gitinfo"
-	"github.com/ridhomujizat/lana-harness/internal/workbench/preview"
+	"github.com/danielpanda/panda-ramen/internal/workbench"
+	"github.com/danielpanda/panda-ramen/internal/workbench/gitinfo"
+	"github.com/danielpanda/panda-ramen/internal/workbench/preview"
 )
 
 // newGitEnv returns a logged-in server whose preview policy allows a resolved

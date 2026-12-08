@@ -14,7 +14,7 @@
 |---|---|---|
 | Owner 2026-11-11 | "tampilan knowladgenya saya masih ga paham … bisa di buat kaya graph obsidian gaya?" | goal |
 | Owner 2026-11-11 | "tab pages review activity belum ada viewnya" → views drawn, then "sip approved implement" | scope |
-| Design | `design/lana-design-system.figcraft`, page "Knowledge": frames Graph (light, dark, mobile), Pages, Review, Activity; PNGs `design/export/knowledge-*.png` | layout |
+| Design | `design/panda-design-system.figcraft`, page "Knowledge": frames Graph (light, dark, mobile), Pages, Review, Activity; PNGs `design/export/knowledge-*.png` | layout |
 
 ## Goal
 

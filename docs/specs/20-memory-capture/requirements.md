@@ -12,7 +12,7 @@
 | Source | Reference | Used for |
 |---|---|---|
 | Owner request 2026-10-31 | "kenapa agent selalu sulit untuk memanggil tool? pelajari https://github.com/anvie/evonic" then "lanjut semuanya seperti evonic" | goal |
-| Incident 2026-10-31 | Session `06GS2SGJJSEVXER9PGXKGS0YZG`: the owner said to call them "boss"; the agent replied "Siap, bosss" and made no tool call. `~/.lana/USER.md` kept `Dipanggil "Pak Ridho"`, so session `06GS2SKVCH70CEBAVX4WFTDN64` still said "Pak". | problem |
+| Incident 2026-10-31 | Session `06GS2SGJJSEVXER9PGXKGS0YZG`: the owner said to call them "boss"; the agent replied "Siap, bosss" and made no tool call. `~/.panda/USER.md` kept `Dipanggil "Pak Ridho"`, so session `06GS2SKVCH70CEBAVX4WFTDN64` still said "Pak". | problem |
 | Review 2026-10-31 | The only memory guidance in the prompt is the worker template line "Save lessons about the environment ... with memory_write". Nothing tells the model to save user preferences or corrections. | problem |
 | evonic | `backend/agent_runtime/context.py:323` (Message Wrapper Protocol, on by default); `runtime.py:2770` (background summarize after every turn); `memory_manager.py:60` (extract prompt: user_info, preference, decision, context, instruction), `:80` (dedup: identical = skip, contradicting = update); `llm_loop.py:2110` (malformed tool-call nudge), `:2150` (empty-response follow-up), `:2166` (continuation nudge, disabled because of false positives) | reference design |
 
@@ -37,7 +37,7 @@ replaces the old entry instead of piling up next to it.
 ### Background capture
 
 - **REQ-MEM-010** After a root-session turn ends with reason `end_turn` or `max_steps`, and the
-  turn stored at least one owner message, lana runs one background capture pass for that turn
+  turn stored at least one owner message, panda runs one background capture pass for that turn
   when the agent has `memory_write` and `memory_capture` is not `false` (default `true`). Child
   sessions (subagents, team members) are skipped. The turn result is never delayed by capture.
 - **REQ-MEM-011** The capture request reuses the warm prefix: the turn's last head prompt, the
@@ -66,7 +66,7 @@ replaces the old entry instead of piling up next to it.
 
 - **REQ-MEM-020** When an assistant message has no native tool call but its text contains
   tool-call markup (DeepSeek `<｜tool▁calls▁begin｜>` / `<｜DSML｜` tokens, `<tool_call>` tags,
-  a fenced `tool`/`tool_call` block, or a bare JSON object with `name` and `arguments`), lana
+  a fenced `tool`/`tool_call` block, or a bare JSON object with `name` and `arguments`), panda
   runs one more step whose input is a runtime note telling the model to call the tool through the
   native tool-calling interface. At most 2 such notes per turn.
 - **REQ-MEM-021** Runtime notes (this note, the empty-answer note REQ-TFB-008, and the step-limit
@@ -88,7 +88,7 @@ replaces the old entry instead of piling up next to it.
 
 ## Out of scope
 
-- Semantic or graph memory search (evomem). lana keeps the two small files in the prompt.
+- Semantic or graph memory search (evomem). panda keeps the two small files in the prompt.
 - Channel-provided display names overriding memory (evonic "Current User"); it would conflict
   with an owner-chosen form of address.
 - Capture for scheduled turns: the scheduler spec decides.

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
 )
 
 // TestAgentFileLimitCoversACWEB027 covers AC-WEB-027: USER.md over its limit
@@ -79,7 +79,7 @@ func TestAgentFileLimitCoversACWEB027(t *testing.T) {
 }
 
 // TestAgentFileEditIsUsedNextTurn is the handler half of AC-WEB-027; the
-// cmd/lana TestWebNextTurn test proves the next prompt contains the text.
+// cmd/panda TestWebNextTurn test proves the next prompt contains the text.
 func TestAgentFileEditIsUsedNextTurn(t *testing.T) {
 	home := t.TempDir()
 	store := &testSettingsStore{home: home, agents: []string{"coder"}}
@@ -242,7 +242,7 @@ func TestAgentMemoryShrinkCoversACDKN006(t *testing.T) {
 }
 
 // TestAgentJobFile covers REQ-ROOM-009 and API-ROOM-007: the job file reads and
-// writes $LANA_HOME/agents/<name>/JOB.md with limit 4000 and the agent file
+// writes $PANDA_HOME/agents/<name>/JOB.md with limit 4000 and the agent file
 // shape, a missing file reads as empty, and an over-limit save is refused.
 func TestAgentJobFile(t *testing.T) {
 	home := t.TempDir()

@@ -14,8 +14,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/toolfmt"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/toolfmt"
 )
 
 const (
@@ -658,6 +658,6 @@ func (s *Server) handleApprovalCode(w http.ResponseWriter, r *http.Request) {
 // approvalCodeMessage is the plain-text owner message of API-HLF-006: the code,
 // the rule and reason it allows, and a shortened form of the argument.
 func approvalCodeMessage(code string, hardline *approvalHardline, argument string) string {
-	return fmt.Sprintf("Lana approval code: %s\nIt allows %s (%s) for: %s\nIt expires in 5 minutes.",
+	return fmt.Sprintf("Panda approval code: %s\nIt allows %s (%s) for: %s\nIt expires in 5 minutes.",
 		code, hardline.Rule, hardline.Reason, toolfmt.Cut(argument, 200))
 }

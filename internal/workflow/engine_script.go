@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/scriptrt"
+	"github.com/danielpanda/panda-ramen/internal/scriptrt"
 )
 
 // Script parse defaults and limits (REQ-SP-001, REQ-SP-002, REQ-SP-007,

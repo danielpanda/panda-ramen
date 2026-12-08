@@ -8,7 +8,7 @@ The Router Limits (Quota) page shows DeepSeek's balance and OpenRouter's credit 
 `router.BalanceFetcher` adapter interface (REQ-RTR-012). A provider of kind `commandcode` (Command Code,
 commandcode.ai, spec 51) implements none, so its card says "Not reported by this provider". The official
 `command-code` CLI (1.93.3) reads the plan usage for its `/usage` view from four GET endpoints on the same
-API base, with the same bearer key and identity headers as generation. Lana reads the same endpoints, the
+API base, with the same bearer key and identity headers as generation. Panda reads the same endpoints, the
 same way, and shows the plan, the credit, and the 5-hour and weekly windows on the card.
 
 ## Requirements

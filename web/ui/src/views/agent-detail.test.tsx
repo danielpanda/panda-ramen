@@ -382,7 +382,7 @@ describe("Claude Code as a model (AC-CCT-011)", () => {
     fireEvent.click(await screen.findByRole("option", { name: "Claude Code · Opus (latest)" }));
 
     expect(
-      screen.getByText(/Runs in Claude Code with your Claude plan\. Claude Code uses its own file and shell tools; lana's memory, knowledge, calendar, workflow and other tools come in through MCP\. Max steps and compaction settings don't apply\./)
+      screen.getByText(/Runs in Claude Code with your Claude plan\. Claude Code uses its own file and shell tools; panda's memory, knowledge, calendar, workflow and other tools come in through MCP\. Max steps and compaction settings don't apply\./)
     ).toBeTruthy();
     expect(screen.getByRole("radiogroup", { name: "Reasoning effort" })).toBeTruthy();
     expect(screen.getByRole("link", { name: /Allow scheduled runs on claude-code/ }).getAttribute("href")).toBe(

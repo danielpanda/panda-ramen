@@ -46,7 +46,7 @@ const telegramCard: TelegramChannelCard = {
   enabled: true,
   token_env: "TELEGRAM_BOT_TOKEN",
   token_present: true,
-  bot_username: "lana_bot",
+  bot_username: "panda_bot",
   bot_url: "",
   chats: [{ chat_id: 42, name: "Ada", type: "private", agent: "coder" }],
   owners: [{ id: 7, name: "Ada" }],
@@ -121,7 +121,7 @@ describe("channels views", () => {
     vi.useFakeTimers();
     try {
       vi.mocked(discoverTelegram).mockResolvedValue({
-        bot_username: "lana_bot",
+        bot_username: "panda_bot",
         bot_url: "",
         chats: [],
       });

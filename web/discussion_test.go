@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/roommemory"
+	"github.com/danielpanda/panda-ramen/internal/roommemory"
 )
 
 // fakeDiscussionBackend adds the spec 47 extension to the in-memory backend.
@@ -29,7 +29,7 @@ func (b *fakeDiscussionBackend) RoomMemory() *roommemory.Store { return b.memory
 func newDiscussionTestServer(t *testing.T) (*Server, *fakeDiscussionBackend, *http.Cookie, string) {
 	t.Helper()
 	backend := &fakeDiscussionBackend{fakeWebBackend: newFakeWebBackend(), memory: roommemory.New(t.TempDir()), stopped: map[string]string{}}
-	backend.agents = []Agent{{Name: "lana"}, {Name: "career", Kind: "team", Lead: "lana", Members: []string{"karin"}}}
+	backend.agents = []Agent{{Name: "panda"}, {Name: "career", Kind: "team", Lead: "panda", Members: []string{"karin"}}}
 	s, cookie, csrf := newLoggedInSessionServer(t, backend)
 	return s, backend, cookie, csrf
 }
@@ -83,7 +83,7 @@ func TestRoomMemoryRoutes(t *testing.T) {
 	if rr = serveAuth(s, sessionTestRequest(http.MethodPost, "/v1/rooms/career/memory", `{"kind":"wish","text":"x"}`, cookie, csrf)); rr.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("bad kind status = %d", rr.Code)
 	}
-	if rr = serveAuth(s, sessionTestRequest(http.MethodGet, "/v1/rooms/lana/memory", "", cookie, "")); rr.Code != http.StatusNotFound {
+	if rr = serveAuth(s, sessionTestRequest(http.MethodGet, "/v1/rooms/panda/memory", "", cookie, "")); rr.Code != http.StatusNotFound {
 		t.Fatalf("agent room status = %d", rr.Code)
 	}
 	if rr = serveAuth(s, sessionTestRequest(http.MethodDelete, "/v1/rooms/career/memory/"+note.ID, "", cookie, csrf)); rr.Code != http.StatusOK {

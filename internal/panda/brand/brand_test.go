@@ -67,7 +67,7 @@ func TestUseColorNoColor(t *testing.T) {
 }
 
 func TestVersionLine(t *testing.T) {
-	if got, want := VersionLine("0.6.0", "abc123"), "panda "+Version+" (base lana 0.6.0, abc123)"; got != want {
+	if got, want := VersionLine("0.6.0", "abc123"), "panda "+Version+" (base panda 0.6.0, abc123)"; got != want {
 		t.Fatalf("VersionLine() = %q, want %q", got, want)
 	}
 }

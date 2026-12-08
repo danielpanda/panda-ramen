@@ -267,7 +267,7 @@ func TestLoginTable(t *testing.T) {
 			t.Fatal("cookie is Secure on a loopback http origin")
 		}
 		raw := rr.Header().Get("Set-Cookie")
-		for _, want := range []string{"lana_session=", "Path=/", "HttpOnly", "SameSite=Strict"} {
+		for _, want := range []string{"panda_session=", "Path=/", "HttpOnly", "SameSite=Strict"} {
 			if !strings.Contains(raw, want) {
 				t.Fatalf("Set-Cookie = %q, want %q", raw, want)
 			}
@@ -874,7 +874,7 @@ func TestOriginHostCSRF(t *testing.T) {
 			t.Fatalf("status = %d, body = %q", rr.Code, rr.Body.String())
 		}
 		raw := rr.Header().Get("Set-Cookie")
-		for _, want := range []string{"lana_session=;", "Path=/", "Max-Age=0", "HttpOnly", "SameSite=Strict"} {
+		for _, want := range []string{"panda_session=;", "Path=/", "Max-Age=0", "HttpOnly", "SameSite=Strict"} {
 			if !strings.Contains(raw, want) {
 				t.Fatalf("Set-Cookie = %q, want %q", raw, want)
 			}

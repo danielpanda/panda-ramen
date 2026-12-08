@@ -15,8 +15,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/llmcall"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/llmcall"
 )
 
 // Source is the call-record source of a title pass (REQ-TTL-002).
@@ -100,7 +100,7 @@ func (s *Service) TurnEnded(req core.TitleRequest) {
 
 // autoChannel reports whether sessions of channel get an automatic title
 // after a turn (REQ-TTL-001): web, CLI, Telegram, and other owner channels.
-// Library sessions belong to the program that embeds lana, which names them
+// Library sessions belong to the program that embeds panda, which names them
 // itself, so no model call is spent on them.
 func autoChannel(channel string) bool {
 	return channel != "library"
@@ -324,7 +324,7 @@ func ownerText(payload json.RawMessage) string {
 	return strings.TrimSpace(joinText(blocks))
 }
 
-// injected reports whether a text block is a lana-injected prefix block.
+// injected reports whether a text block is a panda-injected prefix block.
 func injected(text string) bool {
 	text = strings.TrimSpace(text)
 	return strings.HasPrefix(text, "<context>") || strings.HasPrefix(text, "<system-update>")

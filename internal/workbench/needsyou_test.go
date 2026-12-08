@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench/agentdetect"
+	"github.com/danielpanda/panda-ramen/internal/workbench/agentdetect"
 )
 
 // TestAgentNeedsYouFollowsScreenState is the direct seam: it fakes the detected

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 /* Theme state for the dashboard shell. The choice is stored per browser. */
 
-export const THEME_KEY = "lana.theme";
+export const THEME_KEY = "panda.theme";
 export const THEME_CHOICES = ["light", "dark", "system"] as const;
 
 export type ThemeChoice = (typeof THEME_CHOICES)[number];

@@ -71,7 +71,7 @@ type ChatRequest struct {
 	MaxTokens   int
 	Temperature *float64
 	// ReasoningEffort selects the thinking effort: one of the model's own
-	// levels (spec 76), or lana's "off" switch, which each adapter turns into
+	// levels (spec 76), or panda's "off" switch, which each adapter turns into
 	// its own off setting. "" means the provider default (REQ-MDL-001). An
 	// adapter sends a level the model does not list as the model's default.
 	ReasoningEffort string

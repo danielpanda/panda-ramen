@@ -3,8 +3,8 @@ package llmcall
 import (
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/models"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/models"
 )
 
 // REQ-MDL-010: ContextWindow resolves a chain model the static catalog does not

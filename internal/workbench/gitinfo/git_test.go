@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/internal/workbench/preview"
+	"github.com/danielpanda/panda-ramen/internal/workbench/preview"
 )
 
 // testGitEnv is the environment the test repositories use, so commits never

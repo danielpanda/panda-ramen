@@ -66,7 +66,7 @@ export function isErrorCode(error: unknown, code: string): boolean {
 }
 
 /* API-TFB-008: the daemon refuses a new turn while it drains. */
-export const DAEMON_DRAINING_TEXT = "lana is restarting. Try again in a moment.";
+export const DAEMON_DRAINING_TEXT = "panda is restarting. Try again in a moment.";
 
 export function isDaemonDraining(error: unknown): boolean {
   return error instanceof ApiError && error.status === 503 && error.code === "daemon_draining";
@@ -112,7 +112,7 @@ export async function request<T>(
     }
   }
   if (method !== "GET" && method !== "HEAD" && state.csrf) {
-    headers["X-Lana-CSRF"] = state.csrf;
+    headers["X-Panda-CSRF"] = state.csrf;
   }
 
   let response: Response;

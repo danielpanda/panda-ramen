@@ -1,8 +1,8 @@
 // Package antigravity runs the user's installed Antigravity CLI (`agy`) as a
-// lana agent runtime over the Agent Client Protocol (ADR 0022, spec 74).
+// panda agent runtime over the Agent Client Protocol (ADR 0022, spec 74).
 //
-// lana starts the unmodified `agy acp` binary, one process per lana session,
-// and translates its ACP messages into core.RuntimeEvent values. lana never
+// panda starts the unmodified `agy acp` binary, one process per panda session,
+// and translates its ACP messages into core.RuntimeEvent values. panda never
 // reads, copies, or stores Google credentials and never calls a Google
 // endpoint: an account is only its own HOME folder.
 package antigravity
@@ -24,7 +24,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // Name is the runtime name agents use: runtime = "antigravity".
@@ -77,9 +77,9 @@ type Runtime struct {
 	sem  *fifoSem
 
 	mu       sync.Mutex
-	procs    map[string]*process // live processes by lana session ID
+	procs    map[string]*process // live processes by panda session ID
 	starting map[string]bool     // sessions whose process is starting
-	acpIDs   map[string]acpRef   // ACP session by lana session ID
+	acpIDs   map[string]acpRef   // ACP session by panda session ID
 	closed   bool
 
 	// agy caches the per-account status and model probes and holds the
@@ -115,7 +115,7 @@ func (e *TurnError) Error() string { return e.Message }
 // errBusy is returned when the session already has a running Antigravity turn.
 var errBusy = errors.New("this session already has a running Antigravity turn")
 
-// acpRef is the ACP session a lana session ran last, with its account: a
+// acpRef is the ACP session a panda session ran last, with its account: a
 // session of one account is never resumed on another (REQ-AGY-004).
 type acpRef struct {
 	id      string
@@ -319,7 +319,7 @@ func (r *Runtime) acquireProcess(ctx context.Context, turn core.RuntimeTurn, l l
 	return p, nil
 }
 
-// startSessionProcess starts the child, opens the MCP host for lana's tools,
+// startSessionProcess starts the child, opens the MCP host for panda's tools,
 // and runs `initialize` once (REQ-AGY-004).
 func (r *Runtime) startSessionProcess(ctx context.Context, turn core.RuntimeTurn, l launch, sid string) (*process, error) {
 	p, err := startProcess(l.bin, buildArgs(), l.env, l.dir, sid, l.key, r.onExit)
@@ -335,7 +335,7 @@ func (r *Runtime) startSessionProcess(ctx context.Context, turn core.RuntimeTurn
 		switch {
 		case err != nil:
 			rel()
-			r.log.Warn("antigravity: lana tools are not available to this process", "session", sid, "error", err)
+			r.log.Warn("antigravity: panda tools are not available to this process", "session", sid, "error", err)
 		default:
 			if servers := convertMCP(config); len(servers) > 0 {
 				p.state.mcpServers = servers
@@ -563,8 +563,8 @@ func (r *Runtime) drive(ctx context.Context, p *process, turn core.RuntimeTurn, 
 	return turnOutcome{resp: out.resp, err: out.err, interrupted: r.turnInterrupted(p, t)}
 }
 
-// openSession sends session/load when lana holds an earlier ACP session for
-// this lana session and account, else session/new. A failed load falls back to
+// openSession sends session/load when panda holds an earlier ACP session for
+// this panda session and account, else session/new. A failed load falls back to
 // session/new. It emits the session_meta event once (REQ-AGY-004).
 func (r *Runtime) openSession(ctx context.Context, p *process, turn core.RuntimeTurn, m *mapper) (string, error) {
 	if p.state.sessionCreated {
@@ -623,7 +623,7 @@ func (r *Runtime) turnFailure(ctx context.Context, p *process, err error, turn c
 }
 
 // classifyFailure returns the outcome class and the turn error of a failure
-// text: auth for an account that is not signed in (with lana's message),
+// text: auth for an account that is not signed in (with panda's message),
 // quota for an exhausted quota or a rate limit (spec 75 REQ-PAF-001: both move
 // a pooled turn to the next account), else runtime.
 func classifyFailure(account, msg string) (string, string) {
@@ -816,14 +816,14 @@ func looksQuota(text string) bool {
 	return http429Re.MatchString(t)
 }
 
-// clientVersion is the version lana reports in the ACP initialize handshake.
+// clientVersion is the version panda reports in the ACP initialize handshake.
 func clientVersion() string { return "dev" }
 
 func initParams() map[string]any {
 	return map[string]any{
 		"protocolVersion":    1,
 		"clientCapabilities": map[string]any{},
-		"clientInfo":         map[string]any{"name": "lana", "version": clientVersion()},
+		"clientInfo":         map[string]any{"name": "panda", "version": clientVersion()},
 	}
 }
 

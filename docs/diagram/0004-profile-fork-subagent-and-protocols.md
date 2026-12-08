@@ -12,8 +12,8 @@
 flowchart TD
   L1["1. Base compiled into the binary"] --> M["Merge by row id"]
   L2["2. Built-in profiles: daemon, headless, acp, sdk, minimal"] --> M
-  L3["3. ~/.lana/profiles/name.toml"] --> M
-  L4["4. ~/.lana/config.toml"] --> M
+  L3["3. ~/.panda/profiles/name.toml"] --> M
+  L4["4. ~/.panda/config.toml"] --> M
   L5["5. --patch file"] --> M
   M --> V{"All modules known and service dependencies complete?"}
   V -- "No" --> Fail["Boot fails with a clear message"]
@@ -137,7 +137,7 @@ Subagent limits:
 sequenceDiagram
   autonumber
   participant Ed as ACP editor client
-  participant Acp as lana acp
+  participant Acp as panda acp
   participant AgentLoop as Agent loop
   participant Log as Session log
 

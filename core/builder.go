@@ -67,7 +67,7 @@ func (b *Builder) Hooks() *Hooks { return b.hooks }
 // Secrets returns the process secret source (not exported in the contract).
 func (b *Builder) Secrets() Secrets { return b.secrets }
 
-// Home returns the LANA_HOME used by the runtime (empty if none).
+// Home returns the PANDA_HOME used by the runtime (empty if none).
 func (b *Builder) Home() string { return b.home }
 
 // Config returns a copy of the effective config (read-only).

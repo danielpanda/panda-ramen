@@ -13,7 +13,7 @@ session event routes and the SSE stream. Every payload has `v: 1` and the discus
 ```json
 {"v":1,"id":"d_06GW…","call_id":"toolu_…","topic":"Ambil tawaran Tokopedia atau bertahan?",
  "opening":"Ini perlu dilihat dari karier dan uang, jadi saya ajak Karin dan Dana diskusi dulu.",
- "lead":"lana","members":[{"agent":"karin","angle":"karier & pasar"},{"agent":"dana","angle":"keuangan"}],
+ "lead":"panda","members":[{"agent":"karin","angle":"karier & pasar"},{"agent":"dana","angle":"keuangan"}],
  "rounds":3,"extra_rounds":"once","requested":true}
 ```
 

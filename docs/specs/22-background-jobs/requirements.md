@@ -50,7 +50,7 @@
 - **REQ-JOB-017** The turn's `<context>` block lists the session's jobs when there are any:
   running jobs, and jobs that ended since the last turn with their exit status.
 - **REQ-JOB-018** Jobs live in the daemon process: daemon shutdown (including graceful restart)
-  kills every job's process group. lana has no session delete yet; `KillSession` is ready for it. Jobs are not restored after
+  kills every job's process group. panda has no session delete yet; `KillSession` is ready for it. Jobs are not restored after
   a restart; their log files stay until the session is deleted.
 
 ### Web

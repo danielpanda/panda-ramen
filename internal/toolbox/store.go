@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// Store is the package home under $LANA_HOME/tools (REQ-TB-001). Every method
+// Store is the package home under $PANDA_HOME/tools (REQ-TB-001). Every method
 // is safe for concurrent use.
 type Store struct {
 	root string
@@ -23,7 +23,7 @@ func NewStore(root string) *Store {
 // Root returns the tools directory.
 func (s *Store) Root() string { return s.root }
 
-// Dir is the package home $LANA_HOME/tools/<id>.
+// Dir is the package home $PANDA_HOME/tools/<id>.
 func (s *Store) Dir(id string) string { return filepath.Join(s.root, id) }
 
 // BinDir is the package bin directory; downloaded binaries live here.

@@ -41,7 +41,7 @@ function agyAccount(overrides: Partial<AntigravityAccount> & { name: string }): 
     label: "",
     display_name: "",
     email: "",
-    home: "/Users/x/.lana/antigravity/" + overrides.name,
+    home: "/Users/x/.panda/antigravity/" + overrides.name,
     binary: "/usr/local/bin/agy",
     disabled: false,
     allow_scheduled: false,
@@ -95,7 +95,7 @@ const TWO: AntigravityStatus = agyStatus({
       ],
       windows_updated_at: new Date().toISOString(),
       usage_24h: { calls: 12, input_tokens: 45000, output_tokens: 3000 },
-      agents: ["lana"],
+      agents: ["panda"],
     }),
     agyAccount({
       name: "agy-2",
@@ -276,7 +276,7 @@ describe("Antigravity page", () => {
       vi.mocked(api.getAntigravity).mockResolvedValue(agyStatus());
       vi.mocked(api.createAntigravityAccount).mockResolvedValue({
         name: "agy-2",
-        home: "/Users/x/.lana/antigravity/agy-2",
+        home: "/Users/x/.panda/antigravity/agy-2",
         version: "v2",
         restart_required: false,
         sign_in: SIGN_IN("starting"),

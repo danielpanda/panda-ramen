@@ -31,8 +31,8 @@ function mockMatchMedia(matches: boolean) {
 }
 
 describe("theme persistence", () => {
-  it("uses the lana.theme storage key", () => {
-    expect(THEME_KEY).toBe("lana.theme");
+  it("uses the panda.theme storage key", () => {
+    expect(THEME_KEY).toBe("panda.theme");
     expect(THEME_CHOICES).toEqual(["light", "dark", "system"]);
   });
 
@@ -80,8 +80,8 @@ describe("theme persistence", () => {
 });
 
 describe("sidebar persistence", () => {
-  it("uses the lana.sidebar storage key", () => {
-    expect(SIDEBAR_KEY).toBe("lana.sidebar");
+  it("uses the panda.sidebar storage key", () => {
+    expect(SIDEBAR_KEY).toBe("panda.sidebar");
   });
 
   it("stores collapsed and expanded the same way as today", () => {

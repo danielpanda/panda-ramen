@@ -7,10 +7,10 @@
 
 ## Context
 
-The Workbench core (`lana workbench serve`, socket `<LANA_HOME>/workbench/core.sock`) owns every terminal pane
+The Workbench core (`panda workbench serve`, socket `<PANDA_HOME>/workbench/core.sock`) owns every terminal pane
 and outlives daemon restarts and updates (REQ-WB-003). After an update the old core keeps running, so features
 gated by `Hello.Features` stay off (Switch here answers `core_outdated`) until the owner restarts the laptop or
-runs `lana workbench stop`. `stop` sends the `shutdown` op: the core freezes its persister and kills its panes
+runs `panda workbench stop`. `stop` sends the `shutdown` op: the core freezes its persister and kills its panes
 without marking them exited, so the next core restores every pane (spec 60: shells, claude/agy resumed on their
 account). This spec gives the owner a button for that.
 
@@ -18,7 +18,7 @@ account). This spec gives the owner a button for that.
 
 ### REQ-WBR-001: The core reports its build
 
-The core's Hello carries `app_version` and `commit`, the values `lana version` shows (`version` stays the
+The core's Hello carries `app_version` and `commit`, the values `panda version` shows (`version` stays the
 protocol number). An older core sends neither.
 
 ### REQ-WBR-002: GET /v1/workbench/core

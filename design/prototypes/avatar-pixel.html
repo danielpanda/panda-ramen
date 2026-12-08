@@ -719,7 +719,7 @@ function openInGen(name, over) {
 
 /* ---------------- galleries ---------------- */
 
-const NAMES = ['Lana', 'Bima', 'Sari', 'Raka', 'Dewi', 'Arjuna', 'Nadia', 'Tio', 'Maya', 'Kirana', 'Bayu', 'Luna',
+const NAMES = ['Panda', 'Bima', 'Sari', 'Raka', 'Dewi', 'Arjuna', 'Nadia', 'Tio', 'Maya', 'Kirana', 'Bayu', 'Luna',
   'Ozzy', 'Pixel', 'Scout', 'Echo', 'Nova', 'Juno', 'Rex', 'Milo', 'Ada', 'Kai', 'Zara', 'Iris'];
 $('names').innerHTML = NAMES.map(n => `<button class="cell" data-name="${n}">${full(byName(n), 4)}<span class="name">${n}</span></button>`).join('');
 $('names').addEventListener('click', e => { const b = e.target.closest('.cell'); if (b) openInGen(b.dataset.name, {}); });
@@ -771,7 +771,7 @@ $('states').innerHTML =
 
 const CHATS = [
   ['Bima', 'Refactor router selesai, 3 file berubah', '09:12', true],
-  ['Lana', 'Jadwal besok sudah saya tambahkan', '08:40'],
+  ['Panda', 'Jadwal besok sudah saya tambahkan', '08:40'],
   ['Sari', 'Ringkasan riset pasar siap dibaca', 'Kam'],
   ['Pixel', 'Mockup halaman tasks versi 2', 'Rab'],
   ['Nova', 'Workflow backup gagal di langkah 3', 'Sel'],

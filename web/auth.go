@@ -13,12 +13,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 const (
-	sessionCookieName = "lana_session"
-	csrfHeaderName    = "X-Lana-CSRF"
+	sessionCookieName = "panda_session"
+	csrfHeaderName    = "X-Panda-CSRF"
 	sessionIdleTTL    = 12 * time.Hour
 	authMaxBody       = 4 << 10
 	randomBytesLen    = 32
@@ -27,14 +27,14 @@ const (
 	// the UI").
 	invalidPasswordMessage     = "That password is not right."
 	tooManyAttemptsMessage     = "Too many tries. Wait 5 minutes or reset your password."
-	linkExpiredMessage         = "This link has expired. Restart lana to get a new one."
+	linkExpiredMessage         = "This link has expired. Restart panda to get a new one."
 	codeExpiredMessage         = "Ask for a new code."
 	invalidCodeMessage         = "That code is not right."
 	telegramUnavailableMessage = "Telegram reset is not available."
 )
 
 // TelegramResetSender is the daemon port that delivers a reset code to the
-// owners' Telegram chats (REQ-WLG-004). cmd/lana implements it with the running
+// owners' Telegram chats (REQ-WLG-004). cmd/panda implements it with the running
 // Telegram channel.
 type TelegramResetSender interface {
 	// ResetAvailable reports that a Telegram reset code can be sent: the

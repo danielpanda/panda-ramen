@@ -174,7 +174,7 @@ func readLine(r *bufio.Reader) ([]byte, error) {
 	}
 }
 
-// --- lines lana writes ---
+// --- lines panda writes ---
 
 func rpcRequestLine(id json.RawMessage, method string, params any) []byte {
 	msg := map[string]any{"jsonrpc": "2.0", "id": id, "method": method}

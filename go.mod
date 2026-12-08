@@ -1,4 +1,4 @@
-module github.com/ridhomujizat/lana-harness
+module github.com/danielpanda/panda-ramen
 
 go 1.26.0
 

@@ -45,8 +45,8 @@ describe("SettingsUpdatesSection", () => {
   it("shows the version, last check, channel, and automatic check", async () => {
     getUpdate.mockResolvedValue(updateFixtures.none!);
     render(<SettingsUpdatesSection />);
-    expect(await screen.findByText("lana 0.1.0-beta.1")).toBeTruthy();
-    expect(screen.getByText(/Last checked 12 min ago\. lana is up to date\./)).toBeTruthy();
+    expect(await screen.findByText("panda 0.1.0-beta.1")).toBeTruthy();
+    expect(screen.getByText(/Last checked 12 min ago\. panda is up to date\./)).toBeTruthy();
     expect(screen.getByRole("combobox", { name: "Update channel" }).textContent).toContain("Stable");
     const toggle = screen.getByRole("checkbox", { name: "Check for updates automatically" });
     expect((toggle as HTMLInputElement).checked).toBe(true);
@@ -66,7 +66,7 @@ describe("SettingsUpdatesSection", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Check now" }));
     await waitFor(() => expect(checkUpdate).toHaveBeenCalled());
     expect(await screen.findByRole("status")).toBeTruthy();
-    expect(screen.getByRole("status").textContent).toBe("lana 0.1.0 is available.");
+    expect(screen.getByRole("status").textContent).toBe("panda 0.1.0 is available.");
     expect(screen.getByRole("button", { name: "Update" })).toBeTruthy();
   });
 
@@ -76,7 +76,7 @@ describe("SettingsUpdatesSection", () => {
     render(<SettingsUpdatesSection />);
     fireEvent.click(await screen.findByRole("button", { name: "Update" }));
     await waitFor(() => expect(applyUpdate).toHaveBeenCalledWith("0.1.0", false));
-    expect(await screen.findByText("Updating to lana 0.1.0")).toBeTruthy();
+    expect(await screen.findByText("Updating to panda 0.1.0")).toBeTruthy();
   });
 
   it("turning off the automatic check patches the settings", async () => {
@@ -87,7 +87,7 @@ describe("SettingsUpdatesSection", () => {
     await waitFor(() => expect(saveUpdateSettings).toHaveBeenCalledWith({ check: false }));
   });
 
-  it("shows the manual command when lana cannot update itself", async () => {
+  it("shows the manual command when panda cannot update itself", async () => {
     getUpdate.mockResolvedValue(updateFixtures.manual!);
     render(<SettingsUpdatesSection />);
     expect(await screen.findByText(/\/nix\/store, which is read-only/)).toBeTruthy();

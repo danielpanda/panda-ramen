@@ -19,13 +19,13 @@
 ## Goal
 
 Knowledge grows without the owner asking each time. What is said in conversations lands in a daily
-journal, the journal and dropped files become wiki pages, and once a day lana checks the wiki for
+journal, the journal and dropped files become wiki pages, and once a day panda checks the wiki for
 problems and reports them. Like sleep for a human brain: consolidate, do not destroy.
 
 ## Definitions
 
 - **Journal**: `journal/YYYY-MM-DD.md` in the vault, append-only notes taken from conversations.
-- **Upkeep**: the background work of this spec. It runs only in the daemon (`lana daemon`).
+- **Upkeep**: the background work of this spec. It runs only in the daemon (`panda daemon`).
 - **Knowledge agent**: the agent whose provider and model run the upkeep passes that do not belong
   to one session.
 

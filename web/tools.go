@@ -22,8 +22,8 @@ type ToolGroup struct {
 	Tools []ToolEntry `json:"tools"`
 }
 
-// ToolCatalog is the daemon port for API-WEB-026. The adapter in cmd/lana
-// implements it through the runtime and the web package never imports lana.
+// ToolCatalog is the daemon port for API-WEB-026. The adapter in cmd/panda
+// implements it through the runtime and the web package never imports panda.
 type ToolCatalog interface {
 	ToolCatalog(agent string) ([]ToolGroup, error)
 }

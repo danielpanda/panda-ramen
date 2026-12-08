@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // envValue returns the value of name in a logged process environment.
@@ -55,7 +55,7 @@ func TestAccountConfigDirEnv(t *testing.T) {
 	}
 }
 
-// REQ-CCT-010: a lana session's Claude session is never resumed on another
+// REQ-CCT-010: a panda session's Claude session is never resumed on another
 // account, and a process never serves two accounts.
 func TestSessionsNotSharedAcrossAccounts(t *testing.T) {
 	h := newHarness(t, "hi.jsonl", Options{})
@@ -190,7 +190,7 @@ func TestShutdownRemovesMCPConfig(t *testing.T) {
 	h := newHarness(t, "hi.jsonl", Options{TempDir: tmp})
 	turn := h.turn("s1")
 	turn.OpenMCP = func() (string, func(), error) {
-		return `{"mcpServers":{"lana":{"type":"http","url":"http://127.0.0.1:1/mcp","headers":{"Authorization":"Bearer t"}}}}`, nil, nil
+		return `{"mcpServers":{"panda":{"type":"http","url":"http://127.0.0.1:1/mcp","headers":{"Authorization":"Bearer t"}}}}`, nil, nil
 	}
 	if _, err := h.run(context.Background(), turn); err != nil {
 		t.Fatal(err)

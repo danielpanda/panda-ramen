@@ -28,10 +28,10 @@
 //
 // The fixture is the recorded `agy acp` conversation. Each line is a one-line
 // JSON object the recorder wrote: {"dir":"send"|"recv","msg":{…}}, where
-// "recv" is a message agy sent lana and "send" one lana sent agy. The fake
-// drives lana: for every request lana writes on stdin it replays the next
+// "recv" is a message agy sent panda and "send" one panda sent agy. The fake
+// drives panda: for every request panda writes on stdin it replays the next
 // "recv" messages up to and including that request's response, and for every
-// agent request (session/request_permission) it waits for lana's reply on
+// agent request (session/request_permission) it waits for panda's reply on
 // stdin. A "recv" line may instead carry a directive:
 //
 //	{"dir":"recv","fake":"gate"}  wait until FAKEAGY_GATE exists
@@ -58,7 +58,7 @@ type fixtureLine struct {
 	Msg  json.RawMessage `json:"msg"`
 }
 
-// rpcMsg is the part of a lana message the fake reads.
+// rpcMsg is the part of a panda message the fake reads.
 type rpcMsg struct {
 	ID     json.RawMessage `json:"id"`
 	Method string          `json:"method"`
@@ -220,7 +220,7 @@ func out(msg any) {
 	fmt.Fprintln(os.Stdout, string(b))
 }
 
-// stdinReader reads lana's stdin lines into a channel, recording each.
+// stdinReader reads panda's stdin lines into a channel, recording each.
 func stdinReader() <-chan json.RawMessage {
 	ch := make(chan json.RawMessage, 64)
 	go func() {
@@ -292,14 +292,14 @@ func runACP(argv []string) {
 			continue
 		}
 		if env.Method == "" || len(env.ID) == 0 {
-			continue // a notification or a reply lana sent out of order
+			continue // a notification or a reply panda sent out of order
 		}
 		idx = replay(recvs, idx, env.ID, env.Method, stdin)
 	}
 }
 
-// replay writes recv messages until the response to lana's request (with the
-// request's actual id). An agent request pauses for lana's reply. It returns
+// replay writes recv messages until the response to panda's request (with the
+// request's actual id). An agent request pauses for panda's reply. It returns
 // the new recv cursor.
 func replay(recvs []fixtureLine, idx int, id json.RawMessage, method string, stdin <-chan json.RawMessage) int {
 	failLoad := os.Getenv("FAKEAGY_FAIL_LOAD") == "1"
@@ -336,7 +336,7 @@ func replay(recvs []fixtureLine, idx int, id json.RawMessage, method string, std
 		case hasMethod:
 			out(msg)
 			if _, ok := msg["id"]; ok {
-				// An agent request: wait for lana's reply on stdin.
+				// An agent request: wait for panda's reply on stdin.
 				<-stdin
 			}
 		default:
@@ -361,7 +361,7 @@ func waitGate() {
 	}
 }
 
-// waitCancel reads stdin until lana sends session/cancel, then hangs.
+// waitCancel reads stdin until panda sends session/cancel, then hangs.
 func waitCancel(stdin <-chan json.RawMessage) {
 	for {
 		raw, ok := <-stdin

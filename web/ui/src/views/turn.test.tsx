@@ -271,7 +271,7 @@ describe("turnEndCard", () => {
       "Stopped by you."
     );
     expect(turnEndCard({ stopReason: "interrupted" })?.text).toBe(
-      "lana restarted while working."
+      "panda restarted while working."
     );
   });
 
@@ -298,7 +298,7 @@ describe("turnEndCard", () => {
   /* REQ-LPG-010: a loop end gets its own reason line. */
   it("renders the reason for a loop end", () => {
     expect(turnEndCard({ stopReason: "loop" })?.text).toBe(
-      "Stopped: lana kept repeating a step without progress."
+      "Stopped: panda kept repeating a step without progress."
     );
   });
 
@@ -307,7 +307,7 @@ describe("turnEndCard", () => {
       stopReason: "interrupted",
       steps: [step("dbx_list_tables", 4)],
     });
-    expect(card?.text).toBe("lana restarted while working.");
+    expect(card?.text).toBe("panda restarted while working.");
     expect(card?.lastStep).toBe("Last step: dbx_list_tables (step 4)");
   });
 
@@ -340,7 +340,7 @@ describe("turn process line", () => {
     if (!turnItem || turnItem.kind !== "turn") {
       throw new Error("expected a turn item");
     }
-    const { container } = render(<TurnBlock turn={turnItem.turn} agent="lana" />);
+    const { container } = render(<TurnBlock turn={turnItem.turn} agent="panda" />);
     expect(screen.getByText("the answer")).toBeTruthy();
     const head = container.querySelector(".tp-head") as HTMLButtonElement;
     expect(head.getAttribute("aria-expanded")).toBe("false");
@@ -363,7 +363,7 @@ describe("turn process line", () => {
     if (!turnItem || turnItem.kind !== "turn") {
       throw new Error("expected a turn item");
     }
-    render(<TurnBlock turn={turnItem.turn} agent="lana" thinking />);
+    render(<TurnBlock turn={turnItem.turn} agent="panda" thinking />);
     expect(screen.getByText("Thinking…")).toBeTruthy();
   });
 
@@ -392,7 +392,7 @@ describe("turn process line", () => {
     if (!turnItem || turnItem.kind !== "turn") {
       throw new Error("expected a turn item");
     }
-    const { container } = render(<TurnBlock turn={turnItem.turn} agent="lana" />);
+    const { container } = render(<TurnBlock turn={turnItem.turn} agent="panda" />);
     const note = container.querySelector(".turn-note");
     expect(note?.textContent).toContain("I read the code, now building the deck.");
     expect(note?.closest(".turn-process")).toBeNull();
@@ -418,13 +418,13 @@ describe("turn process line", () => {
       throw new Error("expected a turn item");
     }
     const running = { ...turnItem.turn, running: true };
-    const { container, rerender } = render(<TurnBlock turn={running} agent="lana" />);
+    const { container, rerender } = render(<TurnBlock turn={running} agent="panda" />);
     expect(container.querySelector(".tp-live-thought")?.textContent).toContain(
       "Let me read the docs folder first."
     );
-    rerender(<TurnBlock turn={running} agent="lana" thinking liveThought="Now check the README." />);
+    rerender(<TurnBlock turn={running} agent="panda" thinking liveThought="Now check the README." />);
     expect(container.querySelector(".tp-live-thought")?.textContent).toBe("Now check the README.");
-    rerender(<TurnBlock turn={{ ...running, running: false }} agent="lana" />);
+    rerender(<TurnBlock turn={{ ...running, running: false }} agent="panda" />);
     expect(container.querySelector(".tp-live-thought")).toBeNull();
   });
 });
@@ -456,18 +456,18 @@ describe("turn header avatar", () => {
     }
 
     const { container, rerender } = render(
-      <TurnBlock turn={turnItem.turn} agent="lana" agentColor="brand" />
+      <TurnBlock turn={turnItem.turn} agent="panda" agentColor="brand" />
     );
     expect(container.querySelector(".turn-head .agent-face")).not.toBeNull();
     expect(container.querySelector(".turn-head .agent-avatar")).toBeNull();
 
-    rerender(<TurnBlock turn={turnItem.turn} agent="lana" />);
+    rerender(<TurnBlock turn={turnItem.turn} agent="panda" />);
     expect(container.querySelector(".turn-head .agent-face")).toBeNull();
     expect(container.querySelector(".turn-head .agent-avatar")).not.toBeNull();
     /* Spec 43: no letter; the server-rendered avatar until the store knows. */
     expect(
       container.querySelector(".turn-head .agent-avatar img.av-img")?.getAttribute("src")
-    ).toBe("/v1/agents/lana/avatar.svg?theme=light&view=bust");
+    ).toBe("/v1/agents/panda/avatar.svg?theme=light&view=bust");
   });
 
   /* Spec 43: the timeline speaker shows the generated avatar. */
@@ -482,9 +482,9 @@ describe("turn header avatar", () => {
     if (!turnItem || turnItem.kind !== "turn") {
       throw new Error("expected a turn item");
     }
-    setAgentAvatar("lana", sampleAvatar(), "#9b5cff");
+    setAgentAvatar("panda", sampleAvatar(), "#9b5cff");
     try {
-      const { container } = render(<TurnBlock turn={turnItem.turn} agent="lana" />);
+      const { container } = render(<TurnBlock turn={turnItem.turn} agent="panda" />);
       const face = container.querySelector(".turn-head .agent-face.has-pixel") as HTMLElement;
       expect(face.querySelector("svg.px-sprite rect")).not.toBeNull();
       expect(face.textContent).toBe("");
@@ -514,7 +514,7 @@ describe("assistant message source", () => {
           source: "workflow",
           source_name: "Daily brief",
         })}
-        agent="lana"
+        agent="panda"
       />
     );
     expect(screen.getByText("via workflow Daily brief")).toBeTruthy();
@@ -528,7 +528,7 @@ describe("assistant message source", () => {
           content: [{ type: "text", text: "Hello." }],
           source: "workflow",
         })}
-        agent="lana"
+        agent="panda"
       />
     );
     expect(screen.getByText("via workflow")).toBeTruthy();
@@ -538,7 +538,7 @@ describe("assistant message source", () => {
     render(
       <TurnBlock
         turn={turnFrom({ content: [{ type: "text", text: "just a reply" }] })}
-        agent="lana"
+        agent="panda"
       />
     );
     expect(screen.queryByText(/^via /)).toBeNull();
@@ -570,7 +570,7 @@ describe("reply to an automation message", () => {
     render(
       <TurnBlock
         turn={sourcedTurn()}
-        agent="lana"
+        agent="panda"
         onReply={(target) => replies.push(target)}
       />
     );
@@ -597,7 +597,7 @@ describe("reply to an automation message", () => {
     if (!item || item.kind !== "turn") {
       throw new Error("expected a turn item");
     }
-    render(<TurnBlock turn={item.turn} agent="lana" onReply={() => {}} />);
+    render(<TurnBlock turn={item.turn} agent="panda" onReply={() => {}} />);
     expect(screen.queryByRole("button", { name: /^Reply/ })).toBeNull();
   });
 
@@ -736,7 +736,7 @@ describe("view=chat truncation (payload diet)", () => {
     if (!turnItem || turnItem.kind !== "turn") {
       throw new Error("expected a turn item");
     }
-    const { container } = render(<TurnBlock turn={turnItem.turn} agent="lana" />);
+    const { container } = render(<TurnBlock turn={turnItem.turn} agent="panda" />);
     fireEvent.click(container.querySelector(".tp-head") as Element);
     fireEvent.click(container.querySelector(".tp-row") as Element);
     fireEvent.click(screen.getByRole("button", { name: "Show full" }));
@@ -768,7 +768,7 @@ describe("view=chat truncation (payload diet)", () => {
     if (!turnItem || turnItem.kind !== "turn") {
       throw new Error("expected a turn item");
     }
-    const { container } = render(<TurnBlock turn={turnItem.turn} agent="lana" />);
+    const { container } = render(<TurnBlock turn={turnItem.turn} agent="panda" />);
     fireEvent.click(container.querySelector(".tp-head") as Element);
     fireEvent.click(container.querySelector(".tp-row") as Element);
     expect(screen.queryByRole("button", { name: "Show full" })).toBeNull();

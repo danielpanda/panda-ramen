@@ -39,8 +39,8 @@ import { CLAUDE_CODE_DOCS } from "./setup-models";
 import { SIGN_IN_POLL_MS } from "./router/claude-code-page";
 import { resetSetupMemory } from "./setup-draft";
 
-const DRAFT_KEY = "lana.setup";
-const SUMMARY_KEY = "lana.setup.summary";
+const DRAFT_KEY = "panda.setup";
+const SUMMARY_KEY = "panda.setup.summary";
 
 const STATUS: SetupStatus = {
   needed: true,
@@ -75,7 +75,7 @@ function account(overrides: Partial<ClaudeAccount>): ClaudeAccount {
     version: "2.1.319",
     version_ok: true,
     logged_in: true,
-    email: "me@lana.dev",
+    email: "me@panda.dev",
     plan: "max",
     auth_method: "oauth",
     error: "",
@@ -86,7 +86,7 @@ function account(overrides: Partial<ClaudeAccount>): ClaudeAccount {
     agents: [],
     combos: [],
     label: "",
-    display_name: "me@lana.dev",
+    display_name: "me@panda.dev",
     sign_in: { state: "idle", error: "", started_at: null, finished_at: null },
     ...overrides,
   };
@@ -112,7 +112,7 @@ function seedDraft(draft: Record<string, unknown>) {
   window.sessionStorage.setItem(
     DRAFT_KEY,
     JSON.stringify({
-      agent: { name: "default", template: "assistant", workspace: "~/lana/workspace", permission: "ask" },
+      agent: { name: "default", template: "assistant", workspace: "~/panda/workspace", permission: "ask" },
       persona: { agentMd: "", userMd: "" },
       ...draft,
     })
@@ -228,13 +228,13 @@ describe("Connect your models", () => {
 
   it("offers Claude Code when it is signed in", async () => {
     render(<SetupWizard step="connect" />);
-    expect(await screen.findByText("Signed in · me@lana.dev · Max")).toBeTruthy();
+    expect(await screen.findByText("Signed in · me@panda.dev · Max")).toBeTruthy();
     const toggle = screen.getByRole("checkbox", { name: "Use Claude Code" }) as HTMLInputElement;
     expect(toggle.checked).toBe(false);
     fireEvent.click(toggle);
     expect(toggle.checked).toBe(true);
     expect(storedDraft().claudeCode).toBe(true);
-    expect(storedDraft().claudeAccount).toEqual({ email: "me@lana.dev", plan: "max" });
+    expect(storedDraft().claudeAccount).toEqual({ email: "me@panda.dev", plan: "max" });
     expect((screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -258,7 +258,7 @@ describe("Connect your models", () => {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(SIGN_IN_POLL_MS);
       });
-      expect(await screen.findByText("Signed in · me@lana.dev · Max")).toBeTruthy();
+      expect(await screen.findByText("Signed in · me@panda.dev · Max")).toBeTruthy();
       expect((screen.getByRole("checkbox", { name: "Use Claude Code" }) as HTMLInputElement).checked).toBe(true);
       expect(storedDraft().claudeCode).toBe(true);
     } finally {
@@ -340,7 +340,7 @@ describe("Pick a model", () => {
   });
 
   it("gives a Claude Code main model a background model", async () => {
-    seedDraft({ connections: [OPENAI], claudeCode: true, claudeAccount: { email: "me@lana.dev", plan: "max" } });
+    seedDraft({ connections: [OPENAI], claudeCode: true, claudeAccount: { email: "me@panda.dev", plan: "max" } });
     render(<SetupWizard step="model" />);
     const main = screen.getByRole("combobox", { name: "Main model" });
     await waitFor(() => expect(main.textContent).toContain("Sonnet"));
@@ -375,7 +375,7 @@ describe("Save and ready", () => {
     seedDraft({
       connections: [OPENAI, { id: "gemini", apiKey: "g-key", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", latencyMs: 1 }],
       claudeCode: true,
-      claudeAccount: { email: "me@lana.dev", plan: "max" },
+      claudeAccount: { email: "me@panda.dev", plan: "max" },
       model: "claude-code/sonnet",
       fallback: "openai/gpt-5.1",
       background: "openai/gpt-5-mini",
@@ -386,7 +386,7 @@ describe("Save and ready", () => {
     render(<SetupWizard step="persona" />);
     fireEvent.change(screen.getByLabelText("Persona · AGENT.md"), { target: { value: "# default" } });
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
-    await screen.findByText("Restarting lana…");
+    await screen.findByText("Restarting panda…");
     expect(vi.mocked(setupApi.saveSetup)).toHaveBeenCalledWith({
       providers: [
         { name: "openai", kind: "openai", apiKey: "sk-openai", baseUrl: "", apiKeyEnv: "OPENAI_API_KEY" },
@@ -401,7 +401,7 @@ describe("Save and ready", () => {
       model: "claude-code/sonnet",
       fallback: "openai/gpt-5.1",
       backgroundModel: "openai/gpt-5-mini",
-      agent: { name: "default", template: "assistant", workspace: "~/lana/workspace", permission: "ask" },
+      agent: { name: "default", template: "assistant", workspace: "~/panda/workspace", permission: "ask" },
       persona: { agentMd: "# default", userMd: "" },
     });
     expect(window.sessionStorage.getItem(DRAFT_KEY)).toBeNull();
@@ -414,18 +414,18 @@ describe("Save and ready", () => {
       JSON.stringify({
         providers: ["openai", "deepseek"],
         claudeCode: true,
-        claudeAccount: { email: "me@lana.dev", plan: "max" },
+        claudeAccount: { email: "me@panda.dev", plan: "max" },
         model: "claude-code/sonnet",
         fallback: "deepseek/deepseek-flash",
         background: "openai/gpt-5-mini",
-        agentName: "lana",
+        agentName: "panda",
         template: "coder",
         permission: "ask",
         workspace: "~/code",
       })
     );
     const { container } = render(<SetupWizard step="ready" />);
-    expect(screen.getByRole("heading", { level: 1, name: "lana is ready" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "panda is ready" })).toBeTruthy();
     const row = (label: string) => screen.getByText(label).closest(".ready-row") as HTMLElement;
 
     const connected = row("Connected");
@@ -438,12 +438,12 @@ describe("Save and ready", () => {
     expect(row("Main model").textContent).toContain("Claude Code · sonnet");
     expect(row("Fallback · combo default").textContent).toContain("DeepSeek · deepseek-flash");
     expect(row("Background model").textContent).toContain("OpenAI · gpt-5-mini");
-    expect(row("Claude Code account").textContent).toContain("Signed in · me@lana.dev · Max");
-    expect(row("Agent").textContent).toContain("lana · Coder");
+    expect(row("Claude Code account").textContent).toContain("Signed in · me@panda.dev · Max");
+    expect(row("Agent").textContent).toContain("panda · Coder");
     expect(container.textContent).toContain("Router → Providers");
 
     expect(screen.getByRole("link", { name: "Open Router" }).getAttribute("href")).toBe("#/router/providers");
-    expect(screen.getByRole("link", { name: "Open agent lana" }).getAttribute("href")).toBe("#/agents/lana");
+    expect(screen.getByRole("link", { name: "Open agent panda" }).getAttribute("href")).toBe("#/agents/panda");
   });
 });
 
@@ -477,7 +477,7 @@ describe("Set up your agent", () => {
 });
 
 describe("setup shell", () => {
-  it("shows the Lana brand and the step progress for the wizard", () => {
+  it("shows the Panda brand and the step progress for the wizard", () => {
     const { container } = render(
       <SetupShell step="connect">
         <p>Connect a provider.</p>
@@ -487,7 +487,7 @@ describe("setup shell", () => {
     expect(container.querySelector(".auth")).not.toBeNull();
     const brand = container.querySelector(".auth-top .brand");
     expect(brand).not.toBeNull();
-    expect(brand?.querySelector("img.lana-mark")).not.toBeNull();
+    expect(brand?.querySelector("img.panda-mark")).not.toBeNull();
     expect(brand?.textContent).toContain("LΛNΛ");
 
     // Step 2 of 5: two bars filled, the second one current.
@@ -506,7 +506,7 @@ describe("setup shell", () => {
   it("drops the step progress on the door variant", () => {
     const { container } = render(
       <SetupShell step="unlock" variant="door">
-        <p>Unlock lana.</p>
+        <p>Unlock panda.</p>
       </SetupShell>
     );
 

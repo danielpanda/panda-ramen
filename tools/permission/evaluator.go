@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/panda/guard"
-	"github.com/ridhomujizat/lana-harness/internal/pattern"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/panda/guard"
+	"github.com/danielpanda/panda-ramen/internal/pattern"
 )
 
 // Engine is the tools.pre_execute listener.
@@ -26,7 +26,7 @@ type Engine struct {
 	// It is nil in production, where os.UserHomeDir is used; a test points it
 	// at a temp dir.
 	Home func() string
-	// Funnel is panda-harness's permission funnel (internal/panda/guard). Nil
+	// Funnel is panda-ramen's permission funnel (internal/panda/guard). Nil
 	// keeps upstream behavior.
 	Funnel *guard.Funnel
 }
@@ -152,7 +152,7 @@ func (e *Engine) Handle(ctx context.Context, in core.ToolsPreExecuteInput, next 
 		}
 		return e.hardline(ctx, in, info, agentName, m), nil
 	}
-	// Admin calls change lana config or processes, so they always ask the
+	// Admin calls change panda config or processes, so they always ask the
 	// owner: allow rules, session grants, and trust policy do not apply. Deny
 	// rules above still apply, and a child may never make an admin call.
 	if in.Call.Risk == core.RiskAdmin {

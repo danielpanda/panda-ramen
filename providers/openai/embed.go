@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 // embedRequest is the POST /embeddings body (API-KNW-004).
@@ -18,7 +18,7 @@ type embedRequest struct {
 	Input []string `json:"input"`
 }
 
-// embedResponse is the subset of the embeddings reply lana reads.
+// embedResponse is the subset of the embeddings reply panda reads.
 type embedResponse struct {
 	Data []struct {
 		Index     int       `json:"index"`

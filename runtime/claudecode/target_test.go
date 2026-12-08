@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func earlyClass(t *testing.T, err error) string {
@@ -101,7 +101,7 @@ func TestRejectedPlanWindowIsEarly(t *testing.T) {
 }
 
 // REQ-CCT-005: the prompt head goes to --append-system-prompt; a change of it
-// (or of the lana tool set) starts a new process that resumes the session.
+// (or of the panda tool set) starts a new process that resumes the session.
 func TestPromptHeadRestartsWithResume(t *testing.T) {
 	h := newHarness(t, "hi.jsonl", Options{})
 	turn := h.turn("s1")
@@ -145,7 +145,7 @@ func TestOpenMCPPerProcess(t *testing.T) {
 		mu.Lock()
 		defer mu.Unlock()
 		opened++
-		return `{"mcpServers":{"lana":{"type":"http","url":"http://127.0.0.1:1/mcp"}}}`, func() {
+		return `{"mcpServers":{"panda":{"type":"http","url":"http://127.0.0.1:1/mcp"}}}`, func() {
 			mu.Lock()
 			released++
 			mu.Unlock()
@@ -158,7 +158,7 @@ func TestOpenMCPPerProcess(t *testing.T) {
 	}
 	start := h.starts()[0]
 	path := argValue(start.Argv, "--mcp-config")
-	if filepath.Dir(path) != tmp || !strings.Contains(start.MCPConfig, `"lana"`) || start.MCPConfigMode != "0600" {
+	if filepath.Dir(path) != tmp || !strings.Contains(start.MCPConfig, `"panda"`) || start.MCPConfigMode != "0600" {
 		t.Fatalf("--mcp-config = %q, file = %q mode %q", path, start.MCPConfig, start.MCPConfigMode)
 	}
 	if _, err := os.Stat(path); err != nil {

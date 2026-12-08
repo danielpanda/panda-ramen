@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 // maxJSONBody caps a JSON response read by get. OpenRouter's model list is
@@ -96,7 +96,7 @@ func (a *Adapter) ListModels(ctx context.Context) ([]router.ModelInfo, error) {
 }
 
 // info converts a wire model. Prices are USD per token on the wire and per
-// one million tokens in lana; a negative price (OpenRouter's routers) is
+// one million tokens in panda; a negative price (OpenRouter's routers) is
 // unknown.
 func (m wireModel) info() router.ModelInfo {
 	info := router.ModelInfo{

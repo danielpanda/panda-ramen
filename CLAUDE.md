@@ -1,6 +1,6 @@
-# panda-harness
+# panda-ramen
 
-Surgical fork of `lana-harness` (remote `upstream`). Read `docs/specs/panda-harness-v1.md` before changing panda
+Surgical fork of `panda-ramen` (remote `upstream`). Read `docs/specs/panda-ramen-v1.md` before changing panda
 code.
 
 ## Surgical fork rule
@@ -8,10 +8,10 @@ code.
 - Put panda logic in `internal/panda/<pkg>/`. Upstream packages get thin, nil-safe hooks only.
 - Every upstream file panda touches is listed in the spec's "Upstream wiring points" table. A new hook adds a row
   there in the same change.
-- Keep the Go module path `github.com/ridhomujizat/lana-harness`, so `git merge upstream/development` stays clean.
+- Keep the Go module path `github.com/danielpanda/panda-ramen`, so `git merge upstream/development` stays clean.
 - `internal/panda` must not import `tools/permission`. That package imports `guard`, so it would be an import cycle.
 - Use the standard library and the modules already in `go.mod`. Justify any new dependency in the spec.
-- Use lana's native workflow (skills, memory, subagents, router). Do not add a panda ticket, worktree, or brief
+- Use panda's native workflow (skills, memory, subagents, router). Do not add a panda ticket, worktree, or brief
   runner.
 - Brain: Claude Code running `claude-opus-5-5` with `reasoning_effort = "high"`. Tool-calling executor: GLM
   through the `openai_compat` provider. Judge and read-only router target: Grok through the Cursor CLI (`agent`).

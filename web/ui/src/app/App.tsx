@@ -403,8 +403,8 @@ export function App() {
      drawer with this event. */
   useEffect(() => {
     const open = () => setMnav(true);
-    window.addEventListener("lana:open-nav", open);
-    return () => window.removeEventListener("lana:open-nav", open);
+    window.addEventListener("panda:open-nav", open);
+    return () => window.removeEventListener("panda:open-nav", open);
   }, []);
   const [daemonInfo, setDaemonInfo] = useState<DaemonState | null>(null);
 

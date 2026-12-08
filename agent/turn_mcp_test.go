@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/providers/mock"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/providers/mock"
 )
 
 // fakeMCPAdminManager is a hot-apply manager for turn tests. It embeds the

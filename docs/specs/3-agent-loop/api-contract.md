@@ -1,11 +1,11 @@
 # Contract: Agent loop, provider, tools, Go library
 
-- **Issue**: [`#3`](https://github.com/ridhomujizat/lana-harness/issues/3)
+- **Issue**: [`#3`](https://github.com/danielpanda/panda-ramen/issues/3)
 - **Requirements**: [requirements.md](requirements.md)
 - **Requirements revision**: 2
 - **Requirements status**: Approved
 - **Contract revision**: 2 (cross-spec reconciliation, see `CQ-011` through `CQ-019`)
-- **Applies to**: Go API (packages `lana` and `agent`), config keys `[providers.<name>]` and `[agents.<name>]`, tool input schemas, session log event payloads, MockLlm script format, `rt.Stream` event types
+- **Applies to**: Go API (packages `panda` and `agent`), config keys `[providers.<name>]` and `[agents.<name>]`, tool input schemas, session log event payloads, MockLlm script format, `rt.Stream` event types
 - **Status**: Approved
 
 This file defines the exact shape of the interfaces. Behavior is owned by `requirements.md`.
@@ -23,7 +23,7 @@ This spec does not define `core` types. Types used by this spec are referenced b
 | Secret | Read through `api_key_env` from the process env, then `secrets.env` (spec #2). Never printed. The header `Authorization: Bearer <value>` is only sent to the provider's `base_url` |
 | Version | Every event payload uses field `v` with value `1`. Go API changes before `v1.0.0` are recorded in CHANGELOG (ADR 0014) |
 | Serialization | JSON UTF-8, `snake_case` fields. Session and turn IDs are 26-character ULIDs (spec #1 convention). Event time is filled by the store in `core.SessionEvent.CreatedAt` |
-| Go errors | Sentinel errors checked with `errors.Is`. Provider errors are `*core.ProviderError` (alias `lana.ProviderError`) with field `Class` (`API-CORE-015`) |
+| Go errors | Sentinel errors checked with `errors.Is`. Provider errors are `*core.ProviderError` (alias `panda.ProviderError`) with field `Class` (`API-CORE-015`) |
 | Turn stop reason | `end_turn`, `max_steps`, `cancelled`, `error`. The value `interrupted` is provided by spec #4 (ADR 0009) |
 | Tool status | `success`, `error`, `rejected` (same as spec #1 `API-CLI-007`) |
 | Model format | `<provider>:<model>`, for example `openai:gpt-5-mini` |
@@ -32,7 +32,7 @@ This spec does not define `core` types. Types used by this spec are referenced b
 
 | Operation ID | Kind | Name | Requirements | Acceptance criteria |
 |---|---|---|---|---|
-| `API-LIB-001` | Go | `lana.New`, `lana.Options` | `REQ-LIB-001`, `REQ-LIB-006`, `REQ-LIB-008` | `AC-LIB-001`, `AC-LIB-002`, `AC-LIB-003`, `AC-LIB-013`, `AC-LIB-014` |
+| `API-LIB-001` | Go | `panda.New`, `panda.Options` | `REQ-LIB-001`, `REQ-LIB-006`, `REQ-LIB-008` | `AC-LIB-001`, `AC-LIB-002`, `AC-LIB-003`, `AC-LIB-013`, `AC-LIB-014` |
 | `API-LIB-002` | Go | `(*Runtime).Run` | `REQ-LIB-002`, `REQ-LIB-007` | `AC-LIB-004` through `AC-LIB-008`, `AC-LIB-015`, `AC-LIB-016` |
 | `API-LIB-003` | Go | `(*Runtime).Stream` | `REQ-LIB-003` | `AC-LIB-009`, `AC-LIB-010` |
 | `API-LIB-004` | Go | `(*Runtime).Close` | `REQ-LIB-004` | `AC-LIB-011` |
@@ -87,7 +87,7 @@ Hook types used by this spec:
 | `AgentTurnStopping` | serial | `TurnStopInput` | `StopVote` | Without a listener, the turn stops |
 | `SessionEvent` | observe | `core.SessionEvent` | — | Called by the store after `Append` |
 
-## API-LIB-001: `lana.New`
+## API-LIB-001: `panda.New`
 
 - **Purpose**: builds the library runtime from options.
 - **Requirements**: `REQ-LIB-001`, `REQ-LIB-006`, `REQ-LIB-008`
@@ -96,7 +96,7 @@ Hook types used by this spec:
 - **Authorization**: Not applicable. The caller is the process that imports the package
 
 ```go
-package lana
+package panda
 
 type ApprovalMode int
 
@@ -130,7 +130,7 @@ func New(ctx context.Context, opts Options, options ...Option) (*Runtime, error)
 
 | Location | Name | Type | Required | Validation and meaning |
 |---|---|---|---:|---|
-| Options | `Home` | string | No | Location of `LANA_HOME`. Empty = no files are read |
+| Options | `Home` | string | No | Location of `PANDA_HOME`. Empty = no files are read |
 | Options | `Layers` | `[]config.Layer` | No | In-memory layers, applied after the profile |
 | Options | `Profile` | string | No | One of the built-in profiles (`API-LIB-005`). Empty = `minimal` |
 | Options | `Tools` | `[]core.Tool` | No | Names must be unique and must not match built-in tools |
@@ -234,7 +234,7 @@ func (rt *Runtime) Run(ctx context.Context, req Request) (Result, error)
 
 Provider error type:
 
-Type `*core.ProviderError` (`API-CORE-015`), alias `lana.ProviderError`:
+Type `*core.ProviderError` (`API-CORE-015`), alias `panda.ProviderError`:
 
 ```go
 type ProviderError struct {
@@ -362,7 +362,7 @@ None.
 
 ## API-LIB-005: Module rows of the built-in profiles
 
-- **Purpose**: defines the module rows that `lana.New` uses for the built-in profiles.
+- **Purpose**: defines the module rows that `panda.New` uses for the built-in profiles.
 - **Requirements**: `REQ-LIB-008`
 - **Acceptance criteria**: `AC-LIB-017`
 - **Stability**: New
@@ -700,12 +700,12 @@ max_steps = 25
 | Config | `provider` | string | Yes | Must exist in `[providers]` |
 | Config | `model` | string | Yes | Not empty |
 | Config | `fallback` | array of strings `provider:model` | No | Each provider must exist. Default empty |
-| Config | `prompt_file` | string | No | Relative path from `LANA_HOME`. Empty = empty system prompt. Read every step |
+| Config | `prompt_file` | string | No | Relative path from `PANDA_HOME`. Empty = empty system prompt. Read every step |
 | Config | `workspace` | string | No | Absolute path or `~/...`. Empty = cwd at `New` (`CQ-010`) |
 | Config | `tools` | array of strings | No | Each name must be a built-in tool (`API-TOOL-*`) or a custom tool. Default empty |
 | Config | `max_steps` | integer | No | 1 to 200. Default 25 (`Q-002`) |
 
-The `permission` key (written by `lana init` in spec #1) is read by spec #2 as a known key.
+The `permission` key (written by `panda init` in spec #1) is read by spec #2 as a known key.
 This spec does not use it. Spec #4 uses it.
 
 ### Success
@@ -795,7 +795,7 @@ always returns `ToolDecision{Allowed: true}` without calling `next`.
 kind = "openai_compat"
 base_url = "https://api.openai.com/v1"
 api_key_env = "OPENAI_API_KEY"
-headers = { "X-Title" = "lana" }
+headers = { "X-Title" = "panda" }
 timeout = "300s"
 
 [providers.ollama]
@@ -1251,10 +1251,10 @@ Limits: timeout 30 seconds, body maximum 5 MiB, maximum 5 redirects (`Q-014`).
 
 | Operation | Requirements | Acceptance criteria | Design component | Verification |
 |---|---|---|---|---|
-| `API-LIB-001` | `REQ-LIB-001`, `REQ-LIB-006`, `REQ-LIB-008` | `AC-LIB-001`, `AC-LIB-002`, `AC-LIB-003`, `AC-LIB-013`, `AC-LIB-014` | `lana.go`, `config` loader, `agent` module | Test `lana` with in-memory layers, `MockLlm` |
-| `API-LIB-002` | `REQ-LIB-002`, `REQ-LIB-007` | `AC-LIB-004` through `AC-LIB-008`, `AC-LIB-015`, `AC-LIB-016` | `lana.go`, `agent.Registry` | Test `lana` with `MockLlm` and memstore |
-| `API-LIB-003` | `REQ-LIB-003` | `AC-LIB-009`, `AC-LIB-010` | `lana.go`, frame hub | Test iterator and context |
-| `API-LIB-004` | `REQ-LIB-004` | `AC-LIB-011` | `lana.go`, `agent.Registry` | Test shutdown with a stuck turn |
+| `API-LIB-001` | `REQ-LIB-001`, `REQ-LIB-006`, `REQ-LIB-008` | `AC-LIB-001`, `AC-LIB-002`, `AC-LIB-003`, `AC-LIB-013`, `AC-LIB-014` | `panda.go`, `config` loader, `agent` module | Test `panda` with in-memory layers, `MockLlm` |
+| `API-LIB-002` | `REQ-LIB-002`, `REQ-LIB-007` | `AC-LIB-004` through `AC-LIB-008`, `AC-LIB-015`, `AC-LIB-016` | `panda.go`, `agent.Registry` | Test `panda` with `MockLlm` and memstore |
+| `API-LIB-003` | `REQ-LIB-003` | `AC-LIB-009`, `AC-LIB-010` | `panda.go`, frame hub | Test iterator and context |
+| `API-LIB-004` | `REQ-LIB-004` | `AC-LIB-011` | `panda.go`, `agent.Registry` | Test shutdown with a stuck turn |
 | `API-LIB-005` | `REQ-LIB-008` | `AC-LIB-017` | `config` (profile data) | Test profiles |
 | `API-AGENT-001` | `REQ-LOOP-001`, `REQ-LOOP-002` | `AC-LOOP-001` through `AC-LOOP-006` | `agent.Registry`, `agent.Runner`, `agent.TurnLoop` | Test turns with `MockLlm` |
 | `API-AGENT-002` | `REQ-LOOP-002`, `REQ-LIB-002` | `AC-LIB-005` | `agent.Registry` | Test concurrency |
@@ -1289,10 +1289,10 @@ Limits: timeout 30 seconds, body maximum 5 MiB, maximum 5 redirects (`Q-014`).
 | `CQ-012` | Signature of `AgentRegistry`: `Cancel`, `SetModel`, `SubscribeLive` | `API-AGENT-003`, `API-AGENT-005`, `API-AGENT-006` | Ridho | Resolved | Agent recommendation (reconciliation): signatures of spec #2 (`API-CORE-010`) prevail. `Cancel(ctx, sessionID)`. `SetModel(ctx, sessionID, model)` with model `provider:model`. `SubscribeLive(sessionID)` returns `*core.Subscription[core.LiveFrame]`. |
 | `CQ-013` | Model history from the log | `API-AGENT-008`, `Derive` in design | Ridho | Resolved | Agent recommendation (reconciliation): `core.DeriveMessages` (`API-CORE-015`) is used. The store provides `DeriveMessages(ctx, sessionID)`. This spec implements the subset without compaction (`CQ-028` of spec #2). See `Q-024`. |
 | `CQ-014` | Context too long error | `API-PROV-003`, `API-LIB-002` | Ridho | Resolved | Agent recommendation (reconciliation): the adapter returns `*core.ProviderError` with class `context_length` for which `errors.Is(err, core.ErrContextTooLong)` (`CQ-026` of spec #2). The turn ends `error` if the compaction of spec #4 is not active (`Q-005`). With compaction, the listener of spec #4 summarizes and retries once. |
-| `CQ-015` | Built-in profiles, `store` row, and `headless` | `API-LIB-005`, `API-LIB-001` | Ridho | Resolved | Agent recommendation (reconciliation): built-in profiles are owned by spec #2 (`API-CONF-009`, `CQ-031`). `minimal` is the same as base. `headless` is the same as base plus `cli_runner`. `lana.New` uses `memstore` if `Home` and `Options.Store` are empty (`DQ-016` of spec #2). |
-| `CQ-016` | Library approval option `ApproveWith` | `API-LIB-001`, `REQ-LIB-006` | Ridho | Resolved | Agent recommendation (reconciliation): `lana.New(ctx, opts, ...Option)`. `ApproveWith(fn)` is an `Option`. Implementation, contract, and AC are in spec #4 (`REQ-APPR-007`, `AC-APPR-017`, `API-APPR-005`). |
+| `CQ-015` | Built-in profiles, `store` row, and `headless` | `API-LIB-005`, `API-LIB-001` | Ridho | Resolved | Agent recommendation (reconciliation): built-in profiles are owned by spec #2 (`API-CONF-009`, `CQ-031`). `minimal` is the same as base. `headless` is the same as base plus `cli_runner`. `panda.New` uses `memstore` if `Home` and `Options.Store` are empty (`DQ-016` of spec #2). |
+| `CQ-016` | Library approval option `ApproveWith` | `API-LIB-001`, `REQ-LIB-006` | Ridho | Resolved | Agent recommendation (reconciliation): `panda.New(ctx, opts, ...Option)`. `ApproveWith(fn)` is an `Option`. Implementation, contract, and AC are in spec #4 (`REQ-APPR-007`, `AC-APPR-017`, `API-APPR-005`). |
 | `CQ-017` | Payload `session/created.workspace` and `model/selection.agent` | `API-AGENT-008` | Ridho | Resolved | Agent recommendation (reconciliation): approved by spec #4. Fields are in `API-CORE-008` (spec #2). |
-| `CQ-018` | Kind `anthropic` in this build | `API-PROV-001` | Ridho | Resolved | Agent recommendation (reconciliation): still rejected until M4. `lana init` in spec #1 only offers kinds supported by the build (`CQ-009` of spec #1). |
+| `CQ-018` | Kind `anthropic` in this build | `API-PROV-001` | Ridho | Resolved | Agent recommendation (reconciliation): still rejected until M4. `panda init` in spec #1 only offers kinds supported by the build (`CQ-009` of spec #1). |
 | `CQ-019` | `CompactNow` on `AgentRegistry` | `API-AGENT-*` | Ridho | Resolved | Agent recommendation (reconciliation): `AgentRegistry` has no `CompactNow`. `/compact` uses `core.Compactor.CompactNow` from spec #4 (`API-COMP-001`, `CQ-027` of spec #2). |
 
 None.

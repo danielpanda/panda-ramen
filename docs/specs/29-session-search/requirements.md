@@ -12,7 +12,7 @@
 | Source | Reference | Used for |
 |---|---|---|
 | Owner request 2026-11-01 | "soal knowladge dan memory sekarang hanya ngandelin memory.md kah?", then "nah saya ingin ada berkepanjangan knowladge gitu, jadi seperti secondbraind manusia", then "oke sip implement 3 spec yg kamu usulkan" | goal |
-| Review 2026-11-01 | lana recalls past conversations only through `MEMORY.md` and `USER.md`. A detail that was never saved, or that was compacted out of a long Telegram session, is lost to the model. | problem |
+| Review 2026-11-01 | panda recalls past conversations only through `MEMORY.md` and `USER.md`. A detail that was never saved, or that was compacted out of a long Telegram session, is lost to the model. | problem |
 | hermes-agent | `tools/session_search_tool.py:1-9` (FTS5 over the session DB, no LLM calls, discovery and scroll shapes, only the top hit hydrated), `hermes_state_common.py:941` (external-content FTS5 table) | reference design |
 
 ## Goal
@@ -23,7 +23,7 @@ current session that compaction removed from the model view. No LLM call and no 
 ## Definitions
 
 - **Conversation text**: the text blocks of `user/message` and `assistant/message` events. It
-  excludes runtime notes (`runtime: true`), the leading `context_blocks` blocks lana injected,
+  excludes runtime notes (`runtime: true`), the leading `context_blocks` blocks panda injected,
   thinking, tool calls, tool results, and image bytes.
 - **Searchable session**: a root session (no parent) or a fork (a child with `inherited_seq`). A
   session started by a tool call (subagent or team member: parent set, no `inherited_seq`) is not
@@ -33,7 +33,7 @@ current session that compaction removed from the model view. No LLM call and no 
 
 ### Index
 
-- **REQ-SSR-001** lana keeps a full-text index of conversation text. A row is written in the same
+- **REQ-SSR-001** panda keeps a full-text index of conversation text. A row is written in the same
   database write as the event it comes from, so the index never lags the log.
 - **REQ-SSR-002** Pruning a session removes its rows from the index.
 - **REQ-SSR-003** On upgrade, a database with existing sessions is indexed once, inside the schema
@@ -94,6 +94,6 @@ current session that compaction removed from the model view. No LLM call and no 
 
 | Question | Resolution |
 |---|---|
-| Search other agents' sessions? | Rekomendasi agent: yes. lana has one owner, so all agents' sessions are the owner's history. `agent` narrows it. |
+| Search other agents' sessions? | Rekomendasi agent: yes. panda has one owner, so all agents' sessions are the owner's history. `agent` narrows it. |
 | Include subagent sessions? | Rekomendasi agent: no. Their results reach the parent as tool results; their own chatter is noise. |
 | AND or OR for words? | Rekomendasi agent: OR with BM25. hermes notes that AND makes recall depend on the model's query wording. |

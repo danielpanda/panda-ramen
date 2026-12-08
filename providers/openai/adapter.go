@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/router"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/router"
 )
 
 // defaultResponseHeaderTimeout is the provider [timeout] default: the wait
@@ -117,7 +117,7 @@ func NewAdapter(name string, cfg Config, secrets core.Secrets) (*Adapter, error)
 
 // MaxTokensFloor, when set, returns the smallest max_tokens a request to
 // provider name for model may carry; a smaller request (or 0) is raised to it.
-// Nil (the default) leaves every request as is. panda-harness sets it.
+// Nil (the default) leaves every request as is. panda-ramen sets it.
 var MaxTokensFloor func(name, model string) int
 
 // Stream sends the request and returns an event iterator.

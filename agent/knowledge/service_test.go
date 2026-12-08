@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	kv "github.com/ridhomujizat/lana-harness/internal/knowledge"
-	"github.com/ridhomujizat/lana-harness/store/memstore"
+	"github.com/danielpanda/panda-ramen/core"
+	kv "github.com/danielpanda/panda-ramen/internal/knowledge"
+	"github.com/danielpanda/panda-ramen/store/memstore"
 )
 
 // fakeLLM is a one-provider LLM registry.

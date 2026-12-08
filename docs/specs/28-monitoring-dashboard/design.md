@@ -9,16 +9,16 @@
 browser #/home ──GET /v1/dashboard──▶ web.Server.handleDashboard
                                          │ DashboardBackend (optional port, like JobBackend)
                                          ▼
-                              cmd/lana webBackend.Dashboard
+                              cmd/panda webBackend.Dashboard
                                │                         │
-                 lana.Runtime.ScanEvents(kinds, since)   logring.Buffer.Since(t)
+                 panda.Runtime.ScanEvents(kinds, since)   logring.Buffer.Since(t)
                                │                         ▲
-                 store.Store (SQL, kind+created_at idx)  slog handler tee in cmd/lana/daemon.go
+                 store.Store (SQL, kind+created_at idx)  slog handler tee in cmd/panda/daemon.go
                                ▼
                    internal/stats.Aggregate(...) → stats.Dashboard (JSON shape of API-DSH-001)
 ```
 
-## 2. Store scan (`core`, `store`, `store/memstore`, `lana.go`)
+## 2. Store scan (`core`, `store`, `store/memstore`, `panda.go`)
 
 - `core/session.go`: new optional extension next to `LeaseProbe`:
 
@@ -41,7 +41,7 @@ browser #/home ──GET /v1/dashboard──▶ web.Server.handleDashboard
   json_extract(payload,'$.status'), 'output', substr(json_extract(payload,'$.output'),1,300))`.
   Other kinds return the payload as stored.
 - `store/memstore/memstore.go`: the same, by looping its maps (tests only).
-- `lana.go`: `func (r *Runtime) ScanEvents(ctx, kinds, sinceMS)` that type-asserts the store to
+- `panda.go`: `func (r *Runtime) ScanEvents(ctx, kinds, sinceMS)` that type-asserts the store to
   `core.EventScanner` and returns `ErrUnsupported`-style error otherwise. Also expose a session
   status count if `Runtime` has no list method that fits (`List` with no filter is fine).
 
@@ -79,11 +79,11 @@ func Handler(next slog.Handler, b *Buffer) slog.Handler // tees records >= WARN 
 `Handler` must implement `Enabled`, `Handle`, `WithAttrs`, `WithGroup` and keep the attrs from
 `WithAttrs` in the recorded `Attrs` string (`key=value` joined by spaces, groups as `group.key`).
 
-## 5. Wiring (`cmd/lana`)
+## 5. Wiring (`cmd/panda`)
 
-- `cmd/lana/daemon.go`: create one `logring.Buffer` at daemon start; wrap the stderr text handler
+- `cmd/panda/daemon.go`: create one `logring.Buffer` at daemon start; wrap the stderr text handler
   with `logring.Handler` before `slog.SetDefault`; pass the buffer to the web backend.
-- `cmd/lana/web.go`: `webBackend` gains the buffer and implements
+- `cmd/panda/web.go`: `webBackend` gains the buffer and implements
   `web.DashboardBackend.Dashboard(ctx, rangeName string) (stats.Dashboard, error)`:
   parse range, scan events since `from`, read logs since `from`, aggregate, fill `now` from
   session statuses and `daemon_started_at` from `startedAt`.
@@ -124,7 +124,7 @@ Plain words for labels ("Cached", "Tool time", "Failed"), per the non-technical-
 
 ## 8. Verification
 
-Go: `nix develop -c go build ./... && nix develop -c go vet ./... && nix develop -c sh -c 'CGO_ENABLED=1 go test -race ./internal/stats/... ./internal/logring/... ./store/... ./web/... ./cmd/lana/... .'`
+Go: `nix develop -c go build ./... && nix develop -c go vet ./... && nix develop -c sh -c 'CGO_ENABLED=1 go test -race ./internal/stats/... ./internal/logring/... ./store/... ./web/... ./cmd/panda/... .'`
 and `nix develop -c golangci-lint run ./...`. UI: `cd web/ui && npm run typecheck && npm test && npm run lint`.
 Do not rebuild `web/dist` in the tasks.
 

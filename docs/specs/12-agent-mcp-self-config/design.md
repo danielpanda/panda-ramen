@@ -102,7 +102,7 @@ sequenceDiagram
 - **`agent.Registry` MCP overlay** — `map[string][]string` with a mutex. `resolve` uses the overlay list for the agent when present, else `cfg.MCP`. The registry implements `core.MCPAdmin` by forwarding to its manager and the overlay. If the registry has no manager, `ToolCtx.MCPAdmin` is nil.
 - **`tools.mcpManageTool`** — validates input, then runs `list`, `add`, or `remove` (see contract). `Risk` returns `read` for `list` and `admin` otherwise, including unparseable input.
 - **Permission engine** — `core.RiskAdmin = "admin"`. In `Engine.Handle`, after deny rules: if risk is `admin`, reject child sessions (`info.ParentSessionID != ""`), reject policy `never`, then ask the owner, skipping allow rules, grants, and `trust`. Any allowed outcome allows only this call.
-- **Turn tool list** — `agent/turn.go` appends `mcp_manage` for root sessions next to `skill_load`, before `filterDisabledTools`. `lana.go` adds `mcp_manage` to the `toolCatalogGroupOrder` group `mcp-admin` (label `MCP`), and the risk label switch at `lana.go:919` shows `admin` as needing approval.
+- **Turn tool list** — `agent/turn.go` appends `mcp_manage` for root sessions next to `skill_load`, before `filterDisabledTools`. `panda.go` adds `mcp_manage` to the `toolCatalogGroupOrder` group `mcp-admin` (label `MCP`), and the risk label switch at `panda.go:919` shows `admin` as needing approval.
 - **Workspace** — in `agent/turn.go`, after `resolve`, `os.MkdirAll(resolved.workspace, 0o700)` when the path is set and missing. A failure is logged and not fatal. In `tools/guard.go`, a helper `checkWorkspace(ws) error` returns `workspace does not exist: <path>` or `workspace is not a directory: <path>`; `bash`, `glob`, and `grep` call it before they start.
 
 ### Contract mapping
@@ -131,7 +131,7 @@ sequenceDiagram
 ### Persistence
 
 - `config.toml`: `[mcp.<name>]` and `agents.<agent>.mcp`. No database change.
-- `$LANA_HOME/logs/audit.jsonl` through `webfiles.AppendAudit`: `mcp.save`, `mcp.delete`, `agent.save`.
+- `$PANDA_HOME/logs/audit.jsonl` through `webfiles.AppendAudit`: `mcp.save`, `mcp.delete`, `agent.save`.
 
 ### Failure handling
 
@@ -177,7 +177,7 @@ sequenceDiagram
 |---|---|---|
 | `AC-AMCP-001`, `AC-AMCP-002` | unit | `agent` turn test on offered tools |
 | `AC-AMCP-003` | unit | `tools/mcp_manage_test.go` list |
-| `AC-AMCP-004` through `AC-AMCP-009` | unit | `tools/mcp_manage_test.go` with temp `LANA_HOME` and fake `MCPAdmin` |
+| `AC-AMCP-004` through `AC-AMCP-009` | unit | `tools/mcp_manage_test.go` with temp `PANDA_HOME` and fake `MCPAdmin` |
 | `AC-AMCP-010`, `AC-AMCP-011` | integration | `agent` test: add in turn 1, offered tools in turn 2 |
 | `AC-AMCP-012` through `AC-AMCP-015` | unit | `tools/permission` tests |
 | `AC-AMCP-016` | unit | `tools/mcp_manage_test.go` |
@@ -189,7 +189,7 @@ sequenceDiagram
 
 - **Unit**: `internal/webfiles` (`SetTableKey`, `DeleteTable`), `internal/mcpconfig`, `tools`, `tools/permission`, `mcp` (`Put`, `Remove`, map lock under `-race`).
 - **Integration**: `agent` turn tests, existing `web` MCP tests stay green after the move.
-- **Runtime**: `lana web` → chat "add the filesystem MCP for ~/notes" → approve → next message lists `mcp__filesystem__*`.
+- **Runtime**: `panda web` → chat "add the filesystem MCP for ~/notes" → approve → next message lists `mcp__filesystem__*`.
 
 ## Risks and tradeoffs
 

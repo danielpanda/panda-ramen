@@ -140,7 +140,7 @@ type Service struct {
 	subSeq int
 }
 
-// New builds a Service over root ($LANA_HOME/tools), applies opts and runs one
+// New builds a Service over root ($PANDA_HOME/tools), applies opts and runs one
 // synchronous detection pass (REQ-TB-002).
 func New(root string, opts ...Option) *Service {
 	s := &Service{

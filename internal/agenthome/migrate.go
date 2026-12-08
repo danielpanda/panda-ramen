@@ -21,16 +21,16 @@ type Migration struct {
 
 // Warning returns the API-HOME-003 warning for a migration that copied nothing
 // because several candidates exist. It returns "" when no warning is needed.
-func (m Migration) Warning(lanaHome string) string {
+func (m Migration) Warning(pandaHome string) string {
 	if m.Source != "" || len(m.Skipped) == 0 {
 		return ""
 	}
 	return fmt.Sprintf("several agents have USER.md; merge them into %s by hand: %s",
-		SharedUser(lanaHome), strings.Join(m.Skipped, ", "))
+		SharedUser(pandaHome), strings.Join(m.Skipped, ", "))
 }
 
 // MigrateUser implements the copy rule of API-HOME-003. When the shared user
-// file (SharedUser(lanaHome)) does not exist, it copies one per-agent USER.md
+// file (SharedUser(pandaHome)) does not exist, it copies one per-agent USER.md
 // into it. Candidates are the given agents whose agents/<name>/USER.md has at
 // least one entry. When exactly one agent qualifies, its file is copied. When
 // several qualify and defaultAgent is one of them, the default agent's file is
@@ -42,8 +42,8 @@ func (m Migration) Warning(lanaHome string) string {
 // MigrateUser does nothing. Read and write failures are returned; a missing
 // candidate file is ignored. The caller logs the API-HOME-003 info line with
 // Source and uses Warning for the no-copy warning.
-func MigrateUser(lanaHome string, candidates []string, defaultAgent string) (Migration, error) {
-	shared := SharedUser(lanaHome)
+func MigrateUser(pandaHome string, candidates []string, defaultAgent string) (Migration, error) {
+	shared := SharedUser(pandaHome)
 	if _, err := os.Stat(shared); err == nil {
 		return Migration{}, nil
 	} else if !errors.Is(err, os.ErrNotExist) {
@@ -56,7 +56,7 @@ func MigrateUser(lanaHome string, candidates []string, defaultAgent string) (Mig
 	}
 	found := make([]candidate, 0, len(candidates))
 	for _, name := range candidates {
-		data, err := os.ReadFile(agentUserFile(lanaHome, name))
+		data, err := os.ReadFile(agentUserFile(pandaHome, name))
 		if errors.Is(err, os.ErrNotExist) {
 			continue
 		}
@@ -98,8 +98,8 @@ func MigrateUser(lanaHome string, candidates []string, defaultAgent string) (Mig
 }
 
 // agentUserFile is the legacy per-agent user file read by the migration.
-func agentUserFile(lanaHome, name string) string {
-	return filepath.Join(lanaHome, "agents", name, "USER.md")
+func agentUserFile(pandaHome, name string) string {
+	return filepath.Join(pandaHome, "agents", name, "USER.md")
 }
 
 // MigrateAvatarSVG implements REQ-PXA-012: when an agent home still holds the

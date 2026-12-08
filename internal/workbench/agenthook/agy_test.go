@@ -23,8 +23,8 @@ func agyDoc(t *testing.T, path string) map[string]json.RawMessage {
 	return doc
 }
 
-// agyLana decodes Lana's entry of a hooks.json.
-type agyLana struct {
+// agyPanda decodes Panda's entry of a hooks.json.
+type agyPanda struct {
 	SessionStart []struct {
 		Type    string `json:"type"`
 		Command string `json:"command"`
@@ -41,12 +41,12 @@ type agyLana struct {
 }
 
 func TestAgyCommands(t *testing.T) {
-	got := AgySessionStartCommand("/opt/lana/bin/lana")
-	want := `if [ -n "$LANA_WORKBENCH_SESSION" ] && [ -x '/opt/lana/bin/lana' ]; then exec '/opt/lana/bin/lana' workbench hook session-start --agent agy; fi; echo '{}'`
+	got := AgySessionStartCommand("/opt/panda/bin/panda")
+	want := `if [ -n "$PANDA_WORKBENCH_SESSION" ] && [ -x '/opt/panda/bin/panda' ]; then exec '/opt/panda/bin/panda' workbench hook session-start --agent agy; fi; echo '{}'`
 	if got != want {
 		t.Fatalf("session-start command =\n%s\nwant\n%s", got, want)
 	}
-	if got := AgyPostEditCommand("/x/it's/lana"); !strings.Contains(got, `'/x/it'\''s/lana' workbench hook post-edit --agent agy`) {
+	if got := AgyPostEditCommand("/x/it's/panda"); !strings.Contains(got, `'/x/it'\''s/panda' workbench hook post-edit --agent agy`) {
 		t.Fatalf("post-edit command = %s", got)
 	}
 }
@@ -54,7 +54,7 @@ func TestAgyCommands(t *testing.T) {
 func TestInstallAgyMissingFileCreatesFolder(t *testing.T) {
 	home := t.TempDir()
 	path := filepath.Join(AgyConfigDir(home), AgyHooksFile)
-	changed, err := InstallAgy(path, "/bin/lana")
+	changed, err := InstallAgy(path, "/bin/panda")
 	if err != nil || !changed {
 		t.Fatalf("InstallAgy = %v, %v", changed, err)
 	}
@@ -69,23 +69,23 @@ func TestInstallAgyMissingFileCreatesFolder(t *testing.T) {
 	if _, ok := doc["hooks"]; ok {
 		t.Fatal("events must not be wrapped in a top-level hooks key")
 	}
-	var lana agyLana
-	if err := json.Unmarshal(doc[AgyHookName], &lana); err != nil {
+	var panda agyPanda
+	if err := json.Unmarshal(doc[AgyHookName], &panda); err != nil {
 		t.Fatal(err)
 	}
-	if len(lana.SessionStart) != 1 || lana.SessionStart[0].Command != AgySessionStartCommand("/bin/lana") ||
-		lana.SessionStart[0].Type != "command" || lana.SessionStart[0].Timeout != 10 {
-		t.Fatalf("SessionStart = %+v", lana.SessionStart)
+	if len(panda.SessionStart) != 1 || panda.SessionStart[0].Command != AgySessionStartCommand("/bin/panda") ||
+		panda.SessionStart[0].Type != "command" || panda.SessionStart[0].Timeout != 10 {
+		t.Fatalf("SessionStart = %+v", panda.SessionStart)
 	}
-	if len(lana.PostToolUse) != 1 || lana.PostToolUse[0].Matcher != agyEditMatcher ||
-		len(lana.PostToolUse[0].Hooks) != 1 || lana.PostToolUse[0].Hooks[0].Command != AgyPostEditCommand("/bin/lana") ||
-		lana.PostToolUse[0].Hooks[0].Timeout != 10 {
-		t.Fatalf("PostToolUse = %+v", lana.PostToolUse)
+	if len(panda.PostToolUse) != 1 || panda.PostToolUse[0].Matcher != agyEditMatcher ||
+		len(panda.PostToolUse[0].Hooks) != 1 || panda.PostToolUse[0].Hooks[0].Command != AgyPostEditCommand("/bin/panda") ||
+		panda.PostToolUse[0].Hooks[0].Timeout != 10 {
+		t.Fatalf("PostToolUse = %+v", panda.PostToolUse)
 	}
-	if ok, err := InstalledAgy(path, "/bin/lana"); err != nil || !ok {
+	if ok, err := InstalledAgy(path, "/bin/panda"); err != nil || !ok {
 		t.Fatalf("InstalledAgy = %v, %v", ok, err)
 	}
-	if ok, _ := InstalledAgy(path, "/other/lana"); ok {
+	if ok, _ := InstalledAgy(path, "/other/panda"); ok {
 		t.Fatal("InstalledAgy must be false for another binary")
 	}
 }
@@ -96,7 +96,7 @@ func TestInstallAgyPreservesOthersIdempotentAndBackup(t *testing.T) {
 	orig := `{"rtk":{"PreToolUse":[{"matcher":"run_command","hooks":[{"type":"command","command":"rtk hook"}]}]},"x-unknown":42}` + "\n"
 	writeFile(t, path, orig, 0o644)
 
-	if changed, err := InstallAgy(path, "/bin/lana"); err != nil || !changed {
+	if changed, err := InstallAgy(path, "/bin/panda"); err != nil || !changed {
 		t.Fatalf("InstallAgy = %v, %v", changed, err)
 	}
 	if backup, err := os.ReadFile(path + backupSuffix); err != nil || string(backup) != orig {
@@ -110,7 +110,7 @@ func TestInstallAgyPreservesOthersIdempotentAndBackup(t *testing.T) {
 		t.Fatalf("mode = %v, want kept 0644", info.Mode().Perm())
 	}
 	before, _ := os.ReadFile(path)
-	if changed, err := InstallAgy(path, "/bin/lana"); err != nil || changed {
+	if changed, err := InstallAgy(path, "/bin/panda"); err != nil || changed {
 		t.Fatalf("second InstallAgy = %v, %v, want no change", changed, err)
 	}
 	after, _ := os.ReadFile(path)
@@ -118,7 +118,7 @@ func TestInstallAgyPreservesOthersIdempotentAndBackup(t *testing.T) {
 		t.Fatal("second install rewrote the file")
 	}
 	// A moved binary updates the entry; the backup is not overwritten.
-	if changed, err := InstallAgy(path, "/new/lana"); err != nil || !changed {
+	if changed, err := InstallAgy(path, "/new/panda"); err != nil || !changed {
 		t.Fatalf("InstallAgy moved = %v, %v", changed, err)
 	}
 	if backup, _ := os.ReadFile(path + backupSuffix); string(backup) != orig {
@@ -143,10 +143,10 @@ func TestInstallAgyPreservesOthersIdempotentAndBackup(t *testing.T) {
 func TestInstallAgyInvalidLeftAlone(t *testing.T) {
 	path := filepath.Join(t.TempDir(), AgyHooksFile)
 	writeFile(t, path, "[1,2", 0o600)
-	if _, err := InstallAgy(path, "/bin/lana"); !errors.Is(err, ErrInvalidHooks) {
+	if _, err := InstallAgy(path, "/bin/panda"); !errors.Is(err, ErrInvalidHooks) {
 		t.Fatalf("InstallAgy err = %v", err)
 	}
-	if _, err := InstalledAgy(path, "/bin/lana"); !errors.Is(err, ErrInvalidHooks) {
+	if _, err := InstalledAgy(path, "/bin/panda"); !errors.Is(err, ErrInvalidHooks) {
 		t.Fatalf("InstalledAgy err = %v", err)
 	}
 	if data, _ := os.ReadFile(path); string(data) != "[1,2" {
@@ -164,7 +164,7 @@ func TestInstallAgyWritesThroughSymlink(t *testing.T) {
 	if err := os.Symlink(shared, link); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := InstallAgy(link, "/bin/lana"); err != nil {
+	if _, err := InstallAgy(link, "/bin/panda"); err != nil {
 		t.Fatal(err)
 	}
 	if info, err := os.Lstat(link); err != nil || info.Mode()&os.ModeSymlink == 0 {

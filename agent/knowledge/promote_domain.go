@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
-	"github.com/ridhomujizat/lana-harness/internal/agenthome"
-	kv "github.com/ridhomujizat/lana-harness/internal/knowledge"
+	"github.com/danielpanda/panda-ramen/core"
+	"github.com/danielpanda/panda-ramen/internal/agenthome"
+	kv "github.com/danielpanda/panda-ramen/internal/knowledge"
 )
 
 // Domain-promotion bounds (design §4.2). The journal is cut with the same part

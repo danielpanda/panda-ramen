@@ -44,8 +44,8 @@ func chainPids(levels int) []int {
 
 func TestInPane(t *testing.T) {
 	paneEnv := map[string]string{
-		"LANA_WORKBENCH_SESSION": "ws-12",
-		"LANA_WORKBENCH_TTY":     "/dev/ttys012",
+		"PANDA_WORKBENCH_SESSION": "ws-12",
+		"PANDA_WORKBENCH_TTY":     "/dev/ttys012",
 	}
 	tests := []struct {
 		name string
@@ -72,12 +72,12 @@ func TestInPane(t *testing.T) {
 		},
 		{
 			name: "no session marker",
-			env:  map[string]string{"LANA_WORKBENCH_TTY": "/dev/ttys012"},
+			env:  map[string]string{"PANDA_WORKBENCH_TTY": "/dev/ttys012"},
 			dev:  7, devOK: true,
 		},
 		{
 			name: "no tty marker",
-			env:  map[string]string{"LANA_WORKBENCH_SESSION": "ws-12"},
+			env:  map[string]string{"PANDA_WORKBENCH_SESSION": "ws-12"},
 			dev:  7, devOK: true,
 		},
 		{

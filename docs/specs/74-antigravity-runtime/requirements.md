@@ -5,7 +5,7 @@
 - **Revision**: 1
 - **Owner**: ridho
 - **Contract**: [api-contract.md](api-contract.md) — Required
-- **Related ADR**: [0022](../../adr/0022-antigravity-as-router-target-through-agy-acp.md), [0020](../../adr/0020-claude-code-as-router-target-with-lana-context.md), [0018](../../adr/0018-claude-code-as-external-agent-runtime.md)
+- **Related ADR**: [0022](../../adr/0022-antigravity-as-router-target-through-agy-acp.md), [0020](../../adr/0020-claude-code-as-router-target-with-panda-context.md), [0018](../../adr/0018-claude-code-as-external-agent-runtime.md)
 
 ## Sources
 
@@ -21,8 +21,8 @@
 
 The owner picks an Antigravity model like any other model, in an agent, a combo, a workflow, or the
 calendar. The turn runs in the official `agy acp` on the owner's Mac, knows the agent's persona, memory,
-and knowledge, uses lana's tools, and asks lana before agy edits files or runs commands. The owner can add
-several Google accounts, each signed in separately, without lana ever touching a token.
+and knowledge, uses panda's tools, and asks panda before agy edits files or runs commands. The owner can add
+several Google accounts, each signed in separately, without panda ever touching a token.
 
 ## Scope
 
@@ -30,8 +30,8 @@ several Google accounts, each signed in separately, without lana ever touching a
 
 - `<account>/<model>` addresses for the built-in account `antigravity` and providers of kind
   `antigravity`.
-- Runtime `runtime/antigravity`: `agy acp` process per lana session, ACP client, event mapping,
-  approvals, cancel, resume, prompt head, lana tools over the MCP host, fallback before output.
+- Runtime `runtime/antigravity`: `agy acp` process per panda session, ACP client, event mapping,
+  approvals, cancel, resume, prompt head, panda tools over the MCP host, fallback before output.
 - Several accounts, one `HOME` per account; sign-in through `agy acp --login` with a pasted code;
   sign-out and removal.
 - Usage windows per account from `agy -p /usage`; model list per account from `agy models`.
@@ -40,11 +40,11 @@ several Google accounts, each signed in separately, without lana ever touching a
 ### Not included
 
 - Gemini API key, Gemini Enterprise, Agent Platform (Vertex) auth.
-- Serving Antigravity through lana's OpenAI-compatible proxy, or to any program other than lana's own
+- Serving Antigravity through panda's OpenAI-compatible proxy, or to any program other than panda's own
   turns.
 - Automatic account rotation, or moving a chat to another account.
-- Installing or updating `agy` (the owner installs it; lana only checks the version).
-- Running Antigravity inside lana's own loop as a text model.
+- Installing or updating `agy` (the owner installs it; panda only checks the version).
+- Running Antigravity inside panda's own loop as a text model.
 - Windows and Linux account isolation (works only where a `HOME` change hides the OS credential store;
   checked on macOS).
 
@@ -56,7 +56,7 @@ several Google accounts, each signed in separately, without lana ever touching a
 as listed by `agy models` (for example `gemini-4-neon-high`, `claude-sonnet-5-5-medium`) or `default`
 (agy's current model), and never starts with `-`. The provider `antigravity` is built in, runs agy with
 the daemon's own `HOME`, and cannot be defined in `[providers]`. Further accounts are
-`[providers.<name>] kind = "antigravity"` with `home` (default `$LANA_HOME/antigravity/<name>`), optional
+`[providers.<name>] kind = "antigravity"` with `home` (default `$PANDA_HOME/antigravity/<name>`), optional
 `binary`, `label`, `allow_scheduled`, `enabled`. Their addresses are `<name>/<model>`.
 
 - `AC-AGY-001`: Given `[agents.a] model = "antigravity/gemini-3.8-flash-low"`, when a turn runs, then the
@@ -64,11 +64,11 @@ the daemon's own `HOME`, and cannot be defined in `[providers]`. Further account
   `gemini-3.8-flash-low`.
 - `AC-AGY-002`: Given `[providers.agy-work] kind = "antigravity"` and an agent with model
   `agy-work/gemini-4-neon-high`, when a turn runs, then the fake `agy` env has
-  `HOME=$LANA_HOME/antigravity/agy-work` and the call record names provider `agy-work`.
+  `HOME=$PANDA_HOME/antigravity/agy-work` and the call record names provider `agy-work`.
 
 ### REQ-AGY-002: Process and environment
 
-Each lana session that runs an Antigravity turn shall own one `agy acp` process, started on its first
+Each panda session that runs an Antigravity turn shall own one `agy acp` process, started on its first
 turn and reused for later turns while the account, binary, and prompt-head hash stay the same; it stops
 after 10 minutes idle, on session end, and on daemon shutdown (process group). At most 2 agy processes
 run turns at the same time (FIFO wait). The child environment:
@@ -77,7 +77,7 @@ run turns at the same time (FIFO wait). The child environment:
 - for a named account sets `HOME` (and `USERPROFILE`) to the account's `home`;
 - removes `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_APPLICATION_CREDENTIALS`,
   `GOOGLE_GENAI_USE_VERTEXAI`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`;
-- never gets `--dangerously-skip-permissions` or `--sandbox` from lana.
+- never gets `--dangerously-skip-permissions` or `--sandbox` from panda.
 
 The working folder is the agent's workspace. `agy --version` below 1.5.17 fails the turn early with
 "Antigravity CLI 1.5.17 or newer is required".
@@ -90,8 +90,8 @@ The working folder is the agent's workspace. `agy --version` below 1.5.17 fails 
 
 ### REQ-AGY-003: Credentials stay in agy
 
-lana shall not read, copy, or write any file or Keychain item that holds an agy credential, shall not
-refresh tokens, and shall not call any Google endpoint. lana learns about an account only from agy's
+panda shall not read, copy, or write any file or Keychain item that holds an agy credential, shall not
+refresh tokens, and shall not call any Google endpoint. panda learns about an account only from agy's
 stdout: ACP responses, `agy -p /usage`, `agy models`, and `agy --version`.
 
 - `AC-AGY-005`: Given the runtime package and the root package, then no Go file references
@@ -100,9 +100,9 @@ stdout: ACP responses, `agy -p /usage`, `agy models`, and `agy --version`.
 
 ### REQ-AGY-004: Session, model, and context
 
-On a new process lana sends `initialize`, then `session/new` with the workspace `cwd`, lana's MCP
+On a new process panda sends `initialize`, then `session/new` with the workspace `cwd`, panda's MCP
 server, and the prompt head in `_meta.antigravity.systemPrompt.append`; then `session/set_model` with the
-address model unless it is `default`. When lana holds an earlier ACP session ID for this lana session and
+address model unless it is `default`. When panda holds an earlier ACP session ID for this panda session and
 the same account, it sends `session/load` instead of `session/new`; a failed load falls back to
 `session/new` with a `system/message` note. Knowledge recall goes in front of the user message, as in
 native turns. Switching to another engine or account drops the stored ACP session ID.
@@ -127,17 +127,17 @@ turn; `stopReason` `end_turn` → end, `cancelled` → cancelled, `max_tokens`/`
 
 ### REQ-AGY-006: Approvals
 
-Each `session/request_permission` shall run through lana's approval path (classifier, rules, ask the
+Each `session/request_permission` shall run through panda's approval path (classifier, rules, ask the
 owner), built from the tool call's kind, title, and raw input (`execute` maps to `bash(<command>)`
 matching). Allowed → reply with the option of kind `allow_once`; denied → `reject_once`; no matching
 option → `cancelled` outcome. Sessions stay in mode `default`.
 
 - `AC-AGY-009`: Given a permission request for `execute` `rm -rf build` and a rule `deny bash(rm *)`,
-  then lana answers with the `reject_once` option and the owner is not asked.
+  then panda answers with the `reject_once` option and the owner is not asked.
 
 ### REQ-AGY-007: Cancel
 
-Cancel in lana shall send `session/cancel`; if the prompt has not returned 15 s later, lana ends the
+Cancel in panda shall send `session/cancel`; if the prompt has not returned 15 s later, panda ends the
 process group and the turn ends as cancelled.
 
 - `AC-AGY-010`: Given a fake `agy` that ignores `session/cancel`, when the owner cancels, then the turn
@@ -155,12 +155,12 @@ output, process error); background passes and the title pass never run on Antigr
 need `allow_scheduled` on the account.
 
 - `AC-AGY-011`: Given chain `[antigravity/gemini-4-neon-high, ds/deepseek-flash]` and a fake `agy` that
-  reports not signed in, then the turn writes `assistant/attempt` and finishes in lana's loop with
+  reports not signed in, then the turn writes `assistant/attempt` and finishes in panda's loop with
   `ds/deepseek-flash`.
 
 ### REQ-AGY-009: Usage windows and models
 
-For each enabled account lana shall run `agy -p /usage --output-format json --print-timeout 30s` (no
+For each enabled account panda shall run `agy -p /usage --output-format json --print-timeout 30s` (no
 model call) at most once per 60 s per account, when the Router page asks and after a turn ends, and
 store each group's `5h` and `weekly` bucket (remaining fraction, reset time) in the account's limits
 snapshot with source `usage_probe`. A failed probe sets the snapshot error and keeps old values. The
@@ -171,17 +171,17 @@ model list of an account comes from `agy models`, cached 10 minutes.
 
 ### REQ-AGY-010: Sign-in, sign-out, removal
 
-Adding an account shall be one click: lana writes `[providers.agy-2] kind = "antigravity"` (`agy-3`, …
+Adding an account shall be one click: panda writes `[providers.agy-2] kind = "antigravity"` (`agy-3`, …
 unless named), creates `home` (0700), links the owner's `~/.gitconfig`, `~/.ssh`, and `~/.config/gh`
 into it when they exist, and starts `agy acp --login` there (no terminal needed: agy 1.5.17 prints
 "Open this link in a browser to log in with Google:" and the `https://accounts.google.com/o/oauth2/…`
 link on stdout, then reads the code or the landing-page URL from stdin). The dashboard shows "Open Google
 sign-in" with that link and a field for the code Google shows on `antigravity.google/oauth-callback`.
-lana writes the pasted text once to agy's stdin followed by a newline and never stores or logs it, or the
+panda writes the pasted text once to agy's stdin followed by a newline and never stores or logs it, or the
 link. The state is `succeeded` when agy exits 0. One sign-in per account runs at a time;
-it stops after 15 minutes or on Cancel (process group). Sign-out is removal for named accounts: lana
-deletes the `home` folder when it lies inside `$LANA_HOME/antigravity/` and the provider table. The
-built-in account is never signed in or out by lana (the dashboard shows "Run `agy` in a terminal to sign
+it stops after 15 minutes or on Cancel (process group). Sign-out is removal for named accounts: panda
+deletes the `home` folder when it lies inside `$PANDA_HOME/antigravity/` and the provider table. The
+built-in account is never signed in or out by panda (the dashboard shows "Run `agy` in a terminal to sign
 in").
 
 - `AC-AGY-013`: Given "Add account", then `[providers.agy-2]` is written, the folder exists with mode
@@ -189,7 +189,7 @@ in").
   and the code field; after the code is sent, the fake `agy` reads it on stdin and exits 0, and the state
   is `succeeded`.
 - `AC-AGY-014`: Given `DELETE /v1/providers/agy-2?remove_folder=1`, then the folder and the table are
-  deleted; given a `home` outside `$LANA_HOME/antigravity/`, it answers 409 `folder_outside_home` and
+  deleted; given a `home` outside `$PANDA_HOME/antigravity/`, it answers 409 `folder_outside_home` and
   deletes nothing.
 
 ### REQ-AGY-011: Dashboard
@@ -205,7 +205,7 @@ that account's models.
 
 ### REQ-AGY-012: No sharing
 
-Antigravity addresses shall not appear in, or be served by, lana's OpenAI-compatible proxy, and lana
+Antigravity addresses shall not appear in, or be served by, panda's OpenAI-compatible proxy, and panda
 shall never pick another account by itself.
 
 - `AC-AGY-016`: Given a proxy request for model `antigravity/gemini-4-neon-high`, then it answers 404
@@ -218,10 +218,10 @@ shall never pick another account by itself.
 | `agy` not found or older than 1.5.17 | Early error; fallback per REQ-AGY-008; Router card says "Install the Antigravity CLI" |
 | Account not signed in | Early error "Antigravity account <name> is not signed in"; fallback |
 | Quota exhausted before output | Early error with agy's message; fallback |
-| MCP host cannot bind | Turn runs without lana tools; warning and `system/message` note (as spec 39) |
+| MCP host cannot bind | Turn runs without panda tools; warning and `system/message` note (as spec 39) |
 | `session/load` fails | New session, `system/message` note "Antigravity could not resume; started a new conversation" |
 | Sign-in fails, times out, or is cancelled | State `failed` (last agy output line, URLs replaced by "sign-in link", at most 240 characters) or `cancelled`; account stays signed out |
-| Remove with `home` outside `$LANA_HOME/antigravity/` | 409 `folder_outside_home`; nothing deleted |
+| Remove with `home` outside `$PANDA_HOME/antigravity/` | 409 `folder_outside_home`; nothing deleted |
 
 ## Blocking Open Questions
 

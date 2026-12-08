@@ -15,12 +15,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ridhomujizat/lana-harness/core"
+	"github.com/danielpanda/panda-ramen/core"
 )
 
 func openTest(t *testing.T) (*Store, string) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "lana.db")
+	path := filepath.Join(t.TempDir(), "panda.db")
 	s, err := Open(context.Background(), path)
 	if err != nil {
 		t.Fatal(err)
@@ -165,7 +165,7 @@ func TestMigrateIdempotent(t *testing.T) {
 }
 
 func TestSchemaTooNew(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "lana.db")
+	path := filepath.Join(t.TempDir(), "panda.db")
 	db, err := sql.Open("sqlite", path)
 	if err != nil {
 		t.Fatal(err)
@@ -229,7 +229,7 @@ func readEventRows(t *testing.T, db *sql.DB) []eventRow {
 
 func TestMigrateV2ToV3SessionsWaitingInput(t *testing.T) {
 	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "lana.db")
+	path := filepath.Join(t.TempDir(), "panda.db")
 	dsn := "file:" + path + "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
@@ -816,7 +816,7 @@ func TestModuleStoreDefaultPath(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = ctx.Shutdown(context.Background()) }()
-	if _, err := os.Stat(filepath.Join(home, "lana.db")); err != nil {
+	if _, err := os.Stat(filepath.Join(home, "panda.db")); err != nil {
 		t.Fatalf("default database not created: %v", err)
 	}
 }
@@ -1178,7 +1178,7 @@ func TestSessionTextAppendIndexesConversationText(t *testing.T) {
 // it: migrations 0001-0003 applied and user_version set to 3.
 func v3Database(t *testing.T) (*sql.DB, string) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "lana.db")
+	path := filepath.Join(t.TempDir(), "panda.db")
 	dsn := "file:" + path + "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
@@ -1212,11 +1212,11 @@ func TestMigrateV3ToV4BackfillsSessionText(t *testing.T) {
 	ctx := context.Background()
 	db, path := v3Database(t)
 	const sessionID = "SESSIONV3"
-	if _, err := db.Exec("INSERT INTO sessions (id, agent, channel, address, workspace, title, status, parent_session_id, inherited_seq, last_seq, turn_count, created_at, updated_at) VALUES (?, 'lana', 'web', 'addr', '/work', 'Old', 'idle', NULL, NULL, 3, 1, 1000, 1200)", sessionID); err != nil {
+	if _, err := db.Exec("INSERT INTO sessions (id, agent, channel, address, workspace, title, status, parent_session_id, inherited_seq, last_seq, turn_count, created_at, updated_at) VALUES (?, 'panda', 'web', 'addr', '/work', 'Old', 'idle', NULL, NULL, 3, 1, 1000, 1200)", sessionID); err != nil {
 		t.Fatal(err)
 	}
 	events := []eventRow{
-		{sessionID, 1, core.KindSessionCreated, `{"v":1,"agent":"lana"}`, "", 1000},
+		{sessionID, 1, core.KindSessionCreated, `{"v":1,"agent":"panda"}`, "", 1000},
 		{sessionID, 2, core.KindUserMessage, `{"v":1,"content":[{"type":"text","text":"old deploy staging message"}]}`, "t1", 1100},
 		{sessionID, 3, core.KindAssistantMessage, `{"v":1,"content":[{"type":"text","text":"old staging reply"}]}`, "t1", 1200},
 	}
@@ -1495,7 +1495,7 @@ func TestSearchTextMatchIsSafe(t *testing.T) {
 func TestTextHeads(t *testing.T) {
 	ctx := context.Background()
 	s, _ := openTest(t)
-	root, err := s.Create(ctx, core.NewSession{Agent: "lana", Channel: "telegram", Address: "addr-1", Workspace: t.TempDir()})
+	root, err := s.Create(ctx, core.NewSession{Agent: "panda", Channel: "telegram", Address: "addr-1", Workspace: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1505,13 +1505,13 @@ func TestTextHeads(t *testing.T) {
 	_ = appendUserText(t, s, root.ID, "t", "first")
 	last := appendUserText(t, s, root.ID, "t", "second")
 
-	fork, err := s.Create(ctx, core.NewSession{Agent: "lana", Channel: "web", Address: "addr-2", Workspace: t.TempDir(), ParentSessionID: root.ID, InheritedSeq: last.Seq})
+	fork, err := s.Create(ctx, core.NewSession{Agent: "panda", Channel: "web", Address: "addr-2", Workspace: t.TempDir(), ParentSessionID: root.ID, InheritedSeq: last.Seq})
 	if err != nil {
 		t.Fatal(err)
 	}
 	forkRow := appendUserText(t, s, fork.ID, "t", "forked")
 
-	sub, err := s.Create(ctx, core.NewSession{Agent: "lana", Channel: "web", Workspace: t.TempDir(), ParentSessionID: root.ID})
+	sub, err := s.Create(ctx, core.NewSession{Agent: "panda", Channel: "web", Workspace: t.TempDir(), ParentSessionID: root.ID})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1532,7 +1532,7 @@ func TestTextHeads(t *testing.T) {
 	if !ok || rhead.MaxSeq != last.Seq {
 		t.Fatalf("root head=%+v want MaxSeq=%d", rhead, last.Seq)
 	}
-	if rhead.Session.Agent != "lana" || rhead.Session.Channel != "telegram" || rhead.Session.Title != "Deploy staging" || rhead.Session.Address != "addr-1" {
+	if rhead.Session.Agent != "panda" || rhead.Session.Channel != "telegram" || rhead.Session.Title != "Deploy staging" || rhead.Session.Address != "addr-1" {
 		t.Fatalf("root session info=%+v", rhead.Session)
 	}
 	fhead, ok := byID[fork.ID]
@@ -1627,7 +1627,7 @@ func TestListFilterAgentAndBefore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	lana, err := s.Create(ctx, core.NewSession{Agent: "lana", Channel: "web", Address: "owner", Workspace: t.TempDir()})
+	panda, err := s.Create(ctx, core.NewSession{Agent: "panda", Channel: "web", Address: "owner", Workspace: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1641,7 +1641,7 @@ func TestListFilterAgentAndBefore(t *testing.T) {
 	// filter would keep it in every page.
 	setTimes(dana.ID, 100, 400)
 	setTimes(karin.ID, 200, 200)
-	setTimes(lana.ID, 300, 100)
+	setTimes(panda.ID, 300, 100)
 
 	byAgent, err := s.List(ctx, core.SessionFilter{Agent: "dana"})
 	if err != nil {
@@ -1655,8 +1655,8 @@ func TestListFilterAgentAndBefore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(byBefore) != 2 || byBefore[0].ID != karin.ID || byBefore[1].ID != lana.ID {
-		t.Fatalf("byBefore=%+v want karin=%s lana=%s", byBefore, karin.ID, lana.ID)
+	if len(byBefore) != 2 || byBefore[0].ID != karin.ID || byBefore[1].ID != panda.ID {
+		t.Fatalf("byBefore=%+v want karin=%s panda=%s", byBefore, karin.ID, panda.ID)
 	}
 
 	none, err := s.List(ctx, core.SessionFilter{Agent: "dana", Before: 400})
@@ -1682,7 +1682,7 @@ func TestListExcludeChannels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wf, err := s.Create(ctx, core.NewSession{Agent: "lana", Channel: "workflow", Address: "wf1", Workspace: t.TempDir()})
+	wf, err := s.Create(ctx, core.NewSession{Agent: "panda", Channel: "workflow", Address: "wf1", Workspace: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1890,7 +1890,7 @@ func TestMigrateFreshAddsRoomState(t *testing.T) {
 // left it: migrations 0001-0012 applied and user_version set to 12.
 func v12Database(t *testing.T) (*sql.DB, string) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "lana.db")
+	path := filepath.Join(t.TempDir(), "panda.db")
 	dsn := "file:" + path + "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
@@ -2038,7 +2038,7 @@ func TestMigrateFreshAddsRoomReads(t *testing.T) {
 // it: migrations 0001-0004 applied and user_version set to 4.
 func v4Database(t *testing.T) (*sql.DB, string) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "lana.db")
+	path := filepath.Join(t.TempDir(), "panda.db")
 	dsn := "file:" + path + "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {

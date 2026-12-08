@@ -99,7 +99,7 @@ func TestApplyRegeneratesIndexAndLog(t *testing.T) {
 		Type:        "person",
 		Description: "Klien utama proyek X",
 		Body:        "Pak Budi adalah klien.",
-	}, "agent lana")
+	}, "agent panda")
 	if err != nil {
 		t.Fatalf("Apply create: %v", err)
 	}
@@ -113,15 +113,15 @@ func TestApplyRegeneratesIndexAndLog(t *testing.T) {
 	}
 
 	log := readFile(t, filepath.Join(dir, logFile))
-	if want := "## 2026-11-01 09:00 agent lana\n- created [[Pak Budi]]\n"; !strings.Contains(log, want) {
+	if want := "## 2026-11-01 09:00 agent panda\n- created [[Pak Budi]]\n"; !strings.Contains(log, want) {
 		t.Fatalf("log.md missing the entry:\n%s", log)
 	}
 
-	if _, err := v.Apply(Op{Action: "append", Title: "Pak Budi", Text: "Baris kedua."}, "agent lana"); err != nil {
+	if _, err := v.Apply(Op{Action: "append", Title: "Pak Budi", Text: "Baris kedua."}, "agent panda"); err != nil {
 		t.Fatalf("Apply append: %v", err)
 	}
 	log = readFile(t, filepath.Join(dir, logFile))
-	if n := strings.Count(log, "## 2026-11-01 09:00 agent lana"); n != 2 {
+	if n := strings.Count(log, "## 2026-11-01 09:00 agent panda"); n != 2 {
 		t.Fatalf("log entry count = %d, want 2:\n%s", n, log)
 	}
 	if !strings.Contains(log, "- created [[Pak Budi]]") || !strings.Contains(log, "- appended to [[Pak Budi]]") {
@@ -179,7 +179,7 @@ func TestApplyLogsSources(t *testing.T) {
 func TestVaultAppendJournal(t *testing.T) {
 	v, dir := newVault(t)
 
-	rel, err := v.AppendJournal("2026-11-01", "## 14:05 · lana\n- note one")
+	rel, err := v.AppendJournal("2026-11-01", "## 14:05 · panda\n- note one")
 	if err != nil {
 		t.Fatalf("AppendJournal: %v", err)
 	}
@@ -187,11 +187,11 @@ func TestVaultAppendJournal(t *testing.T) {
 		t.Fatalf("rel = %q, want journal/2026-11-01.md", rel)
 	}
 	first := readFile(t, filepath.Join(dir, journalDir, "2026-11-01.md"))
-	if first != "# 2026-11-01\n\n## 14:05 · lana\n- note one\n" {
+	if first != "# 2026-11-01\n\n## 14:05 · panda\n- note one\n" {
 		t.Fatalf("first content = %q", first)
 	}
 
-	rel, err = v.AppendJournal("2026-11-01", "## 15:00 · lana\n- note two")
+	rel, err = v.AppendJournal("2026-11-01", "## 15:00 · panda\n- note two")
 	if err != nil {
 		t.Fatalf("AppendJournal second: %v", err)
 	}
@@ -199,7 +199,7 @@ func TestVaultAppendJournal(t *testing.T) {
 		t.Fatalf("rel = %q, want journal/2026-11-01.md", rel)
 	}
 	second := readFile(t, filepath.Join(dir, journalDir, "2026-11-01.md"))
-	if second != first+"\n## 15:00 · lana\n- note two\n" {
+	if second != first+"\n## 15:00 · panda\n- note two\n" {
 		t.Fatalf("second content = %q", second)
 	}
 }

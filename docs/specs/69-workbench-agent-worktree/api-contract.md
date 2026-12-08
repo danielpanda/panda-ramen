@@ -9,18 +9,18 @@ Routes are authenticated like the other `/v1/workbench` routes (spec 55 REQ-WB-0
 `PUT /v1/workbench/sessions/{id}/worktree`
 
 ```json
-{"path": "/Users/me/code/lana-harness-worktree/figcraft-viewer/web/ui"}
+{"path": "/Users/me/code/panda-ramen-worktree/figcraft-viewer/web/ui"}
 ```
 
 ```json
 {
   "session": "ws-12",
-  "work_dir": "/Users/me/code/lana-harness-worktree/figcraft-viewer",
+  "work_dir": "/Users/me/code/panda-ramen-worktree/figcraft-viewer",
   "reported_at": "2026-11-22T14:32:05+07:00",
   "agent": "claude",
   "worktree": {
-    "repo": "/Users/me/code/lana-harness/.git",
-    "worktree": "/Users/me/code/lana-harness-worktree/figcraft-viewer",
+    "repo": "/Users/me/code/panda-ramen/.git",
+    "worktree": "/Users/me/code/panda-ramen-worktree/figcraft-viewer",
     "branch": "feature/figcraft-viewer",
     "short": "figcraft-viewer",
     "detached": false,
@@ -49,7 +49,7 @@ The CLI uses local mirrors authenticated with the daemon secret and a loopback c
 `GET /v1/workbench/sessions` and the `session` events of `GET /v1/workbench/events` add two optional fields to each session (spec 55 `Session`):
 
 ```json
-{"id": "ws-12", "cwd": "/Users/me/code/lana-harness", "work_dir": "/Users/me/code/lana-harness-worktree/figcraft-viewer", "work_dir_at": "2026-11-22T14:32:05+07:00"}
+{"id": "ws-12", "cwd": "/Users/me/code/panda-ramen", "work_dir": "/Users/me/code/panda-ramen-worktree/figcraft-viewer", "work_dir_at": "2026-11-22T14:32:05+07:00"}
 ```
 
 Both are omitted when the session has no report. The core protocol does not change: the daemon adds the fields.
@@ -63,31 +63,31 @@ Both are omitted when the session has no report. The core protocol does not chan
   "enabled": true,
   "folders": [
     {"dir": "/Users/me/.claude", "account": "claude-code", "installed": true},
-    {"dir": "/Users/me/.lana/claude-accounts/work", "account": "work", "installed": false, "error": "settings.json is not valid JSON"}
+    {"dir": "/Users/me/.panda/claude-accounts/work", "account": "work", "installed": false, "error": "settings.json is not valid JSON"}
   ]
 }
 ```
 
-`PUT /v1/workbench/agent-hook` with `{"enabled": false}` removes Lana's entry from every folder and answers like `GET`.
+`PUT /v1/workbench/agent-hook` with `{"enabled": false}` removes Panda's entry from every folder and answers like `GET`.
 
 ## CLI
 
 ```
-lana workbench use <path>                     report the worktree that holds <path>
-lana workbench use . | --clear                remove the report
-lana workbench use --new <branch> [--base <branch>] [--no-fetch]
+panda workbench use <path>                     report the worktree that holds <path>
+panda workbench use . | --clear                remove the report
+panda workbench use --new <branch> [--base <branch>] [--no-fetch]
                                               create a worktree (spec 66 create) and report it
-lana workbench hook session-start             the Claude Code SessionStart hook (reads stdin)
+panda workbench hook session-start             the Claude Code SessionStart hook (reads stdin)
 ```
 
 Exit codes: 0 done, 1 failed (message on stderr), 2 not in a Workbench pane or bad arguments.
 
-Success output of `use`: `Workbench: figcraft-viewer (/Users/me/code/lana-harness-worktree/figcraft-viewer)`.
+Success output of `use`: `Workbench: figcraft-viewer (/Users/me/code/panda-ramen-worktree/figcraft-viewer)`.
 
 Hook output inside a pane:
 
 ```json
-{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "You are running inside a Lana Workbench pane (session ws-12). …"}}
+{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "You are running inside a Panda Workbench pane (session ws-12). …"}}
 ```
 
 Outside a pane: no output, exit 0.
@@ -98,18 +98,18 @@ Outside a pane: no output, exit 0.
 {
   "hooks": {
     "SessionStart": [
-      {"hooks": [{"type": "command", "command": "[ -n \"$LANA_WORKBENCH_SESSION\" ] && exec '/Users/me/.local/bin/lana' workbench hook session-start; exit 0"}]}
+      {"hooks": [{"type": "command", "command": "[ -n \"$PANDA_WORKBENCH_SESSION\" ] && exec '/Users/me/.local/bin/panda' workbench hook session-start; exit 0"}]}
     ]
   }
 }
 ```
 
-## Lana tool `use_worktree` (phase 2)
+## Panda tool `use_worktree` (phase 2)
 
 Input, one of:
 
 ```json
-{"path": "/Users/me/code/lana-harness-worktree/router"}
+{"path": "/Users/me/code/panda-ramen-worktree/router"}
 {"new_branch": "feature/router", "base": "development"}
 {"clear": true}
 ```

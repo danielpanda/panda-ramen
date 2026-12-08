@@ -223,12 +223,12 @@ func TestConcurrentOnDiskEdit(t *testing.T) {
 	}
 	defer func() { v.beforeCommit = nil }()
 
-	if _, err := v.Apply(Op{Action: "append", Title: "Pak Budi", Text: "Lini lana."}, "test"); err != nil {
+	if _, err := v.Apply(Op{Action: "append", Title: "Pak Budi", Text: "Lini panda."}, "test"); err != nil {
 		t.Fatalf("append: %v", err)
 	}
 
 	body := readFile(t, filepath.Join(dir, wikiDir, "Pak Budi.md"))
-	for _, want := range []string{"Lini satu.", "Lini luar.", "Lini lana."} {
+	for _, want := range []string{"Lini satu.", "Lini luar.", "Lini panda."} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("final file missing %q:\n%s", want, body)
 		}

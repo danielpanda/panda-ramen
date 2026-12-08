@@ -10,14 +10,14 @@ import (
 )
 
 // TestSessionTTYMarker checks that the program of a session sees
-// LANA_WORKBENCH_TTY as the pty it runs on: the variable and `tty` print the
+// PANDA_WORKBENCH_TTY as the pty it runs on: the variable and `tty` print the
 // same path (REQ-WA-001).
 func TestSessionTTYMarker(t *testing.T) {
 	home := shortHome(t)
 	serve(t, home)
 	c := mustClient(t, home)
 	ctx := context.Background()
-	script := `printf '%s\n' "$LANA_WORKBENCH_TTY"; tty`
+	script := `printf '%s\n' "$PANDA_WORKBENCH_TTY"; tty`
 	s, err := c.Create(ctx, CreateOptions{Command: []string{"/bin/sh", "-c", script}})
 	if err != nil {
 		t.Fatal(err)
@@ -40,7 +40,7 @@ func TestSessionTTYMarker(t *testing.T) {
 		t.Fatalf("output = %v, want two lines", lines)
 	}
 	if lines[0] == "" || lines[0] != lines[1] {
-		t.Fatalf("LANA_WORKBENCH_TTY = %q, tty = %q, want the same path", lines[0], lines[1])
+		t.Fatalf("PANDA_WORKBENCH_TTY = %q, tty = %q, want the same path", lines[0], lines[1])
 	}
 }
 

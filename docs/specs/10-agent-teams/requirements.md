@@ -337,7 +337,7 @@ text reads `Adds it to all N agents in the team`.
 
 #### REQ-TEAM-024: Telegram and CLI
 
-The system shall accept `/agent <team>` in Telegram and in `lana chat`. A team chat shall send the lead's final answer as
+The system shall accept `/agent <team>` in Telegram and in `panda chat`. A team chat shall send the lead's final answer as
 the reply. A child's tool calls shall appear as tool lines in the same way as the lead's, prefixed with the child agent
 name. An approval of a child shall show the child's name in its approval text.
 

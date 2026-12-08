@@ -9,7 +9,7 @@ import { themedUrl, usePageTheme } from "../app/theme";
    full-screen sheet. The space folder is not part of the shared layout
    document, so the width is kept in this browser's localStorage. */
 
-const WIDTH_KEY = "lana.workbench.previewWidth";
+const WIDTH_KEY = "panda.workbench.previewWidth";
 const MIN_WIDTH = 280;
 const MAX_FRACTION = 0.9;
 const DEFAULT_FRACTION = 0.45;

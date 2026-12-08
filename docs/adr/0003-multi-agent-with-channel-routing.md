@@ -55,7 +55,7 @@ agent = "assistant"
 
 [[routes]]
 channel = "cli"
-agent = "coder"               # default for `lana chat`
+agent = "coder"               # default for `panda chat`
 ```
 
 Routing rules:
@@ -83,7 +83,7 @@ Delegation between agents uses subagents as child sessions (see [0011](0011-suba
 - A per-session queue means rapid back-to-back messages are not processed in parallel.
 
 **Neutral**
-- Agent prompts are stored as Markdown files in `~/.lana/agents/`, easy to edit and version.
+- Agent prompts are stored as Markdown files in `~/.panda/agents/`, easy to edit and version.
 
 ## Alternatives considered
 

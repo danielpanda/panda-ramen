@@ -181,7 +181,7 @@ flowchart LR
     - `agent/turn.go` `buildPrompt`: pass the roster.
     - `agent/registry.go` `SetAgent`: accept team names (`Teams` lookup), write `ModelSelection{Provider, Model of lead, Agent: team}`.
     - `agent/registry.go` `SetModel`: refuse a team session with a new error `ErrTeamModel` (wrapping `ErrInvalidModel` text "teams use each agent's model").
-    - `lana.go` `routeAgent`, `CreateSession`, `openSession`: accept a team name. Add `TeamNames()` and `IsTeam(name)` helpers; `AgentPolicy(team)` returns the lead's policy.
+    - `panda.go` `routeAgent`, `CreateSession`, `openSession`: accept a team name. Add `TeamNames()` and `IsTeam(name)` helpers; `AgentPolicy(team)` returns the lead's policy.
     - Tests: `agent/team_test.go` with `MockLlm`: lead provider used, roster in system prompt, `SetAgent` event.
   - Verification:
     - `nix develop -c go test -count=1 ./agent/ -run 'Team'`
@@ -189,7 +189,7 @@ flowchart LR
     - `nix develop -c go test -count=1 . -run 'Team'`
   - Completion evidence:
     - Status: Not started
-    - Command/test: `go test -count=1 ./agent/... . ./cmd/lana/ ./internal/agenthome/`, `golangci-lint run ./agent/... .` (agent/team_test.go, lana_team_test.go, internal/agenthome/prompt_test.go)
+    - Command/test: `go test -count=1 ./agent/... . ./cmd/panda/ ./internal/agenthome/`, `golangci-lint run ./agent/... .` (agent/team_test.go, panda_team_test.go, internal/agenthome/prompt_test.go)
     - Result: pass, 0 lint issues
     - PR/commit: —
 
@@ -269,7 +269,7 @@ flowchart LR
     - `nix develop -c go test -count=1 ./agent/ -run 'Subagent.*Approval'`
   - Completion evidence:
     - Status: Not started
-    - Command/test: `go test -count=1 ./agent/... ./tools/... . ./cmd/lana/ ./channels/telegram/`, `golangci-lint run` (approval_test.go TestChildApprovalLabel AC-TEAM-025 log part; TestSubagentApprovalAllowedOnce AC-TEAM-026)
+    - Command/test: `go test -count=1 ./agent/... ./tools/... . ./cmd/panda/ ./channels/telegram/`, `golangci-lint run` (approval_test.go TestChildApprovalLabel AC-TEAM-025 log part; TestSubagentApprovalAllowedOnce AC-TEAM-026)
     - Result: pass, 0 lint issues
     - PR/commit: —
 
@@ -338,14 +338,14 @@ flowchart LR
   - Scope:
     - `web/sessions.go`: `sessionJSON`/`sessionDetailJSON` gain `team` (object or null; from a `Team` field the backend fills). `handleListSessions` sets `TopLevelOnly`. `agentJSON` gains `kind`, `lead`, `members`; `handleAgents` writes team rows (`model` null, `policy` from the backend).
     - `web/sessions.go` `Agent` (backend type): add `Kind`, `Lead`, `Members`, `Description`.
-    - `cmd/lana/web.go`: `webBackend.Sessions` and `Session` fill `Team` for sessions whose agent is a team; `Agents()` returns teams with `Kind = "team"`; `Agents` agent rows get `Kind = "agent"`.
+    - `cmd/panda/web.go`: `webBackend.Sessions` and `Session` fill `Team` for sessions whose agent is a team; `Agents()` returns teams with `Kind = "team"`; `Agents` agent rows get `Kind = "agent"`.
     - `web/sessions_test.go`: AC-032 (children excluded, detail with `parent_session_id`), AC-036, AC-037, AC-038.
   - Verification:
     - `nix develop -c go test -count=1 ./web/ -run 'Session|Agents'`
-    - `nix develop -c go test -count=1 ./cmd/lana/ -run 'Web'`
+    - `nix develop -c go test -count=1 ./cmd/panda/ -run 'Web'`
   - Completion evidence:
     - Status: Not started
-    - Command/test: `go test -count=1 . ./web/ ./cmd/lana/ ./internal/archtest/`, `golangci-lint run` (web/sessions_test.go AC-TEAM-032, 036, 037, 038; ErrTeamModel mapping)
+    - Command/test: `go test -count=1 . ./web/ ./cmd/panda/ ./internal/archtest/`, `golangci-lint run` (web/sessions_test.go AC-TEAM-032, 036, 037, 038; ErrTeamModel mapping)
     - Result: pass, 0 lint issues
     - PR/commit: —
 
@@ -365,7 +365,7 @@ flowchart LR
     - `nix develop -c go test -count=1 ./web/ -run 'SSE|Stream|Approval'`
   - Completion evidence:
     - Status: Not started
-    - Command/test: `go test -race -count=1 ./web/ ./cmd/lana/`, `golangci-lint run` (sse_test.go AC-TEAM-033..035; approvals_test.go AC-TEAM-025 web part)
+    - Command/test: `go test -race -count=1 ./web/ ./cmd/panda/`, `golangci-lint run` (sse_test.go AC-TEAM-033..035; approvals_test.go AC-TEAM-025 web part)
     - Result: pass, 0 lint issues
     - PR/commit: —
 
@@ -378,7 +378,7 @@ flowchart LR
   - Needs spec #9 rev 2: the config section-rewrite writer, `expected_version`, `config.Check` before write, audit line, and the `ConfigStore` port as spec #9 rev 2 defines them. Do not write a second rewriter. If the writer is not merged, stop.
   - Scope:
     - `web/teams.go` (new): handlers for `POST /v1/teams`, `GET`, `PUT`, `DELETE /v1/teams/{name}` through `s.Handle` (auth, CSRF, `expected_version`). Error codes as the contract table.
-    - `web/config.go`: `ConfigSettings` gains `Teams map[string]ConfigTeam` (`lead`, `members`, `description`). `cmd/lana/web.go` fills it from `cfg.Teams`.
+    - `web/config.go`: `ConfigSettings` gains `Teams map[string]ConfigTeam` (`lead`, `members`, `description`). `cmd/panda/web.go` fills it from `cfg.Teams`.
     - The section rewriter (from spec #9 rev 2) is called with the table name `teams.<name>`; DELETE removes the table and the blank line before it.
     - DELETE with a route naming the team returns `422` through `config.Check`.
     - `web/teams_test.go`: AC-039 (comments kept, `restart_required`), AC-040 (stale version), AC-041 (check fails, nothing written), AC-042 (delete with route).
@@ -399,13 +399,13 @@ flowchart LR
   - Contract operations: `API-TEAM-004` (approval label)
   - Scope:
     - `channels/telegram`: `/agent <name>` accepts a team name (through `routeAgent` / `SetAgent`); the approval text uses `req.Label` (already) and shows the child name; the reply to a team turn is the lead's final answer.
-    - `lana chat` (`channels/cli/tui`): the `/agent` command accepts teams; child tool lines are printed with the agent name as prefix (`researcher · read_file …`).
-    - Tests: `channels/telegram/telegram_test.go` (`/agent research-squad`; child approval text contains the child name); `cmd/lana/agent_test.go` (CLI `/agent` with a team).
+    - `panda chat` (`channels/cli/tui`): the `/agent` command accepts teams; child tool lines are printed with the agent name as prefix (`researcher · read_file …`).
+    - Tests: `channels/telegram/telegram_test.go` (`/agent research-squad`; child approval text contains the child name); `cmd/panda/agent_test.go` (CLI `/agent` with a team).
   - Verification:
-    - `nix develop -c go test -count=1 ./channels/... ./cmd/lana/ -run 'Agent|Team|Approve'`
+    - `nix develop -c go test -count=1 ./channels/... ./cmd/panda/ -run 'Agent|Team|Approve'`
   - Completion evidence:
     - Status: Not started
-    - Command/test: `go test -count=1 ./channels/... ./cmd/lana/ ./internal/archtest/`, `golangci-lint run ./channels/...` (telegram_test.go `/agent research-squad`, child approval label AC-TEAM-054; cmd/lana/agent_test.go CLI team)
+    - Command/test: `go test -count=1 ./channels/... ./cmd/panda/ ./internal/archtest/`, `golangci-lint run ./channels/...` (telegram_test.go `/agent research-squad`, child approval label AC-TEAM-054; cmd/panda/agent_test.go CLI team)
     - Result: pass, 0 lint issues
     - PR/commit: —
 
@@ -473,7 +473,7 @@ flowchart LR
   - Completion evidence:
     - Status: Not started
     - Command/test: —
-    - Result: Automated gate passed on 2026-10-30: `gofmt` clean, `go build ./...`, `go test -count=1 ./...`, `go test -race` (web, cmd/lana, agent, channels, store, internal/question), `golangci-lint run ./...` 0 issues, `make release` (3 platforms); headless Chrome screenshots of every page compared with design/export/screens. Pending: keyboard-only walk-through and VoiceOver run by the owner
+    - Result: Automated gate passed on 2026-10-30: `gofmt` clean, `go build ./...`, `go test -count=1 ./...`, `go test -race` (web, cmd/panda, agent, channels, store, internal/question), `golangci-lint run ./...` 0 issues, `make release` (3 platforms); headless Chrome screenshots of every page compared with design/export/screens. Pending: keyboard-only walk-through and VoiceOver run by the owner
     - PR/commit: —
 
 ## Final verification
