@@ -351,6 +351,14 @@ Acceptance:
 - AC-G-2: `TestLayer1ShellVars`: `$NAME`/`${NAME}` set in the command, from the environment, or unset are
   checked after expansion; `$PWD`, positional parameters, and an environment path list pass.
 
+### MCP idle timeout fix (2026-12-08)
+
+Claude Code aborted panda tool calls that sent nothing for 300 s ("MCP server … tool "task" sent no response or
+progress for 300s"), which cut long `task` delegations and `mcp_manage add`.
+
+- AC-T-1: the `--mcp-config` from `runtime/mcphost.Host.Open` sets the panda server's `"timeout"` to
+  `ToolIdleTimeout` (30 min, in ms); `TestHostRejectsMissingToken` asserts it. A call silent for longer still aborts.
+
 ### Later hardening
 
 - Layer 1 resolves symlinks. Recursive `grep`/`rg` gets an implicit secret exclude (today: recursive `grep` goes

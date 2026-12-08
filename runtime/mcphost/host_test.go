@@ -149,9 +149,14 @@ func TestHostRejectsMissingToken(t *testing.T) {
 	var cfg struct {
 		MCPServers map[string]struct {
 			Headers map[string]string `json:"headers"`
+			Timeout int64             `json:"timeout"`
 		} `json:"mcpServers"`
 	}
 	_ = json.Unmarshal([]byte(config), &cfg)
+	// A silent task or mcp_manage call must outlive Claude Code's 300 s idle abort.
+	if got := cfg.MCPServers[ServerName].Timeout; got != ToolIdleTimeout.Milliseconds() {
+		t.Fatalf("timeout = %d ms, want %d", got, ToolIdleTimeout.Milliseconds())
+	}
 	auth := cfg.MCPServers[ServerName].Headers["Authorization"]
 	if code := post(t, url, auth); code == http.StatusUnauthorized {
 		t.Fatal("valid token rejected")

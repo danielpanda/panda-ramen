@@ -34,6 +34,11 @@ import (
 // mcp__panda__<tool> (API-CCT-007).
 const ServerName = "panda"
 
+// ToolIdleTimeout is the per-server "timeout" in the --mcp-config: how long
+// Claude Code waits on a call that sends nothing. Its default aborts at 300 s,
+// shorter than a subagent task or an MCP server install.
+const ToolIdleTimeout = 30 * time.Minute
+
 // Path is the MCP endpoint path.
 const Path = "/mcp"
 
@@ -273,7 +278,8 @@ func (h *Host) Open(sessionID string) (string, func(), error) {
 	url := h.url
 	h.mu.Unlock()
 	config, err := json.Marshal(map[string]any{"mcpServers": map[string]any{
-		ServerName: map[string]any{"type": "http", "url": url, "headers": map[string]string{"Authorization": "Bearer " + token}},
+		ServerName: map[string]any{"type": "http", "url": url, "headers": map[string]string{"Authorization": "Bearer " + token},
+			"timeout": ToolIdleTimeout.Milliseconds()},
 	}})
 	if err != nil {
 		h.revoke(token)
