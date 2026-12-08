@@ -44,6 +44,6 @@ describe("ToolsPage", () => {
     );
     expect(await screen.findByText("Installed tools")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Plugins" })).toBeNull();
-    expect(screen.getByRole("heading", { name: "Tools & plugins" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Utensils · tools & plugins" })).toBeTruthy();
   });
 });

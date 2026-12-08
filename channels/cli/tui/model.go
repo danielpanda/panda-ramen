@@ -1719,7 +1719,8 @@ func (m *Model) banner() []string {
 		inner = 24
 	}
 	rows := []string{
-		styleBold.Render("panda") + styleMuted.Render(" "+m.version) + "  ·  " + m.agent,
+		// Spec 84 AC-PRM-026: the terminal chat is the shop's counter.
+		styleBold.Render("panda") + styleMuted.Render(" "+m.version+" · the counter") + "  ·  " + m.agent,
 		"embedded · " + m.policy + " · " + m.model,
 		styleMuted.Render(shortCwd(m.cwd)),
 	}

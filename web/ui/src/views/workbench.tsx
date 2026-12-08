@@ -1174,7 +1174,7 @@ function PhoneWorkbench(props: PhoneProps) {
           <button type="button" className="wb-back" aria-label="Open navigation" onClick={openNav}>
             <Ic name="menu" size={20} />
           </button>
-          <h1>Workbench</h1>
+          <h1>Prep station <span className="splain">· workbench</span></h1>
           <button type="button" className="wb-icon-btn wb-icon-btn-lg" aria-label="New space" onClick={props.onNewSpace}>
             <Ic name="plus" size={18} />
           </button>

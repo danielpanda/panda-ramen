@@ -880,7 +880,7 @@ export function SessionsPage({ selectedId = "" }: SessionsPageProps) {
         <div className="sessions-title-row">
           <div className="sessions-title-group">
             <h1 className="sessions-title" id="sessions-title">
-              Sessions
+              Order book <span className="splain">· history</span>
             </h1>
             <Badge title={"Showing " + sessions.length + " sessions"}>
               {countText}

@@ -210,7 +210,7 @@ export function WorkflowsPage() {
     <main id="main" className="page wide wf-page">
       <header className="ph">
         <div>
-          <h1>Workflows</h1>
+          <h1>Service line <span className="splain">· workflows</span></h1>
           <p>Automations run and watched by a guardian bot. Every run keeps its steps.</p>
         </div>
         <div className="acts">

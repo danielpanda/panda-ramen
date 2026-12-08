@@ -568,7 +568,7 @@ export function SkillsPage() {
     <main id="main" className="page skills-page">
       <header className="ph">
         <div>
-          <h1>Skills</h1>
+          <h1>Recipes <span className="splain">· skills</span></h1>
           <p>
             Instructions an agent loads when a task needs them. Global skills
             work for every agent.

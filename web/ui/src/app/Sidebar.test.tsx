@@ -33,23 +33,23 @@ describe("sidebar groups (REQ-ROOM-012)", () => {
   it("links History to the sessions list and Chats to its page", () => {
     renderSidebar();
     expect(
-      screen.getByRole("link", { name: "History" }).getAttribute("href")
+      screen.getByRole("link", { name: "Order book (history)" }).getAttribute("href")
     ).toBe("#/sessions");
     expect(
-      screen.getByRole("link", { name: "Chats" }).getAttribute("href")
+      screen.getByRole("link", { name: "Bowls (chats)" }).getAttribute("href")
     ).toBe("#/chats");
     expect(
-      screen.getByRole("link", { name: "Home" }).getAttribute("href")
+      screen.getByRole("link", { name: "Front of house (home)" }).getAttribute("href")
     ).toBe("#/home");
   });
 
   it("marks the current section with aria-current", () => {
     renderSidebar();
     expect(
-      screen.getByRole("link", { name: "Chats" }).getAttribute("aria-current")
+      screen.getByRole("link", { name: "Bowls (chats)" }).getAttribute("aria-current")
     ).toBe("page");
     expect(
-      screen.getByRole("link", { name: "History" }).getAttribute("aria-current")
+      screen.getByRole("link", { name: "Order book (history)" }).getAttribute("aria-current")
     ).toBeNull();
   });
 
@@ -77,8 +77,8 @@ describe("sidebar collapse and logout", () => {
     fireEvent.click(expand);
     expect(onToggle).toHaveBeenCalledTimes(1);
     expect(
-      screen.getByRole("link", { name: "Home" }).getAttribute("data-tip")
-    ).toBe("Home");
+      screen.getByRole("link", { name: "Front of house (home)" }).getAttribute("data-tip")
+    ).toBe("Front of house (home)");
   });
 
   it("logs out from the owner row", () => {
@@ -99,7 +99,7 @@ const PROVIDER_PAGE: Route = {
   params: { tab: "providers", provider: "gemini" },
   path: "#/router/providers/gemini",
 };
-const ROUTER_PAGES = ["Providers", "Combos", "Usage", "Quota", "Router logs", "Endpoint"];
+const ROUTER_PAGES = ["Purveyors (providers)", "Set menu (combos)", "Usage", "Quota", "Router logs", "Endpoint"];
 
 function sidebarAt(route: Route, collapsed = false, onNavigate?: () => void) {
   return (
@@ -130,8 +130,8 @@ describe("sidebar router tree", () => {
     const labels = Array.from(configure.querySelectorAll(":scope > .stree > .stree-row > a, :scope > a.sitem")).map(
       (node) => node.getAttribute("aria-label")
     );
-    expect(labels).toEqual(["Router", "Agents", "Knowledge", "Skills", "Tools & plugins", "MCP", "Channels"]);
-    expect(screen.getByRole("link", { name: "Router" }).getAttribute("href")).toBe("#/router/providers");
+    expect(labels).toEqual(["The pass (router)", "Kitchen crew (agents)", "Stockpot (knowledge)", "Recipes (skills)", "Utensils (tools & plugins)", "Suppliers (MCP)", "Counters (channels)"]);
+    expect(screen.getByRole("link", { name: "The pass (router)" }).getAttribute("href")).toBe("#/router/providers");
     expect(treeLabels()).toEqual(ROUTER_PAGES);
   });
 
@@ -141,7 +141,7 @@ describe("sidebar router tree", () => {
     expect(chevron.getAttribute("aria-expanded")).toBe("false");
     expect(chevron.getAttribute("aria-controls")).toBe("sidebar-router-tree");
     expect((document.getElementById("sidebar-router-tree") as HTMLElement).hidden).toBe(true);
-    expect(screen.queryByRole("link", { name: "Providers" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Purveyors (providers)" })).toBeNull();
   });
 
   it("opens itself on a router page and marks the current page", () => {
@@ -149,14 +149,14 @@ describe("sidebar router tree", () => {
     expect(screen.getByRole("button", { name: "Router pages" }).getAttribute("aria-expanded")).toBe("true");
     const tree = screen.getByRole("list", { name: "Router pages" });
     expect(within(tree).getAllByRole("link").map((node) => node.getAttribute("aria-label"))).toEqual(ROUTER_PAGES);
-    expect(screen.getByRole("link", { name: "Providers" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("link", { name: "Combos" }).getAttribute("aria-current")).toBeNull();
+    expect(screen.getByRole("link", { name: "Purveyors (providers)" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Set menu (combos)" }).getAttribute("aria-current")).toBeNull();
     expect(screen.getByRole("link", { name: "Router logs" }).getAttribute("href")).toBe("#/router/logs");
     /* The app's own Logs page keeps its item and name. */
     expect(screen.getByRole("link", { name: "Logs" }).getAttribute("href")).toBe("#/logs");
     expect(screen.getByRole("link", { name: "Logs" }).getAttribute("aria-current")).toBeNull();
     /* The parent is an ancestor, not the current page. */
-    const parent = screen.getByRole("link", { name: "Router" });
+    const parent = screen.getByRole("link", { name: "The pass (router)" });
     expect(parent.getAttribute("aria-current")).toBeNull();
     expect(parent.className).toContain("anc");
   });
@@ -188,7 +188,7 @@ describe("sidebar router tree", () => {
   it("navigates from the Router label and opens the tree", () => {
     const onNavigate = vi.fn();
     render(sidebarAt(CHATS, false, onNavigate));
-    fireEvent.click(screen.getByRole("link", { name: "Router" }));
+    fireEvent.click(screen.getByRole("link", { name: "The pass (router)" }));
     expect(onNavigate).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Router pages" }).getAttribute("aria-expanded")).toBe("true");
     /* Only the chevron stores a choice. */
@@ -221,7 +221,7 @@ describe("sidebar router flyout (collapsed rail)", () => {
 
   it("links the Router icon to Providers without a tree", () => {
     render(sidebarAt(CHATS, true));
-    const router = screen.getByRole("link", { name: "Router" });
+    const router = screen.getByRole("link", { name: "The pass (router)" });
     expect(router.getAttribute("href")).toBe("#/router/providers");
     expect(router.getAttribute("aria-haspopup")).toBe("menu");
     expect(router.getAttribute("aria-expanded")).toBe("false");
@@ -232,14 +232,14 @@ describe("sidebar router flyout (collapsed rail)", () => {
   it("shows the router pages on hover and hides them after leaving", () => {
     vi.useFakeTimers();
     render(sidebarAt(PROVIDER_PAGE, true));
-    const router = screen.getByRole("link", { name: "Router" });
+    const router = screen.getByRole("link", { name: "The pass (router)" });
     expect(router.className).toContain("on");
     fireEvent.mouseEnter(router);
-    const menu = screen.getByRole("menu", { name: "Router" });
+    const menu = screen.getByRole("menu", { name: "The pass (router)" });
     expect(router.getAttribute("aria-expanded")).toBe("true");
     expect(router.getAttribute("aria-controls")).toBe(menu.id);
     expect(within(menu).getAllByRole("menuitem").map((node) => node.getAttribute("aria-label"))).toEqual(ROUTER_PAGES);
-    expect(within(menu).getByRole("menuitem", { name: "Providers" }).getAttribute("aria-current")).toBe("page");
+    expect(within(menu).getByRole("menuitem", { name: "Purveyors (providers)" }).getAttribute("aria-current")).toBe("page");
     /* Hover never moves focus. */
     expect(document.activeElement).not.toBe(within(menu).getAllByRole("menuitem")[0]);
 
@@ -260,14 +260,14 @@ describe("sidebar router flyout (collapsed rail)", () => {
   it("shows the flyout on focus", () => {
     render(sidebarAt(CHATS, true));
     act(() => {
-      screen.getByRole("link", { name: "Router" }).focus();
+      screen.getByRole("link", { name: "The pass (router)" }).focus();
     });
-    expect(screen.getByRole("menu", { name: "Router" })).toBeTruthy();
+    expect(screen.getByRole("menu", { name: "The pass (router)" })).toBeTruthy();
   });
 
   it("opens from the keyboard, moves with arrows and closes on Escape", () => {
     render(sidebarAt(CHATS, true));
-    const router = screen.getByRole("link", { name: "Router" });
+    const router = screen.getByRole("link", { name: "The pass (router)" });
     fireEvent.keyDown(router, { key: "Enter" });
     const items = within(screen.getByRole("menu")).getAllByRole("menuitem");
     expect(document.activeElement).toBe(items[0]);
@@ -287,7 +287,7 @@ describe("sidebar router flyout (collapsed rail)", () => {
   it("opens from Space too and navigates from a page", () => {
     const onNavigate = vi.fn();
     render(sidebarAt(CHATS, true, onNavigate));
-    fireEvent.keyDown(screen.getByRole("link", { name: "Router" }), { key: " " });
+    fireEvent.keyDown(screen.getByRole("link", { name: "The pass (router)" }), { key: " " });
     const logs = screen.getByRole("menuitem", { name: "Router logs" });
     expect(logs.getAttribute("href")).toBe("#/router/logs");
     fireEvent.click(logs);
@@ -313,7 +313,7 @@ describe("sidebar router tree in the mobile drawer", () => {
         }) as unknown as MediaQueryList
     );
     render(sidebarAt(PROVIDER_PAGE, true));
-    expect(screen.getByRole("link", { name: "Router" }).getAttribute("aria-haspopup")).toBeNull();
+    expect(screen.getByRole("link", { name: "The pass (router)" }).getAttribute("aria-haspopup")).toBeNull();
     expect(screen.getByRole("button", { name: "Router pages" }).getAttribute("aria-expanded")).toBe("true");
     expect(treeLabels()).toEqual(ROUTER_PAGES);
   });

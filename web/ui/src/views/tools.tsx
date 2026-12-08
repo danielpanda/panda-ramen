@@ -301,7 +301,7 @@ export function ToolsPage() {
     <main id="main" className="page tl-page">
       <header className="ph">
         <div>
-          <h1>Tools &amp; plugins</h1>
+          <h1>Utensils <span className="splain">· tools &amp; plugins</span></h1>
           <p>Apps panda can use for you, and plugins that add features once their tool is installed.</p>
         </div>
         <div className="acts">

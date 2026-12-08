@@ -130,6 +130,11 @@ svg.logo {
   background: var(--surface-3);
   color: var(--text);
 }
+/* The plain term after a ramen label (spec 84 AC-PRM-026). */
+.splain {
+  color: var(--text-4);
+  font-weight: 400;
+}
 .sitem.on {
   background: var(--surface);
   color: var(--text);

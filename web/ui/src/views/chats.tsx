@@ -214,7 +214,7 @@ export function ChatsPage({ roomName, draft, archived = false }: ChatsPageProps)
         ) : (
           <>
             <header className="rooms-list-head">
-              <h1 className="rooms-list-title">Chats</h1>
+              <h1 className="rooms-list-title">Bowls <span className="splain">· chats</span></h1>
               <span ref={newRef} className="rooms-new">
                 <Button size="sm" icon="plus" aria-haspopup="menu" aria-expanded={newOpen} onClick={() => setNewOpen((v) => !v)}>
                   New

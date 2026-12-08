@@ -1,4 +1,11 @@
-# panda
+# Panda Ramen
+
+A ramen shop for coding agents. The Taishō (head chef) takes your order at the counter, the dining room, or
+by delivery, hands order tickets to the line cooks, and the ajimi tastes before anything leaves the pass. The
+ramen names are display terms only: config keys, commands, and tools keep their plain names. See
+[`docs/GLOSSARY.md`](docs/GLOSSARY.md).
+
+Panda Ramen is forked from [lana-harness](https://github.com/ridhomujizat/lana-harness) by ridhomujizat.
 
 panda is a personal AI agent harness. It runs agents with tools (files, shell, web, memory,
 skills, MCP, subagents), keeps every session in SQLite, and talks to you through a terminal

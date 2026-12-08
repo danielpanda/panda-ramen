@@ -706,7 +706,7 @@ export function AgentsPage() {
     <main id="main" className="page agents-page">
       <header className="ph">
         <div>
-          <h1>Agents</h1>
+          <h1>Kitchen crew <span className="splain">· agents</span></h1>
           <p>Your team. Each agent has a job, its own room and its own memory.</p>
         </div>
         <div className="acts">

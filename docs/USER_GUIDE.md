@@ -524,10 +524,8 @@ Unregister-ScheduledTask panda-daemon -Confirm:$false   # hapus task
 
 ### 5.1 Jangan Pakai `panda update` dan `panda workbench`
 
-- **`panda update`** dimatikan. Self-update upstream mengunduh rilis **upstream panda** dan mengganti executable
-  yang sedang berjalan, jadi `panda.exe` akan tertimpa binary panda tanpa permission funnel, tanpa envguard, dan
-  tanpa port Windows. Binary panda menolaknya (CLI dan dashboard) dan menampilkan cara update: merge
-  `upstream/development` lalu build ulang. Update panda hanya lewat source (§5.4).
+- **`panda update`** dimatikan. Panda Ramen dibangun dari source, jadi binary panda menolak self-update (CLI dan
+  dashboard) dan menampilkan cara update: `git pull` lalu build ulang (§5.4).
 - **`panda workbench`** butuh PTY. Di Windows bagian itu hanya stub (`pty_other.go`), jadi terminal Workbench
   mati.
 
@@ -574,21 +572,25 @@ Terkait: Cursor CLI (agent `grok` dan judge) menerima prompt sebagai satu argume
 `proc.MaxArgBytes` (30 KiB di Windows, 120 KiB di Unix). Percakapan yang lebih panjang kehilangan teks paling
 lama.
 
-### 5.4 Pull Update dari Upstream & Rebuild `panda.exe`
+### 5.4 Update & Rebuild `panda.exe`
 
-Jalankan di Git Bash atau PowerShell, dari root repo:
+Panda Ramen adalah hard fork (ADR 0024): tidak ada lagi `git merge upstream/development`. Jalankan di Git Bash
+atau PowerShell, dari root repo:
 
 ```powershell
 git status                          # harus bersih
-git fetch upstream
 git switch panda/main
-git merge upstream/development      # merge biasa; jangan rebase branch yang sudah di-push
+git pull
 ```
 
-Kalau ada konflik: selesaikan manual. File upstream yang disentuh panda tercantum di tabel "Upstream wiring
-points" di `docs/specs/panda-ramen-v1.md`. Pastikan hook panda tetap ada setelah merge (`guard.New()` dan
-`glm.MaxTokensFloor` di `cmd/panda/main.go`, `Funnel` di `tools/permission/evaluator.go`, `envguard.Child` di
-`runtime/claudecode/process.go`, helper `proc.*` / `osfile.*`).
+Mau ambil satu perbaikan dari upstream? `git fetch upstream`, lalu `git cherry-pick <commit>`, ganti import path
+dan nama lama ke panda, lalu pastikan `go test ./internal/panda/brand -run TestNoLegacyName` lolos.
+
+**Upgrade pertama ke 2.0:** hentikan daemon lama dulu (`panda daemon stop`) sebelum menjalankan binary baru. Saat
+start, panda memindahkan database lama ke `panda.db` sekali saja. Selama daemon lama masih jalan, panda menolak
+start dan meminta daemon dihentikan. Setelah upgrade: login ulang ke dashboard sekali, dan tema dashboard
+kembali ke default. Variabel env lama (`*_HOME`, `*_LOG`, `*_SHARE_HISTORY` dengan awalan nama lama) masih
+dibaca, tapi pindahkan ke `PANDA_*`.
 
 Verifikasi, lalu rebuild:
 

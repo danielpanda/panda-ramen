@@ -73,6 +73,29 @@ interface NavItem {
   ariaLabel?: string;
   /* A Router page: the item matches its own router tab. */
   tab?: string;
+  /* The plain term under a ramen label (spec 84 AC-PRM-026). */
+  plain?: string;
+}
+
+/* The Router entry: its ramen label and plain term. */
+const ROUTER_LABEL = "The pass";
+const ROUTER_PLAIN = "router";
+const ROUTER_NAME = ROUTER_LABEL + " (" + ROUTER_PLAIN + ")";
+
+/* navName is an item's accessible name: the visible ramen label and its
+   plain term, so the name holds the visible text. */
+function navName(item: NavItem): string {
+  return item.ariaLabel || (item.plain ? item.label + " (" + item.plain + ")" : item.label);
+}
+
+/* NavText shows the ramen label, then the plain term in muted text. */
+function NavText({ label, plain }: { label: string; plain?: string }) {
+  return (
+    <span className="trunc">
+      {label}
+      {plain ? <span className="splain"> · {plain}</span> : null}
+    </span>
+  );
 }
 
 interface NavSection {
@@ -87,8 +110,8 @@ interface NavSection {
    They sit under one collapsible "Router" entry at the top of Configure
    (owner request 2026-11-08: six items of their own made the menu look long). */
 export const ROUTER_ITEMS: NavItem[] = [
-  { key: "router-providers", label: "Providers", icon: "server", href: "#/router/providers", tab: "providers" },
-  { key: "router-combos", label: "Combos", icon: "layers", href: "#/router/combos", tab: "combos" },
+  { key: "router-providers", label: "Purveyors", plain: "providers", icon: "server", href: "#/router/providers", tab: "providers" },
+  { key: "router-combos", label: "Set menu", plain: "combos", icon: "layers", href: "#/router/combos", tab: "combos" },
   { key: "router-usage", label: "Usage", icon: "chart-column", href: "#/router/usage", tab: "usage" },
   { key: "router-quota", label: "Quota", icon: "gauge", href: "#/router/quota", tab: "quota" },
   { key: "router-logs", label: "Logs", ariaLabel: "Router logs", icon: "logs", href: "#/router/logs", tab: "logs" },
@@ -106,32 +129,32 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: "Workspace",
     items: [
-      { key: "home", label: "Home", icon: "house", href: "#/home" },
-      { key: "chats", label: "Chats", icon: "messages-square", href: "#/chats" },
-      { key: "workflows", label: "Workflows", icon: "workflow", href: "#/workflows" },
+      { key: "home", label: "Front of house", plain: "home", icon: "house", href: "#/home" },
+      { key: "chats", label: "Bowls", plain: "chats", icon: "messages-square", href: "#/chats" },
+      { key: "workflows", label: "Service line", plain: "workflows", icon: "workflow", href: "#/workflows" },
       /* Spec 55 REQ-WB-050. */
-      { key: "workbench", label: "Workbench", icon: "terminal", href: "#/workbench" },
+      { key: "workbench", label: "Prep station", plain: "workbench", icon: "terminal", href: "#/workbench" },
       { key: "calendar", label: "Calendar", icon: "calendar-days", href: "#/calendar" },
     ],
   },
   {
     title: "Observe",
     items: [
-      { key: "sessions", label: "History", icon: "history", href: "#/sessions" },
+      { key: "sessions", label: "Order book", plain: "history", icon: "history", href: "#/sessions" },
       { key: "logs", label: "Logs", icon: "scroll-text", href: "#/logs" },
-      { key: "schedules", label: "Schedules", icon: "calendar-clock", href: "#/schedules" },
+      { key: "schedules", label: "Slow cooks", plain: "schedules", icon: "calendar-clock", href: "#/schedules" },
     ],
   },
   {
     title: "Configure",
     routerTree: true,
     items: [
-      { key: "agents", label: "Agents", icon: "bot", href: "#/agents" },
-      { key: "knowledge", label: "Knowledge", icon: "book-open", href: "#/knowledge" },
-      { key: "skills", label: "Skills", icon: "sparkles", href: "#/skills" },
-      { key: "tools", label: "Tools & plugins", icon: "package", href: "#/tools" },
-      { key: "mcp", label: "MCP", icon: "plug", href: "#/mcp" },
-      { key: "channels", label: "Channels", icon: "radio-tower", href: "#/channels" },
+      { key: "agents", label: "Kitchen crew", plain: "agents", icon: "bot", href: "#/agents" },
+      { key: "knowledge", label: "Stockpot", plain: "knowledge", icon: "book-open", href: "#/knowledge" },
+      { key: "skills", label: "Recipes", plain: "skills", icon: "sparkles", href: "#/skills" },
+      { key: "tools", label: "Utensils", plain: "tools & plugins", icon: "package", href: "#/tools" },
+      { key: "mcp", label: "Suppliers", plain: "MCP", icon: "plug", href: "#/mcp" },
+      { key: "channels", label: "Counters", plain: "channels", icon: "radio-tower", href: "#/channels" },
     ],
   },
 ];
@@ -221,13 +244,13 @@ function SItem({
       className={"sitem" + (active ? " on" : "")}
       href={item.href}
       aria-current={active ? "page" : undefined}
-      aria-label={item.ariaLabel || item.label}
-      data-tip={collapsed ? item.label : undefined}
+      aria-label={navName(item)}
+      data-tip={collapsed ? navName(item) : undefined}
       data-tip-pos={collapsed ? "right" : undefined}
       onClick={onNavigate}
     >
       <Ic name={item.icon} />
-      <span className="trunc">{item.label}</span>
+      <NavText label={item.label} plain={item.plain} />
       {count && count > 0 ? (
         <span className="ct dotc" aria-label={count + " to review"}>
           {count}
@@ -278,14 +301,14 @@ function RouterTree({
         <a
           className={parentClass}
           href={ROUTER_HOME}
-          aria-label="Router"
+          aria-label={ROUTER_NAME}
           onClick={() => {
             setTree({ open: true, inRouter });
             onNavigate?.();
           }}
         >
           <Ic name="route" />
-          <span className="trunc">Router</span>
+          <NavText label={ROUTER_LABEL} plain={ROUTER_PLAIN} />
         </a>
         <button
           type="button"
@@ -316,10 +339,10 @@ function RouterTree({
                 className={"sitem stree-item" + (active ? " on" : "")}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                aria-label={item.ariaLabel || item.label}
+                aria-label={navName(item)}
                 onClick={onNavigate}
               >
-                <span className="trunc">{item.label}</span>
+                <NavText label={item.label} plain={item.plain} />
               </a>
             </li>
           );
@@ -530,7 +553,7 @@ function RouterFlyout({
         ref={anchorRef}
         className={"sitem stree-parent" + (inRouter ? " on" : "")}
         href={ROUTER_HOME}
-        aria-label="Router"
+        aria-label={ROUTER_NAME}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -549,7 +572,7 @@ function RouterFlyout({
         onKeyDown={onAnchorKeyDown}
       >
         <Ic name="route" />
-        <span className="trunc">Router</span>
+        <NavText label={ROUTER_LABEL} plain={ROUTER_PLAIN} />
       </a>
       {open
         ? createPortal(
@@ -558,7 +581,7 @@ function RouterFlyout({
               id={menuId}
               className="pop side-fly enter"
               role="menu"
-              aria-label="Router"
+              aria-label={ROUTER_NAME}
               style={{ left: 0, top: 0 }}
               onMouseEnter={cancelClose}
               onMouseLeave={scheduleClose}
@@ -566,7 +589,7 @@ function RouterFlyout({
               onKeyDown={onMenuKeyDown}
             >
               <div className="side-fly-h" aria-hidden="true">
-                Router
+                {ROUTER_LABEL}
               </div>
               {ROUTER_ITEMS.map((item) => {
                 const active = isActive(item, route);
@@ -578,13 +601,13 @@ function RouterFlyout({
                     className={"mi" + (active ? " on" : "")}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    aria-label={item.ariaLabel || item.label}
+                    aria-label={navName(item)}
                     onClick={() => {
                       close(false);
                       onNavigate?.();
                     }}
                   >
-                    <span className="trunc">{item.label}</span>
+                    <NavText label={item.label} plain={item.plain} />
                   </a>
                 );
               })}

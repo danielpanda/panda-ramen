@@ -408,7 +408,7 @@ export function ChannelsPage() {
     <main id="main" className="page channels-page">
       <header className="ph">
         <div>
-          <h1>Channels</h1>
+          <h1>Counters <span className="splain">· channels</span></h1>
           <p>Where people reach your agents. Each chat goes to one agent.</p>
         </div>
       </header>

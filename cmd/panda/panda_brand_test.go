@@ -14,7 +14,7 @@ func TestPandaHelp(t *testing.T) {
 	if strings.Contains(out, "\x1b") {
 		t.Fatalf("piped help has ANSI escapes:\n%s", out)
 	}
-	for _, want := range []string{brand.Word, "panda - " + brand.Tagline, "panda run", "panda chat", "panda --version"} {
+	for _, want := range []string{brand.Word, "panda - " + brand.Tagline, "panda run", "panda chat", "panda --version", "recipes (skills)"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("help misses %q:\n%s", want, out)
 		}

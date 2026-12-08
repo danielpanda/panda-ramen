@@ -1125,7 +1125,7 @@ export function McpPage() {
     <main id="main" className="page mcp-page">
       <header className="ph">
         <div>
-          <h1>MCP</h1>
+          <h1>Suppliers <span className="splain">· MCP</span></h1>
           <p>
             {status === "ready"
               ? summary

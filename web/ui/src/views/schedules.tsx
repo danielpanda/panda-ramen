@@ -254,7 +254,7 @@ export function SchedulesPage() {
     <main id="main" className="page wide sch-page">
       <header className="ph">
         <div>
-          <h1>Schedules</h1>
+          <h1>Slow cooks <span className="splain">· schedules</span></h1>
           <p>Everything that can start a workflow on its own, and what ran lately.</p>
         </div>
         <div className="acts">

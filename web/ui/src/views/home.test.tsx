@@ -512,7 +512,7 @@ describe("sidebar (AC-DSH-006)", () => {
       />
     );
 
-    const link = screen.getByRole("link", { name: "Home" });
+    const link = screen.getByRole("link", { name: "Front of house (home)" });
     expect(link.getAttribute("href")).toBe("#/home");
     expect(screen.queryByRole("link", { name: "Dashboard" })).toBeNull();
   });

@@ -4,7 +4,7 @@
 - **Date**: 2026-12-08
 - **Deciders**: danielpanda
 - **Related ADRs**: none superseded in this folder; replaces the surgical fork rule of
-  [panda v1](../specs/panda-harness-v1.md) and the project `CLAUDE.md`
+  [panda v1](../specs/panda-ramen-v1.md) and the project `CLAUDE.md`
 - **Spec**: [84](../specs/84-panda-ramen/requirements.md)
 
 ## Context
@@ -31,8 +31,8 @@ occurrences in about 1,240 files make that incompatible with merge-based upstrea
    fallbacks (`LANA_HOME`/`LOG`/`SHARE_HISTORY`, `~/.lana`, a one-time `lana.db` → `panda.db` rename,
    and `.lana-` MCP mirror markers), and the `upstream` remote URL in the fork instructions.
 3. The `upstream` remote stays for reference. Upstream fixes are ported by `git cherry-pick`, followed by
-   a fix of the names and a run of `TestNoLana`. `git merge upstream/development` is no longer supported.
-4. `TestNoLana` (`internal/panda/brand`) enforces rule 2 with an allowlist of `{path, line substring,
+   a fix of the names and a run of `TestNoLegacyName`. `git merge upstream/development` is no longer supported.
+4. `TestNoLegacyName` (`internal/panda/brand`) enforces rule 2 with an allowlist of `{path, line substring,
    reason}` entries.
 5. The surgical-fork wiring table and the "kept as lana" list in panda v1 become historical.
    `internal/panda/` stays where it is; there is no need to move it.

@@ -14,16 +14,20 @@ import { ANTIGRAVITY_ID, CLAUDE_CODE_ID, presetById } from "./presets";
 
 interface PageInfo {
   title: string;
+  /* The plain term under a ramen title (spec 84 AC-PRM-026). */
+  plain?: string;
   lead: string;
 }
 
 export const ROUTER_PAGES: Record<string, PageInfo> = {
   providers: {
-    title: "Providers",
+    title: "Purveyors",
+    plain: "providers",
     lead: "Connect the services your agents call. Open one to add a key, switch it off, or test its models.",
   },
   combos: {
-    title: "Combos",
+    title: "Set menu",
+    plain: "combos",
     lead: "Fallback chains. The router tries each model in order until one answers.",
   },
   usage: {
@@ -87,7 +91,10 @@ export function RouterPage({ tab, provider }: { tab: string; provider?: string }
     <main id="main" className="page home-page router-page" aria-labelledby="rt-page-title">
       <header className="ph">
         <div>
-          <h1 id="rt-page-title">{page.title}</h1>
+          <h1 id="rt-page-title">
+            {page.title}
+            {page.plain ? <span className="splain"> · {page.plain}</span> : null}
+          </h1>
           <p>{page.lead}</p>
         </div>
       </header>

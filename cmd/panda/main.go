@@ -156,6 +156,8 @@ func help() {
 		workbench = "  panda workbench serve | stop   (Unix only)\n"
 	}
 	fmt.Print("panda - " + brand.Tagline + "\n\n  panda init [--force] [--yes] [--provider openai|openrouter|deepseek|anthropic|claude-code] [--fallback <provider>/<model>]\n  panda run [--agent <name>] [--output text|json|stream-json] [--ask] [prompt...]\n  panda config check|path|edit\n  panda chat [--agent <name>] [--yolo] [--continue] [--resume <id>] [--verbose]\n  panda agent new <name> [--template assistant|worker|coder] [--model provider:model] [--yes]\n  panda agent list | edit <name> [persona|user|memory] | show <name> [--prompt]\n  panda mcp list | tools <server>\n  panda skill list | new <name> | show <name> [--agent <name>]\n  panda daemon\n  panda web reset-login\n" + workbench + "  panda claude mcp-sync --account <name>\n  panda update   (off: git pull and rebuild)\n  panda --version\n")
+	// Spec 84 AC-PRM-026: ramen terms with the plain term; commands keep plain names.
+	fmt.Print("\nThe menu:\n  counter (terminal chat)          panda chat\n  kitchen crew (agents)            panda agent\n  recipes (skills)                 panda skill\n  suppliers (MCP servers)          panda mcp\n  noren up (daemon)                panda daemon\n  front of house (web dashboard)   served by the daemon\n  prep station (workbench)         panda workbench\n  more: docs/GLOSSARY.md\n")
 }
 
 func homeDir() (string, error) { return config.HomeDir(nil) }

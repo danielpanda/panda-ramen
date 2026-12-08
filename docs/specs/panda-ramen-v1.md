@@ -1,4 +1,9 @@
-# panda-ramen v1: surgical fork of panda-ramen
+# panda-ramen v1: the 1.x surgical fork
+
+> **Historical (pre-2.0 surgical fork).** Since 2.0 panda is a hard fork ([ADR 0024](../adr/0024-hard-fork-panda-ramen.md),
+> [spec 84](84-panda-ramen/requirements.md)). The 2.0 rename rewrote the upstream names in this file, so the
+> "Upstream wiring points" table and the "kept on purpose" list below no longer describe a merge-clean diff.
+> The permission funnel, router setup, Windows port, and brand phases still describe current behavior.
 
 Status: Phase 1 implemented and hardened. The custom ticket/worktree/brief executor loop (`panda panda`) was
 removed: panda uses panda's native workflow as-is. Phase 2 (router setup), Phase 3 (native Windows 11 port) and
@@ -6,8 +11,8 @@ Phase 4 (panda brand: logo, `~/.panda` home, CLI/TUI/web rebrand, self-update of
 
 ## Goal
 
-`panda-ramen` is a fork of `panda-ramen` with an overlay on top. The upstream packages stay as close to
-upstream as possible, so `git merge upstream/development` stays cheap. Panda's own logic lives in
+In 1.x, panda was a fork of the upstream project with an overlay on top. The upstream packages stayed as close
+to upstream as possible, so `git merge upstream/development` stayed cheap. Panda's own logic lives in
 `internal/panda/`, and the upstream code calls it through a few nil-safe hooks.
 
 Panda adds no workflow of its own. Skills, memory, the knowledge vault, subagents, the model router, fallback
@@ -74,7 +79,7 @@ Phase 4 (brand) hooks:
 | `channels/cli/tui/logo.go`, `model.go` | `Logo()` is `brand.Mark` (color unless `NO_COLOR`), `logoWidth`/`logoWord` from `brand`; the chat banner says `panda` |
 | `web/ui` (`index.html`, `public/manifest.json`, `Sidebar.tsx`, `login.tsx`, `forgot.tsx`, `welcome.tsx`, `channels.tsx` + tests) and rebuilt `web/dist` | title, PWA name, sidebar wordmark `PΛNDΛ`, sign-in and restart texts say panda; `web/{server,remote}_test.go` and `cmd/panda/web_test.go` expect `<title>panda</title>` |
 
-Kept as `panda` on purpose: the Go module path, `cmd/panda`, the root `panda` package, the MCP server name
+Historical, superseded by spec 84: in 1.x these kept their upstream names on purpose: the Go module path, `cmd/panda`, the root `panda` package, the MCP server name
 `runtime/mcphost.ServerName` (tools appear as `mcp__panda__*`: upstream tests assert it, `claude mcp-sync` has
 written it into existing Claude Code accounts, and owners' permission rules name it), internal env names
 (`PANDA_LOG`, `PANDA_SHARE_HISTORY`, `PANDA_WORKBENCH_*`, `PANDA_RESTART_LOCK_FD`, ...), data file names (`panda.db`,

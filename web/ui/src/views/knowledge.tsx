@@ -418,7 +418,7 @@ export function KnowledgePage({
       <main id="main" className="page knowledge-page">
         <header className="ph">
           <div>
-            <h1>Knowledge</h1>
+            <h1>Stockpot <span className="splain">· knowledge</span></h1>
             <p>{subtitle}</p>
           </div>
           <div className="acts">
@@ -466,7 +466,7 @@ export function KnowledgePage({
       <main id="main" className="page knowledge-page">
         <header className="ph">
           <div>
-            <h1>Knowledge</h1>
+            <h1>Stockpot <span className="splain">· knowledge</span></h1>
             <p>{subtitle}</p>
           </div>
         </header>
@@ -499,7 +499,7 @@ export function KnowledgePage({
     <main id="main" className={"page knowledge-page kg-page kg-on-" + tab}>
       <header className="ph">
         <div>
-          <h1>Knowledge</h1>
+          <h1>Stockpot <span className="splain">· knowledge</span></h1>
           <p>{subtitle}</p>
         </div>
         <div className="acts">
