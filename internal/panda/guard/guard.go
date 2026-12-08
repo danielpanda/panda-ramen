@@ -121,7 +121,7 @@ func (f *Funnel) Decide(ctx context.Context, tool string, input json.RawMessage,
 
 func blockReason(tool string, input json.RawMessage, workspace, home string) string {
 	if tool == "bash" {
-		return blockCommand(field(input, "command"), workspace, home, 0)
+		return blockCommand(field(input, "command"), workspace, home, 0, nil)
 	}
 	if !fileTools[tool] {
 		return ""

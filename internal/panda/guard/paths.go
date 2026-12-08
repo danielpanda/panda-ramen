@@ -4,8 +4,38 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
+
+// windowsHost turns on the Windows path forms: drive letters (C:/, C:\) and
+// Git Bash drive folders (/c/). A variable so tests run them on any host.
+var windowsHost = runtime.GOOS == "windows"
+
+// winPath returns p with a drive path in slash form and an upper-case drive
+// letter, and a Git Bash drive folder (/c/x) as C:/x. Other paths, and every
+// path off Windows, are returned as they are.
+// shortcut: a drive-relative word (C:x) stays relative; treat it as absolute if
+// an agent ever uses that form.
+func winPath(p string) string {
+	if !windowsHost {
+		return p
+	}
+	if len(p) >= 2 && p[0] == '/' && asciiLetter(p[1]) && (len(p) == 2 || p[2] == '/') {
+		p = p[1:2] + ":" + p[2:]
+	}
+	if len(p) >= 2 && asciiLetter(p[0]) && p[1] == ':' && (len(p) == 2 || p[2] == '/' || p[2] == '\\') {
+		p = strings.ToUpper(p[:1]) + strings.ReplaceAll(p[1:], `\`, "/")
+	}
+	return p
+}
+
+// driveAbs reports whether p, after winPath, is a Windows drive path.
+func driveAbs(p string) bool {
+	return windowsHost && len(p) >= 2 && asciiLetter(p[0]) && p[1] == ':' && (len(p) == 2 || p[2] == '/')
+}
+
+func asciiLetter(b byte) bool { return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' }
 
 // devPaths are the device files a command may use outside the workspace.
 var devPaths = map[string]bool{"/dev/null": true, "/dev/stdout": true, "/dev/stderr": true, "/dev/stdin": true}
@@ -46,7 +76,8 @@ func secretPath(p string) bool {
 // shortcut: symlinks inside the workspace are not resolved; resolve them if a
 // workspace ever holds links the agent did not create.
 func outside(w, workspace, home string) bool {
-	p := filepath.ToSlash(w)
+	p := winPath(filepath.ToSlash(w))
+	home = winPath(filepath.ToSlash(home))
 	switch {
 	case p == "~" || strings.HasPrefix(p, "~/"):
 		p = home + p[1:]
@@ -56,7 +87,7 @@ func outside(w, workspace, home string) bool {
 		p = home + p[len("${HOME}"):]
 	case strings.HasPrefix(p, "$HOME"):
 		p = home + p[len("$HOME"):]
-	case strings.HasPrefix(p, "/"):
+	case strings.HasPrefix(p, "/") || driveAbs(p):
 	case dotDot(p):
 		p = workspace + "/" + p
 	default:
@@ -85,11 +116,11 @@ func Confine(p, workspace, home string, read bool) string {
 // is home, as tools/guard.go expands it; any other relative path is taken from
 // the workspace.
 func toolPath(p, workspace, home string) string {
-	p = filepath.ToSlash(p)
+	p = winPath(filepath.ToSlash(p))
 	switch {
 	case strings.HasPrefix(p, "~"):
-		p = filepath.ToSlash(home) + "/" + strings.TrimPrefix(p[1:], "/")
-	case !strings.HasPrefix(p, "/") && !filepath.IsAbs(p):
+		p = winPath(filepath.ToSlash(home)) + "/" + strings.TrimPrefix(p[1:], "/")
+	case !strings.HasPrefix(p, "/") && !driveAbs(p) && !filepath.IsAbs(p):
 		p = workspace + "/" + p
 	}
 	return path.Clean(p)
@@ -156,6 +187,9 @@ func dotDot(p string) bool {
 // slashRoot returns an absolute workspace in slash form. A POSIX absolute
 // path is kept as is, so the rules behave the same on every host.
 func slashRoot(workspace string) string {
+	if w := winPath(workspace); driveAbs(w) {
+		return path.Clean(w)
+	}
 	if strings.HasPrefix(workspace, "/") {
 		return path.Clean(workspace)
 	}

@@ -147,9 +147,17 @@ The funnel runs inside `Engine.Handle`, in this order:
      `*.pem`, `*.key`, or anything under `.ssh`, `.aws`, or `.gnupg`. Globs like `.e?v` are matched against those
      names.
    - Any path that leaves the workspace: absolute paths, `~`, `$HOME`, or `..` segments. `/dev/null`,
-     `/dev/stdout`, `/dev/stderr` and `/dev/stdin` are allowed. So are `$PANDA_HOME/spill`,
-     `$PANDA_HOME/spill`, `~/.panda/spill` and the legacy `~/.panda/spill`: panda saves large tool outputs there
-     and tells the model to read them back.
+     `/dev/stdout`, `/dev/stderr` and `/dev/stdin` are allowed. So are `$PANDA_HOME/spill`, `~/.panda/spill`
+     and the spill folder of a legacy pre-2.0 home: panda saves large tool outputs there and tells the model
+     to read them back.
+   - On Windows, a drive path (`C:/x`, `C:\x`, a bare `D:`) and a Git Bash drive folder (`/c/x`) are absolute
+     paths, for bash words and file tools alike. The drive letter is compared upper-case, and `/c/x` is
+     `C:/x`, so a path inside the workspace in any of these forms passes. Before the fix, `sed -i … C:/…`
+     passed while `edit_file` on the same path was blocked (2026-12-08).
+   - A bash word with `$NAME` or `${NAME}` is checked as bash expands it. The value comes from a
+     `NAME=value` set earlier in the same command (including `export` and nested `bash -c`), or `PWD` as the
+     workspace, or `HOME` as the owner's home, or the environment. An unset name is "". An environment list
+     (`PATH`) is not one path, so it is "". `B=C:/x && sed -i … "$B/f"` and `… $USERPROFILE/f` are blocked.
    - `read_file` and `glob` may also use folders in `PANDA_READ_ROOTS` (OS list separator), so the model can
      read the owner's existing Claude Code / Codex / agents skills, agents and MCP config. Symlinks are
      resolved first. Under a read root, `.credentials.json`, `auth.json`, `session-env/` and
@@ -330,8 +338,18 @@ Acceptance:
   no escape codes.
 - AC-P4-2: `cmd/panda` `TestPandaHelp`, `TestPandaVersion`, `TestPandaSelfUpdateOff`: help and `--version` say
   `panda` and name no `panda <command>`; `panda update` exits 1 and the updater is unsupported.
-- AC-P4-3: `internal/panda/home` tests: `PANDA_HOME` > `PANDA_HOME` > `~/.panda`, legacy `~/.panda` with a notice.
-- AC-P4-4: guard layer 1 allows `~/.panda/spill` and `~/.panda/spill` and still blocks `~/.panda/config.toml`.
+- AC-P4-3: `internal/panda/home` tests: `PANDA_HOME` > `~/.panda` > the legacy pre-2.0 home with a notice
+  (2.0: the legacy env name is read by `home.Apply`, spec 84).
+- AC-P4-4: guard layer 1 allows `~/.panda/spill` and the legacy home's spill and still blocks
+  `~/.panda/config.toml`.
+
+### Guard path fix (2026-12-08)
+
+- AC-G-1: `TestLayer1WindowsPaths` (runs on every host through `windowsHost`): `sed -i` and `cd` with
+  `C:/…`, `C:\…`, `c:/…`, `/c/…`, or a bare `D:` outside the workspace are blocked, as is `edit_file` with
+  those forms; the same forms inside the workspace or the spill folder pass.
+- AC-G-2: `TestLayer1ShellVars`: `$NAME`/`${NAME}` set in the command, from the environment, or unset are
+  checked after expansion; `$PWD`, positional parameters, and an environment path list pass.
 
 ### Later hardening
 

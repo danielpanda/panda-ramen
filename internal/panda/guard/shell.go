@@ -1,7 +1,9 @@
 package guard
 
 import (
+	"os"
 	"path"
+	"path/filepath"
 	"regexp"
 	"strings"
 
@@ -37,8 +39,9 @@ var rawRules = []struct {
 	{regexp.MustCompile(`\bdd\s`), "dd"},
 }
 
-// blockCommand returns why a bash command is blocked, or "".
-func blockCommand(command, workspace, home string, depth int) string {
+// blockCommand returns why a bash command is blocked, or "". vars are the
+// variables an enclosing command set; nil at the top.
+func blockCommand(command, workspace, home string, depth int, vars map[string]string) string {
 	if depth > maxDepth {
 		return "command nests too deep to analyze"
 	}
@@ -50,18 +53,63 @@ func blockCommand(command, workspace, home string, depth int) string {
 			}
 		}
 	}
+	vars = shellVars(segments, vars)
 	for _, segment := range segments {
-		if reason := blockFields(words(segment), workspace, home, depth); reason != "" {
+		if reason := blockFields(words(segment), workspace, home, depth, vars); reason != "" {
 			return reason
 		}
 	}
 	return ""
 }
 
+// varRef is a $NAME or ${NAME} reference.
+var varRef = regexp.MustCompile(`\$(?:\{[A-Za-z_][A-Za-z0-9_]*\}|[A-Za-z_][A-Za-z0-9_]*)`)
+
+// shellVars returns parent plus every NAME=value word of segments (leading
+// assignments, export, env), so a later $NAME is checked as the path it holds:
+// B=C:/x && sed -i ... "$B/f".
+func shellVars(segments []string, parent map[string]string) map[string]string {
+	vars := map[string]string{}
+	for k, v := range parent {
+		vars[k] = v
+	}
+	for _, s := range segments {
+		for _, w := range words(s) {
+			if isAssignment(w) {
+				name, value, _ := strings.Cut(w, "=")
+				vars[name] = value
+			}
+		}
+	}
+	return vars
+}
+
+// expandVars replaces $NAME and ${NAME} in w as bash would: a value the
+// command set, PWD as the workspace, HOME as home, the environment, else "".
+// An environment list (PATH) is not one path, so it expands to "".
+func expandVars(w, workspace, home string, vars map[string]string) string {
+	return varRef.ReplaceAllStringFunc(w, func(ref string) string {
+		name := strings.Trim(ref, "${}")
+		if v, ok := vars[name]; ok {
+			return v
+		}
+		switch name {
+		case "PWD":
+			return workspace
+		case "HOME":
+			return home
+		}
+		if v := os.Getenv(name); !strings.ContainsRune(v, filepath.ListSeparator) {
+			return v
+		}
+		return ""
+	})
+}
+
 // blockFields checks one simple command.
-func blockFields(f []string, workspace, home string, depth int) string {
+func blockFields(f []string, workspace, home string, depth int, vars map[string]string) string {
 	for _, w := range f {
-		if reason := blockWord(w, workspace, home); reason != "" {
+		if reason := blockWord(w, workspace, home, vars); reason != "" {
 			return reason
 		}
 	}
@@ -73,14 +121,14 @@ func blockFields(f []string, workspace, home string, depth int) string {
 	switch {
 	case wrappers[cmd]:
 		for i := range args {
-			if reason := blockFields(args[i:], workspace, home, depth); reason != "" {
+			if reason := blockFields(args[i:], workspace, home, depth, vars); reason != "" {
 				return reason
 			}
 		}
 	case shells[cmd]:
 		for _, a := range args {
 			if strings.ContainsAny(a, " \t\n;&|") {
-				if reason := blockCommand(a, workspace, home, depth+1); reason != "" {
+				if reason := blockCommand(a, workspace, home, depth+1, vars); reason != "" {
 					return reason
 				}
 			}
@@ -177,10 +225,11 @@ func blockGit(args []string) string {
 }
 
 // blockWord checks one word for a secret path or a path outside the workspace.
-func blockWord(w, workspace, home string) string {
+func blockWord(w, workspace, home string, vars map[string]string) string {
 	if strings.ContainsAny(w, " \t\n") || strings.Contains(w, "://") {
 		return ""
 	}
+	w = expandVars(w, workspace, home, vars)
 	// --out=PATH, NAME=PATH, 2>PATH: the path is after the last = or redirect.
 	if i := strings.LastIndex(w, "="); i >= 0 {
 		w = w[i+1:]

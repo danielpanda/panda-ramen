@@ -159,6 +159,87 @@ func TestLayer1Passes(t *testing.T) {
 	}
 }
 
+// TestLayer1WindowsPaths: on Windows a bash word with a drive letter (C:/,
+// C:\) or a Git Bash drive folder (/c/) is an absolute path, as edit_file
+// sees it. A sed -i with such a path passed layer 1 while edit_file was
+// blocked (2026-12-08 session 06H53P2K8Y2NZ8QWY7ZFFKQGP8).
+func TestLayer1WindowsPaths(t *testing.T) {
+	old := windowsHost
+	windowsHost = true
+	t.Cleanup(func() { windowsHost = old })
+	t.Setenv("PANDA_HOME", "")
+	const wws, whome = `C:\Users\u\.panda\workspaces\default`, `C:\Users\u`
+	f := &Funnel{}
+	blocked := []struct {
+		tool  string
+		input json.RawMessage
+	}{
+		{"bash", bash(`sed -i '3c\description: x' C:/Users/u/.panda/skills/code-review/SKILL.md`)},
+		{"bash", bash(`sed -i s/a/b/ 'C:\Users\u\.claude\settings.json'`)},
+		{"bash", bash(`sed -i s/a/b/ c:/Users/u/.claude/settings.json`)},
+		{"bash", bash(`sed -i s/a/b/ /c/Users/u/.claude/settings.json`)},
+		{"bash", bash(`cd C:/Users/u/.panda/skills && sed -i s/a/b/ x/SKILL.md`)},
+		{"bash", bash(`cd D: && ls`)},
+		{"bash", bash(`B="C:/Users/u/.panda/skills" && sed -i s/a/b/ "$B/x/SKILL.md"`)},
+		{"edit_file", file(`C:\Users\u\.panda\skills\x\SKILL.md`)},
+		{"edit_file", file("/c/Users/u/.panda/skills/x/SKILL.md")},
+	}
+	for _, c := range blocked {
+		if d := f.Block(c.tool, c.input, wws, whome); d.Layer != 1 {
+			t.Errorf("Block(%s %s) = %+v, want layer 1 deny", c.tool, c.input, d)
+		}
+	}
+	passes := []struct {
+		tool  string
+		input json.RawMessage
+	}{
+		{"bash", bash(`sed -i s/a/b/ C:/Users/u/.panda/workspaces/default/notes.md`)},
+		{"bash", bash(`cat /c/Users/u/.panda/workspaces/default/a.go`)},
+		{"bash", bash(`cat 'C:\Users\u\.panda\workspaces\default\a.go'`)},
+		{"bash", bash("cat C:/Users/u/.panda/spill/s1/bash-c1.txt")},
+		{"bash", bash(`ls docs`)},
+		{"edit_file", file(`C:\Users\u\.panda\workspaces\default\a.go`)},
+		{"read_file", file("~/.panda/spill/s1/x.txt")},
+	}
+	for _, c := range passes {
+		if d := f.Block(c.tool, c.input, wws, whome); d.Layer != 0 {
+			t.Errorf("Block(%s %s) = %+v, want pass", c.tool, c.input, d)
+		}
+	}
+}
+
+// TestLayer1ShellVars: a $NAME or ${NAME} word is checked as the path bash
+// would expand it to: a value set earlier in the command, PWD as the
+// workspace, the environment, or "" when unset.
+func TestLayer1ShellVars(t *testing.T) {
+	t.Setenv("PANDA_HOME", "")
+	t.Setenv("PROFILEDIR", "/home/u/profile")
+	t.Setenv("PANDA_TEST_LIST", "/a"+string(filepath.ListSeparator)+"/b")
+	f := &Funnel{}
+	for _, cmd := range []string{
+		`B=/etc && sed -i s/a/b/ "$B/hosts"`,
+		`export B=/etc; cat ${B}/passwd`,
+		`sed -i s/a/b/ $PROFILEDIR/settings.json`,
+		`cat $UNSET_PANDA_VAR/etc/passwd`,
+		`D=.. && cat $D/other/x`,
+	} {
+		if d := f.Block("bash", bash(cmd), ws, home); d.Layer != 1 {
+			t.Errorf("Block(%q) = %+v, want layer 1 deny", cmd, d)
+		}
+	}
+	for _, cmd := range []string{
+		`X=src; cat $X/a.go`,
+		`cat "$PWD/a.go"`,
+		`for f in a b; do echo "$f"; done`,
+		`echo $1 $@`,
+		`echo $PANDA_TEST_LIST`,
+	} {
+		if d := f.Block("bash", bash(cmd), ws, home); d.Layer != 0 {
+			t.Errorf("Block(%q) = %+v, want pass", cmd, d)
+		}
+	}
+}
+
 // fakeJudge records its calls.
 type fakeJudge struct {
 	calls  []Request
