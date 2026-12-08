@@ -145,6 +145,12 @@ The funnel runs inside `Engine.Handle`, in this order:
      `/dev/stdout`, `/dev/stderr` and `/dev/stdin` are allowed. So are `$PANDA_HOME/spill`,
      `$LANA_HOME/spill`, `~/.panda/spill` and the legacy `~/.lana/spill`: lana saves large tool outputs there
      and tells the model to read them back.
+   - `read_file` and `glob` may also use folders in `PANDA_READ_ROOTS` (OS list separator), so the model can
+     read the owner's existing Claude Code / Codex / agents skills, agents and MCP config. Symlinks are
+     resolved first. Under a read root, `.credentials.json`, `auth.json`, `session-env/` and
+     `shell-snapshots/` are blocked as secrets. `grep` (it reads every file under its path), `bash`,
+     `write_file` and `edit_file` stay in the workspace. A file tool's leading `~` is the home directory, as
+     `tools/guard.go` expands it.
    - Obfuscated or chained forms are analyzed too: `&&`, `;`, `|`, quotes and backslashes, environment
      assignments, wrappers (`sudo`, `env`, `xargs`, `find -exec`, …), nested `bash -c` / `eval` (up to 3 deep),
      and a regex fallback for `$(...)` and backticks.
@@ -175,7 +181,8 @@ The funnel runs inside `Engine.Handle`, in this order:
 Settings (daemon environment): `PANDA_JUDGE=off`, `PANDA_CURSOR_BIN` (Cursor CLI binary; default `agent`, or
 `cursor-agent` when only that is on `PATH`), `PANDA_JUDGE_BIN` (judge-only override),
 `PANDA_JUDGE_MODEL` (default `grok-4.7-medium-fast`). `PANDA_ENV_ALLOW=NAME,NAME` keeps named secret-looking
-variables in child envs, for example `PANDA_ENV_ALLOW=GH_TOKEN,GITHUB_TOKEN` for `gh`. Every Cursor CLI run passes
+variables in child envs, for example `PANDA_ENV_ALLOW=GH_TOKEN,GITHUB_TOKEN` for `gh`. `PANDA_READ_ROOTS` lists
+extra read-only folders for `read_file` and `glob`. Every Cursor CLI run passes
 `--trust`, so it never waits on the workspace trust prompt.
 
 GLM output budget: `openai_compat` sends the agent's `max_tokens` as `max_tokens` and omits it when it is 0 (the

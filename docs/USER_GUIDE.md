@@ -69,6 +69,8 @@ Owner (Anda) ditanya, seperti upstream
   apa pun di bawah `.ssh`, `.aws`, `.gnupg`.
 - Path di luar workspace: path absolut, `~`, `$HOME`, segmen `..`, termasuk path drive Git Bash seperti
   `/c/Users/...`. Pengecualian: `/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/stdin`, dan `$PANDA_HOME/spill` (juga `~/.lana/spill` lama).
+  `read_file` dan `glob` juga boleh membaca folder di `PANDA_READ_ROOTS`, kecuali `.credentials.json`, `auth.json`,
+  `session-env/`, `shell-snapshots/`, dan nama rahasia di atas. `grep`, `bash`, dan tool tulis tetap di workspace.
 - Bentuk yang disamarkan juga dianalisis: `&&`, `;`, `|`, quote, `sudo`/`env`/`xargs`/`find -exec`,
   `bash -c` / `eval` bersarang (sampai 3 level), `$(...)`, dan backtick.
 
@@ -201,6 +203,7 @@ Ini variabel environment proses (shell atau service), **bukan** key di `config.t
 | `PANDA_JUDGE_MODEL` | model judge layer 3 | `grok-4.7-medium-fast` |
 | `PANDA_JUDGE=off` | matikan judge; call yang tidak diputuskan layer 2 langsung ke owner | on |
 | `PANDA_ENV_ALLOW` | daftar (dipisah koma) variabel berbau rahasia yang boleh diwarisi child CLI (Claude Code, Cursor CLI) | kosong |
+| `PANDA_READ_ROOTS` | folder tambahan yang boleh dibaca `read_file`/`glob` (read-only). Pemisah `;` di Windows, `:` di macOS/Linux. Contoh: `C:\Users\<you>\.claude;C:\Users\<you>\.agents` | kosong |
 | `PANDA_HOME` | lokasi folder data (fallback: `LANA_HOME`) | `~/.panda` |
 | `LANA_LOG` | level log daemon: `debug`, `warn`, `error` | `info` |
 
@@ -480,6 +483,41 @@ Start-Process pwsh -ArgumentList "-NoExit", "-Command", "panda daemon"
 Di Windows, daemon restart tanpa `exec`: daemon melepas `daemon.lock`, menyalakan proses pengganti dengan argumen
 dan env yang sama, lalu keluar.
 
+#### Auto-start saat login Windows (Task Scheduler)
+
+Panda tidak punya service Windows (`service install` hanya macOS/Linux). Pakai task yang jalan saat login. Daftarkan
+sekali di PowerShell (kalau "Access is denied", ulangi sebagai Administrator):
+
+```powershell
+$panda = (Get-Command panda).Source          # mis. C:\Users\<you>\bin\panda.exe
+$log   = "$HOME\.panda\daemon.log"
+
+$action = New-ScheduledTaskAction -Execute "powershell.exe" `
+  -Argument "-WindowStyle Hidden -Command `"& '$panda' daemon *>> '$log'`"" `
+  -WorkingDirectory $HOME
+$trigger  = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) `
+  -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) `
+  -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
+
+Register-ScheduledTask -TaskName "panda-daemon" -Action $action -Trigger $trigger -Settings $settings
+```
+
+- `ExecutionTimeLimit` wajib `0`. Default-nya 72 jam, setelah itu Task Scheduler membunuh daemon.
+- `GLM_API_KEY` dan `CURSOR_API_KEY` harus ada di User environment variables atau `$PROFILE`, bukan hanya di satu
+  sesi terminal.
+- Trigger-nya login, bukan boot. Daemon menyala setelah user masuk Windows.
+- Task menyimpan path absolut `panda.exe`. Rebuild ke path yang sama tidak butuh daftar ulang (lihat §5.4). Kalau
+  path berubah, jalankan ulang skrip di atas dengan `Register-ScheduledTask ... -Force`.
+
+Cek dan kelola:
+
+```powershell
+Start-ScheduledTask panda-daemon
+Get-Content $HOME\.panda\daemon.log -Tail 5   # harus ada: web: listening on http://127.0.0.1:18300
+Unregister-ScheduledTask panda-daemon -Confirm:$false   # hapus task
+```
+
 ---
 
 ## 5. Windows 11: Batasan & Aturan Keamanan
@@ -560,12 +598,23 @@ go test ./internal/panda/... ./providers/cursorcli/
 docker run --rm -v "${PWD}:/src" -v panda-gomod:/go/pkg/mod -w /src -e CGO_ENABLED=0 golang:1.26 go test ./...
 $env:GOOS = "windows"; go vet ./...; Remove-Item Env:GOOS
 
-# Hentikan daemon dulu: Windows mengunci .exe yang sedang berjalan
 go build -trimpath -o panda.exe ./cmd/lana
 .\panda.exe --version
+
+# Hentikan daemon dulu: Windows mengunci .exe yang sedang berjalan
+Stop-ScheduledTask panda-daemon -ErrorAction SilentlyContinue
+Get-Process panda -ErrorAction SilentlyContinue | Stop-Process -Force
 Copy-Item .\panda.exe "$HOME\bin\panda.exe" -Force
 panda config check
+
+# Jalankan lagi daemon (task auto-start §4.4), lalu cek log
+Start-ScheduledTask panda-daemon
+Get-Content $HOME\.panda\daemon.log -Tail 5   # harus ada: web: listening on http://127.0.0.1:18300
 ```
+
+`Stop-Process` juga menutup sesi `panda chat` atau `panda run` yang sedang terbuka, jadi tutup sesi itu dulu. Tanpa
+task auto-start, ganti `Start-ScheduledTask` dengan `panda daemon` di jendela terpisah. Tailscale Serve tidak perlu
+diaktifkan ulang. Konfigurasinya tetap tersimpan di tailscaled.
 
 Aturan keamanan saat update:
 

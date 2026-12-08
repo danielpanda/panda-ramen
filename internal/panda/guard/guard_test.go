@@ -367,10 +367,62 @@ func TestConfine(t *testing.T) {
 	for p, blocked := range map[string]bool{
 		"internal/a.go": false, "/work/repo/go.mod": false, "/home/u/.lana/spill/x.txt": false,
 		".env": true, "../other/a.go": true, "/etc/passwd": true, "keys/server.pem": true,
+		"~/.bashrc": true, "~": true, `~\x`: true,
 	} {
-		if got := Confine(p, ws, home) != ""; got != blocked {
+		if got := Confine(p, ws, home, false) != ""; got != blocked {
 			t.Errorf("Confine(%q) blocked = %v, want %v", p, got, blocked)
 		}
+	}
+}
+
+func TestReadRoots(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("PANDA_READ_ROOTS", t.TempDir()+string(os.PathListSeparator)+root)
+	skill := filepath.Join(root, "skills", "a", "SKILL.md")
+	for _, f := range []string{skill, ".credentials.json", "auth.json", "session-env/x", "shell-snapshots/s.sh", ".env"} {
+		if !filepath.IsAbs(f) {
+			f = filepath.Join(root, f)
+		}
+		if err := os.MkdirAll(filepath.Dir(f), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(f, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, c := range []struct {
+		tool, path string
+		blocked    bool
+	}{
+		{"read_file", skill, false},
+		{"glob", root, false},
+		{"grep", root, true},
+		{"write_file", skill, true},
+		{"edit_file", skill, true},
+		{"read_file", filepath.Join(root, ".credentials.json"), true},
+		{"read_file", filepath.Join(root, "auth.json"), true},
+		{"read_file", filepath.Join(root, "session-env", "x"), true},
+		{"read_file", filepath.Join(root, "shell-snapshots", "s.sh"), true},
+		{"read_file", filepath.Join(root, ".env"), true},
+		{"read_file", root + "-sibling/a.md", true},
+		{"read_file", filepath.Join(root, "..", "x"), true},
+	} {
+		input, _ := json.Marshal(map[string]string{"path": c.path})
+		if got := New().Block(c.tool, input, ws, home).Layer == 1; got != c.blocked {
+			t.Errorf("%s %q blocked = %v, want %v", c.tool, c.path, got, c.blocked)
+		}
+	}
+	// A symlink inside a read root cannot lead out of it.
+	outside := t.TempDir()
+	if err := os.WriteFile(filepath.Join(outside, "x.md"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(root, "link")
+	if err := os.Symlink(outside, link); err != nil {
+		t.Skipf("no symlinks here: %v", err)
+	}
+	if Confine(filepath.Join(link, "x.md"), ws, home, true) == "" {
+		t.Error("symlink out of a read root allowed")
 	}
 }
 

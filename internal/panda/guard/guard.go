@@ -54,6 +54,10 @@ func New() *Funnel { return &Funnel{Judge: CursorJudge()} }
 // fileTools take a "path" input that layer 1 keeps inside the workspace.
 var fileTools = map[string]bool{"read_file": true, "write_file": true, "edit_file": true, "glob": true, "grep": true}
 
+// readRootTools may also use $PANDA_READ_ROOTS. grep is not one: it reads every
+// file under its path, credential files included.
+var readRootTools = map[string]bool{"read_file": true, "glob": true}
+
 // delegateTools hand work to a subagent. Layer 2 runs them without asking:
 // the subagent runner refuses agents outside the caller's subagents list, and
 // every call the child makes comes back through this funnel.
@@ -123,7 +127,7 @@ func blockReason(tool string, input json.RawMessage, workspace, home string) str
 		return ""
 	}
 	if p := field(input, "path"); p != "" {
-		return Confine(p, workspace, home)
+		return Confine(p, workspace, home, readRootTools[tool])
 	}
 	return ""
 }

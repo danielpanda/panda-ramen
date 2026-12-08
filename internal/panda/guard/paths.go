@@ -68,26 +68,64 @@ func outside(w, workspace, home string) bool {
 
 // Confine is the path jail: it returns why a file path may not be used from
 // workspace (a secret, or outside workspace and $LANA_HOME/spill), or "".
-// A relative p is taken from workspace.
-func Confine(p, workspace, home string) string {
+// A relative p is taken from workspace. read also allows $PANDA_READ_ROOTS.
+func Confine(p, workspace, home string, read bool) string {
 	if secretPath(p) {
 		return "access to a secret file is blocked: " + p
 	}
-	if toolPathOutside(p, slashRoot(workspace), home) {
+	workspace = slashRoot(workspace)
+	abs := toolPath(p, workspace, home)
+	if !within(workspace, abs) && !inSpill(home, abs) && !(read && inReadRoot(abs)) {
 		return "path outside the workspace is blocked: " + p
 	}
 	return ""
 }
 
-// toolPathOutside reports whether a file tool's path leaves the workspace.
-// Relative paths are taken from the workspace.
-func toolPathOutside(p, workspace, home string) bool {
+// toolPath returns a file tool's path, absolute and in slash form. A leading ~
+// is home, as tools/guard.go expands it; any other relative path is taken from
+// the workspace.
+func toolPath(p, workspace, home string) string {
 	p = filepath.ToSlash(p)
-	if !strings.HasPrefix(p, "/") && !filepath.IsAbs(p) {
+	switch {
+	case strings.HasPrefix(p, "~"):
+		p = filepath.ToSlash(home) + "/" + strings.TrimPrefix(p[1:], "/")
+	case !strings.HasPrefix(p, "/") && !filepath.IsAbs(p):
 		p = workspace + "/" + p
 	}
-	p = path.Clean(filepath.ToSlash(p))
-	return !within(workspace, p) && !inSpill(home, p)
+	return path.Clean(p)
+}
+
+// readRootSecrets are names under a read root that hold credentials or a
+// captured shell environment (Claude Code, Codex).
+var readRootSecrets = map[string]bool{".credentials.json": true, "auth.json": true, "session-env": true, "shell-snapshots": true}
+
+// inReadRoot reports whether p is under a folder in $PANDA_READ_ROOTS (split by
+// the OS list separator: ";" on Windows, ":" elsewhere) and names no secret.
+// Symlinks are resolved first, so a link cannot lead out of a read root.
+func inReadRoot(p string) bool {
+	p = resolved(p)
+	if secretPath(p) {
+		return false
+	}
+	for _, seg := range strings.Split(strings.ToLower(p), "/") {
+		if readRootSecrets[seg] {
+			return false
+		}
+	}
+	for _, r := range filepath.SplitList(os.Getenv("PANDA_READ_ROOTS")) {
+		if r != "" && within(resolved(slashRoot(r)), p) {
+			return true
+		}
+	}
+	return false
+}
+
+// resolved returns p with symlinks resolved, or p when it does not exist.
+func resolved(p string) string {
+	if r, err := filepath.EvalSymlinks(filepath.FromSlash(p)); err == nil {
+		return path.Clean(filepath.ToSlash(r))
+	}
+	return p
 }
 
 // inSpill reports whether p is under a spill folder, where lana saves large

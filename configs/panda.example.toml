@@ -76,6 +76,9 @@ memory_capture = false
 #                        export PANDA_ENV_ALLOW=GH_TOKEN,GITHUB_TOKEN
 #                      Set it in the shell or service unit. Panda never reads .env files.
 #   PANDA_GIT_BASH     (native Windows, Phase 3) path to Git Bash's bash.exe
+#   PANDA_READ_ROOTS   extra folders read_file and glob may read (read-only), split by
+#                      ";" on Windows and ":" elsewhere. Example (Windows):
+#                        PANDA_READ_ROOTS=C:\Users\<you>\.claude;C:\Users\<you>\.agents
 
 [router]
 background_model = "glm/glm-5.3-flash"
