@@ -3,12 +3,12 @@
 - **Tracker / Ticket**: `Unassigned`
 - **Requirements**: [requirements.md](requirements.md)
 - **API contract**: [api-contract.md](api-contract.md)
-- **Requirements revision**: 2
+- **Requirements revision**: 3
 - **Contract revision**: 1
 - **Requirements status**: Approved
 - **Contract status**: Approved
 - **Status**: Approved <!-- Draft | Approved -->
-- **Design revision**: 1
+- **Design revision**: 2
 
 ## Architecture References & Decision Scan
 
@@ -87,8 +87,10 @@ file in the list is skipped.
   that has not been migrated yet.
 - `internal/claudemcp`: `MarkerName = ".panda-mcp-mirror-v1"` and `DisplacedName =
   ".panda-mcp-displaced.json"`. New unexported `legacyMarker`/`legacyDisplaced` constants hold the
-  `.lana-` names. Readers try the new name, then the legacy one. Writers write only the new name, and
-  after a successful write they delete the legacy file.
+  `.lana-` names. `Mirror` calls `adoptLegacy` under the account lock: when only a legacy file exists, it
+  is renamed to the new name. A rename is a read of the legacy name, a write of the new name, and a delete
+  of the legacy file in one step, and the adoption check then sees the marker. A failed rename returns an
+  error, so the account is left untouched.
 - `runtime/mcphost/host.go:35`: `ServerName = "panda"` (from the sweep). The prompt text in
   `agent/external.go:312-324` and guard layer 2's `mcp__panda__task`/`task_continue` follow from the
   sweep. Tests assert the new prefix.
@@ -96,17 +98,26 @@ file in the list is skipped.
   - `Base = "lana-harness"` and `Version = "2.0.0"`. `VersionLine` renders `fork of lana-harness <v>`.
   - `UpdateCommand = "git pull && go build -trimpath -o panda ./cmd/panda"`. `SelfUpdateOff` names only
     that command.
-  - `Tagline` per Q-003.
-- `internal/panda/brand/nolana_test.go` (new): finds the module root from `go.mod`, then walks every
-  regular file. It skips `.git/`, `node_modules/`, and files with a NUL byte in their first 8 KiB, and
-  applies the same boundary regex as the sweep. The allowlist is a slice of `{path, line substring,
-  reason}`. A hit passes only when its line contains the substring for that path. This keeps a whole file
-  from being exempt by accident.
+  - `Tagline = "ramen-shop coding agent"` (Q-003).
+- `internal/panda/brand/legacyname_test.go` (new):
+  - `TestNoLegacyName` scans `git ls-files` (tracked files only, so untracked secrets are never read).
+    It skips files with a NUL byte in their first 8 KiB and applies the sweep's boundary rule, with any
+    backslash escape (`\n`, `\b`, ...) counting as a boundary.
+  - The allowlist is a slice of `{path, line substring, reason}`. A hit passes only when its line holds
+    the substring. Substring `*` and a folder path ending in `/` are used only for spec 84, ADR 0024,
+    and the test file, which describe the rename.
+  - `TestNoLegacyNameAllowlist` fails on an entry that matches nothing.
+  - The name avoids a camelCase `Lana`, which the rule itself would flag.
 - `web/ui`: the sweep renames headers, the cookie, and storage keys. `npm ci && npm run build` in
   `web/ui` regenerates `web/dist`.
-- `apps/macos`: the sweep and `git mv` handle the rename. The menu bar install step runs `launchctl
-  bootout gui/$UID/dev.lana.daemon` and deletes `~/Library/LaunchAgents/dev.lana.daemon.plist` before it
-  bootstraps `dev.panda.daemon`. Errors from the unload are ignored when no old agent exists.
+- `apps/macos`: the sweep and `git mv` handle the rename. `install-app.sh` step 4 handles the old plist
+  (`${label/panda/lana}`):
+  - When the old plist exists and no new plist does, it copies the old one to the new name and sets
+    `Label`.
+  - Then it moves the old plist to the backup folder as `<old>.plist.pre-panda`.
+  - The closing hint names `launchctl bootout gui/$uid/<old label>; launchctl bootstrap gui/$uid
+    <new plist>`.
+  - `--no-launchd` skips all of it.
 - `install.sh` and `.github/workflows/release.yml`: the sweep renames them. `install.sh` adds the
   `PANDA_X:-${LANA_X:-default}` fallback for its four variables.
 - Docs:
@@ -142,15 +153,15 @@ file in the list is skipped.
 |---|---|---|
 | `AC-PRM-001`, `002` | sweep + `git mv` | `go list -m`; `go build ./cmd/...`; `git ls-files \| grep -i lana` = allowlisted only |
 | `AC-PRM-003` | `brand` | `brand_test.go`, `cmd/panda/panda_brand_test.go` `TestPandaVersion` |
-| `AC-PRM-004`, `005` | `nolana_test.go` | `go test ./internal/panda/brand -run TestNoLana` (red before sweep, green after) |
-| `AC-PRM-006` | `web/dist` rebuild | `TestNoLana` covers `web/dist` |
+| `AC-PRM-004`, `005` | `legacyname_test.go` | `go test ./internal/panda/brand -run TestNoLegacyName` (red before sweep, green after) |
+| `AC-PRM-006` | `web/dist` rebuild | `TestNoLegacyName` covers `web/dist` |
 | `AC-PRM-007`, `008`, `009`, `014` | `home.Apply` | `home_test.go` table: PANDA only, LANA only, both, neither; LANA unset after Apply |
 | `AC-PRM-010`, `011`, `012` | `home.Migrate` | `home_test.go`: full rename, lock busy, both exist, crash after wal/shm |
 | `AC-PRM-013` | `claudemcp` | `claudemcp_test.go`: legacy marker read, new marker written, legacy deleted |
 | `AC-PRM-015` | `mcphost`, `agent/external.go`, guard | existing tests updated to `mcp__panda__`; `guard_test.go` layer 2 `mcp__panda__task` |
 | `AC-PRM-017`, `018` | `web` | `go test ./web/...`; `npm test` in `web/ui` |
 | `AC-PRM-019`, `020` | `apps/macos` | `swift build` + `swift test` on macOS (not runnable on the Windows host; record as pending) |
-| `AC-PRM-021`, `022`, `023`, `024` | docs | `TestNoLana`; link check `grep -rn 'lana' docs` = allowlisted only; manual read of `CLAUDE.md` |
+| `AC-PRM-021`, `022`, `023`, `024` | docs | `TestNoLegacyName`; link check `grep -rn 'lana' docs` = allowlisted only; manual read of `CLAUDE.md` |
 | `AC-PRM-025`, `026`, `027` | ramen display | `shell.test.tsx` labels; `TestPandaHelp`; manual dashboard check |
 | `AC-PRM-028` | `brand`, `cmd/panda/update*.go` | `TestPandaSelfUpdateOff` |
 | `AC-PRM-029` | `install.sh`, `release.yml` | `bash -n install.sh`; `grep panda- release.yml` |
@@ -159,7 +170,7 @@ file in the list is skipped.
 
 - **No upstream merges.** After the sweep, every upstream file differs, so `git merge upstream/development`
   conflicts everywhere. Fixes come in by `git cherry-pick`, a fix of the import path and names, then
-  `TestNoLana`. This is accepted in ADR 0024.
+  `TestNoLegacyName`. This is accepted in ADR 0024.
 - **The sweep can change meaning.** Upstream docs that describe the history of `lana` features now say
   `panda`. This is accepted: the owner chose a full rename. Words with `lana` as a substring
   (`explanation`, `bulanan`, `celana`) are protected by the boundary rule and checked by a dry-run diff

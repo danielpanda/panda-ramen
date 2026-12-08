@@ -2,7 +2,7 @@
 
 - **Tracker / Ticket**: `Unassigned`
 - **Status**: Approved <!-- Draft | Approved -->
-- **Revision**: 2
+- **Revision**: 3
 - **Owner**: `danielpanda / panda-ramen`
 - **PRD references**: owner decisions 2026-12-08 (this conversation): full hard fork, module
   `github.com/danielpanda/panda-ramen`, auto-migrate + `LANA_*` fallback, keep `upstream` remote for
@@ -131,8 +131,11 @@ JSON fields keep their plain names so existing configs and scripts still work.
 
 - `AC-PRM-019`: the Swift package, targets, and app are named `PandaMenu`, `PandaMenuCore`, and
   `Panda.app`. Bundle and launchd identifiers start with `dev.panda.`.
-- `AC-PRM-020`: installing or updating the menu bar app unloads and removes an existing
-  `dev.lana.daemon` launch agent before it loads `dev.panda.daemon`, so two daemons never run.
+- `AC-PRM-020`: installing or updating the menu bar app moves an existing `dev.lana.daemon` launch agent
+  plist to the backup folder, so launchd never starts two daemons. When no `dev.panda.daemon` plist
+  exists yet, the old plist seeds it, keeping the owner's settings. The install never stops a running
+  daemon (the script's own rule), so it prints the `launchctl bootout` of the old label and the
+  `bootstrap` of the new plist. (Revision 3: the install script does not load agents.)
 
 ### REQ-PRM-008: Documentation, specs, ADRs, and attribution
 
