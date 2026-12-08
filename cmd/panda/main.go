@@ -75,17 +75,17 @@ func main() {
 }
 
 // migrateHome moves pre-2.0 data files in home to their panda names (spec 84
-// API-PRM-006). version, help and daemon stop run without it, so the owner can
-// still stop an old daemon. It returns the exit code, 0 to go on.
+// API-PRM-006). version and help run without it. It returns the exit code, 0
+// to go on.
 func migrateHome(args []string, home string) int {
 	if home == "" || len(args) > 0 && (args[0] == "-V" || args[0] == "--version" || args[0] == "version" ||
-		args[0] == "-h" || args[0] == "--help" || args[0] == "help" ||
-		args[0] == "daemon" && len(args) > 1 && args[1] == "stop") {
+		args[0] == "-h" || args[0] == "--help" || args[0] == "help") {
 		return 0
 	}
 	notice, err := pandahome.Migrate(home)
 	if errors.Is(err, pandahome.ErrDaemonRunning) {
-		fmt.Fprintf(os.Stderr, "panda: %v in %s; stop it (panda daemon stop) and run this again\n", err, home)
+		// There is no stop command: the daemon stops with Ctrl+C, its service, or its scheduled task.
+		fmt.Fprintf(os.Stderr, "panda: %v in %s; stop that daemon (Ctrl+C in its window, or its service or scheduled task) and run this again\n", err, home)
 		return 1
 	}
 	if err != nil {

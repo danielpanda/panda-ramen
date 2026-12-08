@@ -1,7 +1,7 @@
 # API Contract: Panda Ramen hard fork and rebrand
 
 - **Requirements**: [requirements.md](requirements.md)
-- **Requirements revision**: 3
+- **Requirements revision**: 4
 - **Requirements status**: Approved
 - **Contract revision**: 1
 - **Applicability**: `Required`
@@ -20,7 +20,7 @@ stop working unless the Legacy column says otherwise.
 | `API-PRM-003` `panda --version` | — | — | `panda <v> (fork of lana-harness <upstream>[, commit, date])`; `<v>` ≥ `2.0.0` | `REQ-PRM-001` |
 | `API-PRM-004` Environment | — | `PANDA_<X>` for every former `LANA_<X>` (22 names) | Legacy: `LANA_HOME`, `LANA_LOG`, `LANA_SHARE_HISTORY` are read when `PANDA_<X>` is unset or empty, then removed from the process env. `install.sh` reads `LANA_VERSION`, `LANA_INSTALL_DIR`, `LANA_REPO`, `LANA_FROM_DIR` the same way. | `REQ-PRM-003` |
 | `API-PRM-005` Home data files | — | `<home>/panda.db{,-wal,-shm}`, `<home>/logs/panda.log`, `<account>/.panda-mcp-mirror-v1`, `<account>/.panda-mcp-displaced.json` | Legacy: `lana.db*` and `logs/lana.log` are renamed once (REQ-PRM-004); the `.lana-` marker names are read when the `.panda-` names are missing, never written | `REQ-PRM-004` |
-| `API-PRM-006` Start-up migration refusal | — | any command that opens the store while `lana.db` exists, `panda.db` does not, and `daemon.lock` is held | stderr: `panda: a running daemon still uses the old database in <home>; stop it (panda daemon stop) and run this again`; exit `1`. `version`, `help`, `daemon stop` are exempt | `REQ-PRM-004` |
+| `API-PRM-006` Start-up migration refusal | — | any command that opens the store while `lana.db` exists, `panda.db` does not, and `daemon.lock` is held | stderr: `panda: a running daemon still uses the old database in <home>; stop that daemon (Ctrl+C in its window, or its service or scheduled task) and run this again`; exit `1`. `version` and `help` are exempt (panda has no stop command) | `REQ-PRM-004` |
 | `API-PRM-007` MCP tool names | Claude Code `--mcp-config`, Cursor CLI MCP config | server name `panda`; tools `mcp__panda__<tool>` (Cursor: `mcp_panda_<tool>`) | was `lana`; no legacy alias | `REQ-PRM-005` |
 | `API-PRM-008` Dashboard HTTP headers | existing web auth lanes, unchanged | `X-Panda-CSRF`, `X-Panda-Token`, `X-Panda-Local-Secret`, `x-panda-node`, `x-panda-calendar` (request); `X-Panda-Served-By` (response) | was `X-Lana-*` / `x-lana-*`; no legacy alias; the web UI ships in the same binary | `REQ-PRM-006` |
 | `API-PRM-009` Session cookie & browser storage | web sign-in | cookie `panda_session`; storage keys `panda.*` | was `lana_session`, `lana.*`; the old cookie is ignored (sign in once) | `REQ-PRM-006` |

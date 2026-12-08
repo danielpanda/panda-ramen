@@ -2,7 +2,7 @@
 
 - **Tracker / Ticket**: `Unassigned`
 - **Status**: Approved <!-- Draft | Approved -->
-- **Revision**: 3
+- **Revision**: 4
 - **Owner**: `danielpanda / panda-ramen`
 - **PRD references**: owner decisions 2026-12-08 (this conversation): full hard fork, module
   `github.com/danielpanda/panda-ramen`, auto-migrate + `LANA_*` fallback, keep `upstream` remote for
@@ -100,7 +100,7 @@ JSON fields keep their plain names so existing configs and scripts still work.
   `logs/lana.log` to `logs/panda.log`. Sessions, memory, and history that existed before stay readable.
 - `AC-PRM-011`: when another panda process holds `daemon.lock`, panda does not rename any file. It
   prints a one-line notice to stop the running daemon, and the command exits non-zero without opening
-  either database. `panda version`, `panda help`, and `panda daemon stop` still work.
+  either database. `panda version` and `panda help` still work. (Revision 4: panda has no `daemon stop` command; a daemon stops with Ctrl+C, its service, or its scheduled task.)
 - `AC-PRM-012`: a rename that stops halfway, for example after a crash, completes on the next start.
   Either way, panda never opens `panda.db` while a `lana.db-wal` with unapplied frames sits beside
   `lana.db`.

@@ -10,7 +10,7 @@ import (
 
 // TestMigrateHomeDaemonRunning covers spec 84 AC-PRM-011: with the old
 // database still held by a running daemon, commands exit 1 and move nothing,
-// while version, help and daemon stop still run.
+// while version and help still run.
 func TestMigrateHomeDaemonRunning(t *testing.T) {
 	home := t.TempDir()
 	old := filepath.Join(home, "lana.db")
@@ -30,7 +30,7 @@ func TestMigrateHomeDaemonRunning(t *testing.T) {
 	if code := migrateHome([]string{"chat"}, home); code != 1 {
 		t.Errorf("chat: exit %d, want 1", code)
 	}
-	for _, args := range [][]string{{"version"}, {"help"}, {"daemon", "stop"}} {
+	for _, args := range [][]string{{"version"}, {"help"}} {
 		if code := migrateHome(args, home); code != 0 {
 			t.Errorf("%v: exit %d, want 0", args, code)
 		}

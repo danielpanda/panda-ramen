@@ -586,7 +586,7 @@ git pull
 Mau ambil satu perbaikan dari upstream? `git fetch upstream`, lalu `git cherry-pick <commit>`, ganti import path
 dan nama lama ke panda, lalu pastikan `go test ./internal/panda/brand -run TestNoLegacyName` lolos.
 
-**Upgrade pertama ke 2.0:** hentikan daemon lama dulu (`panda daemon stop`) sebelum menjalankan binary baru. Saat
+**Upgrade pertama ke 2.0:** hentikan daemon lama dulu (Ctrl+C di jendelanya, atau `Stop-ScheduledTask panda-daemon`) sebelum menjalankan binary baru. Saat
 start, panda memindahkan database lama ke `panda.db` sekali saja. Selama daemon lama masih jalan, panda menolak
 start dan meminta daemon dihentikan. Setelah upgrade: login ulang ke dashboard sekali, dan tema dashboard
 kembali ke default. Variabel env lama (`*_HOME`, `*_LOG`, `*_SHARE_HISTORY` dengan awalan nama lama) masih

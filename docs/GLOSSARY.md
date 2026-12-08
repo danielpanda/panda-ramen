@@ -8,7 +8,7 @@ log lines, and error codes keep the plain term, so an error always names the key
 | Ramen term | Plain term | Config / code name |
 |---|---|---|
 | Panda Ramen (the shop) | the product | binary `panda` |
-| noren up / noren down | daemon running / stopped | `panda daemon`, `panda daemon stop` |
+| noren up / noren down | daemon running / stopped | `panda daemon`; stop with Ctrl+C or the service or scheduled task |
 | front of house | web dashboard | `[web]` |
 | Taishō (head chef) | default agent, the Opus brain | `[agents.default]` |
 | kitchen crew | agents | `[agents.*]` |

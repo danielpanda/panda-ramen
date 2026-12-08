@@ -3,7 +3,7 @@
 - **Tracker / Ticket**: `Unassigned`
 - **Requirements**: [requirements.md](requirements.md)
 - **API contract**: [api-contract.md](api-contract.md)
-- **Requirements revision**: 3
+- **Requirements revision**: 4
 - **Contract revision**: 1
 - **Requirements status**: Approved
 - **Contract status**: Approved
@@ -33,7 +33,7 @@ sequenceDiagram
   participant C as command
   M->>H: resolve home; copy LANA_HOME/LOG/SHARE_HISTORY to PANDA_* when unset; unset LANA_*
   H-->>M: legacy-home notice or ""
-  M->>G: Migrate(home) unless version/help/daemon stop
+  M->>G: Migrate(home) unless version/help
   G->>G: panda.db exists? -> done (notice if lana.db also exists)
   G->>G: lana.db exists? TryLock(daemon.lock)
   alt lock busy
@@ -81,7 +81,7 @@ file in the list is skipped.
     returns `ErrDaemonRunning` when `daemon.lock` is busy. Lock and rename go through `osfile` and `os`;
     there is no OS-specific code in `home`.
 - `cmd/panda/main.go`: call `home.Migrate` right after `home.Apply`, except for `version`, `--version`,
-  `help`, `-h`, and `daemon stop`. On `ErrDaemonRunning`, print the API-PRM-006 line and exit 1.
+  `help`, and `-h`. On `ErrDaemonRunning`, print the API-PRM-006 line and exit 1.
 - `tools/permission/hardline.go:771`: the protected database prefixes become `panda.db`, `knowledge.db`,
   and the legacy `lana.db`. The legacy name is an allowlisted line, so an agent cannot delete a database
   that has not been migrated yet.
