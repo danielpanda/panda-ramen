@@ -37,6 +37,7 @@ If you are a new engineer, read the ADR index below before diving into code or a
 | [0021](0021-embedded-js-sandbox-for-workflow-scripts.md) | Run guardian-written workflow scripts in an embedded JavaScript sandbox | Accepted | 2026-11-08 |
 | [0022](0022-antigravity-as-router-target-through-agy-acp.md) | Offer Antigravity as a router target that runs through the official `agy acp` | Proposed; superseded in part by 0023 | 2026-11-25 |
 | [0023](0023-claude-code-and-antigravity-through-the-router-endpoint.md) | Serve Claude Code and Antigravity models through the router as headless CLI calls | Accepted | 2026-11-26 |
+| [0024](0024-hard-fork-panda-ramen.md) | Hard-fork lana-harness as Panda Ramen and port upstream fixes by cherry-pick | Accepted | 2026-12-08 |
 
 ## How to add an ADR
 
