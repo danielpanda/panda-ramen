@@ -22,9 +22,11 @@
 
 set -euo pipefail
 
-REPO="${PANDA_REPO:-danielpanda/panda-ramen}"
-INSTALL_DIR="${PANDA_INSTALL_DIR:-$HOME/.local/bin}"
-VERSION="${PANDA_VERSION:-}"
+# Pre-2.0 LANA_* spellings still work (spec 84 AC-PRM-008).
+PANDA_FROM_DIR="${PANDA_FROM_DIR:-${LANA_FROM_DIR:-}}"
+REPO="${PANDA_REPO:-${LANA_REPO:-danielpanda/panda-ramen}}"
+INSTALL_DIR="${PANDA_INSTALL_DIR:-${LANA_INSTALL_DIR:-$HOME/.local/bin}}"
+VERSION="${PANDA_VERSION:-${LANA_VERSION:-}}"
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'error: %s\n' "$*" >&2; exit 1; }

@@ -768,7 +768,8 @@ func isProtectedPath(resolved, home string) bool {
 	}
 	if strings.EqualFold(filepath.Dir(resolved), panda) {
 		base := strings.ToLower(filepath.Base(resolved))
-		if strings.HasPrefix(base, "panda.db") || strings.HasPrefix(base, "knowledge.db") {
+		// lana.db: a database not yet migrated (spec 84 AC-PRM-011).
+		if strings.HasPrefix(base, "panda.db") || strings.HasPrefix(base, "knowledge.db") || strings.HasPrefix(base, "lana.db") {
 			return true
 		}
 	}

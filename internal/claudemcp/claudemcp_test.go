@@ -317,6 +317,32 @@ func TestMirrorInSyncAdopted(t *testing.T) {
 	}
 }
 
+// TestMirrorLegacyMarker covers spec 84 AC-PRM-013: an account adopted under
+// the pre-2.0 names is not adopted again, and its original stash is kept.
+func TestMirrorLegacyMarker(t *testing.T) {
+	f := newFixture(t)
+	f.source(t, `{"mcpServers": {"a": {"url": "new"}}}`)
+	f.accountFile(t, `{"mcpServers": {"a": {"url": "old"}}}`, 0o600)
+	stash := `{"schemaVersion": 1, "mcpServers": {"mine": {"url": "m"}}}` + "\n"
+	for name, content := range map[string]string{legacyMarker: "", legacyDisplaced: stash} {
+		if err := os.WriteFile(filepath.Join(f.account, name), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if wrote, err := Mirror(f.home, f.account); err != nil || !wrote {
+		t.Fatalf("Mirror = %v, %v", wrote, err)
+	}
+	if got := string(f.read(t, DisplacedName)); got != stash {
+		t.Fatalf("stash = %q, want the original %q", got, stash)
+	}
+	f.read(t, MarkerName)
+	for _, old := range []string{legacyMarker, legacyDisplaced} {
+		if _, err := os.Stat(filepath.Join(f.account, old)); !os.IsNotExist(err) {
+			t.Errorf("%s still exists: %v", old, err)
+		}
+	}
+}
+
 // The encoder keeps member order and raw values, and the trailing newline.
 func TestObjectRoundTrip(t *testing.T) {
 	in := "{\n  \"b\": {\n    \"x\":  1\n  },\n  \"a\": [1,2],\n  \"mcpServers\": {}\n}\n"

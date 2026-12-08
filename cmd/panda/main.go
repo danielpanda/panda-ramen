@@ -64,11 +64,38 @@ func main() {
 	if notice := pandahome.Apply(); notice != "" {
 		fmt.Fprintln(os.Stderr, notice)
 	}
+	if code := migrateHome(os.Args[1:], os.Getenv("PANDA_HOME")); code != 0 {
+		os.Exit(code)
+	}
 	setupTerminalLogging()
 	permission.PandaFunnel = guard.New()
 	selfUpdateOff = brand.SelfUpdateOff
 	openai.MaxTokensFloor = glm.MaxTokensFloor
 	os.Exit(run(os.Args[1:]))
+}
+
+// migrateHome moves pre-2.0 data files in home to their panda names (spec 84
+// API-PRM-006). version, help and daemon stop run without it, so the owner can
+// still stop an old daemon. It returns the exit code, 0 to go on.
+func migrateHome(args []string, home string) int {
+	if home == "" || len(args) > 0 && (args[0] == "-V" || args[0] == "--version" || args[0] == "version" ||
+		args[0] == "-h" || args[0] == "--help" || args[0] == "help" ||
+		args[0] == "daemon" && len(args) > 1 && args[1] == "stop") {
+		return 0
+	}
+	notice, err := pandahome.Migrate(home)
+	if errors.Is(err, pandahome.ErrDaemonRunning) {
+		fmt.Fprintf(os.Stderr, "panda: %v in %s; stop it (panda daemon stop) and run this again\n", err, home)
+		return 1
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "panda: moving old data files in %s: %v\n", home, err)
+		return 1
+	}
+	if notice != "" {
+		fmt.Fprintln(os.Stderr, notice)
+	}
+	return 0
 }
 
 func run(args []string) int {
@@ -128,7 +155,7 @@ func help() {
 	if runtime.GOOS == "windows" {
 		workbench = "  panda workbench serve | stop   (Unix only)\n"
 	}
-	fmt.Print("panda - personal coding agent\n\n  panda init [--force] [--yes] [--provider openai|openrouter|deepseek|anthropic|claude-code] [--fallback <provider>/<model>]\n  panda run [--agent <name>] [--output text|json|stream-json] [--ask] [prompt...]\n  panda config check|path|edit\n  panda chat [--agent <name>] [--yolo] [--continue] [--resume <id>] [--verbose]\n  panda agent new <name> [--template assistant|worker|coder] [--model provider:model] [--yes]\n  panda agent list | edit <name> [persona|user|memory] | show <name> [--prompt]\n  panda mcp list | tools <server>\n  panda skill list | new <name> | show <name> [--agent <name>]\n  panda daemon\n  panda web reset-login\n" + workbench + "  panda claude mcp-sync --account <name>\n  panda update   (off: merge upstream/development and rebuild)\n  panda --version\n")
+	fmt.Print("panda - " + brand.Tagline + "\n\n  panda init [--force] [--yes] [--provider openai|openrouter|deepseek|anthropic|claude-code] [--fallback <provider>/<model>]\n  panda run [--agent <name>] [--output text|json|stream-json] [--ask] [prompt...]\n  panda config check|path|edit\n  panda chat [--agent <name>] [--yolo] [--continue] [--resume <id>] [--verbose]\n  panda agent new <name> [--template assistant|worker|coder] [--model provider:model] [--yes]\n  panda agent list | edit <name> [persona|user|memory] | show <name> [--prompt]\n  panda mcp list | tools <server>\n  panda skill list | new <name> | show <name> [--agent <name>]\n  panda daemon\n  panda web reset-login\n" + workbench + "  panda claude mcp-sync --account <name>\n  panda update   (off: git pull and rebuild)\n  panda --version\n")
 }
 
 func homeDir() (string, error) { return config.HomeDir(nil) }

@@ -16,24 +16,24 @@ const (
 	// Word is the letter-spaced wordmark.
 	Word = "P Λ N D Λ"
 	// Tagline follows the wordmark and the name in help output.
-	Tagline = "personal coding agent"
-	// Base is the upstream project panda forks.
-	Base = "panda"
+	Tagline = "ramen-shop coding agent"
+	// Base is the project Panda Ramen was forked from (spec 84 AC-PRM-003).
+	Base = "lana-harness"
 	// Width is the cell width of every Mark row.
 	Width = 18
 )
 
-// Version is panda's own version; main.version stays the upstream panda version.
-var Version = "1.0.0"
+// Version is panda's own version; main.version stays the version of Base at
+// the fork.
+var Version = "2.0.0"
 
 // UpdateCommand updates panda from a panda-ramen checkout (-o panda.exe on
 // Windows).
-const UpdateCommand = "git fetch upstream && git merge upstream/development && go build -trimpath -o panda ./cmd/panda"
+const UpdateCommand = "git pull && go build -trimpath -o panda ./cmd/panda"
 
-// SelfUpdateOff is why panda refuses panda's self-update: it installs
-// upstream panda releases over the running binary.
-const SelfUpdateOff = "panda does not self-update: an upstream panda release would replace this binary. " +
-	"Merge upstream/development in your panda-ramen checkout and rebuild: " + UpdateCommand + " (-o panda.exe on Windows)"
+// SelfUpdateOff is why panda refuses self-update: panda is built from source.
+const SelfUpdateOff = "panda does not self-update. Rebuild it in your panda-ramen checkout: " +
+	UpdateCommand + " (-o panda.exe on Windows)"
 
 // pixels is the 18×12 panda head. Two pixel rows make one terminal line.
 var pixels = []string{
@@ -138,7 +138,7 @@ func UseColor(f *os.File) bool {
 	return os.Getenv("NO_COLOR") == "" && term.IsTerminal(f.Fd())
 }
 
-// VersionLine renders `panda <Version> (base panda <upstream>[, extra...])`.
+// VersionLine renders `panda <Version> (fork of <Base> <upstream>[, extra...])`.
 func VersionLine(upstream string, extra ...string) string {
-	return Name + " " + Version + " (" + strings.Join(append([]string{"base " + Base + " " + upstream}, extra...), ", ") + ")"
+	return Name + " " + Version + " (" + strings.Join(append([]string{"fork of " + Base + " " + upstream}, extra...), ", ") + ")"
 }

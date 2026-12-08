@@ -37,6 +37,10 @@ const (
 	// or changed (cswap: .cswap-mcp-displaced.json). Written once.
 	DisplacedName = ".panda-mcp-displaced.json"
 
+	// Pre-2.0 names of the two files above (spec 84 AC-PRM-013).
+	legacyMarker    = ".lana-mcp-mirror-v1"
+	legacyDisplaced = ".lana-mcp-displaced.json"
+
 	configName = ".claude.json"
 	mcpKey     = "mcpServers"
 
@@ -92,6 +96,9 @@ func Mirror(home, configDir string) (bool, error) {
 		return false, err
 	}
 	defer release()
+	if err := adoptLegacy(configDir); err != nil {
+		return false, err
+	}
 
 	// Re-read both sides under the lock: a writer that waited here must not
 	// clobber a newer mirror with its stale pre-lock snapshot.
@@ -305,6 +312,21 @@ func validStash(path string) bool {
 	}
 	_, ok = decodeServers(raw)
 	return ok
+}
+
+// adoptLegacy renames the pre-2.0 marker and stash of configDir to their
+// current names when only the old ones exist, so an adopted account is not
+// adopted twice and its displaced entries stay in the one stash.
+func adoptLegacy(configDir string) error {
+	for old, cur := range map[string]string{legacyMarker: MarkerName, legacyDisplaced: DisplacedName} {
+		oldPath, curPath := filepath.Join(configDir, old), filepath.Join(configDir, cur)
+		if !exists(curPath) && exists(oldPath) {
+			if err := os.Rename(oldPath, curPath); err != nil {
+				return errors.New("could not rename " + old + " to " + cur)
+			}
+		}
+	}
+	return nil
 }
 
 // ensureMarker creates the adoption marker when it is missing.

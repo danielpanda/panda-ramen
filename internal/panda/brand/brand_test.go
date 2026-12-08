@@ -54,7 +54,7 @@ func TestMonoLogo(t *testing.T) {
 	if len(lines) != 6 {
 		t.Fatalf("mono logo has %d lines, want 6", len(lines))
 	}
-	if lines[2] != "  ███▀▀        ▀▀███     P Λ N D Λ" || lines[3] != "  █▀  ██▄    ▄██  ▀█     personal coding agent" {
+	if lines[2] != "  ███▀▀        ▀▀███     P Λ N D Λ" || lines[3] != "  █▀  ██▄    ▄██  ▀█     ramen-shop coding agent" {
 		t.Fatalf("mono logo lines 3-4 changed:\n%s", logo)
 	}
 }
@@ -67,7 +67,7 @@ func TestUseColorNoColor(t *testing.T) {
 }
 
 func TestVersionLine(t *testing.T) {
-	if got, want := VersionLine("0.6.0", "abc123"), "panda "+Version+" (base panda 0.6.0, abc123)"; got != want {
+	if got, want := VersionLine("0.6.0", "abc123"), "panda "+Version+" (fork of "+Base+" 0.6.0, abc123)"; got != want {
 		t.Fatalf("VersionLine() = %q, want %q", got, want)
 	}
 }

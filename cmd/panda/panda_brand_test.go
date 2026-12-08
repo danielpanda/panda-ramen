@@ -1,34 +1,29 @@
 package main
 
 import (
-	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/danielpanda/panda-ramen/internal/panda/brand"
 )
 
-var pandaCommand = regexp.MustCompile(`\blana (init|run|config|chat|agent|mcp|skill|daemon|web|workbench|claude|update|--version)\b`)
-
+// Old command names in help are caught repo-wide by brand.TestNoLegacyName.
 func TestPandaHelp(t *testing.T) {
 	t.Setenv("NO_COLOR", "1")
 	out, _ := captureStdout(t, func() int { help(); return 0 })
 	if strings.Contains(out, "\x1b") {
 		t.Fatalf("piped help has ANSI escapes:\n%s", out)
 	}
-	for _, want := range []string{brand.Word, "panda - personal coding agent", "panda run", "panda chat", "panda --version"} {
+	for _, want := range []string{brand.Word, "panda - " + brand.Tagline, "panda run", "panda chat", "panda --version"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("help misses %q:\n%s", want, out)
 		}
-	}
-	if m := pandaCommand.FindString(out); m != "" {
-		t.Fatalf("help still names %q:\n%s", m, out)
 	}
 }
 
 func TestPandaVersion(t *testing.T) {
 	out, _ := captureStdout(t, func() int { return run([]string{"--version"}) })
-	if !strings.HasPrefix(out, "panda "+brand.Version+" (base panda ") {
+	if !strings.HasPrefix(out, "panda "+brand.Version+" (fork of "+brand.Base+" ") {
 		t.Fatalf("--version = %q", out)
 	}
 }

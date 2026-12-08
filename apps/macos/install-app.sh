@@ -181,6 +181,21 @@ fi
 echo "4. launchd agent $label"
 plist="$agents_dir/$label.plist"
 buddy=/usr/libexec/PlistBuddy
+# Pre-2.0 agent (spec 84 AC-PRM-020): it seeds the new plist when there is none,
+# then moves to the backup folder so launchd never starts two daemons.
+legacy_label="${label/panda/lana}"
+legacy_plist="$agents_dir/$legacy_label.plist"
+if [ "$launchd" = 1 ] && [ -f "$legacy_plist" ]; then
+  echo "  old agent $legacy_plist: moved to $backup_dir"
+  run mkdir -p "$backup_dir"
+  if [ ! -f "$plist" ]; then
+    run cp -p "$legacy_plist" "$plist"
+    run "$buddy" -c "Set :Label $label" "$plist"
+  fi
+  run mv "$legacy_plist" "$backup_dir/$legacy_label.plist.pre-panda"
+else
+  legacy_label=""
+fi
 if [ "$launchd" = 0 ]; then
   echo "  skipped (--no-launchd)"
 elif [ -f "$plist" ]; then
@@ -237,7 +252,7 @@ It runs $panda after its next restart:
   - Dashboard → Settings → Restart (waits for running turns), or
   - launchctl kickstart -k gui/$uid/$label (stops running turns now).
 launchd reads the changed plist on the next login, or right away with:
-  launchctl bootout gui/$uid/$label && launchctl bootstrap gui/$uid $plist
+  launchctl bootout gui/$uid/${legacy_label:-$label}; launchctl bootstrap gui/$uid $plist
 Undo: unzip $backup over $dest
 (ditto -x -k "$backup" "${app_dir%/}"), move $link.pre-app back to $link, and
 $backup_dir/$label.plist.pre-app back to $plist.
